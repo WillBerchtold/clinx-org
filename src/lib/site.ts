@@ -116,6 +116,10 @@ export const CLEANER_COPY_ARTICLE_PUBLISHED = '2026-11-16';
 export const FILE_CHECK = 'File Check';
 /** The tool that sorts the pages of a fax: splits, joins, turns, removes, and saves a TIFF as a PDF. */
 export const FAX_DESK = 'Fax Desk';
+/** The tool that works out how much cash a 340B rebate ties up while a clinic waits for it. */
+export const REBATE_CASH = 'Rebate Cash';
+/** The tool that sets contract pharmacy payments beside each other and beside Medicaid's public price. */
+export const PHARMACY_PAYMENTS = 'Pharmacy Payments';
 /** The tool for designing a clinic's template week. The name is written here once. */
 export const SCHEDULE_DESIGNER = 'Schedule Designer';
 /** The version the standalone copy of the tool prints (scripts/standalone.mjs). Raise it when the tool changes in a way a person would notice. */
@@ -130,16 +134,23 @@ export const SCHEDULE_DESIGNER_RELEASED = '19 November 2026';
 export const SCHEDULE_DESIGNER_ARTICLE_TITLE = 'The workbook is the saved schedule';
 export const SCHEDULE_DESIGNER_ARTICLE_PUBLISHED = '2026-11-19';
 
-/**
- * The tools, each with one line on what it gives back. The About page lists them and stops the build
- * when a tool page exists that is not named here.
- */
-export const TOOL_LINKS: readonly NavLink[] = [
+/** The four cards of the Tools page, each with a sample drawn beside it. Four is as many as the cards hold. */
+export const CARD_TOOL_LINKS: readonly NavLink[] = [
   { href: '/tools/schedule-designer/', label: SCHEDULE_DESIGNER, note: "A clinic's template week, saved as a workbook" },
   { href: '/tools/cleaner-copy/', label: CLEANER_COPY, note: 'A copy of a report with randomized values in the columns you choose' },
   { href: '/tools/file-check/', label: FILE_CHECK, note: 'What in a report will trip up a script or a pivot table' },
   { href: '/tools/fax-desk/', label: FAX_DESK, note: 'One fax split into a file for each patient, or several files joined into one' },
 ];
+/** The tools for the 340B team: a list on the Tools page, under the cards. */
+export const TEAM_340B_LINKS: readonly NavLink[] = [
+  { href: '/tools/pharmacy-payments/', label: PHARMACY_PAYMENTS, note: 'Contract pharmacy payments, compared by pharmacy, payer and drug' },
+  { href: '/tools/rebate-cash/', label: REBATE_CASH, note: 'How much cash a 340B rebate ties up while you wait for it' },
+];
+/**
+ * All the tools, each with one line on what it gives back. The About page lists them and stops the build
+ * when a tool page exists that is not named here.
+ */
+export const TOOL_LINKS: readonly NavLink[] = [...CARD_TOOL_LINKS, ...TEAM_340B_LINKS];
 /** The article about what a workbook holds outside its cells, and the day it goes public. */
 export const WORKBOOK_ARTICLE_TITLE = 'What an Excel workbook carries besides its cells';
 export const WORKBOOK_ARTICLE_PUBLISHED = '2026-11-16';

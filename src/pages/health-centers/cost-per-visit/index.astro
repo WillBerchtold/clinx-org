@@ -1,0 +1,374 @@
+---
+/**
+ * What a visit costs health centers, by their own Medicare cost reports. Page type: report (STANDARD.md): the finding,
+ * a map to each state's page, the country year by year, what exactly is compared, by size and kind, each state, what
+ * the figures cannot say, how they were counted, and the files. One health center's figures are on its state's page.
+ * Every figure comes from src/lib/hc-cost-visits.ts, and the build stops when a sentence below no longer holds.
+ */
+import KPage from '../../../components/kit/KPage.astro';
+import KHead from '../../../components/kit/KHead.astro';
+import KActions from '../../../components/kit/KActions.astro';
+import KSection from '../../../components/kit/KSection.astro';
+import KSplit from '../../../components/kit/KSplit.astro';
+import KNoted from '../../../components/kit/KNoted.astro';
+import KAtlasMap from '../../../components/kit/KAtlasMap.astro';
+import KMultiples from '../../../components/kit/KMultiples.astro';
+import KTable from '../../../components/kit/KTable.astro';
+import KDownloads from '../../../components/kit/KDownloads.astro';
+import KSideNav from '../../../components/kit/KSideNav.astro';
+import { atlasMapSvg } from '../../../lib/atlas-map';
+import { count, type Source } from '../../../lib/kit';
+import {
+  COST_DATA,
+  COST_FILES,
+  COST_NAME,
+  COST_PATH,
+  EXTRA,
+  EXTRA_RULE,
+  HARD_TO_BELIEVE,
+  MANUAL,
+  PAYMENT_RULE,
+  SMALLEST_GROUP,
+  YEAR_LONG,
+  aboveWithExtra,
+  allReports,
+  areaFactor,
+  baseRate,
+  byKind,
+  bySize,
+  costDay,
+  costFile,
+  costSource,
+  costStatePath,
+  costStates,
+  counted,
+  exact,
+  grew,
+  isAbove,
+  largestRate,
+  lastWhole,
+  middlePayment,
+  nationalYear,
+  oddReports,
+  percent,
+  sameFilers,
+  stateMoves,
+  standing,
+  stateReports,
+  stateYear,
+  tables,
+  whole,
+  wholeTables,
+  withoutLowPayments,
+  yearPairs,
+  yearsInWords,
+  type Group,
+} from '../../../lib/hc-cost-visits';
+import { sizeOf } from '../../../lib/hc-hub';
+import { formatDay } from '../../../lib/hc-records';
+import { hcNeighbors } from '../../../lib/hc-neighbors';
+import { HC_HOME, HC_NAME } from '../../../lib/site';
+
+const years = wholeTables();
+const [from, to] = [years[0]!, lastWhole()];
+const file = costSource();
+const day = costDay();
+const cms: Source = { href: file.page, label: 'CMS’s file of health center cost reports', date: `copied ${day}` };
+const own = (name: string, label: string): Source => ({ href: `${COST_DATA}${name}`, label: `${label} (${name})`, date: `counted from CMS’s file, copied ${day}` });
+const nationalFile = own('national.csv', 'Cost reports, year by year');
+const groupsFile = own('groups.csv', 'Cost reports, by size and kind');
+const statesFile = own('states.csv', 'Cost reports, by state');
+
+const now = nationalYear(to);
+const byYear = years.map((year) => ({ year, ...nationalYear(year) }));
+const paid = middlePayment(to);
+const rest = withoutLowPayments(to);
+const same = sameFilers();
+const [sameFrom, sameTo] = [same.years[0]!.middle, same.years.at(-1)!.middle];
+const states = costStates();
+const types = file.tables[String(to)]!;
+const noCosts = types.L + types.N;
+const pairs = yearPairs();
+const stand = standing(to);
+const kinds = byKind(to);
+const sizes = bySize(to);
+const tribal = kinds[2]!.group;
+const others = counted(allReports(), to).filter((r) => r.kind !== '3');
+const othersAbove = others.filter(isAbove).length;
+const extra = aboveWithExtra(to);
+const EXTRA_SHARE = `${((EXTRA - 1) * 100).toFixed(2)}%`;
+const part = tables().filter((y) => y > to);
+
+// What the sentences below take for granted. The build stops when a new file turns one.
+const share = now.above / now.reports;
+if (
+  !(share > 0.6 && share < 0.95) ||
+  !(paid.costAbove / paid.reports > 0.8 && paid.middle < baseRate(to)) ||
+  !(rest.low > 0 && rest.costAbove / rest.reports > 0.8) ||
+  !(sameTo / sameFrom > baseRate(to) / baseRate(from)) ||
+  !(pairs.moved / pairs.pairs > 0.2 && pairs.moved / pairs.pairs < 0.4) ||
+  !(extra / now.reports > 0.5) ||
+  !(sizes.at(-1)!.group.middle < sizes[0]!.group.middle) ||
+  !sizes.slice(1).every((s) => s.group.threeQuarters - s.group.quarter < sizes[0]!.group.threeQuarters - sizes[0]!.group.quarter) ||
+  !(stand.unaudited / stand.reports > 0.75 && stand.audited < 20)
+)
+  throw new Error(`A sentence on ${COST_PATH} no longer holds: read the new counts and rewrite it`);
+
+const TITLE = 'Most health centers that report a cost per visit put it above Medicare’s rate';
+const lead = {
+  main: {
+    figure: percent(now.above, now.reports),
+    say: `of the year-long cost reports for ${to}, ${count(now.above)} of ${count(now.reports)}, show an average visit costing more than Medicare’s rate. Each was held to the largest area adjustment in its state.`,
+    source: nationalFile,
+    calculated: true,
+  },
+  rest: [
+    { figure: whole(now.middle), say: `is the average cost of a visit at the middle report for ${to}. Half of the reports are between ${whole(now.quarter)} and ${whole(now.threeQuarters)}. Medicare’s national base rate in ${to} was ${exact(baseRate(to))}.`, source: nationalFile, calculated: true },
+    { figure: whole(paid.middle), say: `is what Medicare and the patient together owed for a Medicare visit at the middle report. In ${count(paid.costAbove)} of the ${count(paid.reports)} reports with both figures, the cost is above that center’s own payment.`, source: nationalFile, calculated: true },
+    { figure: grew(sameFrom, sameTo), say: `is how much the middle cost rose from ${from} to ${to} at the ${count(same.numbers)} Medicare numbers with a year-long report every time. Medicare’s base rate rose ${grew(baseRate(from), baseRate(to))}.`, source: cms, calculated: true },
+  ],
+};
+
+const onMap = new Map(states.map((s) => [s.code, s]));
+const mapSvg = atlasMapSvg({
+  id: 'cost-map',
+  title: 'States and territories with a page of cost per visit',
+  desc: 'A map of the 50 states and the District of Columbia, with a row of territories under it. Each opens a page that lists its health centers with the cost per visit each one reported. The table by state further down this page has the same links.',
+  territories: true,
+  tile: (place) => {
+    const s = onMap.get(place.code);
+    if (!s) return { tone: 'none' };
+    const n = stateReports(s, to).length;
+    return { tone: 'has', href: costStatePath(s.code), label: `${count(n)} year-long ${n === 1 ? 'report' : 'reports'} for ${to}`, card: true };
+  },
+});
+const mapCards = states.map((s) => {
+  const g = stateYear(s, to);
+  return { code: s.code, name: s.name, note: g ? `Middle cost per visit ${whole(g.middle)}, ${count(g.reports)} reports for ${to}.` : `Fewer than ${SMALLEST_GROUP} reports for ${to}, each listed as filed.` };
+});
+
+const between = (g: Group): string => `${whole(g.quarter)} to ${whole(g.threeQuarters)}`;
+const aboveCell = (g: Group) => ({ text: percent(g.above, g.reports), sub: `${count(g.above)} of ${count(g.reports)}`, value: g.above / g.reports });
+const yearRows = byYear.map((y) => ({ year: String(y.year), middle: whole(y.middle), between: between(y), rate: exact(baseRate(y.year)), above: aboveCell(y) }));
+const charts = [
+  {
+    name: 'Middle cost per visit',
+    values: byYear.map((y) => y.middle),
+    peak: whole(Math.max(...byYear.map((y) => y.middle))),
+    note: `${whole(byYear[0]!.middle)} in ${from}, ${whole(now.middle)} in ${to}`,
+    alt: `The middle cost per visit: ${byYear.map((y) => `${whole(y.middle)} in ${y.year}`).join(', ')}.`,
+  },
+  {
+    name: 'Medicare’s base rate',
+    values: years.map(baseRate),
+    peak: exact(baseRate(to)),
+    note: `${exact(baseRate(from))} in ${from}, ${exact(baseRate(to))} in ${to}`,
+    alt: `Medicare’s national base rate: ${years.map((y) => `${exact(baseRate(y))} in ${y}`).join(', ')}.`,
+  },
+];
+
+const comparedRows = [
+  { what: 'Whose visits', cost: 'All patients, whoever pays.', rate: 'Patients with Medicare, except those in a Medicare Advantage plan.' },
+  { what: 'What counts as one', cost: 'A medical or mental health visit with a clinician. Care from a clinic nurse alone adds cost but no visit.', rate: 'A day of covered care, paid once, with a few exceptions.' },
+  { what: 'What is in it', cost: 'Clinicians, nurses and medical assistants, routine drugs and supplies, and a share of rent, management and other overhead.', rate: 'Covered health center services, at one price CMS sets for the country each year.' },
+  { what: 'What is left out', cost: 'Dental care, lab tests, imaging, vaccines, telehealth to patients elsewhere, teaching, retail pharmacy, and what Medicare does not cover.', rate: 'What Medicare does not cover, such as routine dental care. The technical part of lab tests and imaging. Medicare pays separately for vaccines (flu, pneumonia, COVID-19 and, since 2025, hepatitis B), for care management, and for some drugs and telehealth.' },
+  { what: 'What moves it', cost: 'What the center spends, and how many visits it has. Fewer visits make each one cost more.', rate: 'The area, a new patient, and a first or yearly wellness visit.' },
+  { what: 'Who works it out', cost: 'The health center, from its own books, by CMS’s instructions.', rate: 'CMS. For most care it pays 80% of the rate, or of the center’s charge if that is less, and the patient owes the rest. For certain preventive services it pays all of it.' },
+];
+
+const groupRow = (g: { name: string; group: Group }) => ({ name: g.name, middle: whole(g.group.middle), between: between(g.group), above: aboveCell(g.group) });
+const groupColumns = (label: string) => [
+  { key: 'name', label },
+  { key: 'middle', label: 'Middle', full: 'The middle report’s cost per visit' },
+  { key: 'between', label: 'Half are between', full: 'One quarter of the reports are below the first figure and one quarter above the second' },
+  { key: 'above', label: 'Above the rate' },
+];
+const FEW = 'Too few';
+const stateRows = states.map((s) => {
+  const g = stateYear(s, to);
+  return {
+    name: { text: s.name, href: costStatePath(s.code) },
+    middle: g ? { text: whole(g.middle), value: g.middle } : FEW,
+    rate: { text: exact(largestRate(s.code, to)), value: largestRate(s.code, to) },
+    above: g ? aboveCell(g) : FEW,
+  };
+});
+const moves = stateMoves(to);
+const few = states.filter((s) => stateYear(s, to) === null).length;
+
+const lineRows = [
+  { name: 'Cost per visit', where: 'Worksheet B, part I, line 13, column 6', means: 'Cost of the visits (line 11, column 5) divided by all visits (line 11, column 2). ClinX checks that division in every report.' },
+  { name: 'Medicare’s visits', where: 'Worksheet B, part I, line 11, columns 9 and 10', means: 'Medical and mental health visits of patients with Medicare, without Medicare Advantage.' },
+  { name: 'Medicare’s payments', where: 'Worksheet E, line 1', means: 'Everything due under the per-visit rate, before the patient’s share is taken off.' },
+  { name: 'Kind of report', where: 'Worksheet S, line 4', means: 'Full, low Medicare use, no Medicare use, or vaccines only.' },
+  { name: 'Kind of organization', where: 'Worksheet S-1, line 15', means: 'The filer’s own code: a section 330 grant, a look-alike, or tribal or urban Indian.' },
+];
+const files = COST_FILES.map((f) => ({ href: `${COST_DATA}${f.name}`, file: f.name, holds: f.what, date: day, size: sizeOf(costFile(f.name)) }));
+const california = areaFactor('CA', to);
+---
+
+<KPage
+  type="report"
+  title={TITLE}
+  description={`What a visit costs health centers by their own Medicare cost reports, ${from} to ${to}, beside Medicare’s rate: the middle and the spread for the country, by state and by size, and each health center’s figure as filed.`}
+>
+  <KHead
+    slot="head"
+    title={TITLE}
+    trail={[{ label: 'ClinX', href: '/' }, { label: HC_NAME, href: HC_HOME }, { label: COST_NAME }]}
+    why="The cost is each center’s own figure for all its patients, not only those with Medicare. A cost above the rate does not prove a loss, and it does not prove waste."
+    reader="Health center finance staff, state primary care associations and reporters"
+    use="use this page to see what a visit costs by the centers’ own reports, in a state or at one center, next to what Medicare pays."
+    updated={day}
+    source={cms}
+    lead={lead}
+  >
+    <KActions slot="next" actions={[{ href: '#find', label: 'Find your health center', kind: 'ghost' }]} />
+  </KHead>
+
+  <KSplit id="find" label="Pick a state" title="Find your health center">
+    <Fragment slot="say">
+      <p>A state’s page lists its health centers from A to Z with the cost per visit each one filed{part.length > 0 ? `, and the reports for ${part.join(' and ')} that have come in so far` : ''}.</p>
+      <p>One report can cover one clinic or many. A center that is part of a hospital reports on the hospital’s form and is not here.</p>
+    </Fragment>
+    <KNoted>
+      <KAtlasMap svg={mapSvg} legend={[{ tone: 'has', label: 'Opens its health centers' }]} rest={`${count(states.length)} states and territories have a full report in at least one year.`} cards={mapCards} />
+      <Fragment slot="note">Source: <a href={file.page}>CMS’s cost report file</a>, last changed there on {formatDay(file.changed_at_cms)}.</Fragment>
+    </KNoted>
+  </KSplit>
+
+  <KSection id="years" title="Year by year" point={yearsInWords()}>
+    <KMultiples id="years-chart" label="The middle cost per visit and Medicare’s base rate" items={charts} scale="shared" ends={[String(from), String(to)]} source={nationalFile} />
+    <KTable
+      id="years-table"
+      title={`All year-long reports, ${from} to ${to}`}
+      point="A year holds the reports whose twelve months began from October of the year before through September."
+      columns={[
+        { key: 'year', label: 'Year' },
+        { key: 'middle', label: 'Middle', full: 'The middle report’s cost per visit' },
+        { key: 'between', label: 'Half are between', full: 'One quarter of the reports are below the first figure and one quarter above the second' },
+        { key: 'rate', label: 'Base rate', full: 'Medicare’s national base rate in that calendar year' },
+        { key: 'above', label: 'Above the rate', full: 'Reports above the base rate on their last day times the largest area factor in their state' },
+      ]}
+      rows={yearRows}
+      source={nationalFile}
+    />
+    <div class="k-prose">
+      <p>Visits fell in 2020, the first year of the pandemic, and a cost is spread over the visits there are. The reports do not split that effect from higher spending.</p>
+    </div>
+  </KSection>
+
+  <KSection id="compared" title="What exactly is compared" point="The two figures answer different questions, so read them side by side with care.">
+    <KTable
+      id="compared-table"
+      title="The cost per visit and the rate"
+      quiet
+      columns={[
+        { key: 'what', label: 'Question' },
+        { key: 'cost', label: 'Cost per visit', kind: 'words' },
+        { key: 'rate', label: 'Medicare’s rate', kind: 'words' },
+      ]}
+      rows={comparedRows}
+      source={{ href: MANUAL, label: 'CMS’s cost report manual, chapter 44, sections 4407, 4408, 4412 and 4413 (zip file)', date: 'May 2026' }}
+    />
+    <div class="k-prose">
+      <p>The payment rules are in <a href={PAYMENT_RULE}>42 CFR 405.2462</a>. CMS’s manual says the form’s cost per visit “is not used to determine payment” under that rate, but “may be used in future payment analyses.”</p>
+      <p>ClinX made it hard for a report to count as above. Each is set beside the base rate on its last day, when the rate is newest, times the largest area factor anywhere in its state. In California in {to}, for example, {count(california.areas)} areas have factors from {california.smallest.toFixed(3)} to {california.largest.toFixed(3)}, so a report there that ended in {to} is held to {exact(largestRate('CA', to))}.</p>
+      <p>That leaves out the extra {EXTRA_SHARE} Medicare pays for a new patient or a wellness visit (<a href={EXTRA_RULE}>CMS’s 2014 rule</a>). In the data behind that rule, about 3 visits in 100 drew it. If every visit did, {count(extra)} reports, or {percent(extra, now.reports)}, would still be above.</p>
+      <p>A second test uses what each center was due for its own Medicare visits. In the {count(paid.reports)} reports that show it, {percent(paid.costAbove, paid.reports)} have a cost above that payment. In {count(rest.low)} of the {count(paid.reports)} the payment is under half the {to} base rate, which may mean visits were counted in the wrong column. Without those, the middle payment is {whole(rest.middle)}, and in {percent(rest.costAbove, rest.reports)} the cost is above the payment.</p>
+      <p>More on the rate itself, in CMS’s words, is under <a href={`${HC_HOME}medicare-medicaid/`}>Medicare and Medicaid</a>.</p>
+    </div>
+  </KSection>
+
+  <KSection id="groups" title="By size and by kind" point={`Reports with ${count(100000)} visits or more have a lower middle than those with under ${count(5000)}. The smallest ones also differ most from each other.`}>
+    <KTable id="sizes" title={`By visits in the year, ${to}`} columns={groupColumns('Visits')} rows={sizes.map(groupRow)} source={groupsFile} />
+    <KTable id="kinds" title={`By kind of organization, ${to}`} point="By the code each filer gave. A look-alike meets the same federal rules without the grant. Some tribal centers are paid a rate the Indian Health Service sets, not the one used here." columns={groupColumns('Kind')} rows={kinds.map(groupRow)} source={groupsFile} />
+  </KSection>
+
+  <KSection id="states" title="State by state" point={`A state’s figures need ${SMALLEST_GROUP} year-long reports. ${count(few)} places have fewer, and their pages list each report as filed. The list runs A to Z.`}>
+    <KTable
+      id="states-table"
+      title={`Cost per visit in ${to}`}
+      opens="A state’s name opens its health centers."
+      width="narrow"
+      columns={[
+        { key: 'name', label: 'State or territory', sort: true },
+        { key: 'middle', label: 'Middle', sort: true, full: 'The middle report’s cost per visit' },
+        { key: 'rate', label: 'Largest rate', sort: true, full: `Medicare’s base rate in ${to} at the largest area factor in the state` },
+        { key: 'above', label: 'Above the rate', sort: true },
+      ]}
+      sorted={{ key: 'name', dir: 'ascending' }}
+      rows={stateRows}
+      source={statesFile}
+    />
+    <div class="k-prose">
+      <p>Middles move from year to year. Between {to - 1} and {to} the middle rose or fell by more than 5% in {count(moves.moved)} of the {count(moves.states)} states and territories with enough reports in both. So a small gap between two states says little.</p>
+    </div>
+  </KSection>
+
+  <KSection id="limits" title="What these figures cannot tell you">
+    <div class="k-prose">
+      <ul>
+        <li>Whether a center loses money on Medicare. The form spreads costs evenly over all visits. It does not say what a visit by someone with Medicare costs.</li>
+        <li>Whether a cost is too high. Centers differ in who they serve, what they offer, local wages and how many visits they have. A low figure is not proof of thrift either.</li>
+        <li>What a center’s other money covers. Federal grants, Medicaid and private insurance are not in this comparison.</li>
+        <li>What HRSA has on a center’s costs. HRSA’s yearly report is a separate form with its own rules, and HRSA withholds many centers’ costs there. The figures here come from CMS’s public file, are counted another way, and are not HRSA’s figure.</li>
+        <li>Much about one center from one year to the next. Of {count(pairs.pairs)} pairs of back-to-back reports, {percent(pairs.moved, pairs.pairs)} moved by more than a quarter, up or down.</li>
+        <li>Whether the figures were checked. For {to}, {count(stand.unaudited)} of the {count(stand.reports)} reports were settled without an audit, and {stand.audited === 0 ? 'none after one' : `${count(stand.audited)} after one`}. The other {count(stand.other)} were as submitted, amended or reopened.</li>
+        <li>Costs at centers that see few or no patients with Medicare. They may file a short form with no costs: {count(noCosts)} of all {count(types.reports)} reports for {to}.</li>
+        <li>Which tribal centers are paid another way. Some get a rate the Indian Health Service sets, and the file does not mark them. Without the {count(tribal.reports)} tribal and urban Indian reports, {percent(othersAbove, others.length)} of the rest are above the rate.</li>
+      </ul>
+    </div>
+  </KSection>
+
+  <KSection id="how" title="How we counted" point="Every figure is worked out from the reports each time this site is built, and a second count has to agree.">
+    <KTable
+      id="lines"
+      title="The lines used"
+      columns={[
+        { key: 'name', label: 'On this page' },
+        { key: 'where', label: 'On the form', kind: 'words', room: 'short' },
+        { key: 'means', label: 'What it holds', kind: 'words', room: 'sentence' },
+      ]}
+      rows={lineRows}
+      source={cms}
+    />
+    <div class="k-prose">
+      <ul>
+        <li>The file held {count(types.reports)} reports for {to}, from {count(types.medicare_numbers)} Medicare numbers. {count(types.F)} were full reports. {count(now.reports)} of those cover {YEAR_LONG[0]} to {YEAR_LONG[1]} days and give a cost per visit, and only they are in the figures for the country, a state or a group.</li>
+        <li>ClinX uses the middle report and the quarter points, never an average. A few figures are hard to believe: {count(oddReports(to))} of the reports for {to} put a visit under {whole(HARD_TO_BELIEVE[0])} or over {whole(HARD_TO_BELIEVE[1])}. They stay as filed, and they cannot pull a middle far.</li>
+        <li>These are reports, not organizations. Some organizations file one for all their clinics, and some file several.</li>
+        <li>For the rise since {from}, ClinX follows only Medicare numbers with a year-long report in all {years.length === 6 ? 'six' : count(years.length)} years.</li>
+        <li>Counts of 1 to 10 visits are not shown, here or in the files, and neither is any figure that would give one away.</li>
+        <li>CMS replaces its file every quarter. Reports for {to} can still be added or changed.</li>
+        <li>The {from} rate is from CMS’s own notice: “{file.rate_2019.quote}” (<a href={file.rate_2019.url}>{file.rate_2019.document}</a>). The area factors are on <a href={file.area_factors_page}>CMS’s health center page</a>.</li>
+      </ul>
+    </div>
+  </KSection>
+
+  <KDownloads id="files" title="Downloads" files={files} point={`Each state’s page has a file with every full report of its health centers since ${from}, as filed. In the ${files.length === 3 ? 'three' : count(files.length)} files below, an empty cell is a group too small to describe.`} />
+
+  <KSideNav
+    slot="aside"
+    back={{ href: HC_HOME, label: HC_NAME }}
+    groups={[
+      {
+        label: 'On this page',
+        links: [
+          { href: '#find', label: 'Find your health center' },
+          { href: '#years', label: 'Year by year' },
+          { href: '#compared', label: 'What is compared' },
+          { href: '#groups', label: 'By size and kind' },
+          { href: '#states', label: 'State by state' },
+          { href: '#limits', label: 'What it cannot tell you' },
+          { href: '#how', label: 'How we counted' },
+          { href: '#files', label: 'Downloads' },
+        ],
+      },
+      {
+        label: HC_NAME,
+        links: hcNeighbors(COST_PATH),
+      },
+    ]}
+  />
+</KPage>

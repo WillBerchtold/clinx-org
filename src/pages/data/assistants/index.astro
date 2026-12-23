@@ -22,6 +22,9 @@ const questions: { label: string; items: string[] }[] = [
     items: [
       'What did Adena Regional Medical Center report to Ohio for 2025?',
       'Which states have a contract pharmacy law, and when did each take effect where the table gives a date?',
+      'Which states have both a delivery rule and a payment rule, and is any of them under a court order?',
+      'Where are the contract pharmacies that sites in Rhode Island use?',
+      'What would H.R. 2290 do for health centers, and when does each part start?',
       'What is on the 340B calendar for Minnesota in January?',
       'Is a federal 340B notice open for comment right now?',
     ],
@@ -30,6 +33,9 @@ const questions: { label: string; items: string[] }[] = [
     label: 'Health centers',
     items: [
       'Which health centers in Rhode Island have records, and what did one of them report in Table 3A for 2025?',
+      'How did the base grant and the COVID-19 money of a Rhode Island health center change by year?',
+      'How many health centers in Massachusetts reported no patients on medication for opioid use disorder?',
+      'Which lines of the yearly report to HRSA cannot be compared across years?',
       'Which HRSA funding opportunities are open today, and when are they due?',
       'Which shortage designations in Rhode Island are proposed for withdrawal?',
     ],
@@ -84,7 +90,7 @@ const side = {
     <KCode code={ASSISTANTS_ADDRESS} label="The address to add" />
     <KFacts
       rows={[
-        { label: 'What it reads', value: "340B: filings, state laws, bills, federal notices, the calendar. Health centers: the records, funding opportunities and their dates, shortage areas and sites, Medicare's rate and cost reports, and the Medicaid fields confirmed so far" },
+        { label: 'What it reads', value: "340B: filings, state laws with their rules on delivery and payment, bills, federal notices, the calendar, and a count of contract pharmacy arrangements by state. Health centers: the records, some figures by year, funding opportunities and their dates, shortage areas and sites, Medicare's rate and cost reports, and the Medicaid fields confirmed so far" },
         { label: 'What it changes', value: 'Nothing. It only reads' },
         { label: 'Cost', value: 'Free. No key and no account' },
       ]}
@@ -217,6 +223,7 @@ const side = {
     <div class="k-prose">
       <p>An assistant can misread a row or leave one out. Ask it for the official link and read the source before you rely on an answer. A health center comes with its page on this site, and a list of shortage areas with its state's page.</p>
       <p>It reads one filer's report at a time, with the same small-number rule as the pages: a claim count of 1 to 5 is never given (<a href="/methods/#9-small-claim-counts">Methods, section 9</a>). A health center's report is given one table at a time, each value as HRSA published it, with two exceptions: in a column that counts patients, a number from 1 to 15 is not repeated, and words a health center typed are not kept. Each of HRSA's marks comes with its meaning in words. It puts health centers in the order of their names, never of a figure. A Medicare cost report is given as filed. Asked about a health center, the assistant gets only the reports tied to it; asked for a Medicare number, it can get a report tied to no health center, and each answer says how a report is tied. A state's Medicaid field is given only once it is confirmed against the state's own document; until then it is given as not confirmed, with no value, and a state not yet read is given as not read yet.</p>
+      <p>A state's rule on delivery or payment comes with its date, what kind of date that is, and the court orders ClinX found. Where the laws table lists no rule, the state can still have one. Figures by year come with a note on what HRSA changed in its questions, and a withheld count stays withheld.</p>
       <p>The assistant reads the files as this site last published them. It can tell you the day each table was last brought up to date.</p>
       <p>One internet address can send about 200 requests a minute, and an assistant often sends several for one question, counting the list of lookups. Past that, the address is asked to wait a minute.</p>
     </div>

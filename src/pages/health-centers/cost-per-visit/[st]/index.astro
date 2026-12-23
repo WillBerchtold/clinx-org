@@ -1,0 +1,189 @@
+---
+/**
+ * One state's or territory's health centers with the cost per visit each one filed. Page type: directory
+ * (STANDARD.md): the state's own years first, then a filter and one row for each Medicare number with a full
+ * report in the last five years of the file, A to Z. The older ones are in the state's own file.
+ * No health center is ranked, and every figure in the list stands as filed. Every figure comes from
+ * src/lib/hc-cost-visits.ts.
+ */
+import KPage from '../../../../components/kit/KPage.astro';
+import KHead from '../../../../components/kit/KHead.astro';
+import KBar from '../../../../components/kit/KBar.astro';
+import KFilter from '../../../../components/kit/KFilter.astro';
+import KSection from '../../../../components/kit/KSection.astro';
+import KTable from '../../../../components/kit/KTable.astro';
+import KDownloads from '../../../../components/kit/KDownloads.astro';
+import KPager from '../../../../components/kit/KPager.astro';
+import KSideNav from '../../../../components/kit/KSideNav.astro';
+import { count } from '../../../../lib/kit';
+import {
+  COST_NAME,
+  COST_PATH,
+  SMALLEST_GROUP,
+  costDay,
+  costSource,
+  costStateFile,
+  costStatePath,
+  costStates,
+  exact,
+  filedAs,
+  largestRate,
+  lastWhole,
+  listed,
+  percent,
+  stateCsv,
+  stateReports,
+  stateYear,
+  tables,
+  whole,
+  wholeTables,
+  type CostState,
+} from '../../../../lib/hc-cost-visits';
+import { sizeOf } from '../../../../lib/hc-hub';
+import { placeInWords } from '../../../../lib/hc-records';
+import { HC_HOME, HC_NAME } from '../../../../lib/site';
+
+export function getStaticPaths() {
+  return costStates().map((s) => ({ params: { st: s.code.toLowerCase() }, props: { code: s.code } }));
+}
+interface Props {
+  code: string;
+}
+const { code } = Astro.props;
+const states = costStates();
+const at = states.findIndex((s) => s.code === code);
+const here = states[at]!;
+const name = placeInWords(code);
+const day = costDay();
+const cms = { href: costSource().page, label: 'CMS’s file of health center cost reports' };
+const file = { href: costStateFile(code), label: `Every full report (${code.toLowerCase()}.csv)`, date: `from CMS’s file, copied ${day}` };
+const all = tables();
+const years = wholeTables();
+const [first, to] = [years[0]!, lastWhole()];
+const last = all.at(-1)!;
+
+const now = stateYear(here, to);
+const reports = stateReports(here, to).length;
+const rate = exact(largestRate(code, to));
+const CARE = 'The cost covers all patients, and one above the rate does not prove a loss or waste.';
+const answer = now
+  ? `In ${to}, the middle report in ${name} put a visit at ${whole(now.middle)}, and half of the ${count(reports)} year-long reports were between ${whole(now.quarter)} and ${whole(now.threeQuarters)}. ${now.above === reports ? 'All' : `${count(now.above)} of ${count(reports)}`} were above Medicare’s rate. ${CARE}`
+  : `${reports === 0 ? 'No year-long report' : reports === 1 ? 'One year-long report' : `${count(reports)} year-long reports`} for ${to} gave a cost per visit in ${name}, too few to describe as a group. The list has each figure as filed. Medicare’s rate there in ${to} was up to ${rate}. ${CARE}`;
+
+const FEW = 'Too few';
+const yearRows = years.map((y) => {
+  const g = stateYear(here, y);
+  return {
+    year: String(y),
+    reports: count(stateReports(here, y).length),
+    middle: g ? whole(g.middle) : FEW,
+    between: g ? `${whole(g.quarter)} to ${whole(g.threeQuarters)}` : FEW,
+    rate: exact(largestRate(code, y)),
+    above: g ? percent(g.above, g.reports) : FEW,
+  };
+});
+const showYears = years.some((y) => stateYear(here, y) !== null);
+
+const NONE = 'None';
+const shown = all.slice(-5);
+const inList = here.centers.filter((c) => shown.some((y) => listed(c, y)));
+const rows = inList.map((c) => ({
+  name: { text: c.name, sub: [`${c.city}, ${c.number}`, filedAs(c, shown)].filter(Boolean).join('. ') },
+  ...Object.fromEntries(
+    shown.map((y) => {
+      const r = listed(c, y);
+      if (!r || r.perVisit === null) return [`y${y}`, NONE];
+      return [`y${y}`, { text: exact(r.perVisit), value: r.perVisit, ...(r.months ? { sub: `${r.months} ${r.months === 1 ? 'month' : 'months'}` } : {}) }];
+    }),
+  ),
+}));
+const step = (s: CostState | undefined, words: string) => (s ? { href: costStatePath(s.code), label: s.name, say: words } : undefined);
+const one = inList.length === 1;
+const text = stateCsv(code);
+---
+
+<KPage
+  type="directory"
+  title={`What a visit costs health centers in ${name}`}
+  description={`The cost per visit each health center in ${name} filed in its Medicare cost reports, ${first} to ${last}, beside Medicare’s largest rate there.`}
+>
+  <KHead
+    slot="head"
+    title={`${COST_NAME}: ${here.name}`}
+    trail={[{ label: HC_NAME, href: HC_HOME }, { label: COST_NAME, href: COST_PATH }, { label: here.name }]}
+    why={answer}
+    reader={one ? 'People who work at this health center, and people who follow it,' : 'People who work at these health centers, and people who follow them,'}
+    use="use this page to look up the cost per visit a center filed, year by year."
+    updated={day}
+    source={cms}
+  />
+  {
+    showYears && (
+      <KSection id="state" title={`All of ${name}, ${first} to ${to}`} point={`Reports of about twelve months only. A year with fewer than ${SMALLEST_GROUP} of them is not described.`}>
+        <KTable
+          id="years"
+          title="Year by year"
+          width="narrow"
+          columns={[
+            { key: 'year', label: 'Year' },
+            { key: 'reports', label: 'Reports' },
+            { key: 'middle', label: 'Middle', full: 'The middle report’s cost per visit' },
+            { key: 'between', label: 'Half between', full: 'One quarter of the reports are below the first figure and one quarter above the second' },
+            { key: 'rate', label: 'Largest rate', full: 'Medicare’s base rate in that calendar year times the largest area factor in the state' },
+            { key: 'above', label: 'Above it', full: 'Reports above that rate as it stood on their last day' },
+          ]}
+          rows={yearRows}
+          source={file}
+        />
+      </KSection>
+    )
+  }
+  {
+    inList.length >= 8 && (
+      <KBar label="Find a health center">
+        <KFilter list="centers-rows" label="Find a health center" placeholder="Name, city or Medicare number" things="Medicare numbers" />
+      </KBar>
+    )
+  }
+  <KSection id="list" title={one ? 'One Medicare number' : `${count(inList.length)} Medicare numbers, A to Z`} point={`${one ? 'It' : 'Each'} has a full report since ${shown[0]}. An organization can have one number for all its clinics, or one for each.`}>
+    <KTable
+      id="centers"
+      title="Cost per visit, as filed"
+      point="Worksheet B, part I, line 13, column 6. The number after the city is the center’s Medicare number."
+      width="narrow"
+      columns={[{ key: 'name', label: 'Health center', sort: true }, ...shown.map((y) => ({ key: `y${y}`, label: String(y) }))]}
+      sorted={{ key: 'name', dir: 'ascending' }}
+      rows={rows}
+      source={file}
+    />
+  </KSection>
+
+  <KSection id="care" title="Read with care">
+    <div class="k-prose">
+      <p>Each figure covers all patients, not only those with Medicare, and the center worked it out itself. A figure above Medicare’s rate does not prove a loss or waste. A figure can jump because visits fell, a clinic opened or a report was filled in another way.</p>
+      <p>A year is when the report’s period began, from October of the year before through September. “None” means CMS’s file has no full report with a cost per visit for that year, or the report has 1 to 10 visits, which we do not show. The center may have filed a short form, or be inside another center’s report. A center with no figure in any of these years is not in the list. If it filed a full report since {first}, it is in the file. A number of months marks a report that is not for a whole year. Where a center filed twice for a year, the longer report is here and both are in the file.{last > to ? ` Reports for ${last} are still coming in.` : ''}</p>
+      <p>The name is the one on the latest report, and CMS’s file cuts long ones short. An earlier year may have been filed under another name. The file gives the name on each report.</p>
+      <p><a href={`${COST_PATH}#compared`}>What exactly is compared</a> explains the cost and the rate, and <a href={`${COST_PATH}#how`}>How we counted</a> has the rules.</p>
+    </div>
+  </KSection>
+
+  <KDownloads id="files" title="Download" point="“Under 11” is 1 to 10 visits. An empty cell is a zero, a line left blank, or a figure held back because it would give away a count of 1 to 10." files={[{ href: costStateFile(code), file: `${code.toLowerCase()}.csv`, holds: `Every full report here since ${first}, as filed: the name, the dates, all visits, their cost, and Medicare’s own visits and payments`, date: day, size: sizeOf(text) }]} />
+
+  <KPager label="States and territories" prev={step(states[at - 1], 'Before')} next={step(states[at + 1], 'After')} all={{ href: `${COST_PATH}#states`, label: 'All states' }} />
+
+  <KSideNav
+    slot="aside"
+    back={{ href: COST_PATH, label: COST_NAME }}
+    groups={[
+      {
+        label: 'On this page',
+        links: [
+          ...(showYears ? [{ href: '#state', label: `All of ${name}` }] : []),
+          { href: '#list', label: 'Health centers' },
+          { href: '#care', label: 'Read with care' },
+          { href: '#files', label: 'Download' },
+        ],
+      },
+    ]}
+  />
+</KPage>

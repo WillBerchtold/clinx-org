@@ -1,0 +1,259 @@
+---
+/**
+ * Rebate Cash: how much of a clinic's own money is out when a drug is bought at full price and the 340B
+ * discount comes back later as a rebate.
+ *
+ * In plain words: the reader types costs and days from their own records, and the page works out the cash out
+ * at the busiest point, month by month, and what one more week costs. The arithmetic is in
+ * src/scripts/rebate-cash/engine.ts and runs in the browser. Under the tool the page gives the same sum to do
+ * by hand, which reads with scripts off, what HRSA expects, where to find each number, and where the federal
+ * pilot stood on the day it was last checked (PILOT_STATUS in src/lib/pilot.ts, copied by hand).
+ */
+import KPage from '../../../components/kit/KPage.astro';
+import KHead from '../../../components/kit/KHead.astro';
+import KPromises from '../../../components/kit/KPromises.astro';
+import KTool from '../../../components/kit/KTool.astro';
+import KToolStep from '../../../components/kit/KToolStep.astro';
+import KSplit from '../../../components/kit/KSplit.astro';
+import KQuote from '../../../components/kit/KQuote.astro';
+import KFacts from '../../../components/kit/KFacts.astro';
+import KNoted from '../../../components/kit/KNoted.astro';
+import KMore from '../../../components/kit/KMore.astro';
+import KLinks from '../../../components/kit/KLinks.astro';
+// What only Rebate Cash draws inside the surface: the boxes, the answer, and the sheet it prints.
+import '../../../styles/rebate-cash.css';
+import { formatDate } from '../../../lib/data';
+import { PILOT_NOTICE, getNotices } from '../../../lib/notices';
+import { CLOCKS, HRSA_340B, PILOT_HOME, PILOT_STATUS, SELECTED_DRUGS } from '../../../lib/pilot';
+import { REBATE_CASH, numberWordCap } from '../../../lib/site';
+import { MONTH, answer, read } from '../../../scripts/rebate-cash/engine';
+import { usd } from '../../../scripts/rebate-cash/words';
+
+const PATH = '/tools/rebate-cash/';
+const notice = getNotices().notices.find((n) => n.noticeId === PILOT_NOTICE);
+if (!notice || notice.effective === '') throw new Error(`${PATH} needs the pilot's notice and the day it takes effect`);
+const start = formatDate(notice.effective);
+const checked = formatDate(PILOT_STATUS.checked);
+
+// The drugs whose makers have an approved plan, each one of the drugs on the pilot's list.
+const listed = SELECTED_DRUGS.flatMap((g) => g.drugs.map((d) => d.name));
+const planned = PILOT_STATUS.plans.flatMap((p) => p.drugs as readonly string[]);
+for (const name of planned) if (!listed.includes(name)) throw new Error(`${PATH}: ${name} is not on the pilot's drug list`);
+if (new Set(planned).size !== planned.length) throw new Error(`${PATH}: a drug is under two makers`);
+
+// The sum by hand, with round made-up numbers, worked out by the tool's own code.
+const hand = { now: 20_000, full: 110_000, terms: 15, back: 30 };
+const plan = read({ way: 'total', totalNow: String(hand.now), totalFull: String(hand.full), drugs: [], first: 'buy', send: String(hand.back - CLOCKS.pay), claim: '', order: '', pay: String(CLOCKS.pay), terms: String(hand.terms), refused: '0', late: '0', lateDays: '' }).plan;
+if (!plan) throw new Error(`${PATH}: the example does not work out`);
+const worked = answer(plan);
+---
+
+<KPage
+  type="tool"
+  wide
+  title={`${REBATE_CASH}: the cash a 340B rebate ties up while you wait`}
+  crumbs={[
+    { name: 'Tools', path: '/tools/' },
+    { name: REBATE_CASH, path: PATH },
+  ]}
+  description="Type what your clinic pays for a drug now, the full price and the days until the rebate arrives. See how much cash is tied up at the busiest point, month by month, and what one more week costs. It runs in your browser."
+>
+  <KHead
+    slot="head"
+    title={REBATE_CASH}
+    trail={[{ label: 'Tools', href: '/tools/' }, { label: REBATE_CASH }]}
+    why="Buy a drug at full price, get the 340B discount back later as a rebate. See how much of your clinic’s cash is tied up in between."
+    reader="340B and finance leads at clinics"
+    use="use this page to find the one amount to take to their director."
+  >
+    <KPromises items={['Runs in your browser', 'Opens no connection', 'Keeps nothing you type']} />
+  </KHead>
+
+  <KTool id="rc" class="rc" label={REBATE_CASH}>
+    <p slot="off" id="cc-off" class="panel cc-off">The boxes work in your browser, so they need scripts turned on. The sum is short, and it is written out below for paper.</p>
+    <p slot="status" class="k-tool-wire" id="rc-wire"><span class="k-tool-dot" aria-hidden="true"></span><span id="rc-wire-say">No connection can be opened from this page</span></p>
+
+    <KToolStep id="rc-step" heading="rc-h" title="Your numbers">
+      <p slot="point">Use your own purchasing records. ClinX holds no 340B prices and does not guess at one.</p>
+      <div class="rc-cols">
+        <div id="rc-form" class="rc-form">
+          <fieldset class="rc-set">
+            <legend>What you buy in a month</legend>
+            <div class="k-seg rc-way">
+              <label><input class="visually-hidden" type="radio" name="rc-way" value="total" checked /><span>One total</span></label>
+              <label><input class="visually-hidden" type="radio" name="rc-way" value="drugs" /><span>Drug by drug</span></label>
+            </div>
+            <div id="rc-total" class="rc-fields">
+              <div class="k-form-field">
+                <label for="total-now">Cost of these drugs in a month now</label>
+                <span class="rc-box"><span class="rc-unit" aria-hidden="true">$</span><input class="k-control" id="total-now" type="text" inputmode="decimal" autocomplete="off" aria-describedby="total-now-hint" /></span>
+                <p class="k-form-hint" id="total-now-hint">At the 340B ceiling price, for the drugs that move to a rebate, even if you pay less today.</p>
+              </div>
+              <div class="k-form-field">
+                <label for="total-full">Cost of the same packages at full price</label>
+                <span class="rc-box"><span class="rc-unit" aria-hidden="true">$</span><input class="k-control" id="total-full" type="text" inputmode="decimal" autocomplete="off" aria-describedby="total-full-hint" /></span>
+                <p class="k-form-hint" id="total-full-hint">The wholesale acquisition cost, WAC.</p>
+              </div>
+            </div>
+            <div id="rc-drugs" class="rc-drugs" hidden>
+              <p class="k-form-hint">Count the packages of a month, and give each price for one package. The price now is the 340B ceiling price, even if you pay less today. To paste from a spreadsheet, copy four columns in this order into the first box.</p>
+              <div id="rc-rows" class="rc-rows"></div>
+              <button id="rc-add" class="k-tool-link" type="button">Add a drug</button>
+            </div>
+          </fieldset>
+
+          <fieldset class="rc-set">
+            <legend>How long the money takes</legend>
+            <div class="k-seg rc-way">
+              <label><input class="visually-hidden" type="radio" name="rc-first" value="buy" checked /><span>We buy first</span></label>
+              <label><input class="visually-hidden" type="radio" name="rc-first" value="dispense" /><span>The pharmacy dispenses first</span></label>
+            </div>
+            <p class="k-form-hint">Do you do both? Work out each one alone and add the two answers.</p>
+            <div class="rc-fields">
+              <div class="k-form-field" data-first="buy">
+                <label for="send">From buying to sending the claim</label>
+                <span class="rc-box"><input class="k-control" id="send" type="text" inputmode="numeric" autocomplete="off" aria-describedby="send-unit send-hint" /><span class="rc-unit" id="send-unit">days</span></span>
+                <p class="k-form-hint" id="send-hint">Count the time on the shelf too: a claim goes in after the drug is dispensed.</p>
+              </div>
+              <div class="k-form-field" data-first="dispense" hidden>
+                <label for="claim">From dispensing to sending the claim</label>
+                <span class="rc-box"><input class="k-control" id="claim" type="text" inputmode="numeric" autocomplete="off" aria-describedby="claim-unit claim-hint" /><span class="rc-unit" id="claim-unit">days</span></span>
+                <p class="k-form-hint" id="claim-hint">The claim can go in before you restock.</p>
+              </div>
+              <div class="k-form-field">
+                <label for="pay">From sending the claim to money in the bank</label>
+                <span class="rc-box"><input class="k-control" id="pay" type="text" inputmode="numeric" autocomplete="off" value={CLOCKS.pay} aria-describedby="pay-unit pay-hint" /><span class="rc-unit" id="pay-unit">days</span></span>
+                <p class="k-form-hint" id="pay-hint">{CLOCKS.pay} is filled in: the federal pilot’s limit for a complete claim, in calendar days. Change it to what you see.</p>
+              </div>
+              <div class="k-form-field" data-first="dispense" hidden>
+                <label for="order">From dispensing to your restocking order</label>
+                <span class="rc-box"><input class="k-control" id="order" type="text" inputmode="numeric" autocomplete="off" aria-describedby="order-unit order-hint" /><span class="rc-unit" id="order-unit">days</span></span>
+                <p class="k-form-hint" id="order-hint">Use the average. An order can wait until enough has been dispensed to fill a package.</p>
+              </div>
+              <div class="k-form-field">
+                <label for="terms"><span data-first="buy">From buying to paying the wholesaler</span><span data-first="dispense" hidden>From that order to paying the wholesaler</span> <span class="k-form-optional">optional</span></label>
+                <span class="rc-box"><input class="k-control" id="terms" type="text" inputmode="numeric" autocomplete="off" aria-describedby="terms-unit terms-hint" /><span class="rc-unit" id="terms-unit">days</span></span>
+                <p class="k-form-hint" id="terms-hint">Your wholesaler’s payment terms. Left blank, the bill counts as paid the day you <span data-first="buy">buy</span><span data-first="dispense" hidden>order</span>.</p>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="rc-set">
+            <legend>Claims that go wrong <span class="k-form-optional">optional</span></legend>
+            <div class="rc-fields">
+              <div class="k-form-field">
+                <label for="refused">Refused for good</label>
+                <span class="rc-box"><input class="k-control" id="refused" type="text" inputmode="decimal" autocomplete="off" aria-describedby="refused-unit refused-hint" /><span class="rc-unit" id="refused-unit">%</span></span>
+                <p class="k-form-hint" id="refused-hint">A share of the dollars. This money does not come back.</p>
+              </div>
+              <div class="k-form-field">
+                <label for="late">Paid late</label>
+                <span class="rc-box"><input class="k-control" id="late" type="text" inputmode="decimal" autocomplete="off" aria-describedby="late-unit late-hint" /><span class="rc-unit" id="late-unit">%</span></span>
+                <p class="k-form-hint" id="late-hint">Sent back as incomplete, or refused at first.</p>
+              </div>
+              <div class="k-form-field">
+                <label for="late-days">How much later</label>
+                <span class="rc-box"><input class="k-control" id="late-days" type="text" inputmode="numeric" autocomplete="off" aria-describedby="late-days-unit late-days-hint" /><span class="rc-unit" id="late-days-unit">days</span></span>
+                <p class="k-form-hint" id="late-days-hint">Added to the days above.</p>
+              </div>
+            </div>
+          </fieldset>
+        </div>
+
+        <section class="rc-answer" aria-labelledby="rc-answer-h">
+          <h3 id="rc-answer-h" tabindex="-1">The amount to plan for</h3>
+          <div id="rc-made-up" class="k-tool-verdict is-warn" hidden></div>
+          <div id="rc-result" class="rc-result"></div>
+        </section>
+      </div>
+      <div id="rc-detail" class="rc-detail" hidden></div>
+    </KToolStep>
+
+    <div slot="foot" class="k-tool-foot">
+      <button id="rc-clear" class="btn ghost k-tool-back" type="button" hidden>Clear the boxes</button>
+      <p id="rc-tally" class="k-tool-tally"></p>
+      <button id="rc-copy" class="btn accent k-tool-next" type="button" disabled><span id="rc-copy-say">Copy the result</span></button>
+    </div>
+    <p slot="live" id="rc-live" class="visually-hidden" role="status" aria-live="polite"></p>
+  </KTool>
+  <div id="rc-paper" class="rc-paper" aria-hidden="true"></div>
+
+  <KSplit id="by-hand" title="Work it out by hand">
+    <Fragment slot="say">
+      <p>Each day’s purchase puts the difference between the two prices out of your account. It is out from the day you pay the wholesaler to the day the rebate arrives.</p>
+      <p>The total grows until the first rebates come in. After that it stays level, because new purchases take the place of paid ones.</p>
+    </Fragment>
+    <KNoted>
+      <div class="k-prose">
+        <ol>
+          <li>Take a month’s cost at full price. Subtract what you pay for the same drugs now.</li>
+          <li>Count the days from paying the wholesaler to having the rebate in the bank.</li>
+          <li>Multiply the two, and divide by {MONTH}. That much cash is out at the busiest point.</li>
+        </ol>
+        <p><strong>With round, made-up numbers:</strong> {usd(worked.full)} at full price less {usd(worked.now)} now leaves {usd(worked.gap)} a month. The wholesaler is paid on day {hand.terms} and the rebate arrives on day {hand.back}, so the money is out for {hand.back - hand.terms} days. {usd(worked.gap)} × {hand.back - hand.terms} ÷ {MONTH} is {usd(worked.peak)}.</p>
+      </div>
+      <Fragment slot="note">The tool does the same, with the refused and late claims worked out on their own. It counts a month as {MONTH} days and spreads your buying evenly over them.</Fragment>
+    </KNoted>
+  </KSplit>
+
+  <KSplit id="objection" title="HRSA expects the wait to cost little">
+    <Fragment slot="say">
+      <p>The Health Resources and Services Administration (HRSA) runs 340B and the pilot. It expects most rebates to arrive before the wholesaler’s bill is due.</p>
+      <p>Many who commented told it they feared the opposite: paying full price first and running short while they wait. Others told it the effect would be small. HRSA also cites a study that found lower interest costs for contract pharmacies under a rebate than under restocking.</p>
+    </Fragment>
+    <KQuote
+      words={['Thus, while many covered entities would need to place an order at the higher WAC price for the drugs included in the Pilot, payment to wholesalers for those orders, in most cases, would occur after the rebate from the manufacturer is received. Therefore, HRSA expects the cash-flow impacts on covered entities to be minimal.']}
+      source={{ href: notice.noticeUrl, label: `The pilot’s notice, ${notice.citation}`, at: 'page 48895', date: formatDate(notice.published) }}
+    />
+    <p>Your own dates settle it. The maker’s {CLOCKS.pay} days start when a complete claim is in, not when you buy, so time on the shelf and time spent preparing the claim come first. If all of it fits inside your wholesaler’s terms, the tool answers $0. That holds if you order often: one large order a month can still leave you short.</p>
+  </KSplit>
+
+  <KSplit id="find" title="Where to find each number">
+    <Fragment slot="say">
+      <p>By law, the federal website of 340B ceiling prices is open only to the clinics and hospitals in the program, and must guard the prices against “unauthorized re-disclosure” (<a href="https://www.law.cornell.edu/uscode/text/42/256b">42 U.S.C. 256b(d)(1)(B)(iii)</a>). That is why no box here is filled in with a price.</p>
+    </Fragment>
+    <ul class="k-rows">
+      <li><div class="k-row"><span class="k-row-main"><strong>What you pay now</strong><span>Your 340B account’s purchase history at the wholesaler, for a usual month and only the drugs that move to a rebate.</span></span></div></li>
+      <li><div class="k-row"><span class="k-row-main"><strong>The full price</strong><span>WAC for the same packages, from the wholesaler’s catalog. The pilot pays back WAC less the 340B ceiling price on the day of dispense. If you buy below the ceiling price today, type the ceiling price as your price now: the rest of your discount is not in the rebate, and this page does not count its loss.</span></span></div></li>
+      <li><div class="k-row"><span class="k-row-main"><strong>Days to send the claim, when you buy first</strong><span>Take ten recent prescriptions of the drugs that cost you the most. Count from the package’s invoice to the day of dispense, and use the average. Add the days your team or vendor needs to send the data. For a package used for several patients, count to the middle of its use, not to the first patient.</span></span></div></li>
+      <li><div class="k-row"><span class="k-row-main"><strong>When the pharmacy dispenses first</strong><span>Ask the pharmacy, or the vendor that tracks its 340B dispenses, for ten recent dispenses of the drugs that cost you the most. Count from each dispense to the order that restocked it, and use the average. Ask how many days after a dispense the claim data can go in. Then ask who pays the wholesaler at full price, the clinic or the pharmacy: the tool counts the clinic as paying.</span></span></div></li>
+      <li><div class="k-row"><span class="k-row-main"><strong>Days to pay the wholesaler, either way</strong><span>The payment terms in your wholesaler agreement. Ask about your credit limit too: the bill will be for the full price.</span></span></div></li>
+    </ul>
+  </KSplit>
+
+  <KSplit id="pilot" title="Where the federal pilot stands">
+    <Fragment slot="say">
+      <p>Checked on {checked}. A federal court paused the first version of this pilot three days before its start, so look at <a href={HRSA_340B}>HRSA’s own page</a> before you move money.</p>
+      <p>The sum above holds for any drug you buy at full price and are paid back for later, whatever becomes of the pilot.</p>
+    </Fragment>
+    <KFacts
+      rows={[
+        { label: 'Start day', value: `${start}, as the notice sets it`, href: PILOT_HOME },
+        { label: 'Approved plans', value: `${numberWordCap(PILOT_STATUS.plans.length)} drug makers, announced ${formatDate(PILOT_STATUS.approved)}`, href: PILOT_STATUS.sources.plans.href },
+        { label: 'Drugs covered', value: `${planned.length} of the ${listed.length} on the pilot’s list`, href: PILOT_STATUS.sources.drugs.href },
+      ]}
+    />
+    <p>The pilot is in court. Hospitals asked a federal court in Maine to block it, and the court declined on {formatDate(PILOT_STATUS.court.refused)}. On {formatDate(PILOT_STATUS.court.asked)} they asked the appeals court to halt it while their appeal is heard. The government filed its response on {formatDate(PILOT_STATUS.court.answered)}. The court had not ruled by the day we checked. Georgetown University keeps <a href={PILOT_STATUS.sources.court.href}>the court papers</a>.</p>
+    <KMore title="The drugs, by maker" meta={`${planned.length} drugs`}>
+      <KFacts rows={PILOT_STATUS.plans.map((p) => ({ label: p.maker, value: p.drugs.map((name) => ('including' in p && p.including.drug === name ? `${name}, including ${p.including.form}` : name)).join('; ') }))} />
+      <p>We could not open HRSA’s own list. The makers are as the American Hospital Association names them; it is suing to stop the pilot. The drugs are as the National Association of Community Health Centers gives them.</p>
+    </KMore>
+    <KLinks label="More on the pilot" rows={[{ href: PILOT_HOME, title: 'The 340B rebate pilot', say: 'What the notice asks of a clinic, by when, and the limits on a drug maker.' }]} />
+  </KSplit>
+
+  <KSplit id="left-out" title="What the number leaves out">
+    <Fragment slot="say"><p>This is a planning estimate, not financial advice.</p></Fragment>
+    <ul class="k-rows">
+      <li><div class="k-row"><span class="k-row-main"><strong>Costs beside the wait</strong><span>Interest on a loan, dispensing fees, returned drugs, and the staff or vendor time to send claims.</span></span></div></li>
+      <li><div class="k-row"><span class="k-row-main"><strong>Uneven months</strong><span>The tool spreads buying evenly. One order, or one wholesaler statement, puts its whole price difference out on the day it is paid. If you stock up, add that order by hand.</span></span></div></li>
+      <li><div class="k-row"><span class="k-row-main"><strong>Rebates that come early</strong><span>A rebate that arrives before the bill is paid puts money in your account for some days. The tool counts that as $0, so with long terms it can ask for more than you need.</span></span></div></li>
+      <li><div class="k-row"><span class="k-row-main"><strong>Medicare’s negotiated prices</strong><span>A maker may refuse a claim because it owes Medicare’s negotiated price on it instead. Ask who receives that refund before you count the claim as lost.</span></span></div></li>
+      <li><div class="k-row"><span class="k-row-main"><strong>Prices that move</strong><span>340B prices are set anew each quarter. The rebate follows the price on the day of dispense, not the day you bought.</span></span></div></li>
+      <li><div class="k-row"><span class="k-row-main"><strong>What is already on your shelf</strong><span>Stock bought at the 340B price before the change puts off the first full-price orders. The tool starts from the first of those orders, whenever it falls.</span></span></div></li>
+    </ul>
+  </KSplit>
+
+  <script>
+    import '../../../scripts/rebate-cash/main';
+  </script>
+</KPage>

@@ -17,6 +17,7 @@ import { escapeHtml } from '../../../lib/drug-cells';
 import { filedUsd } from '../../../lib/filed-usd';
 import type { Cell, Column, Finding } from '../../../lib/kit';
 import { numberWord, numberWordCap } from '../../../lib/site';
+import { TWO_YEARS_PATH } from '../../../lib/minnesota-pages';
 import { stateReportTitle } from '../../../lib/state-report-title';
 import { STATE_REGISTRY, stateName } from '../../../lib/states';
 
@@ -29,7 +30,7 @@ import { STATE_REGISTRY, stateName } from '../../../lib/states';
  * It shows only the columns and tables that report prints: each entity's scope of reported data, net 340B
  * revenue, share of the statewide figure and share attributed to the state's own programs, then the report's
  * table of totals by grouping and payer. Nothing is carried from the other year, and no change between the
- * years is printed. The words that depend on the form come from forms.ts; the figures and the report's own
+ * years is printed here; the page that sets the two years side by side says what each one counted. The words that depend on the form come from forms.ts; the figures and the report's own
  * sentences come from the dataset.
  */
 export function getStaticPaths() {
@@ -187,7 +188,7 @@ const parts = [
 
   <KSection id="read-with-care" title="Read it with care">
     <p>This is a table the state published, with one figure for each entity. It is not what the entities filed. The paragraph quoted above the table says the data are incomplete, because most entities reported only pharmacy-dispensed drugs.</p>
-    <p>The report for the other year prints other columns, and the two may not cover the same thing. ClinX does not set one beside the other or work out a change between them. The other states' measures cannot be calculated from this table: it prints no acquisition cost and no payments to pharmacies or vendors. <a href="/methods/#5-measures">Methods</a> sets out each calculation.</p>
+    <p>The report for the other year prints other columns, and the two may not cover the same thing. This page works out no change between them. <a href={TWO_YEARS_PATH}>2023 beside 2024</a> says what each year counted, and what can be compared. The other states' measures cannot be calculated from this table: it prints no acquisition cost and no payments to pharmacies or vendors. <a href="/methods/#5-measures">Methods</a> sets out each calculation.</p>
   </KSection>
 
   <KSection id="sources" title="Where the figures come from" {...(entry?.stands ? { point: entry.stands } : {})}>

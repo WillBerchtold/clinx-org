@@ -24,6 +24,7 @@ import { ACT_CSV, actCsv, actNow } from '../../lib/act-2290';
 import { CONGRESS_119_CSV, congressCsv, congressTable } from '../../lib/congress-bills';
 import { ACCOUNTING_CSV, accountingCsv } from '../../lib/ohio-accounting';
 import { HEALTH_CENTERS_CSV, healthCentersCsv } from '../../lib/ohio-grants';
+import { TWO_YEARS_CSV, csvRows as minnesotaRows, readOn as minnesotaRead, twoYearsCsv } from '../../lib/minnesota-two-years';
 import { INDIANA_CSV, indiana, indianaCsv, printedFigures } from '../../lib/indiana-report';
 import { READ_ON, REPORTING_LAWS_CSV, REPORTING_LAWS_PATH, reportingLawsCsv } from '../../lib/reporting-laws';
 import { MONEY_CSV, moneyCsv } from '../../lib/ohio-ways';
@@ -139,6 +140,21 @@ const filingGroups: DownloadGroup[] = [
         date: formatDate(indiana().filing.retrievedAt),
         size: sizeOf(indianaCsv()),
         sha256: await sha256Hex(indianaCsv()),
+      },
+    ],
+  },
+  {
+    title: "Minnesota's two reports as one table",
+    id: 'minnesota-two-years',
+    href: '/scorecard/mn/two-years/',
+    files: [
+      {
+        href: TWO_YEARS_CSV,
+        file: TWO_YEARS_CSV.replace('/data/', ''),
+        holds: `${minnesotaRows} rows for 2023 and 2024: each hospital or clinic in each year Minnesota's report names it, and the state's totals by kind of hospital or clinic, with the page each row was read from.`,
+        date: minnesotaRead,
+        size: sizeOf(twoYearsCsv()),
+        sha256: await sha256Hex(twoYearsCsv()),
       },
     ],
   },
@@ -272,7 +288,7 @@ const medicareDay: Record<string, string> = {
 if (MEDICARE_DOWNLOADS.some((d) => !medicareDay[d.name])) throw new Error('A Medicare download has no day on the Data page');
 // The states whose centers' pages list their cost reports, by name.
 const costReportStates = [...COST_REPORT_STATES].map(stateName).sort().join(' and ');
-const groupDay: Record<string, string> = { records: hcDays.records, zips: hcDays.zips, patients: hcDays.patients, insurance: hcDays.insurance, care: hcDays.care, opioid: hcDays.opioid, sites: hcDays.sites, grants: hcDays.grants, systems: hcDays.systems, peers: hcDays.peers, report: hcDays.report, funding: hcDays.funding, areas: hcDays.areas };
+const groupDay: Record<string, string> = { records: hcDays.records, zips: hcDays.zips, patients: hcDays.patients, insurance: hcDays.insurance, payers: hcDays.payers, care: hcDays.care, opioid: hcDays.opioid, sites: hcDays.sites, costs: hcDays.costs, grants: hcDays.grants, systems: hcDays.systems, peers: hcDays.peers, report: hcDays.report, funding: hcDays.funding, areas: hcDays.areas };
 // Under each group: what its files have in common. Each row carries its own day, so a group whose day is only "Files of …"
 // does not say it again; Medicare and Medicaid is described as the health centers page describes it.
 const groupNote = (g: (typeof hcGroups)[number]): string =>
@@ -349,13 +365,13 @@ const fileIndex = [...filingGroups, ...healthCenterGroups].map((g) => {
   <KSection id="assistants" title="Ask through an AI assistant" point="The same files, read by an AI assistant that you ask in plain words.">
     <div class="k-prose">
       <p>
-        The 340B filings, laws, bills, federal notices and calendar can also be read by an AI assistant, and so can the health centers files: the records, the funding calendar, the shortage areas and Medicare. You ask a question in plain words; the assistant looks it up in the same files as the ones above and gives you the rows. A health center comes with its page on this site, and a list of shortage areas with its state's page; ask for the official source and read it before you rely on an answer.
+        The 340B filings, laws, bills, federal notices and calendar can also be read by an AI assistant, and so can the health centers files: the records, some figures by year, the funding calendar, the shortage areas and Medicare. You ask a question in plain words; the assistant looks it up in the same files as the ones above and gives you the rows. A health center comes with its page on this site, and a list of shortage areas with its state's page; ask for the official source and read it before you rely on an answer.
       </p>
     </div>
     <KCode code="https://clinx.org/mcp" label="The address to add" />
     <KFacts
       rows={[
-        { label: 'What it reads', value: '340B: filings, state laws, bills, federal notices, the calendar. Health centers: the records, funding opportunities and their dates, shortage areas and sites, Medicare’s rate and cost reports, and the Medicaid fields confirmed so far' },
+        { label: 'What it reads', value: '340B: filings, state laws with their rules on delivery and payment, bills, federal notices, the calendar, and a count of contract pharmacy arrangements by state. Health centers: the records, some figures by year, funding opportunities and their dates, shortage areas and sites, Medicare’s rate and cost reports, and the Medicaid fields confirmed so far' },
         { label: 'What it changes', value: 'Nothing. It only reads' },
         { label: 'Cost', value: 'Free. No key and no account' },
       ]}

@@ -15,9 +15,8 @@
 //
 // Every tool only reads. None of this is billing, coding or legal advice.
 
-import { InputError, SITE, countOf, echo, fitRows, leftOutForSize, oneOf, said, wholeNumber, yearOf } from './inputs.js';
+import { InputError, SITE, countOf, echo, fitRows, leftOutForSize, need, oneOf, said, unread, wholeNumber, yearOf } from './inputs.js';
 
-const unread = (what) => `${what} could not be read just now, so this question cannot be answered. The other tools still work. Try again in a minute.`;
 export const MEDICARE_UNREAD = {
   rate: unread('The table of Medicare\'s rate'),
   reports: unread('The table of Medicare cost reports'),
@@ -39,17 +38,6 @@ const TIE_MEANS = {
   hand_checked: 'Tied by a check written down with its reason.',
   not_tied: 'Not tied to a health center in the ClinX records: the report names no grant number ClinX can match, and no check ties it.',
 };
-
-async function need(get, message) {
-  let got;
-  try {
-    got = get ? await get() : null;
-  } catch {
-    got = null;
-  }
-  if (!got?.value) throw new InputError(message);
-  return got.value;
-}
 
 /**
  * Two decimals written as text, multiplied exactly. Nothing is rounded: the answer keeps every

@@ -451,6 +451,7 @@ describe('the list a reader saves', () => {
   it('is quoted where it has to be, keeps numbers plain, and runs no formula', () => {
     expect([figure('12,345'), figure('1,234,567'), figure('15.6%'), figure('Smith, 12')]).toEqual(['12345', '1234567', '15.6%', 'Smith, 12']);
     expect(csvText([['Name', 'City'], ['A, "B" Clinic', 'Añasco'], ['=SUM(A1)', '-5'], ['-x', '@y']])).toBe('\uFEFFName,City\r\n"A, ""B"" Clinic",Añasco\r\n\'=SUM(A1),-5\r\n\'-x,\'@y\r\n');
+    expect(csvText([['-2+3+cmd|x', '-5', '-12.5%', '-1,204.50', '-5-1', '\r=1+1']])).toBe('\uFEFF\'-2+3+cmd|x,-5,-12.5%,"-1,204.50",\'-5-1,"\'\r=1+1"\r\n');
   });
   it('is made in the browser from the table: nothing is fetched or sent, and without scripts the button is not drawn', () => {
     expect(saver).not.toMatch(/fetch\(|XMLHttpRequest|sendBeacon|localStorage|innerHTML/);

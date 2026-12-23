@@ -1,0 +1,326 @@
+{
+ "template": "tools/rebate-cash/index",
+ "covers": [
+  "/tools/rebate-cash/"
+ ],
+ "pages": [
+  "/tools/rebate-cash/"
+ ],
+ "claims": [
+  {
+   "id": "C1",
+   "page": "/tools/rebate-cash/",
+   "text": "Buy a drug at full price, get the 340B discount back later as a rebate. See how much of your clinic’s cash is tied up in between.",
+   "source": "src/scripts/rebate-cash/engine.ts (answer: peak)",
+   "check": "The page's answer. tests/rebate-cash/engine.test.ts compares it with a day-by-day book kept by separate code."
+  },
+  {
+   "id": "C2",
+   "page": "/tools/rebate-cash/",
+   "text": "340B and finance leads at clinics use this page to find the one amount to take to their director.",
+   "source": "ClinX's statement",
+   "check": "Purpose. The answer is headed \"The amount to plan for\", with a paragraph to pass on under it."
+  },
+  {
+   "id": "C3",
+   "page": "/tools/rebate-cash/",
+   "text": "Keeps nothing you type",
+   "source": "src/scripts/rebate-cash/main.ts",
+   "check": "No storage, cookie, database or cache is written, and a page the browser kept comes back empty; read in a browser with tests/browser/rebate-cash.mjs."
+  },
+  {
+   "id": "C4",
+   "page": "/tools/rebate-cash/",
+   "text": "No connection can be opened from this page",
+   "source": "public/_headers, /* (connect-src 'none')",
+   "check": "The rule served with every page of the site but the few it names, and this is not one of them. The line then counts the page's own requests."
+  },
+  {
+   "id": "C5",
+   "page": "/tools/rebate-cash/",
+   "text": "ClinX holds no 340B prices and does not guess at one.",
+   "source": "src/pages/tools/rebate-cash/index.astro; src/scripts/rebate-cash/",
+   "check": "No price is in the page or its script. The example's round numbers are labeled made up."
+  },
+  {
+   "id": "C6",
+   "page": "/tools/rebate-cash/",
+   "text": "The wholesale acquisition cost, WAC.",
+   "source": "91 FR 48883 (HRSA, Notice Regarding 340B Rebate Model Pilot Program, 3 August 2026; federalregister.gov document 2026-15633), section VIII.A.3, p. 48902",
+   "check": "The notice's term for the price a clinic orders at."
+  },
+  {
+   "id": "C7",
+   "page": "/tools/rebate-cash/",
+   "text": "a claim goes in after the drug is dispensed",
+   "source": "91 FR 48883 (HRSA, Notice Regarding 340B Rebate Model Pilot Program, 3 August 2026; federalregister.gov document 2026-15633), section VIII.B.1",
+   "check": "The claim data is sent within a time counted from the day of dispense."
+  },
+  {
+   "id": "C8",
+   "page": "/tools/rebate-cash/",
+   "text": "10 is filled in: the federal pilot’s limit for a complete claim, in calendar days.",
+   "source": "91 FR 48883 (HRSA, Notice Regarding 340B Rebate Model Pilot Program, 3 August 2026; federalregister.gov document 2026-15633), section VIII.C.4, pp. 48902 to 48903; CLOCKS.pay in src/lib/pilot.ts",
+   "check": "The maker pays or denies within 10 calendar days of complete data. tests/rebate-cash/page.test.ts compares it with the claims row of /rebate-pilot/ that quotes the notice."
+  },
+  {
+   "id": "C9",
+   "page": "/tools/rebate-cash/",
+   "text": "Each day’s purchase puts the difference between the two prices out of your account. It is out from the day you pay the wholesaler to the day the rebate arrives.",
+   "source": "src/scripts/rebate-cash/engine.ts",
+   "check": "The clinic pays full price instead of the 340B price, and the difference comes back as the rebate. The 340B price itself is spent either way."
+  },
+  {
+   "id": "C10",
+   "page": "/tools/rebate-cash/",
+   "text": "The total grows until the first rebates come in. After that it stays level, because new purchases take the place of paid ones.",
+   "source": "src/scripts/rebate-cash/engine.ts (levelDay)",
+   "check": "True of even monthly buying, which the note beside it states. tests/rebate-cash/engine.test.ts, day by day."
+  },
+  {
+   "id": "C11",
+   "page": "/tools/rebate-cash/",
+   "text": "Multiply the two, and divide by 30. That much cash is out at the busiest point.",
+   "source": "src/scripts/rebate-cash/engine.ts (MONTH)",
+   "check": "tests/rebate-cash/engine.test.ts: a plan with no refused or late share gives monthly difference x days / 30."
+  },
+  {
+   "id": "C12",
+   "page": "/tools/rebate-cash/",
+   "text": "$110,000 at full price less $20,000 now leaves $90,000 a month.",
+   "source": "Made-up numbers in src/pages/tools/rebate-cash/index.astro",
+   "check": "110,000 - 20,000 = 90,000. Labeled round, made-up numbers."
+  },
+  {
+   "id": "C13",
+   "page": "/tools/rebate-cash/",
+   "text": "$90,000 × 15 ÷ 30 is $45,000.",
+   "source": "src/scripts/rebate-cash/engine.ts, run while the page is built",
+   "check": "By hand: 90,000 x 15 = 1,350,000; / 30 = 45,000. tests/rebate-cash/page.test.ts works it out with plain arithmetic."
+  },
+  {
+   "id": "C14",
+   "page": "/tools/rebate-cash/",
+   "text": "It counts a month as 30 days and spreads your buying evenly over them.",
+   "source": "src/scripts/rebate-cash/engine.ts (MONTH)",
+   "check": "The model, stated beside the sum."
+  },
+  {
+   "id": "C15",
+   "page": "/tools/rebate-cash/",
+   "text": "The Health Resources and Services Administration (HRSA) runs 340B and the pilot.",
+   "source": "91 FR 48883 (HRSA, Notice Regarding 340B Rebate Model Pilot Program, 3 August 2026; federalregister.gov document 2026-15633), p. 48883",
+   "check": "The agency that issued the notice and administers the program."
+  },
+  {
+   "id": "C16",
+   "page": "/tools/rebate-cash/",
+   "text": "It expects most rebates to arrive before the wholesaler’s bill is due.",
+   "source": "91 FR 48883 (HRSA, Notice Regarding 340B Rebate Model Pilot Program, 3 August 2026; federalregister.gov document 2026-15633), p. 48895",
+   "check": "The quotation beside it says payment to wholesalers in most cases would occur after the rebate is received."
+  },
+  {
+   "id": "C17",
+   "page": "/tools/rebate-cash/",
+   "text": "Many who commented told it they feared the opposite: paying full price first and running short while they wait.",
+   "source": "91 FR 48883 (HRSA, Notice Regarding 340B Rebate Model Pilot Program, 3 August 2026; federalregister.gov document 2026-15633), p. 48894",
+   "check": "\"Many commenters expressed concern that covered entities would be required to pay wholesale acquisition cost (WAC) upfront and wait for rebate payments, potentially creating liquidity constraints\"."
+  },
+  {
+   "id": "C18",
+   "page": "/tools/rebate-cash/",
+   "text": "Therefore, HRSA expects the cash-flow impacts on covered entities to be minimal.",
+   "source": "91 FR 48883 (HRSA, Notice Regarding 340B Rebate Model Pilot Program, 3 August 2026; federalregister.gov document 2026-15633), p. 48895",
+   "check": "Quoted word for word, line ends joined."
+  },
+  {
+   "id": "C19",
+   "page": "/tools/rebate-cash/",
+   "text": "The maker’s 10 days start when a complete claim is in, not when you buy",
+   "source": "91 FR 48883 (HRSA, Notice Regarding 340B Rebate Model Pilot Program, 3 August 2026; federalregister.gov document 2026-15633), section VIII.C.4, pp. 48902 to 48903",
+   "check": "The time counts from receipt of complete data."
+  },
+  {
+   "id": "C20",
+   "page": "/tools/rebate-cash/",
+   "text": "If all of it fits inside your wholesaler’s terms, the tool answers $0. That holds if you order often: one large order a month can still leave you short.",
+   "source": "src/scripts/rebate-cash/engine.ts",
+   "check": "tests/rebate-cash/engine.test.ts: a rebate back on or before the day the wholesaler is paid ties up nothing when buying is even, and a book of one order a month goes up to one order's difference higher."
+  },
+  {
+   "id": "C21",
+   "page": "/tools/rebate-cash/",
+   "text": "By law, the federal website of 340B ceiling prices is open only to the clinics and hospitals in the program, and must guard the prices against “unauthorized re-disclosure”",
+   "source": "42 U.S.C. 256b(d)(1)(B)(iii), https://www.law.cornell.edu/uscode/text/42/256b",
+   "check": "Access \"in a manner (such as through the use of password protection) that limits such access to covered entities and adequately assures security and protection of privileged pricing data from unauthorized re-disclosure\"."
+  },
+  {
+   "id": "C22",
+   "page": "/tools/rebate-cash/",
+   "text": "The pilot pays back WAC less the 340B ceiling price on the day of dispense.",
+   "source": "91 FR 48883 (HRSA, Notice Regarding 340B Rebate Model Pilot Program, 3 August 2026; federalregister.gov document 2026-15633), section VIII.C.1, p. 48902",
+   "check": "The rebate amount in the notice's rules for an approved plan."
+  },
+  {
+   "id": "C23",
+   "page": "/tools/rebate-cash/",
+   "text": "If you buy below the ceiling price today, type the ceiling price as your price now: the rest of your discount is not in the rebate, and this page does not count its loss.",
+   "source": "91 FR 48883 (HRSA, Notice Regarding 340B Rebate Model Pilot Program, 3 August 2026; federalregister.gov document 2026-15633), section VIII.C.1, p. 48902",
+   "check": "Follows from the rebate amount: it is measured from the ceiling price, not from a lower price a clinic has."
+  },
+  {
+   "id": "C24",
+   "page": "/tools/rebate-cash/",
+   "text": "For a package used for several patients, count to the middle of its use, not to the first patient.",
+   "source": "91 FR 48883 (HRSA, Notice Regarding 340B Rebate Model Pilot Program, 3 August 2026; federalregister.gov document 2026-15633), section VIII.C.2, p. 48902",
+   "check": "\"Plan must specify that rebates are paid at the unit level.\" Parts of one package dispensed on different days are claimed, and paid, on different days, so the average day is the one that counts. Simulated: a package used evenly over 90 days ties up $166,500 of a $90,000 monthly difference with 1-day terms; the first patient's day gives $33,000 and the middle $168,000."
+  },
+  {
+   "id": "C25",
+   "page": "/tools/rebate-cash/",
+   "text": "Checked on 22 December 2026.",
+   "source": "PILOT_STATUS.checked in src/lib/pilot.ts",
+   "check": "The day the sources of this section were last read."
+  },
+  {
+   "id": "C26",
+   "page": "/tools/rebate-cash/",
+   "text": "A federal court paused the first version of this pilot three days before its start",
+   "source": "91 FR 48883 (HRSA, Notice Regarding 340B Rebate Model Pilot Program, 3 August 2026; federalregister.gov document 2026-15633), section II.C, pp. 48885 to 48886",
+   "check": "As on /rebate-pilot/: paused on 29 December 2025; the start was 1 January 2026."
+  },
+  {
+   "id": "C27",
+   "page": "/tools/rebate-cash/",
+   "text": "1 January 2027, as the notice sets it",
+   "source": "91 FR 48883 (HRSA, Notice Regarding 340B Rebate Model Pilot Program, 3 August 2026; federalregister.gov document 2026-15633); src/data/bills/notices.csv, row fr-2026-15633, the effective day",
+   "check": "Read from the site's notices data."
+  },
+  {
+   "id": "C28",
+   "page": "/tools/rebate-cash/",
+   "text": "Ten drug makers, announced 1 October 2026",
+   "source": "American Hospital Association, 1 October 2026 (PILOT_STATUS.sources.plans)",
+   "check": "HRSA's own list could not be opened. tests/rebate-cash/page.test.ts counts the makers again."
+  },
+  {
+   "id": "C29",
+   "page": "/tools/rebate-cash/",
+   "text": "18 of the 25 on the pilot’s list",
+   "source": "National Association of Community Health Centers' page on the pilot (PILOT_STATUS.sources.drugs); SELECTED_DRUGS in src/lib/pilot.ts",
+   "check": "tests/rebate-cash/page.test.ts counts both lists and finds each name on the pilot's list. K&L Gates' alert of 16 December 2026 agrees."
+  },
+  {
+   "id": "C30",
+   "page": "/tools/rebate-cash/",
+   "text": "Hospitals asked a federal court in Maine to block it, and the court declined on 4 December 2026.",
+   "source": "Georgetown University's litigation tracker, American Hospital Association v. Kennedy (PILOT_STATUS.sources.court)",
+   "check": "District of Maine, 1:26-cv-00515; also reported by the American Hospital Association the same day."
+  },
+  {
+   "id": "C31",
+   "page": "/tools/rebate-cash/",
+   "text": "On 18 December 2026 they asked the appeals court to halt it while their appeal is heard. The government filed its response on 21 December 2026. The court had not ruled by the day we checked.",
+   "source": "Georgetown University's litigation tracker (PILOT_STATUS.sources.court)",
+   "check": "First Circuit, 26-2383. Read on 22 December 2026: \"Plaintiffs' motion for injunction or stay pending appeal\", 18 December; \"Defendants' response to motion for injunction or stay pending appeal\", 21 December; \"Briefing is ongoing\"; no ruling on the motion is listed."
+  },
+  {
+   "id": "C32",
+   "page": "/tools/rebate-cash/",
+   "text": "The makers are as the American Hospital Association names them; it is suing to stop the pilot.",
+   "source": "American Hospital Association, 1 October 2026; Georgetown University's litigation tracker",
+   "check": "The association is the first named party that brought the case."
+  },
+  {
+   "id": "C33",
+   "page": "/tools/rebate-cash/",
+   "text": "The tool spreads buying evenly. One order, or one wholesaler statement, puts its whole price difference out on the day it is paid.",
+   "source": "src/scripts/rebate-cash/engine.ts",
+   "check": "Arithmetic: the difference between the two prices of all that is paid for that day is out in full from that day. tests/rebate-cash/engine.test.ts compares it with a book of monthly and weekly orders."
+  },
+  {
+   "id": "C34",
+   "page": "/tools/rebate-cash/",
+   "text": "340B prices are set anew each quarter.",
+   "source": "42 U.S.C. 256b(a)(1), https://www.law.cornell.edu/uscode/text/42/256b; 91 FR 48883 (HRSA, Notice Regarding 340B Rebate Model Pilot Program, 3 August 2026; federalregister.gov document 2026-15633)",
+   "check": "The ceiling price is worked out from the average manufacturer price \"in the preceding calendar quarter\"; the notice says prices are based on quarterly pricing reports."
+  },
+  {
+   "id": "C35",
+   "page": "/tools/rebate-cash/",
+   "text": "The rebate follows the price on the day of dispense, not the day you bought.",
+   "source": "91 FR 48883 (HRSA, Notice Regarding 340B Rebate Model Pilot Program, 3 August 2026; federalregister.gov document 2026-15633), section VIII.C.1, p. 48902",
+   "check": "The ceiling price on the day of dispense."
+  },
+  {
+   "id": "C36",
+   "page": "/tools/rebate-cash/",
+   "text": "At the 340B ceiling price, for the drugs that move to a rebate, even if you pay less today.",
+   "source": "91 FR 48883 (HRSA, Notice Regarding 340B Rebate Model Pilot Program, 3 August 2026; federalregister.gov document 2026-15633), section VIII.C.1, p. 48902",
+   "check": "The rebate is WAC less the ceiling price, so the money that comes back is measured from the ceiling price."
+  },
+  {
+   "id": "C37",
+   "page": "/tools/rebate-cash/",
+   "text": "Do you do both? Work out each one alone and add the two answers.",
+   "source": "src/scripts/rebate-cash/engine.ts",
+   "check": "tests/rebate-cash/engine.test.ts: the two answers added give the largest balance of one book that holds both."
+  },
+  {
+   "id": "C38",
+   "page": "/tools/rebate-cash/",
+   "text": "The claim can go in before you restock.",
+   "source": "91 FR 48883 (HRSA, Notice Regarding 340B Rebate Model Pilot Program, 3 August 2026; federalregister.gov document 2026-15633), section VIII.C.3, p. 48902",
+   "check": "The notice's example is a rebate asked for packages dispensed from neutral inventory and not yet replenished."
+  },
+  {
+   "id": "C39",
+   "page": "/tools/rebate-cash/",
+   "text": "An order can wait until enough has been dispensed to fill a package.",
+   "source": "91 FR 48883 (HRSA, Notice Regarding 340B Rebate Model Pilot Program, 3 August 2026; federalregister.gov document 2026-15633), section II.B, p. 48885",
+   "check": "\"Once a sufficient quantity of eligible dispenses has accumulated, the covered entity is authorized to purchase a matching replenishment quantity\"."
+  },
+  {
+   "id": "C40",
+   "page": "/tools/rebate-cash/",
+   "text": "Then ask who pays the wholesaler at full price, the clinic or the pharmacy: the tool counts the clinic as paying.",
+   "source": "src/scripts/rebate-cash/engine.ts",
+   "check": "The price difference goes out of the clinic's account on the day the bill is paid. The notice speaks of covered entities ordering at WAC; a clinic's contract with a pharmacy can settle it another way."
+  },
+  {
+   "id": "C41",
+   "page": "/tools/rebate-cash/",
+   "text": "Others told it the effect would be small.",
+   "source": "91 FR 48883 (HRSA, Notice Regarding 340B Rebate Model Pilot Program, 3 August 2026; federalregister.gov document 2026-15633), p. 48894",
+   "check": "Other commenters say the change \"would have limited impact because rebates would be paid prior to when drug purchase payments are due to wholesalers\"."
+  },
+  {
+   "id": "C42",
+   "page": "/tools/rebate-cash/",
+   "text": "HRSA also cites a study that found lower interest costs for contract pharmacies under a rebate than under restocking.",
+   "source": "91 FR 48883 (HRSA, Notice Regarding 340B Rebate Model Pilot Program, 3 August 2026; federalregister.gov document 2026-15633), pp. 48894 to 48895",
+   "check": "IQVIA's study, as the notice gives it: \"For contract pharmacies, the rebate model had lower interest costs (0.03%) than both types of replenishment model\"."
+  },
+  {
+   "id": "C43",
+   "page": "/tools/rebate-cash/",
+   "text": "A rebate that arrives before the bill is paid puts money in your account for some days. The tool counts that as $0, so with long terms it can ask for more than you need.",
+   "source": "src/scripts/rebate-cash/engine.ts (partsOf)",
+   "check": "The days of own money never go below 0, so an early rebate is not set against a late one."
+  },
+  {
+   "id": "C44",
+   "page": "/tools/rebate-cash/",
+   "text": "A maker may refuse a claim because it owes Medicare’s negotiated price on it instead.",
+   "source": "91 FR 48883 (HRSA, Notice Regarding 340B Rebate Model Pilot Program, 3 August 2026; federalregister.gov document 2026-15633), section VIII.C.5, p. 48903",
+   "check": "A reason for denial the notice names: \"nonduplication of discounts for a selected drug for which the MFP is required under the MDPNP\"."
+  },
+  {
+   "id": "C45",
+   "page": "/tools/rebate-cash/",
+   "text": "Enbrel; Otezla, including Otezla XR",
+   "source": "National Association of Community Health Centers' page on the pilot (PILOT_STATUS.sources.drugs)",
+   "check": "Read on 22 December 2026: the page names Enbrel, Otezla and Otezla XR. The XR is a form of Otezla and is not counted as a drug of its own."
+  }
+ ]
+}

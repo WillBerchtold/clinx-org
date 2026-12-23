@@ -4,7 +4,7 @@ import Week from './Week.astro';
 import Codes from './Codes.astro';
 import Duplicate from './Duplicate.astro';
 import Packet from './Packet.astro';
-import { TOOL_LINKS } from '../../lib/site';
+import { CARD_TOOL_LINKS } from '../../lib/site';
 
 interface Props {
   level?: 2 | 3;
@@ -28,7 +28,7 @@ const samples: Record<string, { preview: typeof Week; say: string }> = {
     say: 'Split a fax into a file for each patient, turn sideways pages and drop blank ones.',
   },
 };
-const tools = TOOL_LINKS.map(({ label, href }) => {
+const tools = CARD_TOOL_LINKS.map(({ label, href }) => {
   const sample = samples[href];
   if (!sample) throw new Error(`No sample for ${label}`);
   return { href, title: label, action: `Open ${label}`, ...sample };

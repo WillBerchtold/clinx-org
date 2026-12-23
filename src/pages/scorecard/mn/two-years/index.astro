@@ -1,0 +1,362 @@
+---
+/**
+ * Minnesota's 340B figures for 2023 beside those for 2024 (src/lib/minnesota-two-years.ts): what each year counted,
+ * the state and its five kinds of entity in both years, and every entity either report names. The two totals do not
+ * count the same drugs, so the page says that first, and its searchable table gives no change for a single entity.
+ */
+import KPage from '../../../../components/kit/KPage.astro';
+import KHead from '../../../../components/kit/KHead.astro';
+import KSection from '../../../../components/kit/KSection.astro';
+import KTable from '../../../../components/kit/KTable.astro';
+import KFilter from '../../../../components/kit/KFilter.astro';
+import KNoted from '../../../../components/kit/KNoted.astro';
+import KQuote from '../../../../components/kit/KQuote.astro';
+import KFacts from '../../../../components/kit/KFacts.astro';
+import KDownloads from '../../../../components/kit/KDownloads.astro';
+import ScorecardSide from '../../../../components/scorecard/ScorecardSide.astro';
+import type { Cell } from '../../../../lib/kit';
+import { TWO_YEARS_PATH } from '../../../../lib/minnesota-pages';
+import {
+  CSV_COLUMNS, GROUPS, NAMED, TWO_YEARS_CSV, YEARS,
+  aboutMillions, amount, byChange, change, csvRows, dollars, inBoth, inWords, listed, on2023Rule, onlyIn, pageOf, paidLessCosts, perHundred, printed, readOn, share, smallest, total, unadjusted2024,
+  type Named, type Year,
+} from '../../../../lib/minnesota-two-years';
+
+const cell = (year: Year, measure: string): string => printed(year, 'total', measure).text;
+const net = { '2023': amount('2023', 'total', 'net'), '2024': amount('2024', 'total', 'net') };
+const [paid, fees] = [amount('2024', 'total', 'payments'), aboutMillions('2024', 'contract_pharmacies_about')];
+const missing = amount('2024', 'total', 'missing_payments');
+const inside = aboutMillions('2024', 'inside_costs_about');
+
+const dispensedOnly = inBoth.filter((n) => n.scope === 'dispensed');
+const countedBoth = inBoth.filter((n) => n.scope === 'both');
+if (countedBoth.length !== 1 || change(countedBoth) >= 0) throw new Error('Minnesota: the page speaks of one entity that counted both kinds in 2023 and whose figure fell');
+if (inBoth.some((n) => n.entity.entityType !== 'hospital')) throw new Error('Minnesota: the page calls every entity in both reports a hospital');
+const [north] = countedBoth as [Named];
+const [firstUp, secondUp] = byChange as [Named, Named];
+const two = [firstUp, secondUp];
+const others = dispensedOnly.filter((n) => !two.includes(n));
+if (others.length !== dispensedOnly.length - 2) throw new Error('Minnesota: the two largest rises are not among the entities that counted pharmacy drugs only');
+const fell = inBoth.filter((n) => change([n]) < 0);
+const alsoFell = fell.filter((n) => n !== north);
+if (alsoFell.length !== 1) throw new Error('Minnesota: the page names two entities whose figures fell');
+
+const LAW_READ = '22 December 2026';
+const LAW = {
+  '2023': { href: 'https://www.revisor.mn.gov/statutes/2023/cite/62J.312', label: 'Minnesota Statutes 2023, section 62J.312', at: 'subdivision 6', date: LAW_READ },
+  '2024': { href: 'https://www.revisor.mn.gov/statutes/2024/cite/62J.461', label: 'Minnesota Statutes 2024, section 62J.461', at: 'subdivision 3', date: LAW_READ },
+  '2025': 'https://www.revisor.mn.gov/laws/2025/1/Session+Law/Chapter/3/',
+};
+const LIST = 'https://www.health.mn.gov/data/340b/reports/index.html';
+
+const lead = {
+  main: {
+    figure: cell('2024', 'share_both_kinds'),
+    say: `of the drug cost behind the 2024 total came from hospitals and clinics that counted drugs given in the clinic as well as drugs from a pharmacy. In 2023 it was ${cell('2023', 'share_both_kinds')}. The state calls this the main reason its total more than doubled. It says some of the rise is likely growth, and gives no figure for it.`,
+    source: pageOf('2024', printed('2024', 'total', 'share_both_kinds').page),
+  },
+  rest: [
+    { figure: inWords(net['2024']), say: `is the state's net 340B revenue for 2024, after ${inWords(net['2023'])} for 2023. The report prints a rise of ${cell('2024', 'net_increase')}.`, source: pageOf('2024', printed('2024', 'total', 'net_increase').page) },
+    { figure: `${dispensedOnly.length} of ${inBoth.length}`, say: `hospitals named in both reports had counted only pharmacy drugs for 2023. Their two amounts do not count the same drugs.`, source: { href: '#both', label: 'Named in both reports' }, calculated: true },
+    { figure: cell('2024', 'contract_pharmacies_about'), say: "is about what contract pharmacies were paid in each year, by the second report. The first report's figure includes administrators.", source: pageOf('2024', printed('2024', 'total', 'contract_pharmacies_about').page) },
+  ],
+};
+
+// ---- What each year counted ----
+const countedRows: Record<string, Cell>[] = [
+  { what: 'What the law asked for', y2023: 'Payments for drugs “dispensed to patients”', y2024: 'Payments for drugs “dispensed or administered to patients”' },
+  { what: { text: 'Both kinds of drug counted', sub: 'Share of all drug cost' }, y2023: cell('2023', 'share_both_kinds'), y2024: cell('2024', 'share_both_kinds') },
+  { what: { text: 'Pharmacy drugs only', sub: 'Share of all drug cost' }, y2023: cell('2023', 'share_dispensed_only'), y2024: cell('2024', 'share_dispensed_only') },
+  { what: { text: 'Not known', sub: 'Share of all drug cost' }, y2023: cell('2023', 'share_unknown'), y2024: cell('2024', 'share_unknown') },
+  { what: 'Costs taken off', y2023: 'Contract pharmacies, and other outside costs where an entity gave them', y2024: 'Contract pharmacies, other outside costs, and costs inside the entity' },
+  { what: 'Added by the state', y2023: 'Nothing', y2024: `${dollars(missing)} in payments the entities estimated were missing` },
+  { what: 'Entities expected to report', y2023: cell('2023', 'expected'), y2024: cell('2024', 'expected') },
+  { what: 'Entities that reported', y2023: cell('2023', 'reported'), y2024: cell('2024', 'reported') },
+  { what: 'Entities in the figures', y2023: cell('2023', 'analyzed'), y2024: cell('2024', 'analyzed') },
+];
+
+// ---- The state ----
+const per = (year: Year, measure: string): Cell => ({ text: dollars(amount(year, 'total', measure)), sub: `${perHundred(amount(year, 'total', measure), amount(year, 'total', 'payments'))} of each $100` });
+/** A part of each $100 in whole dollars, for an amount the state gives only in round millions. */
+const roughPart = (part: number, whole: number): string => `$${Math.round((part / whole) * 100)}`;
+const stateRows: Record<string, Cell>[] = [
+  { what: 'Paid for the drugs', y2023: dollars(amount('2023', 'total', 'payments')), y2024: dollars(paid) },
+  { what: 'What the drugs cost', y2023: per('2023', 'drug_cost'), y2024: per('2024', 'drug_cost') },
+  { what: { text: 'Cost of running the program', sub: 'Contract pharmacies, administrators and, for 2024, inside costs' }, y2023: per('2023', 'running_costs'), y2024: per('2024', 'running_costs') },
+  { what: 'What was left', y2023: { text: dollars(net['2023']), sub: `${perHundred(net['2023'], amount('2023', 'total', 'payments'))} of each $100` }, y2024: { text: dollars(unadjusted2024.cents), sub: `${perHundred(unadjusted2024.cents, paid)} of each $100` } },
+  { what: 'Added for missing payments', y2023: 'None', y2024: dollars(missing) },
+  { what: 'Net 340B revenue in the report', y2023: dollars(net['2023']), y2024: dollars(net['2024']) },
+];
+
+// ---- By kind of entity ----
+const entitiesOf = (year: Year, id: (typeof GROUPS)[number]['id'] | 'total'): string => `${printed(year, id, 'entities').text} entities`;
+const groupList = [...GROUPS, { id: 'total', label: 'All of Minnesota', who: '', grantee: false } as const];
+const groupRows = groupList.map((g): Record<string, Cell> => ({
+  group: g.who === '' ? g.label : { text: g.label, sub: g.who },
+  y2023: { text: dollars(amount('2023', g.id, 'net')), sub: entitiesOf('2023', g.id) },
+  y2024: { text: dollars(amount('2024', g.id, 'net')), sub: entitiesOf('2024', g.id) },
+  rise: printed('2024', g.id, 'net_increase').text,
+}));
+const partRows = GROUPS.flatMap((g) => YEARS.map((year): Record<string, Cell> => ({
+  group: `${g.label}, ${year}`,
+  payments: dollars(amount(year, g.id, 'payments')),
+  cost: dollars(amount(year, g.id, 'drug_cost')),
+  running: dollars(amount(year, g.id, 'running_costs')),
+  left: dollars(paidLessCosts(year, g.id)),
+})));
+/** The rise worked out from the two printed amounts, where it is not the one the state prints. */
+const riseOf = (id: (typeof GROUPS)[number]['id'] | 'total'): string => share(amount('2024', id, 'net') - amount('2023', id, 'net'), amount('2023', id, 'net'));
+const riseDiffers = groupList.filter((g) => riseOf(g.id) !== printed('2024', g.id, 'net_increase').text);
+if (riseDiffers.length !== 1) throw new Error('Minnesota: the note under the table by kind of entity speaks of one rise that differs');
+const [odd] = riseDiffers as [(typeof groupList)[number]];
+const grantees = (year: Year): number => GROUPS.filter((g) => g.grantee).reduce((sum, g) => sum + amount(year, g.id, 'net'), 0);
+const granteeCount = (year: Year): number => GROUPS.filter((g) => g.grantee).reduce((sum, g) => sum + Number(printed(year, g.id, 'entities').text), 0);
+
+// ---- Named in both ----
+const bothRow = (text: string, sub: string, list: readonly Named[]): Record<string, Cell> => ({ who: sub === '' ? text : { text, sub }, y2023: dollars(total(list, '2023')), y2024: dollars(total(list, '2024')), change: dollars(change(list)) });
+const bothRows = [
+  ...two.map((n) => bothRow(n.name, 'Pharmacy drugs only in 2023', [n])),
+  bothRow(`The other ${others.length}`, 'Pharmacy drugs only in 2023', others),
+  bothRow(north.name, 'Both kinds in 2023', [north]),
+  bothRow(`All ${inBoth.length}`, '', inBoth),
+];
+const statewideRise = unadjusted2024.cents - net['2023'];
+
+// ---- Every entity named ----
+const figure = (n: Named, year: Year): Cell => {
+  const c = n.figures[year];
+  if (!c) return 'Not named';
+  const text = dollars(c.cents);
+  return { text, href: pageOf(year, c.page).href, label: `${text}, page ${c.page} of the report on ${year} data`, ...(year === '2023' ? { sub: n.scope === 'both' ? 'Both kinds' : 'Pharmacy drugs only' } : {}) };
+};
+const entityRows = NAMED.map((n): Record<string, Cell> => ({ name: { text: n.name, href: n.href, sub: `${n.type} · ${n.city}` }, y2023: figure(n, '2023'), y2024: figure(n, '2024') }));
+const entityFacets = NAMED.map((n) => ({ named: n.named, counted: n.scope ?? 'none' }));
+
+// ---- Named once ----
+const floor = { '2023': smallest('2023'), '2024': smallest('2024') };
+const underLater = onlyIn('2023').filter((n) => n.figures['2023']!.cents < floor['2024'].figures['2024']!.cents);
+const hibbing = NAMED.filter((n) => n.city === 'Hibbing');
+if (hibbing.length !== 2 || hibbing.some((n) => n.named === 'both')) throw new Error('Minnesota: the page names two entities in Hibbing, one in each report');
+const range = { '2023': hibbing.find((n) => n.named === '2023')!, '2024': hibbing.find((n) => n.named === '2024')! };
+
+const parts = [
+  { id: 'counted', label: 'What each year counted' },
+  { id: 'state', label: 'The state as a whole' },
+  { id: 'groups', label: 'By kind of hospital or clinic' },
+  { id: 'both', label: 'Named in both reports' },
+  { id: 'entities', label: 'Look up a hospital or clinic' },
+  { id: 'once', label: 'Named in one report only' },
+  { id: 'read-with-care', label: 'Read it with care' },
+  { id: 'downloads', label: 'Downloads' },
+];
+---
+
+<KPage
+  type="report"
+  title="Why Minnesota's 340B total doubled: 2023 beside 2024"
+  crumbs={[{ name: 'Scorecard', path: '/scorecard/' }, { name: 'Minnesota', path: '/scorecard/mn/' }, { name: '2023 beside 2024', path: TWO_YEARS_PATH }]}
+  description={`Minnesota's net 340B revenue went from ${inWords(net['2023'])} to ${inWords(net['2024'])}. The state says the main reason is a fuller count of drugs given in clinics. Both years, for the state and ${NAMED.length} named entities.`}
+>
+  <KHead
+    slot="head"
+    title="Minnesota's 340B total doubled, mostly because more was counted"
+    trail={[{ label: 'ClinX', href: '/' }, { label: '340B Scorecard', href: '/scorecard/' }, { label: 'Minnesota', href: '/scorecard/mn/' }, { label: '2023 beside 2024' }]}
+    why="Minnesota has published two yearly reports on 340B, the federal drug discount program. Each gives net 340B revenue: what hospitals and clinics were paid for these drugs, less the drugs and the cost of running the program. The second total is more than twice the first, and the two do not count the same drugs."
+    reader="People who read, write about or answer to Minnesota's 340B reports"
+    use="use this page to see what can be compared between the two years, and what cannot."
+    lead={lead}
+  />
+
+  <KSection id="counted" title="What each year counted" point="Drugs reach patients in two ways. A pharmacy dispenses them, or a clinic gives them, as with chemotherapy. For 2023 most hospitals and clinics reported only the first kind. The law calls them covered entities, so this page says entity for both.">
+    <KTable
+      id="table-counted"
+      title="What stands behind each total"
+      columns={[
+        { key: 'what', label: 'Question', kind: 'words' },
+        { key: 'y2023', label: '2023', kind: 'words' },
+        { key: 'y2024', label: '2024', kind: 'words' },
+      ]}
+      rows={countedRows}
+      source={pageOf('2024', printed('2024', 'total', 'share_both_kinds').page)}
+    >
+      <Fragment slot="note">
+        The shares are from a figure in the second report. The counts are on page {printed('2023', 'total', 'expected').page} of the first report and page {printed('2024', 'total', 'expected').page} of the second. For 2024, {cell('2024', 'no_transactions')} entities told the state they had no 340B transactions, and they are not in the figures.{' '}
+      </Fragment>
+    </KTable>
+    <KQuote words={['(6) the aggregated payment amount received for drugs obtained under the 340B program and dispensed to patients;']} source={LAW['2023']} />
+    <KQuote words={['(2) the aggregated payment amount received for drugs obtained under the 340B program and dispensed or administered to patients;']} source={LAW['2024']} />
+    <KNoted>
+      <p>The state says that entities had to <a href={pageOf('2023', 40).href}>report both kinds</a> for 2023 too. It calls the first law's words “somewhat ambiguous”, and says that <a href={pageOf('2023', 14).href}>most entities believed</a> they had met the rule with pharmacy drugs alone. The legislature changed the words in May 2024. The second report says what that did to the total:</p>
+    </KNoted>
+    <KQuote
+      words={['While the significant increase likely does capture some program growth, the increase is primarily due to the more complete inclusion of office-administered drugs by Covered Entities in this year’s data submissions.']}
+      source={{ ...pageOf('2024', 7), at: 'summary' }}
+    />
+    <KNoted>
+      <p>
+        <strong>The other changes matter less.</strong> For 2024 the state also took off about {inWords(inside)} in costs inside the entities, and added {inWords(missing)} in payments they estimated were missing. Without those two steps the 2024 total would be about {inWords(on2023Rule)}, still more than twice the first.
+      </p>
+      <p>
+        <strong>How much is growth? Neither report says.</strong> The first one did say how much it was missing. It called its total “<a href={pageOf('2023', 15).href}>likely about half</a>” of the actual one, and perhaps as little as a third, going by national figures. The second notes that 340B purchases in the whole country grew by more than 22% a year. It gives no such figure for Minnesota.
+      </p>
+    </KNoted>
+  </KSection>
+
+  <KSection id="state" title="The state as a whole" point="Payments, drug cost and net revenue all roughly doubled. Out of each $100 paid, the split between them moved little.">
+    <KTable
+      id="table-state"
+      title="What was paid, what it cost and what was left"
+      columns={[
+        { key: 'what', label: 'Amount', kind: 'words' },
+        { key: 'y2023', label: '2023' },
+        { key: 'y2024', label: '2024' },
+      ]}
+      width="wide"
+      rows={stateRows}
+      source={pageOf('2024', printed('2024', 'total', 'net').page)}
+    >
+      <Fragment slot="note">
+        What was left is before the cost of the care itself. The 2023 amounts are on <a href={pageOf('2023', printed('2023', 'total', 'net').page).href}>page {printed('2023', 'total', 'net').page} of the first report</a>, and ClinX worked out the parts of each $100.{' '}
+      </Fragment>
+    </KTable>
+    <KNoted>
+      <p>
+        <strong>Contract pharmacies.</strong> These are outside pharmacies that dispense for a hospital or clinic. The report puts what they were paid at about {inWords(fees)} in both years, or about {roughPart(fees, amount('2023', 'total', 'payments'))} of each $100 in 2023 and {roughPart(fees, paid)} in 2024. Of the rest of the 2024 running costs, about {inWords(aboutMillions('2024', 'outside_costs_about'))} went to other outside firms, such as administrators, and about {inWords(inside)} stayed inside the entities.
+      </p>
+      <p>
+        <strong>Our reading:</strong> those fees are often charged for each prescription, so they follow how many prescriptions outside pharmacies fill. They stayed level while the total doubled. That fits a rise that came mostly from somewhere else, such as clinic drugs. It is a sign and not a proof. Drugs from a hospital's own pharmacy carry no such fee, and a costlier drug need not raise it. The first report also counts administrators in its {inWords(fees)}.
+      </p>
+    </KNoted>
+  </KSection>
+
+  <KSection id="groups" title="By kind of hospital or clinic" point="All three groups of hospitals more than doubled. The two groups of clinics with federal grants hardly moved, and the state says few of those clinics give drugs on site.">
+    <KTable
+      id="table-groups"
+      title="Net 340B revenue by kind of entity"
+      columns={[
+        { key: 'group', label: 'Kind', kind: 'words' },
+        { key: 'y2023', label: '2023' },
+        { key: 'y2024', label: '2024' },
+        { key: 'rise', label: 'Rise', full: 'Rise, as the state prints it' },
+      ]}
+      width="wide"
+      rows={groupRows}
+      source={pageOf('2024', printed('2024', 'total', 'net_increase').page)}
+    >
+      <Fragment slot="note">For {odd.label.toLowerCase()} the state's own two amounts give {riseOf(odd.id)}.{' '}</Fragment>
+    </KTable>
+    <KTable
+      id="table-parts"
+      title="The amounts behind each kind of entity"
+      columns={[
+        { key: 'group', label: 'Kind and year', kind: 'words' },
+        { key: 'payments', label: 'Paid' },
+        { key: 'cost', label: 'Drug cost' },
+        { key: 'running', label: 'Running costs', full: 'Cost of running the program' },
+        { key: 'left', label: 'Left', full: 'Paid, less the two costs' },
+      ]}
+      rows={partRows}
+      source={pageOf('2024', printed('2024', 'total', 'net').page)}
+    >
+      <Fragment slot="note">What is left is worked out here and has nothing added for missing payments, so the 2024 hospital rows are lower than in the table above.{' '}</Fragment>
+    </KTable>
+    <KNoted>
+      <p>
+        The state takes the rise at hospitals as a sign that clinic drugs make up at least half of what hospitals have left.
+      </p>
+      <p>
+        The clinics with grants are not a measure of growth for everyone. Together they had {share(grantees('2023'), net['2023'])} of the 2023 total, and {granteeCount('2024')} of them are in the 2024 figures after {granteeCount('2023')} in the first.
+      </p>
+    </KNoted>
+  </KSection>
+
+  <KSection id="both" title="Named in both reports" point={`Each report names ${listed('2024').length} entities, those that together had about 90% of the state's total. ${inBoth.length} of them, all hospitals, are in both. They are the only ones with an amount in both years. For ${dispensedOnly.length} of them the two amounts count different drugs.`}>
+    <KTable
+      id="table-both"
+      title={`The ${inBoth.length} hospitals in both reports`}
+      columns={[
+        { key: 'who', label: 'Hospital', kind: 'words' },
+        { key: 'y2023', label: '2023' },
+        { key: 'y2024', label: '2024' },
+        { key: 'change', label: 'Change' },
+      ]}
+      width="wide"
+      rows={bothRows}
+      source={pageOf('2024', firstUp.figures['2024']!.page)}
+    >
+      <Fragment slot="note">Net 340B revenue, with nothing added for missing payments. ClinX added the hospitals together and worked out each change.{' '}</Fragment>
+    </KTable>
+    <KNoted>
+      <p>
+        <strong>Two hospitals and the wider count.</strong> {firstUp.name} and {secondUp.name} account for {share(change(two), change(inBoth))} of the net rise at the {inBoth.length}. Both counted only pharmacy drugs for 2023 and both kinds for 2024, so this does not show how much either one grew. The {inBoth.length} account for {share(change(inBoth), statewideRise)} of the rise in the state's total before missing payments.
+      </p>
+      <p>
+        {inBoth.length - fell.length} of the {inBoth.length} figures went up and {fell.length} went down. <a href={north.href}>{north.name}</a> had counted both kinds of drug for 2023, and is the one hospital here whose two figures may cover the same drugs. <a href={alsoFell[0]!.href}>{alsoFell[0]!.name}</a> went down although its first figure left out clinic drugs. The reports do not say why.
+      </p>
+      <Fragment slot="note">The first report prints “North Memorial Health Hospital” and the second “North Memorial Health”, both in Robbinsdale. Reading them as one hospital is our judgment.</Fragment>
+    </KNoted>
+  </KSection>
+
+  <KSection id="entities" title="Look up a hospital or clinic" point={`All ${NAMED.length} hospitals and clinics that either report names. For each one the reports print net 340B revenue and its share of the state's total. The first also prints which drugs it counted, and the share that came from Minnesota's public programs. What an entity was paid, what its drugs cost and what it paid pharmacies are not public in Minnesota.`}>
+    <KFilter
+      list="table-entities-rows"
+      label="Find a hospital or clinic"
+      placeholder="Name, kind or city"
+      things="entities"
+      selects={[
+        { key: 'named', label: 'Named in', all: 'Either report', options: [{ value: 'both', label: 'Both reports' }, { value: '2023', label: '2023 only' }, { value: '2024', label: '2024 only' }] },
+        { key: 'counted', label: 'Counted for 2023', all: 'Any', options: [{ value: 'dispensed', label: 'Pharmacy drugs only' }, { value: 'both', label: 'Both kinds' }] },
+      ]}
+    />
+    <KTable
+      id="table-entities"
+      title="Net 340B revenue of each entity"
+      opens="A name opens its row on the page of that report. An amount opens the state's PDF."
+      columns={[
+        { key: 'name', label: 'Entity', kind: 'words' },
+        { key: 'y2023', label: '2023' },
+        { key: 'y2024', label: '2024' },
+      ]}
+      width="wide"
+      rows={entityRows}
+      facets={entityFacets}
+      sorted={{ key: 'name', dir: 'ascending' }}
+      source={pageOf('2024', firstUp.figures['2024']!.page)}
+    >
+      <Fragment slot="note">
+        Under each 2023 amount is what it covers, by the first report. The second report says every entity on its list counted both kinds. This table gives no change for single entities, because most of the pairs count different drugs. The second report speaks of 25 entities, and its table has {listed('2024').length} rows.{' '}
+      </Fragment>
+    </KTable>
+  </KSection>
+
+  <KSection id="once" title="Named in one report only" point={`${onlyIn('2023').length} entities are named only for 2023 and ${onlyIn('2024').length} only for 2024. That does not show that any of them started, stopped or failed to report.`}>
+    <KNoted>
+      <p>
+        Each list stops near 90%, so an entity can leave it without any change of its own. The smallest amount on the first list is {dollars(floor['2023'].figures['2023']!.cents)}. On the second it is {dollars(floor['2024'].figures['2024']!.cents)}. {underLater.length} of the {onlyIn('2023').length} named only for 2023 were under that second amount already.
+      </p>
+      <p>
+        Most entities are on neither list. {cell('2023', 'reported')} reported for 2023 and {cell('2024', 'reported')} for 2024, and the law classes what each one sent as nonpublic data.
+      </p>
+      <p>
+        A name can change too. For 2023 the list has <a href={range['2023'].href}>{range['2023'].name}</a> in Hibbing, and for 2024 <a href={range['2024'].href}>{range['2024'].name}</a> in Hibbing. Neither report says that they are the same organization, so we keep them apart.
+      </p>
+    </KNoted>
+  </KSection>
+
+  <KSection id="read-with-care" title="Read it with care">
+    <KNoted>
+      <p>The state believes the 2024 total is still too low. It says entities could not find all their payments for drugs given in the clinic, and more than half of them used estimates for those drugs. It also says that the payments for those drugs are likely inaccurate, and that it cannot tell by how much or in which direction.</p>
+      <p>We added the state's figures again, and every sum agrees with the printed one to within a dollar. The figures rest on what the entities sent. The state found problems in over half of the 2024 submissions and worked on them with the entities. The letter in the second report calls the data “not audited nor otherwise verifiable”. It adds that they do not include “information on how net 340B revenue is used”.</p>
+      <p>The next report may not line up with this one. A <a href={LAW['2025']}>2025 law</a> changed which payments and which inside costs entities report. The law has the department send a report to legislative committees each year by November 15. On 22 December 2026 <a href={LIST}>the state's list</a> had none on 2025 data. That does not show that none was sent.</p>
+    </KNoted>
+  </KSection>
+
+  <KDownloads
+    files={[{ href: TWO_YEARS_CSV, file: TWO_YEARS_CSV.replace('/data/', ''), holds: `${csvRows} rows: each hospital or clinic in each year a report names it, and the five kinds and the state in both years.`, date: readOn }]}
+  />
+  <KSection id="columns" title="What each column of the file holds">
+    <KFacts rows={CSV_COLUMNS.map((c) => ({ label: c.key, value: c.holds }))} />
+  </KSection>
+
+  <ScorecardSide slot="aside" code="MN" current={TWO_YEARS_PATH} parts={parts} />
+</KPage>

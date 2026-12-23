@@ -17,6 +17,7 @@ import KSideNav from '../../../components/kit/KSideNav.astro';
 import { MEDICARE_DATA, MEDICARE_DOWNLOADS, areaFactors, costReportSource, feeSchedule, localityName, medicaidByState, medicareFile, rateLine, signed } from '../../../lib/hc-medicare';
 import { sizeOf } from '../../../lib/hc-hub';
 import { RECORDS_PATH, formatDay } from '../../../lib/hc-records';
+import { COST_PATH } from '../../../lib/hc-cost-visits';
 import { hcNeighbors } from '../../../lib/hc-neighbors';
 import { HC_HOME, HC_NAME } from '../../../lib/site';
 import { stateName } from '../../../lib/states';
@@ -222,7 +223,8 @@ const lead = {
 
   <KSection id="cost-reports" title="Cost reports">
     <div class="k-prose">
-      <p>So far ClinX holds the Medicare cost reports CMS publishes for Massachusetts and Rhode Island: {costRows.length} reports, file years {costYears[0]} to {costYears[costYears.length - 1]}. {tied} are tied to a health center and listed on its page; {untied} are not tied to any center yet. A center with no tied report says so on its page. Find a health center in <a href={RECORDS_PATH}>the records</a>.</p>
+      <p>What a visit costs health centers in every state, by their own Medicare cost reports, is under <a href={COST_PATH}>Cost per visit</a>.</p>
+      <p>For Massachusetts and Rhode Island, ClinX also sets each report beside the health center’s record: {costRows.length} reports, file years {costYears[0]} to {costYears[costYears.length - 1]}. {tied} are tied to a health center and listed on its page; {untied} are not tied to any center yet. A center with no tied report says so on its page. Find a health center in <a href={RECORDS_PATH}>the records</a>.</p>
     </div>
   </KSection>
 

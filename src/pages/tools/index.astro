@@ -4,9 +4,10 @@ import KHead from '../../components/kit/KHead.astro';
 import KSplit from '../../components/kit/KSplit.astro';
 import KLinks from '../../components/kit/KLinks.astro';
 import ToolChoices from '../../components/choices/ToolChoices.astro';
+import { PHARMACY_PAYMENTS, REBATE_CASH } from '../../lib/site';
 ---
 
-<KPage type="hub" title="Tools" crumbs={[{ name: 'Tools', path: '/tools/' }]} description="Plan a clinic schedule, prepare a report file or sort a fax. Each tool runs in the browser, and the file stays on the computer.">
+<KPage type="hub" title="Tools" crumbs={[{ name: 'Tools', path: '/tools/' }]} description="Plan a clinic schedule, prepare a report file, sort a fax, compare pharmacy payments or work out what a 340B rebate ties up. Your files and figures stay on the computer.">
   <KHead
     slot="head"
     compact
@@ -17,6 +18,13 @@ import ToolChoices from '../../components/choices/ToolChoices.astro';
     why="Your files stay on your computer."
   />
   <ToolChoices />
+  <KSplit id="team-340b" title="For the 340B team">
+    <Fragment slot="say"><p>What a rebate ties up, from figures you type, and what contract pharmacies were paid, from a claims export.</p></Fragment>
+    <KLinks label="340B tools" rows={[
+      { href: '/tools/pharmacy-payments/', title: PHARMACY_PAYMENTS, say: 'Open a claims export and see what was paid by pharmacy, payer and drug, beside Medicaid’s public price.', meta: 'Reads a file' },
+      { href: '/tools/rebate-cash/', title: REBATE_CASH, say: 'See how much cash is tied up when a 340B discount comes back later as a rebate, and what one more week of waiting costs.', meta: 'Calculator' },
+    ]} />
+  </KSplit>
   <KSplit id="demo" title="How files stay on your computer">
     <Fragment slot="say"><p>Each tool runs in your browser. You can check what the page sends while you work.</p></Fragment>
     <KLinks label="Demo and guides" rows={[

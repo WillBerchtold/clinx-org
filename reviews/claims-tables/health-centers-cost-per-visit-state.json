@@ -1,0 +1,126 @@
+{
+  "template": "health-centers/cost-per-visit/[st]/index",
+  "covers": [
+    "/health-centers/cost-per-visit/*"
+  ],
+  "pages": [
+    "/health-centers/cost-per-visit/ca/",
+    "/health-centers/cost-per-visit/ri/",
+    "/health-centers/cost-per-visit/gu/",
+    "/health-centers/cost-per-visit/ga/"
+  ],
+  "claims": [
+    {
+      "id": "C1",
+      "page": "/health-centers/cost-per-visit/ca/",
+      "text": "In 2024, the middle report in California put a visit at $333, and half of the 271 year-long reports were between $243 and $462. 203 of 271 were above Medicare’s rate. The cost covers all patients, and one above the rate does not prove a loss or waste.",
+      "source": "src/data/medicare-cost-reports/reports.csv and centers.csv; src/lib/hc-cost-visits.ts; CMS Provider Reimbursement Manual, Part 2, chapter 44 (Pub. 15-2-44), section 4412.1",
+      "check": "The state’s rows of states.csv. The cost of all visits is divided by all visits, and the form gives no reason for a cost. tests/hc-cost-visits.test.ts counts it a second time from the text of the tables, in whole cents, with no code shared with the loader."
+    },
+    {
+      "id": "C2",
+      "page": "/health-centers/cost-per-visit/ca/",
+      "text": "Reports of about twelve months only. A year with fewer than 10 of them is not described.",
+      "source": "src/lib/hc-cost-visits.ts YEAR_LONG, SMALLEST_GROUP",
+      "check": "350 to 380 days; \"Too few\" stands in the table for a smaller year. tests/hc-cost-visits.test.ts counts it a second time from the text of the tables, in whole cents, with no code shared with the loader."
+    },
+    {
+      "id": "C3",
+      "page": "/health-centers/cost-per-visit/ca/",
+      "text": "Medicare’s base rate in that calendar year times the largest area factor in the state",
+      "source": "rate.csv; area-factors.csv",
+      "check": "California in 2024: $195.99 times 1.207 is $236.56."
+    },
+    {
+      "id": "C4",
+      "page": "/health-centers/cost-per-visit/ca/",
+      "text": "Each has a full report since 2021. An organization can have one number for all its clinics, or one for each.",
+      "source": "src/data/medicare-cost-reports/reports.csv and centers.csv; src/lib/hc-cost-visits.ts; CMS Provider Reimbursement Manual, Part 2, chapter 44 (Pub. 15-2-44), section 4405.2",
+      "check": "The list keeps the numbers with a full report in the last five tables of the file, 2021 to 2025. The older ones are in the state’s file."
+    },
+    {
+      "id": "C5",
+      "page": "/health-centers/cost-per-visit/ca/",
+      "text": "Worksheet B, part I, line 13, column 6. The number after the city is the center’s Medicare number.",
+      "source": "CMS Provider Reimbursement Manual, Part 2, chapter 44 (Pub. 15-2-44), section 4412.1; centers.csv",
+      "check": "The figure is the one filed, to the cent; the test compares the list with the table."
+    },
+    {
+      "id": "C6",
+      "page": "/health-centers/cost-per-visit/ca/",
+      "text": "Each figure covers all patients, not only those with Medicare, and the center worked it out itself. A figure above Medicare’s rate does not prove a loss or waste. A figure can jump because visits fell, a clinic opened or a report was filled in another way.",
+      "source": "CMS Provider Reimbursement Manual, Part 2, chapter 44 (Pub. 15-2-44), section 4412.1; src/lib/hc-cost-visits.ts, from src/data/medicare-cost-reports/reports.csv (CMS’s file of Form CMS-224-14 reports)",
+      "check": "Column 6 divides the cost of all visits by all visits. 30% of back-to-back reports moved by more than a quarter. The three reasons are ways the figure can move, said as ways and not of any center."
+    },
+    {
+      "id": "C7",
+      "page": "/health-centers/cost-per-visit/ca/",
+      "text": "A year is when the report’s period began, from October of the year before through September. “None” means CMS’s file has no full report with a cost per visit for that year, or the report has 1 to 10 visits, which we do not show. The center may have filed a short form, or be inside another center’s report. A center with no figure in any of these years is not in the list. If it filed a full report since 2019, it is in the file.",
+      "source": "src/data/medicare-cost-reports/reports.csv and centers.csv; src/lib/hc-cost-visits.ts; CMS Provider Reimbursement Manual, Part 2, chapter 44 (Pub. 15-2-44), sections 4404.1 and 4405.2",
+      "check": "CMS keeps one table for each federal fiscal year of the period’s first day. In 2024, 1,594 reports are short forms, and 1,109 full reports list other numbers. A report with 1 to 10 visits is Michigan’s C71007 for 2023. Of the 2,771 numbers with a full report since 2021, 21 have no figure to show and are in the state files only."
+    },
+    {
+      "id": "C8",
+      "page": "/health-centers/cost-per-visit/ca/",
+      "text": "A number of months marks a report that is not for a whole year. Where a center filed twice for a year, the longer report is here and both are in the file.",
+      "source": "src/data/medicare-cost-reports/reports.csv and centers.csv; src/lib/hc-cost-visits.ts",
+      "check": "listed() in src/lib/hc-cost-visits.ts; the test checks the longer report is drawn."
+    },
+    {
+      "id": "C9",
+      "page": "/health-centers/cost-per-visit/ca/",
+      "text": "The name is the one on the latest report, and CMS’s file cuts long ones short. An earlier year may have been filed under another name. The file gives the name on each report.",
+      "source": "src/data/medicare-cost-reports/centers.csv and other-names.csv (Worksheet S-1, lines 1 and 3)",
+      "check": "1,259 of the 12,776 reports have another name than the number’s latest report. The longest name in the file has 36 letters, and 341 names have exactly that many. The test compares the name and city on every row of the state files with that row’s own report."
+    },
+    {
+      "id": "C10",
+      "page": "/health-centers/cost-per-visit/ca/",
+      "text": "Reports for 2025 are still coming in.",
+      "source": "src/data/medicare-cost-reports/SOURCE.json",
+      "check": "1,123 full reports for 2025 against 1,936 for 2024."
+    },
+    {
+      "id": "C11",
+      "page": "/health-centers/cost-per-visit/ca/",
+      "text": "Every full report here since 2019, as filed: the name, the dates, all visits, their cost, and Medicare’s own visits and payments",
+      "source": "src/pages/data/health-centers/costs/states/[st].csv.ts",
+      "check": "The state files together hold every row of reports.csv; counts of 1 to 10 visits read \"under 11\"."
+    },
+    {
+      "id": "C12",
+      "page": "/health-centers/cost-per-visit/ri/",
+      "text": "8 year-long reports for 2024 gave a cost per visit in Rhode Island, too few to describe as a group. The list has each figure as filed. Medicare’s rate there in 2024 was up to $193.83. The cost covers all patients, and one above the rate does not prove a loss or waste.",
+      "source": "src/data/medicare-cost-reports/reports.csv and centers.csv; src/lib/hc-cost-visits.ts; area-factors.csv",
+      "check": "8 year-long reports, under the smallest group of 10. $195.99 times Rhode Island’s 0.989 is $193.83."
+    },
+    {
+      "id": "C13",
+      "page": "/health-centers/cost-per-visit/gu/",
+      "text": "One year-long report for 2024 gave a cost per visit in Guam, too few to describe as a group. The list has each figure as filed. Medicare’s rate there in 2024 was up to $201.09. The cost covers all patients, and one above the rate does not prove a loss or waste.",
+      "source": "src/data/medicare-cost-reports/reports.csv and centers.csv; src/lib/hc-cost-visits.ts; area-factors.csv",
+      "check": "One year-long report. $195.99 times 1.026 is $201.09."
+    },
+    {
+      "id": "C14",
+      "page": "/health-centers/cost-per-visit/gu/",
+      "text": "It has a full report since 2021. An organization can have one number for all its clinics, or one for each.",
+      "source": "src/data/medicare-cost-reports/reports.csv and centers.csv; src/lib/hc-cost-visits.ts",
+      "check": "One Medicare number in the last five tables."
+    },
+    {
+      "id": "C15",
+      "page": "/health-centers/cost-per-visit/ca/",
+      "text": "“Under 11” is 1 to 10 visits. An empty cell is a zero, a line left blank, or a figure held back because it would give away a count of 1 to 10.",
+      "source": "scripts/cost-reports.mjs reportRow(); src/lib/hc-cost-visits.ts stateCsv()",
+      "check": "Of 260 empty cells for Medicare’s visits in the state files, 242 are a zero or a line left blank and 18 are held back."
+    },
+    {
+      "id": "C16",
+      "page": "/health-centers/cost-per-visit/ga/",
+      "text": "2021 and 2022 filed as North Georgia Healthcare Center",
+      "source": "src/data/medicare-cost-reports/other-names.csv (Worksheet S-1, line 1); src/lib/hc-cost-visits.ts filedAs()",
+      "check": "Medicare number 111967. The list shows a year’s own name only where it has no telling word in common with the latest one. The page does not say whether two names are one organization."
+    }
+  ]
+}

@@ -423,9 +423,9 @@
     {
       "id": "C60",
       "page": "/data/",
-      "text": "The 340B filings, laws, bills, federal notices and calendar can also be read by an AI assistant, and so can the health centers files: the records, the funding calendar, the shortage areas and Medicare.",
+      "text": "The 340B filings, laws, bills, federal notices and calendar can also be read by an AI assistant, and so can the health centers files: the records, some figures by year, the funding calendar, the shortage areas and Medicare.",
       "source": "/data/assistants/ (the tools the server lists)",
-      "check": "Compared with /data/assistants/ as built and the server's tool list: the 340B tools read filings, laws, bills, notices and the calendar; the health center tools read the records, the funding calendar, the shortage areas, and Medicare (the rate, the cost reports) with the Medicaid fields; the assistants page lists each."
+      "check": "Compared with /data/assistants/ as built and the server's tool list: the 340B tools read filings, laws, bills, notices and the calendar; the health center tools read the records, the figures by year (health_center_years), the funding calendar, the shortage areas, and Medicare (the rate, the cost reports) with the Medicaid fields; the assistants page lists each."
     },
     {
       "id": "C61",
@@ -439,7 +439,7 @@
       "page": "/data/",
       "text": "Nothing. It only reads",
       "source": "The server for AI assistants (read-only tools)",
-      "check": "Compared with the clinx-mcp README ('It only reads. It has no sign-in, no key, no account, and it keeps nothing') and the server's twenty tools (find_*, get_*, about_the_data, calendar, reporting_states, state_overview, health_center_calendar, shortage_area_changes, medicare_health_center_rate, state_medicaid_health_center_payment), each of which looks up and returns rows; none takes anything to store or change."
+      "check": "Compared with the clinx-mcp README ('It only reads. It has no sign-in, no key, no account, and it keeps nothing') and the server's twenty-one tools (find_*, get_*, about_the_data, calendar, reporting_states, state_overview, health_center_calendar, shortage_area_changes, medicare_health_center_rate, state_medicaid_health_center_payment), each of which looks up and returns rows; none takes anything to store or change."
     },
     {
       "id": "C63",
@@ -486,9 +486,9 @@
     {
       "id": "C70",
       "page": "/data/",
-      "text": "340B: filings, state laws, bills, federal notices, the calendar. Health centers: the records, funding opportunities and their dates, shortage areas and sites, Medicare’s rate and cost reports, and the Medicaid fields confirmed so far",
+      "text": "340B: filings, state laws with their rules on delivery and payment, bills, federal notices, the calendar, and a count of contract pharmacy arrangements by state. Health centers: the records, some figures by year, funding opportunities and their dates, shortage areas and sites, Medicare’s rate and cost reports, and the Medicaid fields confirmed so far",
       "source": "The server for AI assistants (REPOSITORIES.assistants; its tool list on /data/assistants/)",
-      "check": "Compared with /data/assistants/ as built, which carries the same value, and the server's twenty tools: 340B filings, laws, bills, notices, calendar; health centers records, funding opportunities and dates, areas and sites, Medicare rate and cost reports, and the Medicaid fields marked confirmed (medicaid.csv status)."
+      "check": "Compared with /data/assistants/ as built, which carries the same value, and the server's twenty-one tools: 340B filings, laws, bills, notices, calendar, the state rules and pharmacy counts (state_overview); health centers records, figures by year (health_center_years), funding opportunities and dates, areas and sites, Medicare rate and cost reports, and the Medicaid fields marked confirmed (medicaid.csv status)."
     },
     {
       "id": "C71",
@@ -1022,6 +1022,69 @@
       "text": "One row for each part of H.R. 2290 of the 119th Congress that reaches a 340B clinic or a health center: what the text does, whom it reaches, when it starts, its amounts and words of the section",
       "source": "src/lib/act-2290.ts (actCsv, CSV_COLUMNS); src/data/act-2290/act.json",
       "check": "Ten rows. tests/act-2290.test.ts checks one row for each part, each quotation against the saved text, and each amount a second way."
+    },
+    {
+      "id": "C156",
+      "page": "/data/",
+      "text": "Each year from 2019: the reports filed by type, and the middle and quarter points of the cost per visit",
+      "source": "src/lib/hc-cost-visits.ts (COST_FILES); /data/health-centers/costs/national.csv",
+      "check": "One row for each year from 2019 to 2024. The year still coming in is left out. tests/hc-cost-visits.test.ts counts the figures a second time."
+    },
+    {
+      "id": "C157",
+      "page": "/data/",
+      "text": "The same by state and territory, with its largest Medicare rate",
+      "source": "src/lib/hc-cost-visits.ts (COST_FILES); /data/health-centers/costs/states.csv",
+      "check": "One row for each state and year. The middles are empty for a group under 10 reports; the test checks it."
+    },
+    {
+      "id": "C158",
+      "page": "/data/",
+      "text": "The same by number of visits and by kind of organization",
+      "source": "src/lib/hc-cost-visits.ts (COST_FILES); /data/health-centers/costs/groups.csv",
+      "check": "Five sizes and three kinds for each year; the test checks that each split holds every report once."
+    },
+    {
+      "id": "C159",
+      "page": "/data/",
+      "text": "Each state’s page has its own file, with every full report as filed. There are 55, at /data/health-centers/costs/states/ followed by the state code and .csv.",
+      "source": "src/lib/hc-hub.ts fileGroups() costs; src/pages/data/health-centers/costs/states/[st].csv.ts",
+      "check": "costStates() gives 55 places, and one file is written for each. The files together hold every row of reports.csv."
+    },
+    {
+      "id": "C160",
+      "page": "/data/",
+      "text": "64 rows for 2023 and 2024: each hospital or clinic in each year Minnesota's report names it, and the state's totals by kind of hospital or clinic, with the page each row was read from.",
+      "source": "src/lib/minnesota-two-years.ts (twoYearsCsv)",
+      "check": "26 and 26 entity rows, and 6 rows a year for five kinds of entity and the state (tests/minnesota-two-years.test.ts)."
+    },
+    {
+      "id": "C161",
+      "page": "/data/",
+      "text": "Each year’s reports, how many payment tables HRSA published and withheld, and the published health centers’ share of patients",
+      "source": "src/lib/hc-payers.ts (PAYERS_FILES, payersFile)",
+      "check": "Five rows, 2021 to 2025. tests/hc-payers.test.ts counts the figures a second time from the center files."
+    },
+    {
+      "id": "C162",
+      "page": "/data/",
+      "text": "Collected for each dollar charged, by who paid, year by year from 2022: the middle health center, the quarter points and the dollars together",
+      "source": "src/lib/hc-payers.ts (PAYERS_FILES, payersFile)",
+      "check": "One row for each payer, year and group of health centers, with other public programs in the first group alone. tests/hc-payers.test.ts counts the figures a second time from the center files."
+    },
+    {
+      "id": "C163",
+      "page": "/data/",
+      "text": "The middle health center of each state and year with ten or more published",
+      "source": "src/lib/hc-payers.ts (PAYERS_FILES, payersFile)",
+      "check": "A middle that would stand on fewer than ten health centers reads “too few”, and the test goes through every row."
+    },
+    {
+      "id": "C164",
+      "page": "/data/",
+      "text": "Each health center’s own reports: charged and collected by who paid, sliding fee discounts and bad debt, as published, or marked withheld",
+      "source": "src/lib/hc-payers.ts (PAYERS_FILES, payersFile)",
+      "check": "One row for each report from 2021 to 2025. The test reads the dollars back against the center files."
     }
   ]
 }

@@ -21,6 +21,7 @@
 - A script, image, stylesheet or font loaded from another address.
 - A script that opens a network connection. The one exception is the article's demo, whose single call goes to an address that cannot exist, to show that nothing leaves the browser.
 - A library file from `vendor/` that differs by one byte from the copy written down in `vendor/vendor.json`, or that a page other than the Fax Desk loads.
+- A script that names a store in the browser. There are two exceptions, each for one page, one record and only when a person asks: Schedule Designer may keep where a file is, and Pharmacy Payments may keep the column headings a person chose.
 
 **Anything that weakens the page security policy**
 - An inline script or style, a `style` attribute, or an `onclick`-style attribute. One block is let through: the data a page gives search engines, which the browser does not run. The scan reads it and fails on a malformed block or one that names a page the site does not have. See [Being found](being-found.md).
@@ -65,3 +66,5 @@
 Before a release the pages are also put through Lighthouse and axe-core (accessibility and speed, light and dark, phone and desktop), walked through with a keyboard, and opened in Firefox and in Safari's engine. These need a browser, so they are not part of the build.
 
 `node tests/browser/fax-desk.mjs <folder with playwright-core>` runs the Fax Desk in a browser after a change to the tool, or to a library it uses. No server runs: the browser asks for an invented address and the test answers from the build. It splits, joins and saves invented files by keyboard and by mouse and reads what was saved with other programs. It fails if the page makes a request once it is ready, writes to storage or the console, still holds a file name or a word of a page in memory after the desk is cleared, takes away a page nobody chose, calls a page it could not draw blank, or brings a fax back when the page is opened again with the Back button.
+
+`node tests/browser/rebate-cash.mjs <folder with playwright-core>` does the same for Rebate Cash. It fills the boxes from the keyboard alone, for a clinic that buys first and for one that restocks a pharmacy later, and compares the answer, the copied text and the printed sheet with a sum worked out by hand. It fails if a wrong box is not marked, if a page the browser kept shows the last figures again, if the page makes a request once it is ready or writes to storage or the console, or if the page is wider than a phone's screen.

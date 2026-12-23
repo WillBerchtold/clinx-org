@@ -6,11 +6,14 @@
 // means, and a withheld value is never worked out from the cells around it. No tool puts the health
 // centers in the order of a figure, and none labels one health center against another.
 //
+// The tool for figures by year is in src/year-tools.js. It gives the totals and shares of the site's
+// pages as well, which are added up from published counts only.
+//
 // The files and their shapes are in src/health-centers.js.
 
-import { InputError, LIMIT, SITE, clip, countOf, dayOf, echo, fitRows, holds, leftOutForSize, oneOf, said, tally, text, wholeNumber, words, yearOf, yesNo } from './inputs.js';
+import { InputError, LIMIT, SITE, clip, countOf, dayOf, echo, fitRows, holds, leftOutForSize, maybe, need, oneOf, said, tally, text, unread, wholeNumber, words, yearOf, yesNo } from './inputs.js';
+import { aboutYears, acrossYears, formLine, healthCenterYears, lineKey, tableKey } from './year-tools.js';
 
-const unread = (what) => `${what} could not be read just now, so this question cannot be answered. The other tools still work. Try again in a minute.`;
 /** What a health center tool says when a file it needs cannot be read. */
 export const HC_UNREAD = {
   sets: unread('The file about the health center sets'),
@@ -26,26 +29,6 @@ export const HC_UNREAD = {
 const RECORDS_HOME = `${SITE}/health-centers/records/`;
 const FUNDING_HOME = `${SITE}/health-centers/funding/`;
 const AREAS_HOME = `${SITE}/health-centers/shortage-areas/`;
-
-/** A piece that may be unreadable: the piece, or the tool's plain answer that it cannot be read. */
-async function need(get, message) {
-  let got;
-  try {
-    got = get ? await get() : null;
-  } catch {
-    got = null;
-  }
-  if (!got?.value) throw new InputError(message);
-  return got.value;
-}
-/** A piece an answer can do without: the piece, or null. */
-async function maybe(get) {
-  try {
-    return get ? (await get()).value : null;
-  } catch {
-    return null;
-  }
-}
 
 function twoLetters(args, name) {
   if (args[name] === undefined || args[name] === '') return undefined;
@@ -113,9 +96,6 @@ const briefCenter = (center) => said({
   sites_listed: center.sites,
   clinx_page: `${SITE}${center.page ?? `/health-centers/records/${center.key.toLowerCase()}/`}`,
 });
-
-const tableKey = (value) => text(value).replace(/^table\s*/, '').replace(/\s+/g, '');
-const lineKey = (value) => text(value).replace(/^line\s*/, '').replace(/^l(?=\d)/, '').replace(/\s+/g, '');
 
 /** The tables of one year's report, in the order of HRSA's workbook, each with its lines. */
 function tablesOf(lines) {
@@ -192,7 +172,7 @@ const findHealthCenters = {
 const getHealthCenterReport = {
   name: 'get_health_center_report',
   title: 'One health center\'s report to HRSA',
-  description: 'What one health center reported to HRSA in the Uniform Data System for one year, by its key or grant number from find_health_centers. With no table it gives the health center\'s name and place, the tables of the report with how many lines and cells each has and how many cells carry a mark, and where the full page is. With table (for example Table 3A, patients by age) it gives that table\'s lines: the line, HRSA\'s title for it, and for each column the value exactly as HRSA published it. A cell HRSA marked is given as the mark with its meaning (no entry, withheld small count, withheld confidential data) and never as a number. A long table is given in parts: use line, text, offset and limit.',
+  description: 'What one health center reported to HRSA in the Uniform Data System for one year, by its key or grant number from find_health_centers. With no table it gives the health center\'s name and place, the tables of the report with how many lines and cells each has and how many cells carry a mark, and where the full page is. With table (for example Table 3A, patients by age) it gives that table\'s lines: the line, HRSA\'s title for it, and for each column the value exactly as HRSA published it. A cell HRSA marked is given as the mark with its meaning (no entry, withheld small count, withheld confidential data) and never as a number. The answer says which of its lines cannot be read across years. A long table is given in parts: use line, text, offset and limit.',
   inputSchema: {
     type: 'object',
     additionalProperties: false,
@@ -357,6 +337,8 @@ const getHealthCenterReport = {
       };
       return { line, kinds };
     });
+    // HRSA's 2021 file writes many line names with more digits (L1912 for line 19), so the line is read from the name of each cell.
+    const compared = await acrossYears(t, match, rows.slice(offset, offset + limit).flatMap((row) => row.cells.map((l) => formLine(l.uiid) ?? l.line)));
     // The lines are kept whole while the answer stays within the size one answer may have (fitRows in
     // src/inputs.js). The counts, the sentence about what is left and the meanings of the marks are
     // written from the lines that are returned.
@@ -381,6 +363,7 @@ const getHealthCenterReport = {
         ...(offset + returned.length < rows.length ? { more: `${countOf(rows.length - offset - returned.length, 'more line', 'more lines')}: ask again with offset ${offset + returned.length}, or narrow with line or text.${kept.length < linesAsked.length ? ` This answer holds ${countOf(returned.length, 'line', 'lines')}: that is as many whole lines as fit in one answer.` : ''}` } : {}),
         ...(Object.keys(legend).length ? { what_the_marks_mean: legend } : {}),
         how_to_read: 'Each line has one cell for each column. value is the text HRSA published, character for character: it is never rounded and has no thousands separators or dollar sign added. A cell with exponent true is a number HRSA published in that short form (2e+05), given as published. A cell with mark or no_value has no figure, and none is worked out. columns gives each column\'s title once; a cell carries column_title when the title differs from line to line.',
+        ...compared,
         ...closing,
       };
     });
@@ -718,7 +701,7 @@ const shortageAreaChanges = {
   },
 };
 
-export const HEALTH_CENTER_TOOLS = [findHealthCenters, getHealthCenterReport, findFundingOpportunities, healthCenterCalendar, shortageAreaChanges];
+export const HEALTH_CENTER_TOOLS = [findHealthCenters, getHealthCenterReport, healthCenterYears, findFundingOpportunities, healthCenterCalendar, shortageAreaChanges];
 
 /** The part of about_the_data that describes the health center sets. */
 export async function aboutHealthCenters(t) {
@@ -759,7 +742,8 @@ export async function aboutHealthCenters(t) {
       tools: 'shortage_area_changes',
       page: `${SITE}${areas.page ?? '/health-centers/shortage-areas/'}`,
     }),
-    what_clinx_does_not_do: 'These tools do not rank or judge a health center, put health centers in the order of a figure, or compare one with another. They give each value as HRSA published it: they do not change, round, add up or estimate one, and they do not work out a value HRSA withheld. They give no name, email address or phone number of a contact person.',
+    by_year: aboutYears(sets),
+    what_clinx_does_not_do: 'These tools do not rank or judge a health center, put health centers in the order of a figure, or compare one with another. They give each value of a report as HRSA published it, and do not change or estimate one. health_center_years gives the totals and shares of a ClinX page, added up from the counts HRSA published. No tool works out a value HRSA withheld. They give no name, email address or phone number of a contact person.',
     downloads: `${SITE}/data/`,
   };
 }

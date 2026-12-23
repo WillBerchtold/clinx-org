@@ -76,6 +76,8 @@ export const NAV: readonly (NavLink | NavGroup)[] = [
           { href: '/registry/', label: 'Registry history', note: 'Contract pharmacies, month by month since 2010' },
           { href: '/registry/reach/', label: 'Where the pharmacies are', note: 'Contract pharmacies near the clinic, in its state or beyond' },
           { href: '/rebate-pilot/', label: 'Rebate pilot', note: 'What the federal rebate pilot changes' },
+          { href: '/tools/rebate-cash/', label: 'Rebate Cash', note: 'How much cash a later discount ties up' },
+          { href: '/tools/pharmacy-payments/', label: 'Pharmacy Payments', note: 'What contract pharmacies were paid, compared' },
         ],
       },
     ]),
@@ -97,19 +99,21 @@ export const NAV: readonly (NavLink | NavGroup)[] = [
         ],
       },
       {
-        label: 'Who comes',
+        label: 'Who comes and who pays',
         items: [
           { href: '/health-centers/zip-codes/', label: 'ZIP codes', note: 'Which health centers report patients from a ZIP code' },
           { href: '/health-centers/patients/', label: 'Patients by year', note: 'Patients by group, from one year to the next' },
           { href: '/health-centers/insurance/', label: 'Insurance by year', note: 'Private, Medicaid or none, adults and children apart' },
+          { href: '/health-centers/payers/', label: 'Charges and payments', note: 'Collected for each dollar charged, by who paid' },
         ],
       },
       {
-        label: 'Care',
+        label: 'Care and its cost',
         items: [
           { href: '/health-centers/care/', label: 'Care by year', note: 'Dental, school, prenatal and opioid care, as reported' },
           { href: '/health-centers/opioid-use-disorder/', label: 'Opioid use disorder', note: 'How many centers reported patients on medication for it' },
           { href: '/health-centers/sites/', label: 'Sites and hours', note: 'Weekly hours of clinics, school sites and vans' },
+          { href: '/health-centers/cost-per-visit/', label: 'Cost per visit', note: 'What a visit costs, beside Medicare’s rate' },
         ],
       },
       {

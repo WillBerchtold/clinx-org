@@ -5,6 +5,7 @@ import config from '../wrangler.jsonc?raw';
 import { split } from '../worker/mcp/split.js';
 import { FILES, reportFile } from '../worker/mcp/tables.js';
 import { HC_FILES, areaFile, centerFile } from '../worker/mcp/health-centers.js';
+import { ASSISTANT_DATA, COUNTRY, actSections, countryYears, reachFile, reportChanges, rulesFile, stateYears, yearsFile, yearsStates, type Block } from '../src/lib/assistant-data';
 import { ASSISTANT_FILES, linesIndex, recordsIndex, setsIndex } from '../src/lib/hc-assistant';
 import { rawFile as areasFile } from '../src/lib/hc-areas';
 import { fundingFile } from '../src/lib/hc-funding';
@@ -35,6 +36,10 @@ const healthCenterText = (name: string): string | undefined => {
   if (name === HC_FILES.medicareRate) return medicareJson('rate');
   if (name === HC_FILES.costReports) return medicareJson('cost-reports');
   if (name === HC_FILES.medicaid) return medicareJson('medicaid');
+  if (`/data/${name}` === ASSISTANT_DATA.changes) return once(name, reportChanges);
+  if (`/data/${name}` === yearsFile(COUNTRY)) return once(name, countryYears);
+  const place = yearsStates().find((code) => yearsFile(code) === `/data/${name}`);
+  if (place !== undefined) return once(name, () => stateYears(place));
   const key = centerKeys().find((k) => centerFile(k) === name);
   if (key !== undefined) return recordsFile(`centers/${key}.json`);
   const state = /^health-centers\/areas\/states\/([a-z]{2})\.json$/.exec(name);
@@ -50,6 +55,9 @@ const healthCenterText = (name: string): string | undefined => {
 const tableText = (name: string): string | undefined => {
   if (name.startsWith('health-centers/')) return healthCenterText(name);
   if (name === FILES.filingsIndex) return JSON.stringify(CUT.index);
+  if (`/data/${name}` === ASSISTANT_DATA.rules) return once(name, rulesFile);
+  if (`/data/${name}` === ASSISTANT_DATA.reach) return once(name, reachFile);
+  if (`/data/${name}` === ASSISTANT_DATA.act) return once(name, actSections);
   const id = Object.keys(CUT.reports).find((k) => reportFile(k) === name);
   if (id !== undefined) return JSON.stringify(CUT.reports[id]);
   return TABLES[`../public/data/${name}`];
@@ -100,7 +108,7 @@ describe('the door for assistants: answers', () => {
   it('lists the tools and answers a question from the site\'s own files', async () => {
     const { env, asked } = makeEnv();
     const listed = (await (await handleAssistants(ask({ jsonrpc: '2.0', id: 1, method: 'tools/list' }), env)).json()) as Reply;
-    expect(listed.result.tools.map((t) => t.name)).toEqual(['find_bills', 'get_bill', 'find_laws', 'get_law', 'find_notices', 'get_notice', 'calendar', 'reporting_states', 'find_filings', 'get_filing', 'state_overview', 'find_health_centers', 'get_health_center_report', 'find_funding_opportunities', 'health_center_calendar', 'shortage_area_changes', 'medicare_health_center_rate', 'get_health_center_cost_report', 'state_medicaid_health_center_payment', 'about_the_data']);
+    expect(listed.result.tools.map((t) => t.name)).toEqual(['find_bills', 'get_bill', 'find_laws', 'get_law', 'find_notices', 'get_notice', 'calendar', 'reporting_states', 'find_filings', 'get_filing', 'state_overview', 'find_health_centers', 'get_health_center_report', 'health_center_years', 'find_funding_opportunities', 'health_center_calendar', 'shortage_area_changes', 'medicare_health_center_rate', 'get_health_center_cost_report', 'state_medicaid_health_center_payment', 'about_the_data']);
     expect(asked).toEqual([]);
 
     const response = await handleAssistants(ask(call('about_the_data')), env);
@@ -113,14 +121,14 @@ describe('the door for assistants: answers', () => {
     const built = JSON.parse(tableText('340b-notices.json')!) as { notices: unknown[] };
     expect(about.counts.notices).toBe(built.notices.length);
     expect(about.counts.bills).toBeGreaterThan(200);
-    expect([...asked].sort()).toEqual(['/data/340b-bills.json', '/data/340b-events.json', '/data/340b-filings-index.json', '/data/340b-notices.json', '/data/340b-reporting-states.json', '/data/340b-state-laws.json', '/data/health-centers/index.json', '/data/health-centers/medicare/cost-reports.json', '/data/health-centers/medicare/medicaid.json', '/data/health-centers/medicare/rate.json']);
+    expect([...asked].sort()).toEqual(['/data/340b-bills.json', ASSISTANT_DATA.rules, '/data/340b-events.json', '/data/340b-filings-index.json', '/data/340b-notices.json', ASSISTANT_DATA.reach, '/data/340b-reporting-states.json', '/data/340b-state-laws.json', '/data/health-centers/index.json', '/data/health-centers/medicare/cost-reports.json', '/data/health-centers/medicare/medicaid.json', '/data/health-centers/medicare/rate.json', ASSISTANT_DATA.act]);
     // Of the health center files, about_the_data reads the small page of facts about the three sets and the three Medicare files.
     expect(about.health_centers.records.health_centers).toBe(recordsIndex().health_centers.length);
     expect(about.health_centers.funding.read_on).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(about.health_centers.shortage_areas.read_on).toMatch(/^\d{4}-\d{2}-\d{2}$/);
 
     await handleAssistants(ask(call('find_bills', { state: 'RI' })), env);
-    expect(asked).toHaveLength(10);
+    expect(asked).toHaveLength(13);
   });
 
   it('answers the health center questions from the site\'s own files, each value as the file holds it', async () => {
@@ -188,8 +196,8 @@ describe('the door for assistants: answers', () => {
   it('goes on answering about 340B when the health center files cannot be read, and says so for a health center question', async () => {
     const { env, points } = makeEnv({ missing: (pathname) => pathname.startsWith('/data/health-centers/') });
     const reply = async (name: string, args: Record<string, unknown> = {}) => ((await (await handleAssistants(ask(call(name, args)), env)).json()) as Reply).result;
-    for (const name of ['find_health_centers', 'find_funding_opportunities', 'health_center_calendar', 'shortage_area_changes', 'medicare_health_center_rate', 'get_health_center_cost_report', 'state_medicaid_health_center_payment']) {
-      const refused = await reply(name, ({ get_health_center_cost_report: { health_center: '010480' }, state_medicaid_health_center_payment: { state: 'RI' } } as Record<string, Record<string, unknown>>)[name] ?? {});
+    for (const name of ['find_health_centers', 'health_center_years', 'find_funding_opportunities', 'health_center_calendar', 'shortage_area_changes', 'medicare_health_center_rate', 'get_health_center_cost_report', 'state_medicaid_health_center_payment']) {
+      const refused = await reply(name, ({ health_center_years: { topic: 'grants', state: 'RI' }, get_health_center_cost_report: { health_center: '010480' }, state_medicaid_health_center_payment: { state: 'RI' } } as Record<string, Record<string, unknown>>)[name] ?? {});
       expect(refused.isError, name).toBe(true);
       expect(refused.content[0]!.text, name).toMatch(/could not be read just now.*The other tools still work\. Try again in a minute\.$/);
     }
@@ -200,6 +208,7 @@ describe('the door for assistants: answers', () => {
     expect(about.health_centers.unavailable).toMatch(/could not be read just now/);
     expect(points.map(row).map((r) => [r.tool, r.outcome])).toEqual([
       ['find_health_centers', 'tables unreachable'],
+      ['health_center_years', 'tables unreachable'],
       ['find_funding_opportunities', 'tables unreachable'],
       ['health_center_calendar', 'tables unreachable'],
       ['shortage_area_changes', 'tables unreachable'],
@@ -248,6 +257,114 @@ describe('the door for assistants: answers', () => {
     expect(asked).not.toContain('/data/340b-state-filings.json');
     // A count of 1 to 5 is never in the answer.
     for (const line of [...out.lines, ...rest.lines] as Record<string, string>[]) if (line.claims_withheld) expect(line.claims).toBeUndefined();
+  });
+
+  it('answers the ten questions the newest pages were added for, each figure as the site publishes it', async () => {
+    const { env, asked } = makeEnv();
+    const answer = async (name: string, args: Record<string, unknown> = {}) => {
+      const reply = ((await (await handleAssistants(ask(call(name, args)), env)).json()) as Reply).result;
+      expect(reply.isError, `${name} ${JSON.stringify(args)}`).toBe(false);
+      // Short enough to be read in a conversation: about four characters to a word piece.
+      expect(reply.content[0]!.text.length, `${name} ${JSON.stringify(args)}`).toBeLessThan(30_000);
+      return read(reply);
+    };
+    const carries = (part: Record<string, any>, page: string): void => {
+      expect(part.clinx_page).toBe(`${SITE}${page}`);
+      expect(JSON.stringify(part)).toMatch(/"(?:\w*read_on|counted_for|checked)":"\d{4}-\d{2}-\d{2}"/);
+      expect(part.read_with_care.length).toBeGreaterThan(2);
+    };
+    const table = (block: Block) => block.rows.map((cells) => Object.fromEntries(block.columns.map((name, i) => [name, cells[i]])));
+    const [rules, reach, act, changes] = [rulesFile(), reachFile(), actSections(), reportChanges()];
+    const [ri, ma] = [stateYears('RI'), stateYears('MA')];
+    const own = (block: Block, key: string) => table(block).filter((y) => y['health_center'] === key).map(({ health_center: _key, ...year }) => year);
+
+    // 1. Is there a rule on deliveries to contract pharmacies in a state, since when, and is it under a court order?
+    const wv = (await answer('state_overview', { state: 'WV' })).delivery_and_payment_rules;
+    const wvRow = rules.states.find((s) => s.state === 'WV')!;
+    expect([wv.rules, wv.delivery.since, wv.delivery.since_is, wv.delivery.court_order]).toEqual([wvRow.rules, wvRow.delivery!.since, wvRow.delivery!.since_is, wvRow.delivery!.court_order]);
+    carries(wv, '/laws/delivery-and-payment/');
+
+    // 2. Which states have both rules?
+    const both = await answer('find_laws', { rule: 'both' });
+    expect(both.states.map((s: { state: string }) => s.state)).toEqual(rules.states.filter((s) => s.delivery && s.payment).map((s) => s.state));
+    carries(both, '/laws/delivery-and-payment/');
+
+    // 3. Which of those rules end, or are under a court order?
+    const delivery = await answer('find_laws', { rule: 'delivery' });
+    expect(delivery.rules_under_a_court_order.map((s: { state: string }) => s.state)).toEqual(rules.states.filter((s) => s.delivery?.court_order).map((s) => s.state));
+    // A rule's end is listed only for the kind of rule asked for.
+    expect(delivery.rules_that_end.every((s: { rule: string }) => s.rule === 'delivery')).toBe(true);
+    const laterEnds = rules.states.flatMap((s) => (s.other_end_dates ?? []).map((e) => `${s.state} ${e.rule} ${e.day}`));
+    expect((await answer('find_laws', { rule: 'payment' })).rules_that_end.map((e: { state: string; rule: string; day: string }) => `${e.state} ${e.rule} ${e.day}`)).toEqual(expect.arrayContaining(laterEnds));
+    // A state without the rule asked for is not answered with nothing: its own row comes, and what the table can and cannot show.
+    const alaska = await answer('find_laws', { rule: 'delivery', state: 'AK' });
+    expect(alaska.nothing_listed).toBe("ClinX's laws table lists no such rule for Alaska. That is not proof that the state has none.");
+    expect(alaska.this_state.known).toBe(rules.states.find((s) => s.state === 'AK')!.known);
+    expect(delivery.rules_that_end.filter((s: { rule: string }) => s.rule === 'delivery').map((s: { state: string }) => s.state)).toEqual(rules.states.filter((s) => s.delivery?.ends).map((s) => s.state));
+
+    // 4, 5 and 6. One health center's grants, insurance, and dental, school and prenatal care, year by year.
+    const key = '010480';
+    for (const [topic, page] of [['grants', `/health-centers/federal-grants/ri/#c-${key}`], ['insurance', `/health-centers/insurance/ri/#c-${key}`], ['care', '/health-centers/care/centers/'], ['opioid', `/health-centers/records/${key}/`]] as const) {
+      const years = await answer('health_center_years', { topic, health_center: key });
+      expect(years.years, topic).toEqual(own(ri.topics[topic].centers, key));
+      expect(years.years.length, topic).toBeGreaterThan(3);
+      carries(years, page);
+    }
+
+    // 7. How many health centers in a state reported no patients on medication for opioid use disorder?
+    const opioid = await answer('health_center_years', { topic: 'opioid', state: 'MA' });
+    expect(opioid.rows).toEqual(table(ma.topics.opioid.state!));
+    expect(Object.values(opioid.whose_patients_hrsa_asked_for)).toEqual(Object.values(ma.topics.opioid.whose_patients));
+    carries(opioid, '/health-centers/opioid-use-disorder/#states');
+    // A state the page leaves out is left out here too, with no figure.
+    expect(ri.topics.opioid.state).toBeNull();
+    const hidden = await answer('health_center_years', { topic: 'opioid', state: 'RI' });
+    expect(hidden.rows).toBeUndefined();
+    expect(hidden.not_shown).toBe(ri.topics.opioid.state_note);
+
+    // 8. Which lines of the yearly report cannot be compared across years?
+    const lines = await answer('health_center_years', { topic: 'report-changes' });
+    expect(new Set(lines.lines_that_no_longer_count_the_same.map((c: { where: string }) => c.where))).toEqual(new Set(changes.changes.filter((c) => c.reading === changes.readings.other).map((c) => c.where)));
+    carries(lines, '/health-centers/report-changes/');
+
+    // A 2021 report marks the lines that changed since, though HRSA's file for that year writes their names another way.
+    for (const name of ['Table 6B', 'Table 7', 'ODE', 'Table HIT']) {
+      const report = await answer('get_health_center_report', { health_center: key, year: 2021, table: name });
+      expect(report.across_years?.lines.length, name).toBeGreaterThan(0);
+      const told = new Set(report.across_years.lines.flatMap((note: { lines: string[] }) => note.lines));
+      if (name === 'Table 6B') for (const line of ['14a', '17a', '19', '21']) expect(told, line).toContain(line);
+    }
+
+    // 9. Where are the contract pharmacies that sites in a state use?
+    const where = (await answer('state_overview', { state: 'RI' })).where_contract_pharmacies_are;
+    const riRow = reach.states.find((s) => s.state === 'RI')!;
+    expect([where.arrangements, where.same_zip_area, where.elsewhere_in_state, where.state_next_door, where.farther]).toEqual([riRow.arrangements, riRow.same_zip_area, riRow.elsewhere_in_state, riRow.state_next_door, riRow.farther]);
+    carries(where, '/registry/reach/');
+
+    // 10. What would H.R. 2290 do for health centers, and when does each part start?
+    const bill = (await answer('get_bill', { bill_id: act.bill_id })).section_by_section;
+    expect(bill.sections).toEqual(JSON.parse(JSON.stringify(act.sections)));
+    expect([bill.is_law_when_checked, bill.read_with_care]).toEqual([act.is_law_when_checked, act.limits]);
+    carries(bill, '/bills/119-hr-2290/');
+
+    // Each file was read once, and only the two states asked about.
+    expect(asked.filter((path) => path.startsWith('/data/health-centers/years/')).sort()).toEqual([yearsFile('MA'), yearsFile('RI')]);
+    for (const path of [ASSISTANT_DATA.rules, ASSISTANT_DATA.reach, ASSISTANT_DATA.act, ASSISTANT_DATA.changes]) expect(asked.filter((p) => p === path), path).toHaveLength(1);
+    // The first yearly file reads every health center's downloads, which takes a busy machine longer than the usual limit.
+  }, 120_000);
+
+  it('gives every state, and a place the law tables do not cover, what is held and no more', async () => {
+    const { env } = makeEnv();
+    const answer = async (state: string) => ((await (await handleAssistants(ask(call('state_overview', { state })), env)).json()) as Reply).result;
+    for (const { state, name } of reachFile().states) {
+      const reply = await answer(state);
+      expect(reply.isError, name).toBe(false);
+      const out = read(reply);
+      expect(out.where_contract_pharmacies_are.arrangements, name).toBe(reachFile().states.find((s) => s.state === state)!.arrangements);
+      const row = rulesFile().states.find((s) => s.state === state);
+      if (row) expect(out.delivery_and_payment_rules.rules, name).toBe(row.rules);
+      else expect([out.delivery_and_payment_rules.covered, out.note], name).toEqual([false, expect.stringMatching(/That is not proof that it has no 340B law\./)]);
+    }
   });
 
   it('answers the rebate pilot notice with its page on this site', async () => {
@@ -325,9 +442,11 @@ describe('the door for assistants: what is counted', () => {
     const key = recordsIndex().health_centers[0]!.key;
     await handleAssistants(ask(call('get_health_center_report', { health_center: key, table: 'Table 3A', text: 'words nobody else should see' })), env);
     await handleAssistants(ask(call('shortage_area_changes', { state: 'ri', show: 'proposed', kind: 'hpsa-pc' })), env);
+    await handleAssistants(ask(call('health_center_years', { topic: 'insurance', health_center: key })), env);
     expect(points.map(row)).toEqual([
       { method: 'tools/call', tool: 'get_health_center_report', outcome: 'answered', place: '', filters: 'health_center table text', looked_up: '', client: '', version: '' },
       { method: 'tools/call', tool: 'shortage_area_changes', outcome: 'answered', place: 'RI', filters: 'kind=hpsa-pc show=proposed', looked_up: '', client: '', version: '' },
+      { method: 'tools/call', tool: 'health_center_years', outcome: 'answered', place: '', filters: 'health_center topic=insurance', looked_up: '', client: '', version: '' },
     ]);
     expect(JSON.stringify(points)).not.toContain(key);
   });

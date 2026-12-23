@@ -35,6 +35,8 @@ export const NEVER_FETCHED = [
   '/tools',
   '/tools/fax-desk/',
   '/tools/file-check/',
+  '/tools/rebate-cash/',
+  '/tools/pharmacy-payments/',
   '/tools/schedule-designer/',
   '/tools/schedule-designer/clinx-schedule-designer',
   '/tools/schedule-designer/clinx-schedule-designer.html',
@@ -91,7 +93,7 @@ export const AHEAD_MARK = '[data-fetch-ahead]';
  */
 export const BUDGET_DEFAULT = { kb: 70, requests: 9 };
 export const BUDGETS = {
-  '/': { kb: 55, requests: 9 }, // main 60 KB, 8 files; this build 43 KB, 8 files
+  '/': { kb: 58, requests: 9 }, // main 60 KB, 8 files; this build 55 KB, 8 files, a third of it the menu and the footer, which gain a link with each new page (22 December 2026)
   '/about/': { kb: 55, requests: 10 }, // 45 KB, 9 files, a third of it the menu and the footer, which gain a link with each new page (22 December 2026)
   '/ai/': { kb: 170, requests: 16 }, // the section's front page holds its answers, the grid of states and every source with no script
   '/ai/*/': { kb: 165, requests: 11 }, // the policy guide is one page so that it prints as one handout, sources and all, with no script: 151 KB; the investigation is 58 KB
@@ -102,7 +104,7 @@ export const BUDGETS = {
   '/calendar/*/': { kb: 160, requests: 10 }, // main 126 KB, 7 files; this build 126 KB, 9 files
   '/contact/': { kb: 28, requests: 9 }, // main 17 KB, 7 files; this build 17 KB, 8 files; the menu and the footer gain a link with each new page (22 December 2026)
   '/contact/*/': { kb: 25, requests: 8 }, // main 16 KB, 6 files; this build 16 KB, 7 files; the menu and the footer gain a link with each new page (22 December 2026)
-  '/data/': { kb: 150, requests: 10 }, // 127 KB: every table to download is listed here, with its fingerprint; the data dictionary has its own page (22 December 2026)
+  '/data/': { kb: 170, requests: 10 }, // every table to download is listed here, with its fingerprint, and each new part adds about 5 KB (the cost per visit files and the charges and payments files on 22 December 2026); the data dictionary has its own page
   '/data/dictionary/': { kb: 125, requests: 10 }, // 103 KB: every column of every file of the 340B dataset, read with no script (22 December 2026)
   '/data/*/': { kb: 45, requests: 10 }, // main 34 KB, 7 files; this build 34 KB, 9 files
   '/health-centers/': { kb: 58, requests: 8 }, // ten parts and the files behind each, 52 KB: each part adds a card and its downloads, about 3 KB (22 December 2026)
@@ -113,11 +115,11 @@ export const BUDGETS = {
   '/laws/': { kb: 90, requests: 10 }, // 74 KB: the drawn map is 30 KB of it, and the table of the states reads with no script
   '/laws/*/': { kb: 110, requests: 10 }, // 91 KB for the kind with the most laws, a state's page is up to 70 KB: the drawn map is 30 KB of each
   '/laws/delivery-and-payment/': { kb: 135, requests: 10 }, // 133 KB: the drawn map is 30 KB of it, and the 51 rows with their dates and the words of 19 laws and court orders read with no script
-  '/methods/': { kb: 370, requests: 9 }, // main 303 KB, 6 files; this build 304 KB, 8 files
+  '/methods/': { kb: 390, requests: 9 }, // 371 KB: how every part is made, on one page that reads with no script; each new part adds a section (22 December 2026)
   '/notices/': { kb: 140, requests: 10 }, // main 111 KB, 7 files; this build 111 KB, 9 files
   '/preview/*/': { kb: 170, requests: 16 }, // main 125 KB, 12 files; this build 134 KB, 15 files
-  '/preview/*/*/': { kb: 70, requests: 11 }, // main 44 KB, 7 files; this build 45 KB, 10 files; the menu and the footer gain a link with each new page (22 December 2026)
-  '/preview/*/*/*/': { kb: 30, requests: 10 }, // main 22 KB, 6 files; this build 22 KB, 9 files
+  '/preview/*/*/': { kb: 74, requests: 11 }, // main 44 KB, 7 files; this build 45 KB, 10 files; the menu and the footer gain a link with each new page (22 December 2026)
+  '/preview/*/*/*/': { kb: 33, requests: 10 }, // main 22 KB, 6 files; this build 30 KB, 9 files; the menu and the footer gain a link with each new page (22 December 2026)
   '/privacy/': { kb: 35, requests: 8 }, // main 21 KB, 5 files; this build 22 KB, 7 files; the menu and the footer gain a link with each new page (22 December 2026)
   '/products/': { kb: 25, requests: 9 }, // main 15 KB, 6 files; this build 16 KB, 8 files; the menu and the footer gain a link with each new page (22 December 2026)
   '/rebate-pilot/': { kb: 54, requests: 9 }, // main 39 KB, 6 files; this build 40 KB, 8 files; the menu and the footer gain a link with each new page (22 December 2026)
@@ -136,7 +138,7 @@ export const BUDGETS = {
   '/terms/': { kb: 35, requests: 8 }, // main 24 KB, 5 files; this build 25 KB, 7 files; the menu and the footer gain a link with each new page (22 December 2026)
   '/tools/': { kb: 38, requests: 8 }, // main 16 KB, 5 files; this build 23 KB, 7 files; 32 KB with a fourth tool, whose card draws the pages of its sample
   '/tools/*/': { kb: 48, requests: 10 }, // 40 KB, 9 files; the menu and the footer gain a link with each new page (22 December 2026)
-  '/writing/': { kb: 30, requests: 8 }, // main 20 KB, 5 files; this build 20 KB, 7 files; 27 KB with three more pieces: who pays when AI goes wrong, and the two on Ohio's 340B money (22 December 2026); 28 KB with the four new health centers pages in the menu and the foot
+  '/writing/': { kb: 33, requests: 8 }, // main 20 KB, 5 files; this build 20 KB, 7 files; 27 KB with three more pieces: who pays when AI goes wrong, and the two on Ohio's 340B money (22 December 2026); 28 KB with the four new health centers pages in the menu and the foot
   '/writing/*/': { kb: 110, requests: 11 }, // main 83 KB, 8 files; this build 83 KB, 10 files
   '/writing/*/*/': { kb: 28, requests: 9 }, // main 17 KB, 7 files; this build 18 KB, 8 files; the menu and the footer gain a link with each new page (22 December 2026)
 };

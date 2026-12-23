@@ -7,6 +7,7 @@ import { shapeProblems, valueProblems } from './dataset-shape.mjs';
 import { BILL_FILES, billsProblems } from './bills-shape.mjs';
 import { MCP_DIR, MCP_FILES } from './sync-mcp.mjs';
 import { PARTS, partModule } from './sync-health-centers.mjs';
+import { DATA_DIR as COST_DIR, costReportProblems, readCostReports } from './cost-reports.mjs';
 import { copyProblems, readRecord } from './hc/shared.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -53,6 +54,11 @@ if (BILL_FILES.every((name) => existsSync(join(billsDir, name)))) {
   problems.push(...billsProblems(Object.fromEntries(BILL_FILES.map((name) => [name, readFileSync(join(billsDir, name), 'utf8')]))));
 }
 
+// The public drug price list that Pharmacy Payments reads has a record of its own (scripts/nadac-prices.mjs).
+const nadacDir = join(root, 'src', 'data', 'nadac');
+const nadac = JSON.parse(readFileSync(join(nadacDir, 'about.json'), 'utf8'));
+if (sha256(join(nadacDir, nadac.copy.file)) !== nadac.copy.sha256) problems.push(`src/data/nadac/${nadac.copy.file}: hash differs from src/data/nadac/about.json`);
+
 // Downloads must be byte for byte the same files.
 for (const name of existsSync(publicDir) ? readdirSync(publicDir) : []) {
   if (BILL_FILES.includes(name)) continue;
@@ -90,6 +96,10 @@ for (const name of readdirSync(MCP_DIR)) {
 }
 if (mcpRecord.source_commit === null || mcpRecord.source_commit_had_uncommitted_changes) problems.push('worker/mcp: copied from a folder with changes that were not committed. Commit them there and run: node scripts/sync-mcp.mjs');
 
+// The national table of Medicare cost reports, made here from CMS's file (scripts/cost-reports.mjs).
+const costReports = readCostReports(root);
+problems.push(...costReportProblems(costReports));
+
 // The health center tables: one copy for each part that exists, each with its own record.
 const healthCenterLines = [];
 for (const part of PARTS) {
@@ -113,3 +123,4 @@ console.log(`check-data: the server for assistants matches its record (version $
 console.log(`check-data: ${Object.keys(record.files).length} files match SOURCE.json (dataset version ${record.dataset_version}).`);
 console.log(`check-data: the bills table matches its record (${billsRecord.bills} bills, retrieved ${billsRecord.retrieved}).`);
 for (const line of healthCenterLines) console.log(line);
+console.log(`check-data: ${Object.keys(costReports).length - 1} files in ${COST_DIR} match their record (CMS’s file of ${JSON.parse(costReports['SOURCE.json']).changed_at_cms}).`);

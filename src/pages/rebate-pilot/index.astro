@@ -23,8 +23,8 @@ import { CONGRESS, billHref, billsPath, getBills, stepOf, type Bill } from '../.
 import { byMonth, calendarFilePath, calendarPath, eventsOf, getCalendar } from '../../lib/calendar';
 import { datedEvents } from '../../lib/kit-calendar';
 import { AGENCIES, NOTICES_HOME, PILOT_NOTICE, getNotices, noticeHref, typeLabel } from '../../lib/notices';
-import { CLAIM_FIELDS, DRUG_LIST, HRSA_340B, PILOT_HOME, SELECTED_DRUGS, rebateBills } from '../../lib/pilot';
-import { numberWord, numberWordCap } from '../../lib/site';
+import { CLAIM_FIELDS, CLOCKS, DRUG_LIST, HRSA_340B, PILOT_HOME, SELECTED_DRUGS, rebateBills } from '../../lib/pilot';
+import { REBATE_CASH, numberWord, numberWordCap } from '../../lib/site';
 
 const notices = getNotices();
 const byId = new Map(notices.notices.map((n) => [n.noticeId, n]));
@@ -58,10 +58,10 @@ const lawSince = (bill: Bill): string => (stepOf(bill) === 5 ? `, law since ${fo
 const before = (i: number, all: readonly unknown[], comma: string): string => (i === 0 ? '' : i === all.length - 1 ? `${comma === ';' ? ';' : ''} and ` : `${comma} `);
 const drugCount = SELECTED_DRUGS.reduce((n, group) => n + group.drugs.length, 0);
 const clock = [
-  { days: 90, what: 'Notice a drug maker’s plan must give covered entities before it starts, with instructions for registering on its data platform.' },
-  { days: 45, what: 'The least time a covered entity has, from the day a drug is dispensed, to send the claim data.' },
-  { days: 10, what: 'Time the maker has to pay the rebate, or to deny it with documents, once the data is complete.' },
-  { days: 15, what: 'Grace period before the start day: rebates may be asked for up to 2 packages already dispensed and not yet replenished.' },
+  { days: CLOCKS.notice, what: 'Notice a drug maker’s plan must give covered entities before it starts, with instructions for registering on its data platform.' },
+  { days: CLOCKS.claim, what: 'The least time a covered entity has, from the day a drug is dispensed, to send the claim data.' },
+  { days: CLOCKS.pay, what: 'Time the maker has to pay the rebate, or to deny it with documents, once the data is complete.' },
+  { days: CLOCKS.grace, what: 'Grace period before the start day: rebates may be asked for up to 2 packages already dispensed and not yet replenished.' },
 ];
 const source = { href: notice.noticeUrl, label: `The notice, ${notice.citation}`, date: formatDate(notice.published) };
 const drugSource = { href: DRUG_LIST.url, label: `CMS, ${DRUG_LIST.name}`, date: formatDate(DRUG_LIST.version) };
@@ -99,6 +99,10 @@ const drugSource = { href: DRUG_LIST.url, label: `CMS, ${DRUG_LIST.name}`, date:
       <KFacts rows={clock.map((c) => ({ label: `${c.days} days`, value: c.what }))} />
       <Fragment slot="note">All four are counted in calendar days. If a submission comes back as incomplete, the 10 days start again when the missing data is sent.</Fragment>
     </KNoted>
+  </KSection>
+
+  <KSection id="cash" title="What the wait costs in cash" point="The clinic orders at full price and is paid back later. How much money that ties up depends on its own prices and days.">
+    <KLinks label="Work it out" rows={[{ href: '/tools/rebate-cash/', title: REBATE_CASH, say: 'Type your own figures and see the cash out at the busiest point, month by month. The page keeps nothing you type.', meta: 'Tool' }]} />
   </KSection>
 
   <KSection
@@ -229,7 +233,7 @@ const drugSource = { href: DRUG_LIST.url, label: `CMS, ${DRUG_LIST.name}`, date:
 
   <KSection id="authority" title="The notice is the authority, and it can be changed">
     <div class="k-prose">
-      <p>This page says what the notice says. It does not say which makers have an approved plan, and it does not follow court cases: a court stopped the first pilot days before its start. Read the notice, and check with HRSA, before you plan around a date.</p>
+      <p>This page says what the notice says. It does not say which makers have an approved plan, and it does not follow court cases: a court stopped the first pilot days before its start. <a href="/tools/rebate-cash/#pilot">{REBATE_CASH} lists the makers and where the court case stood on the day it was checked</a>. Read the notice, and check with HRSA, before you plan around a date.</p>
       <p>See something missing or out of date? <a href="/contact/">Tell us</a>.</p>
     </div>
   </KSection>
@@ -252,6 +256,7 @@ const drugSource = { href: DRUG_LIST.url, label: `CMS, ${DRUG_LIST.name}`, date:
         links: [
           { href: '#change', label: 'What changes' },
           { href: '#clocks', label: 'The four clocks' },
+          { href: '#cash', label: 'What the wait costs in cash' },
           { href: '#drugs', label: 'Which drugs' },
           { href: '#entity', label: 'What a covered entity does' },
           { href: '#maker', label: 'The limits on a drug maker' },

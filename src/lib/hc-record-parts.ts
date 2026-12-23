@@ -16,6 +16,7 @@ import { costYears } from './hc-cost-tables';
 import { grantStates, grantsCenterPath, totalOf, yearsDrawn, type GrantYear } from './hc-grants';
 import { INSURANCE_NAME, insuranceCenterPath } from './hc-insurance';
 import { COST_REPORT_STATES, costReportsOf } from './hc-medicare';
+import { PAYERS_NAME, payersCenterPath } from './hc-payers';
 import { PEERS_NAME, hasPeersPage, peersCenterPath, peersYear } from './hc-peers';
 import { headerRows, lastYearOf, listOfYears, recordsSource, yearsMissing } from './hc-records';
 import { SYSTEMS_LIST, SYSTEMS_PATH } from './hc-systems';
@@ -39,9 +40,12 @@ export function moreOf(key: string, year: number): { label: string; value: strin
   const header = headerRows().find((h) => h.key === key && h.year === year);
   if (!header) throw new Error(`No report of ${key} for ${year}`);
   const workbook = workbookOf(key);
+  // Nothing where HRSA withholds the payment table in every year.
+  const paid = payersCenterPath(key);
   return [
     ...(grantStrip(key, year).length === 0 ? [{ label: 'Federal grants', value: 'See its federal grants, year by year', href: grantsCenterPath(key) }] : []),
     { label: INSURANCE_NAME, value: 'See its patients by insurance, year by year', href: insuranceCenterPath(key) },
+    ...(paid ? [{ label: PAYERS_NAME, value: 'See what it collected for each dollar charged, by who paid', href: paid }] : []),
     // The lists of the latest year, and the pages of peers, hold only the health centers that reported for it.
     ...(hasPeersPage(key)
       ? [

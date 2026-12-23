@@ -1,6 +1,6 @@
 /**
  * The front page of the health centers section, and the pages that mention it. Every number here is read
- * from the copies of the parts (the records, the ZIP codes, patients, insurance, care, opioid use disorder, sites, grants, record systems and peers in them, the changes of the report, the funding calendar and the shortage areas)
+ * from the copies of the parts (the records, the ZIP codes, patients, insurance, charges and payments, care, opioid use disorder, sites, grants, record systems and peers in them, the cost per visit, the changes of the report, the funding calendar and the shortage areas)
  * when the site is built; none is typed by hand. A count is a count of rows in the agencies' files on the day shown.
  */
 import { MEDICARE_DATA, MEDICARE_DOWNLOADS, costReportSource, medicareFile } from './hc-medicare';
@@ -13,7 +13,9 @@ import { SYSTEMS_DATA, SYSTEMS_NAME, SYSTEMS_PATH, SYSTEM_FILES, ofFamily, syste
 import { ZIPS_DATA, ZIPS_NAME, ZIPS_PATH, ZIP_FILES, latestYear, tallyOf, yearSpan, zipFile, zipStates, zipsDay } from './hc-zips';
 import { SITES_DATA, SITES_NAME, SITES_PATH, SITE_FILES, listDay, over40, shareOf, siteFile, today, yearsDay } from './hc-sites';
 import { PATIENTS_DATA, PATIENTS_NAME, PATIENTS_PATH, PATIENT_FILES, LINES as PATIENT_LINES, latestPair, mustCompare, pairChange, patientFile, patientsDay } from './hc-patients';
+import { COST_DATA, COST_FILES, COST_NAME, COST_PATH, costDay, costFile, costStates, lastWhole, nationalYear, whole, wholeTables } from './hc-cost-visits';
 import { INSURANCE_DATA, INSURANCE_FILES, INSURANCE_NAME, INSURANCE_PATH, firstYear as firstInsured, insuranceDay, insuranceFile, lastYear as lastInsured, nationalLine } from './hc-insurance';
+import { PAYERS_DATA, PAYERS_FILES, PAYERS_NAME, PAYERS_PATH, SINCE as PAID_SINCE, countryMiddle, forOne, lastYear as lastPaid, payersDay, payersFile } from './hc-payers';
 import { PEERS_DATA, PEERS_NAME, PEERS_PATH, PEER_FILES, peerFile, peersDay, peersYear, reachOf } from './hc-peers';
 import { REPORT_CHANGES_DATA, REPORT_CHANGES_NAME, REPORT_CHANGES_PATH, REPORT_CHANGE_FILES, reportChangeFile, reportChangesDay, tally } from './hc-report-changes';
 import { FUNDING_FEED, FUNDING_HOME, DOWNLOADS as FUNDING_DOWNLOADS, ahead, dayText, downloadPath, fundingFile, getFunding } from './hc-funding';
@@ -28,7 +30,7 @@ export interface Fact {
 }
 
 export interface PartCard {
-  id: 'records' | 'zips' | 'patients' | 'insurance' | 'care' | 'opioid' | 'sites' | 'grants' | 'systems' | 'peers' | 'report' | 'funding' | 'areas' | 'medicare';
+  id: 'records' | 'zips' | 'patients' | 'insurance' | 'payers' | 'care' | 'opioid' | 'sites' | 'costs' | 'grants' | 'systems' | 'peers' | 'report' | 'funding' | 'areas' | 'medicare';
   label: string;
   title: string;
   say: string;
@@ -47,7 +49,7 @@ export interface HcFile {
   date?: string;
 }
 export interface HcFileGroup {
-  id: 'records' | 'zips' | 'patients' | 'insurance' | 'care' | 'opioid' | 'sites' | 'grants' | 'systems' | 'peers' | 'report' | 'funding' | 'areas' | 'medicare' | 'workrule';
+  id: 'records' | 'zips' | 'patients' | 'insurance' | 'payers' | 'care' | 'opioid' | 'sites' | 'costs' | 'grants' | 'systems' | 'peers' | 'report' | 'funding' | 'areas' | 'medicare' | 'workrule';
   title: string;
   page: string;
   day: string;
@@ -75,6 +77,8 @@ export function partCards(): PartCard[] {
   const lastSystems = systems[systems.length - 1]!;
   const zips = tallyOf(latestYear());
   const sites = today();
+  const costYears = wholeTables();
+  const visitCost = nationalYear(lastWhole());
   const peers = reachOf('page');
   const lines = tally();
   const index = getIndex();
@@ -133,6 +137,19 @@ export function partCards(): PartCard[] {
       go: 'Open insurance by year',
     },
     {
+      id: 'payers',
+      label: PAYERS_NAME,
+      title: 'What health centers charged, and what they collected',
+      say: 'Medicaid, Medicare, private insurance and patients themselves: what came in for each dollar charged, with sliding fee discounts and bad debt, where HRSA publishes the figures.',
+      facts: [
+        { label: 'Years compared', value: `${PAID_SINCE} to ${lastPaid()}` },
+        { label: `Collected for each $1 charged to Medicaid in ${lastPaid()}, at the middle one published`, value: forOne(countryMiddle(lastPaid(), 'medicaid').middle) },
+        { label: 'For each $1 charged to patients', value: forOne(countryMiddle(lastPaid(), 'patients').middle) },
+      ],
+      href: PAYERS_PATH,
+      go: 'Open charges and payments',
+    },
+    {
       id: 'care',
       label: CARE_NAME,
       title: 'Which care each health center reported',
@@ -170,6 +187,19 @@ export function partCards(): PartCard[] {
       ],
       href: SITES_PATH,
       go: 'Open sites and hours',
+    },
+    {
+      id: 'costs',
+      label: COST_NAME,
+      title: 'What a visit costs, by the centers’ own reports',
+      say: 'The cost per visit health centers file with Medicare, next to the rate Medicare pays: every year, every state and each center.',
+      facts: [
+        { label: 'Years', value: `${costYears[0]} to ${lastWhole()}` },
+        { label: `Middle cost per visit, ${lastWhole()}`, value: whole(visitCost.middle) },
+        { label: 'Reports above Medicare’s rate', value: `${num(visitCost.above)} of ${num(visitCost.reports)}` },
+      ],
+      href: COST_PATH,
+      go: 'Open the cost per visit',
     },
     {
       id: 'grants',
@@ -257,16 +287,18 @@ export function partCards(): PartCard[] {
 export const recordsRefreshed = (): string => refreshDay(recordsSource().workbooks[String(recordsSource().latest_year)]!.report_last_refreshed);
 
 /** The day of each part's files, for the line under the cards. */
-export function partDays(): { records: string; zips: string; patients: string; insurance: string; care: string; opioid: string; sites: string; grants: string; systems: string; peers: string; report: string; funding: string; areas: string } {
+export function partDays(): { records: string; zips: string; patients: string; insurance: string; payers: string; care: string; opioid: string; sites: string; costs: string; grants: string; systems: string; peers: string; report: string; funding: string; areas: string } {
   return {
     // The day the workbooks were copied, as every other part that rests on them says it.
     records: zipsDay(),
     zips: zipsDay(),
     patients: patientsDay(),
     insurance: insuranceDay(),
+    payers: payersDay(),
     care: careDay(),
     opioid: opioidDay(),
     sites: listDay(),
+    costs: costDay(),
     grants: grantsDay(),
     systems: systemsDay(),
     peers: peersDay(),
@@ -318,6 +350,14 @@ export function fileGroups(): HcFileGroup[] {
       note: 'Added up by ClinX from the counts HRSA printed. A count of 1 to 15 patients is marked withheld, and a total ClinX leaves out is marked not shown.',
     },
     {
+      id: 'payers',
+      title: PAYERS_NAME,
+      page: PAYERS_PATH,
+      day: `Worked out from HRSA’s report files, copied on ${payersDay()}`,
+      files: PAYERS_FILES.map((f) => ({ name: f.name, href: `${PAYERS_DATA}${f.name}`, what: f.what, text: payersFile(f.name) })),
+      note: 'For the health centers whose payment table HRSA publishes. The others are marked withheld.',
+    },
+    {
       id: 'care',
       title: CARE_NAME,
       page: CARE_PATH,
@@ -340,6 +380,14 @@ export function fileGroups(): HcFileGroup[] {
       day: `Counted from HRSA’s list of service sites of ${listDay()}`,
       files: SITE_FILES.map((f) => ({ name: f.name, href: `${SITES_DATA}${f.name}`, what: f.what, text: siteFile(f.name), ...(f.name === 'years.csv' ? { date: yearsDay() } : {}) })),
       note: 'The hours are what each health center entered. The yearly file has funded health centers only, so its totals are not those of the other two.',
+    },
+    {
+      id: 'costs',
+      title: COST_NAME,
+      page: COST_PATH,
+      day: `Counted from CMS’s cost report file, copied on ${costDay()}`,
+      files: COST_FILES.map((f) => ({ name: f.name, href: `${COST_DATA}${f.name}`, what: f.what, text: costFile(f.name) })),
+      note: `Each state’s page has its own file, with every full report as filed. There are ${num(costStates().length)}, at ${COST_DATA}states/ followed by the state code and .csv.`,
     },
     {
       id: 'grants',
@@ -402,7 +450,7 @@ export function fileGroups(): HcFileGroup[] {
       page: '/health-centers/medicare-medicaid/#rate',
       day: `CMS’s cost report file retrieved on ${costReportSource().day}`,
       files: MEDICARE_DOWNLOADS.map((d) => ({ name: d.name, href: `${MEDICARE_DATA}${d.name}`, what: d.what, text: medicareFile(d.name) })),
-      note: 'Cost reports are held for Rhode Island and Massachusetts so far. Each Rhode Island and Massachusetts health center’s page lists its own.',
+      note: 'The cost reports here are matched to health centers’ records in Rhode Island and Massachusetts only. The cost per visit files cover the country.',
     },
     {
       id: 'workrule',

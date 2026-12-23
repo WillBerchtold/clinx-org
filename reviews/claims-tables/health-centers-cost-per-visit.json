@@ -1,0 +1,375 @@
+{
+  "template": "health-centers/cost-per-visit/index",
+  "covers": [
+    "/health-centers/cost-per-visit/"
+  ],
+  "pages": [
+    "/health-centers/cost-per-visit/"
+  ],
+  "claims": [
+    {
+      "id": "C1",
+      "page": "/health-centers/cost-per-visit/",
+      "text": "Most health centers that report a cost per visit put it above Medicare’s rate",
+      "source": "src/lib/hc-cost-visits.ts, from src/data/medicare-cost-reports/reports.csv (CMS’s file of Form CMS-224-14 reports); area-factors.csv; rate.csv",
+      "check": "1,507 of the 1,790 year-long reports for 2024. \"That report a cost per visit\" leaves out the 1,594 short forms with no costs. tests/hc-cost-visits.test.ts counts it a second time from the text of the tables, in whole cents, with no code shared with the loader."
+    },
+    {
+      "id": "C2",
+      "page": "/health-centers/cost-per-visit/",
+      "text": "The cost is each center’s own figure for all its patients, not only those with Medicare. A cost above the rate does not prove a loss, and it does not prove waste.",
+      "source": "CMS Provider Reimbursement Manual, Part 2, chapter 44 (Pub. 15-2-44), section 4412.1",
+      "check": "Line 13, column 6 divides the cost of all visits by all visits (column 2), whoever pays. The second sentence is the limit of the comparison: the form does not give the cost of a visit by a patient with Medicare, or a reason for a cost."
+    },
+    {
+      "id": "C3",
+      "page": "/health-centers/cost-per-visit/",
+      "text": "of the year-long cost reports for 2024, 1,507 of 1,790, show an average visit costing more than Medicare’s rate. Each was held to the largest area adjustment in its state.",
+      "source": "src/lib/hc-cost-visits.ts, from src/data/medicare-cost-reports/reports.csv (CMS’s file of Form CMS-224-14 reports); area-factors.csv; rate.csv",
+      "check": "Each report’s cost per visit, which is its total cost over all its visits, against the base rate of the year its last day is in, times the largest area factor of its state that year. 84.2%. tests/hc-cost-visits.test.ts counts it a second time from the text of the tables, in whole cents, with no code shared with the loader."
+    },
+    {
+      "id": "C4",
+      "page": "/health-centers/cost-per-visit/",
+      "text": "is the average cost of a visit at the middle report for 2024. Half of the reports are between $233 and $410. Medicare’s national base rate in 2024 was $195.99.",
+      "source": "src/lib/hc-cost-visits.ts, from src/data/medicare-cost-reports/reports.csv (CMS’s file of Form CMS-224-14 reports); src/data/health-centers/medicare/rate.csv",
+      "check": "Middle $297.155, quarter points $233 and $410, of 1,790 reports. The base rate is the one CMS states for 2024. tests/hc-cost-visits.test.ts counts it a second time from the text of the tables, in whole cents, with no code shared with the loader."
+    },
+    {
+      "id": "C5",
+      "page": "/health-centers/cost-per-visit/",
+      "text": "is what Medicare and the patient together owed for a Medicare visit at the middle report. In 1,567 of the 1,718 reports with both figures, the cost is above that center’s own payment.",
+      "source": "src/lib/hc-cost-visits.ts, from src/data/medicare-cost-reports/reports.csv (CMS’s file of Form CMS-224-14 reports) (Worksheet E, line 1; Worksheet B, part I, line 11, columns 9 and 10)",
+      "check": "Payments divided by Medicare’s own visits, for reports with 11 or more of them. Line 1 is the amount due before the patient’s share is taken off on line 8 (manual, section 4414). tests/hc-cost-visits.test.ts counts it a second time from the text of the tables, in whole cents, with no code shared with the loader."
+    },
+    {
+      "id": "C6",
+      "page": "/health-centers/cost-per-visit/",
+      "text": "is how much the middle cost rose from 2019 to 2024 at the 1,315 Medicare numbers with a year-long report every time. Medicare’s base rate rose 15%.",
+      "source": "src/lib/hc-cost-visits.ts, from src/data/medicare-cost-reports/reports.csv (CMS’s file of Form CMS-224-14 reports); rate.csv; SOURCE.json (2019 rate)",
+      "check": "The same 1,315 Medicare numbers in all six tables: $238.56 to $306.00, 28%. The rate went from $169.77 to $195.99, 15.4%. tests/hc-cost-visits.test.ts counts it a second time from the text of the tables, in whole cents, with no code shared with the loader."
+    },
+    {
+      "id": "C7",
+      "page": "/health-centers/cost-per-visit/",
+      "text": "A state’s page lists its health centers from A to Z with the cost per visit each one filed, and the reports for 2025 that have come in so far.",
+      "source": "src/pages/health-centers/cost-per-visit/[st]/index.astro",
+      "check": "Each state page draws the last five years of the file, 2021 to 2025, for every number with a full report in them."
+    },
+    {
+      "id": "C8",
+      "page": "/health-centers/cost-per-visit/",
+      "text": "One report can cover one clinic or many. A center that is part of a hospital reports on the hospital’s form and is not here.",
+      "source": "CMS Provider Reimbursement Manual, Part 2, chapter 44 (Pub. 15-2-44), sections 4400 and 4405.2",
+      "check": "1,109 of the 1,936 full reports for 2024 list more Medicare numbers. Section 4400: centers that are part of a hospital complex must use Form CMS-2552."
+    },
+    {
+      "id": "C9",
+      "page": "/health-centers/cost-per-visit/",
+      "text": "55 states and territories have a full report in at least one year.",
+      "source": "src/lib/hc-cost-visits.ts, from src/data/medicare-cost-reports/reports.csv (CMS’s file of Form CMS-224-14 reports); centers.csv",
+      "check": "55 different states in centers.csv: 50 states, the District of Columbia, Guam, the Northern Mariana Islands, Puerto Rico and the Virgin Islands. The test compares the states’ numbers with the whole table."
+    },
+    {
+      "id": "C10",
+      "page": "/health-centers/cost-per-visit/",
+      "text": "From 2019 to 2024 the middle cost rose 27% and the base rate 15%. In the last year it went the other way: the rate rose 5% and the middle under 1%. The share above the rate was 77% in 2019, 87% in 2023 and 84% in 2024.",
+      "source": "src/lib/hc-cost-visits.ts yearsInWords(), from reports.csv; area-factors.csv; rate.csv; SOURCE.json (2019 rate)",
+      "check": "Middles: $234.53 in 2019, $295.91 in 2023, $297.16 in 2024, up 26.7% in all and 0.4% in the last year. Rates: $169.77, $187.19, $195.99, up 15.4% and 4.7%. Above the rate: 1,370 of 1,768, 1,552 of 1,776, 1,507 of 1,790. Every word is made from the figures, the direction included, and a test takes the sentence apart and checks each part from the tables."
+    },
+    {
+      "id": "C11",
+      "page": "/health-centers/cost-per-visit/",
+      "text": "A year holds the reports whose twelve months began from October of the year before through September.",
+      "source": "The tables of CMS’s file, one for each federal fiscal year",
+      "check": "Every one of the 12,776 full reports kept begins inside its table’s twelve months; scripts/cost-reports.mjs refuses one that does not."
+    },
+    {
+      "id": "C12",
+      "page": "/health-centers/cost-per-visit/",
+      "text": "Reports above the base rate on their last day times the largest area factor in their state",
+      "source": "src/lib/hc-cost-visits.ts rateBeside(); area-factors.csv",
+      "check": "The rule the counts use; the test applies it on its own."
+    },
+    {
+      "id": "C13",
+      "page": "/health-centers/cost-per-visit/",
+      "text": "Visits fell in 2020, the first year of the pandemic, and a cost is spread over the visits there are. The reports do not split that effect from higher spending.",
+      "source": "src/lib/hc-cost-visits.ts, from src/data/medicare-cost-reports/reports.csv (CMS’s file of Form CMS-224-14 reports)",
+      "check": "At the 1,522 Medicare numbers with a year-long report in both tables, all visits went from 79.3 million (2019) to 73.4 million (2020). Cost per visit is cost divided by visits (manual, section 4412.1)."
+    },
+    {
+      "id": "C14",
+      "page": "/health-centers/cost-per-visit/",
+      "text": "Patients with Medicare, except those in a Medicare Advantage plan.",
+      "source": "https://www.ecfr.gov/current/title-42/section-405.2462; CMS Provider Reimbursement Manual, Part 2, chapter 44 (Pub. 15-2-44), section 4407.1",
+      "check": "The rate is what Medicare itself pays; a plan pays the center under its contract, and the form counts those visits apart."
+    },
+    {
+      "id": "C15",
+      "page": "/health-centers/cost-per-visit/",
+      "text": "A medical or mental health visit with a clinician. Care from a clinic nurse alone adds cost but no visit.",
+      "source": "CMS Provider Reimbursement Manual, Part 2, chapter 44 (Pub. 15-2-44), sections 4407.1, 4408 and 4412.1",
+      "check": "Visits are counted for the practitioners the form lists. Other direct care staff, nurses among them, are in the cost with no visit of their own. A visiting nurse in a home counts as a visit, so the line says a clinic nurse."
+    },
+    {
+      "id": "C16",
+      "page": "/health-centers/cost-per-visit/",
+      "text": "A day of covered care, paid once, with a few exceptions.",
+      "source": "https://www.ecfr.gov/current/title-42/section-405.2462; 42 CFR 405.2463",
+      "check": "A single rate for each day. The exceptions are a later illness or injury on the same day, a mental health visit on the same day, and an intensive outpatient day."
+    },
+    {
+      "id": "C17",
+      "page": "/health-centers/cost-per-visit/",
+      "text": "Clinicians, nurses and medical assistants, routine drugs and supplies, and a share of rent, management and other overhead.",
+      "source": "CMS Provider Reimbursement Manual, Part 2, chapter 44 (Pub. 15-2-44), sections 4408 and 4412.1",
+      "check": "Worksheet A’s direct care lines and the overhead worksheet B spreads over them."
+    },
+    {
+      "id": "C18",
+      "page": "/health-centers/cost-per-visit/",
+      "text": "Covered health center services, at one price CMS sets for the country each year.",
+      "source": "https://www.ecfr.gov/current/title-42/section-405.2462; rate.csv",
+      "check": "One national base rate a year, before the adjustments the table names further down."
+    },
+    {
+      "id": "C19",
+      "page": "/health-centers/cost-per-visit/",
+      "text": "Dental care, lab tests, imaging, vaccines, telehealth to patients elsewhere, teaching, retail pharmacy, and what Medicare does not cover.",
+      "source": "CMS Provider Reimbursement Manual, Part 2, chapter 44 (Pub. 15-2-44), sections 4408, 4412 and 4413",
+      "check": "Each has its own line on Worksheet A that does not go to Worksheet B, line 11."
+    },
+    {
+      "id": "C20",
+      "page": "/health-centers/cost-per-visit/",
+      "text": "What Medicare does not cover, such as routine dental care. The technical part of lab tests and imaging. Medicare pays separately for vaccines (flu, pneumonia, COVID-19 and, since 2025, hepatitis B), for care management, and for some drugs and telehealth.",
+      "source": "CMS Provider Reimbursement Manual, Part 2, chapter 44 (Pub. 15-2-44), sections 4408 and 4413; 42 CFR 405.2464(c), (e) and (g)",
+      "check": "Section 4408: line 60 is dental care Medicare does not cover; lines 61 and 62 are the technical component of lab tests and of imaging; line 67 is drugs “paid separately (outside the FQHC PPS national encounter rate)”; line 66 is telehealth; line 68 is care management. Section 4413 works out the cost of the vaccines apart from the rate, and hepatitis B joined them on 1 January 2025."
+    },
+    {
+      "id": "C21",
+      "page": "/health-centers/cost-per-visit/",
+      "text": "The area, a new patient, and a first or yearly wellness visit.",
+      "source": "https://www.ecfr.gov/current/title-42/section-405.2462",
+      "check": "Paragraph (e) names the adjustments: area, new patient, initial preventive exam and annual wellness visit."
+    },
+    {
+      "id": "C22",
+      "page": "/health-centers/cost-per-visit/",
+      "text": "CMS. For most care it pays 80% of the rate, or of the center’s charge if that is less, and the patient owes the rest. For certain preventive services it pays all of it.",
+      "source": "https://www.ecfr.gov/current/title-42/section-405.2462; 42 CFR 405.2410(b)",
+      "check": "Paragraph (g)(1): “Except for preventive services for which Medicare pays 100 percent”, 80 percent of the lesser of the actual charge and the rate. Section 405.2410(b)(2): the patient owes 20 percent of the lesser of the two."
+    },
+    {
+      "id": "C23",
+      "page": "/health-centers/cost-per-visit/",
+      "text": "CMS’s manual says the form’s cost per visit “is not used to determine payment” under that rate, but “may be used in future payment analyses.”",
+      "source": "CMS Provider Reimbursement Manual, Part 2, chapter 44 (Pub. 15-2-44), section 4412",
+      "check": "“The cost per visit calculated in Part I is not used to determine payment under the FQHC PPS, but may be used in future payment analyses.”"
+    },
+    {
+      "id": "C24",
+      "page": "/health-centers/cost-per-visit/",
+      "text": "ClinX made it hard for a report to count as above. Each is set beside the base rate on its last day, when the rate is newest, times the largest area factor anywhere in its state.",
+      "source": "src/lib/hc-cost-visits.ts rateBeside()",
+      "check": "The base rate rose every year from 2019 to 2026, so the last day has the largest rate of the report’s period. At each report’s own area the count could only be the same or more."
+    },
+    {
+      "id": "C25",
+      "page": "/health-centers/cost-per-visit/",
+      "text": "In California in 2024, for example, 29 areas have factors from 1.008 to 1.207, so a report there that ended in 2024 is held to $236.56.",
+      "source": "src/data/medicare-cost-reports/area-factors.csv; rate.csv",
+      "check": "CMS’s 2024 factor file: 29 California areas, 1.008 to 1.207. $195.99 times 1.207 is $236.56."
+    },
+    {
+      "id": "C26",
+      "page": "/health-centers/cost-per-visit/",
+      "text": "That leaves out the extra 34.16% Medicare pays for a new patient or a wellness visit",
+      "source": "https://www.govinfo.gov/content/pkg/FR-2014-05-02/html/2014-09908.htm (79 FR 25436, 2 May 2014)",
+      "check": "“Base payment rate x FQHC GAF x 1.3416 = PPS payment” for a new patient or a wellness visit."
+    },
+    {
+      "id": "C27",
+      "page": "/health-centers/cost-per-visit/",
+      "text": "In the data behind that rule, about 3 visits in 100 drew it. If every visit did, 1,078 reports, or 60%, would still be above.",
+      "source": "https://www.govinfo.gov/content/pkg/FR-2014-05-02/html/2014-09908.htm (79 FR 25436, 2 May 2014); src/lib/hc-cost-visits.ts, from src/data/medicare-cost-reports/reports.csv (CMS’s file of Form CMS-224-14 reports)",
+      "check": "The rule gives 0.0317 as the share of encounters. 1,078 of 1,790 reports are above the rate times 1.3416. tests/hc-cost-visits.test.ts counts it a second time from the text of the tables, in whole cents, with no code shared with the loader."
+    },
+    {
+      "id": "C28",
+      "page": "/health-centers/cost-per-visit/",
+      "text": "A second test uses what each center was due for its own Medicare visits. In the 1,718 reports that show it, 91% have a cost above that payment. In 187 of the 1,718 the payment is under half the 2024 base rate, which may mean visits were counted in the wrong column. Without those, the middle payment is $187, and in 90% the cost is above the payment.",
+      "source": "src/lib/hc-cost-visits.ts, from src/data/medicare-cost-reports/reports.csv (CMS’s file of Form CMS-224-14 reports); rate.csv",
+      "check": "1,567 of 1,718, 91.2%. Half of $195.99 is $98.00. The other 1,531 reports have a middle payment of $186.87, and 1,382 of them, 90.3%, a cost above it. Visits in the wrong column are one way to a payment that low, and low charges are another, so the page says may. tests/hc-cost-visits.test.ts counts it a second time from the text of the tables, in whole cents, with no code shared with the loader."
+    },
+    {
+      "id": "C29",
+      "page": "/health-centers/cost-per-visit/",
+      "text": "Reports with 100,000 visits or more have a lower middle than those with under 5,000. The smallest ones also differ most from each other.",
+      "source": "src/lib/hc-cost-visits.ts, from src/data/medicare-cost-reports/reports.csv (CMS’s file of Form CMS-224-14 reports)",
+      "check": "$271 against $324. The quarter points are $406 apart under 5,000 visits and $112 to $228 apart in the other groups. The build stops if either turns."
+    },
+    {
+      "id": "C30",
+      "page": "/health-centers/cost-per-visit/",
+      "text": "By the code each filer gave. A look-alike meets the same federal rules without the grant. Some tribal centers are paid a rate the Indian Health Service sets, not the one used here.",
+      "source": "CMS Provider Reimbursement Manual, Part 2, chapter 44 (Pub. 15-2-44), section 4405.1 (Worksheet S-1, line 15); Social Security Act, section 1861(aa)(4); 42 CFR 405.2462(f)(2)",
+      "check": "The groups are the filer’s own code. A look-alike is found to meet the requirements for the grant and does not receive it."
+    },
+    {
+      "id": "C31",
+      "page": "/health-centers/cost-per-visit/",
+      "text": "A state’s figures need 10 year-long reports. 9 places have fewer, and their pages list each report as filed. The list runs A to Z.",
+      "source": "src/lib/hc-cost-visits.ts SMALLEST_GROUP; states.csv",
+      "check": "Under 10 for 2024: Delaware, the District of Columbia, Guam, the Northern Mariana Islands, North Dakota, Rhode Island, South Dakota, the Virgin Islands and Wyoming. tests/hc-cost-visits.test.ts counts it a second time from the text of the tables, in whole cents, with no code shared with the loader."
+    },
+    {
+      "id": "C32",
+      "page": "/health-centers/cost-per-visit/",
+      "text": "Between 2023 and 2024 the middle rose or fell by more than 5% in 22 of the 45 states and territories with enough reports in both. So a small gap between two states says little.",
+      "source": "src/lib/hc-cost-visits.ts, from src/data/medicare-cost-reports/reports.csv (CMS’s file of Form CMS-224-14 reports)",
+      "check": "tests/hc-cost-visits.test.ts counts it a second time from the text of the tables, in whole cents, with no code shared with the loader."
+    },
+    {
+      "id": "C33",
+      "page": "/health-centers/cost-per-visit/",
+      "text": "Whether a center loses money on Medicare. The form spreads costs evenly over all visits. It does not say what a visit by someone with Medicare costs.",
+      "source": "CMS Provider Reimbursement Manual, Part 2, chapter 44 (Pub. 15-2-44), section 4412.1",
+      "check": "Medicare’s share of cost on Worksheet B is its visits times the cost per visit of all patients."
+    },
+    {
+      "id": "C34",
+      "page": "/health-centers/cost-per-visit/",
+      "text": "Whether a cost is too high. Centers differ in who they serve, what they offer, local wages and how many visits they have. A low figure is not proof of thrift either.",
+      "source": "The limits of the form",
+      "check": "The form has no field for the reason for a cost."
+    },
+    {
+      "id": "C35",
+      "page": "/health-centers/cost-per-visit/",
+      "text": "What a center’s other money covers. Federal grants, Medicaid and private insurance are not in this comparison.",
+      "source": "The page’s own scope",
+      "check": "The pages use the cost per visit, the visits, and Medicare’s visits and payments only."
+    },
+    {
+      "id": "C36",
+      "page": "/health-centers/cost-per-visit/",
+      "text": "What HRSA has on a center’s costs. HRSA’s yearly report is a separate form with its own rules, and HRSA withholds many centers’ costs there. The figures here come from CMS’s public file, are counted another way, and are not HRSA’s figure.",
+      "source": "src/data/health-centers/records (HRSA UDS, Table 8A withheld marks)",
+      "check": "The records pages mark the cost table withheld for about half of the health centers. The cost per visit pages read no HRSA cost, and the test refuses an import of one."
+    },
+    {
+      "id": "C37",
+      "page": "/health-centers/cost-per-visit/",
+      "text": "Of 7,823 pairs of back-to-back reports, 30% moved by more than a quarter, up or down.",
+      "source": "src/lib/hc-cost-visits.ts, from src/data/medicare-cost-reports/reports.csv (CMS’s file of Form CMS-224-14 reports)",
+      "check": "Year-long reports of one number where one begins the day after the other ends, 2019 to 2024. More than a quarter up, or the same fall undone. tests/hc-cost-visits.test.ts counts it a second time from the text of the tables, in whole cents, with no code shared with the loader."
+    },
+    {
+      "id": "C38",
+      "page": "/health-centers/cost-per-visit/",
+      "text": "Whether the figures were checked. For 2024, 1,520 of the 1,790 reports were settled without an audit, and none after one. The other 270 were as submitted, amended or reopened.",
+      "source": "src/lib/hc-cost-visits.ts, from src/data/medicare-cost-reports/reports.csv (CMS’s file of Form CMS-224-14 reports) (report status code)",
+      "check": "Status 2 is settled without audit and 3 is settled with audit. tests/hc-cost-visits.test.ts counts it a second time from the text of the tables, in whole cents, with no code shared with the loader."
+    },
+    {
+      "id": "C39",
+      "page": "/health-centers/cost-per-visit/",
+      "text": "Costs at centers that see few or no patients with Medicare. They may file a short form with no costs: 1,594 of all 3,531 reports for 2024.",
+      "source": "src/data/medicare-cost-reports/SOURCE.json; CMS Provider Reimbursement Manual, Part 2, chapter 44 (Pub. 15-2-44), section 4404.1",
+      "check": "655 low use and 939 no use reports, by the filer’s code on Worksheet S, line 4. None of them fills in worksheets A or B."
+    },
+    {
+      "id": "C40",
+      "page": "/health-centers/cost-per-visit/",
+      "text": "Which tribal centers are paid another way. Some get a rate the Indian Health Service sets, and the file does not mark them. Without the 53 tribal and urban Indian reports, 84% of the rest are above the rate.",
+      "source": "https://www.ecfr.gov/current/title-42/section-405.2462; src/lib/hc-cost-visits.ts, from src/data/medicare-cost-reports/reports.csv (CMS’s file of Form CMS-224-14 reports)",
+      "check": "Paragraph (f)(2): historically excepted tribal centers are paid the Indian Health Service’s rate. 1,456 of the other 1,737 reports are above, 83.8%."
+    },
+    {
+      "id": "C41",
+      "page": "/health-centers/cost-per-visit/",
+      "text": "Every figure is worked out from the reports each time this site is built, and a second count has to agree.",
+      "source": "src/lib/hc-cost-visits.ts; tests/hc-cost-visits.test.ts",
+      "check": "The page holds no typed amount; the test refuses one."
+    },
+    {
+      "id": "C42",
+      "page": "/health-centers/cost-per-visit/",
+      "text": "Cost of the visits (line 11, column 5) divided by all visits (line 11, column 2). ClinX checks that division in every report.",
+      "source": "CMS Provider Reimbursement Manual, Part 2, chapter 44 (Pub. 15-2-44), section 4412.1; scripts/cost-reports.mjs",
+      "check": "The check of the tables divides again in every report that has 11 or more visits and stops at a difference."
+    },
+    {
+      "id": "C43",
+      "page": "/health-centers/cost-per-visit/",
+      "text": "Medical and mental health visits of patients with Medicare, without Medicare Advantage.",
+      "source": "CMS Provider Reimbursement Manual, Part 2, chapter 44 (Pub. 15-2-44), sections 4407.1 and 4412.1",
+      "check": "Columns 9 and 10 take the Medicare visits of Worksheet S-3, and section 4407.1 has Medicare Advantage visits counted apart. Four reports for 2024 also list 567 Medicare intensive outpatient visits in column 10.01, which are not in this count. Some filers seem to have counted them, which is why this figure is used only as a national middle."
+    },
+    {
+      "id": "C44",
+      "page": "/health-centers/cost-per-visit/",
+      "text": "Everything due under the per-visit rate, before the patient’s share is taken off.",
+      "source": "CMS Provider Reimbursement Manual, Part 2, chapter 44 (Pub. 15-2-44), section 4414 (Worksheet E, line 1)",
+      "check": "Line 8 takes off the 20 percent share further down the worksheet."
+    },
+    {
+      "id": "C45",
+      "page": "/health-centers/cost-per-visit/",
+      "text": "The file held 3,531 reports for 2024, from 3,354 Medicare numbers. 1,936 were full reports. 1,790 of those cover 350 to 380 days and give a cost per visit, and only they are in the figures for the country, a state or a group.",
+      "source": "src/data/medicare-cost-reports/SOURCE.json; reports.csv",
+      "check": "Counted from CMS’s rpt table for 2024 and from Worksheet S, line 4. tests/hc-cost-visits.test.ts counts it a second time from the text of the tables, in whole cents, with no code shared with the loader."
+    },
+    {
+      "id": "C46",
+      "page": "/health-centers/cost-per-visit/",
+      "text": "A few figures are hard to believe: 5 of the reports for 2024 put a visit under $25 or over $5,000. They stay as filed, and they cannot pull a middle far.",
+      "source": "src/lib/hc-cost-visits.ts, from src/data/medicare-cost-reports/reports.csv (CMS’s file of Form CMS-224-14 reports)",
+      "check": "oddReports(2024) over the 1,790 year-long reports. Five reports of 1,790 move a middle by at most five places in the order."
+    },
+    {
+      "id": "C47",
+      "page": "/health-centers/cost-per-visit/",
+      "text": "These are reports, not organizations. Some organizations file one for all their clinics, and some file several.",
+      "source": "CMS Provider Reimbursement Manual, Part 2, chapter 44 (Pub. 15-2-44), section 4405.2; src/lib/hc-cost-visits.ts, from src/data/medicare-cost-reports/reports.csv (CMS’s file of Form CMS-224-14 reports)",
+      "check": "233 H80 grant numbers stand on more than one full report for 2024, and 1,109 reports cover more than one Medicare number."
+    },
+    {
+      "id": "C48",
+      "page": "/health-centers/cost-per-visit/",
+      "text": "For the rise since 2019, ClinX follows only Medicare numbers with a year-long report in all six years.",
+      "source": "src/lib/hc-cost-visits.ts sameFilers()",
+      "check": "tests/hc-cost-visits.test.ts counts it a second time from the text of the tables, in whole cents, with no code shared with the loader."
+    },
+    {
+      "id": "C49",
+      "page": "/health-centers/cost-per-visit/",
+      "text": "Counts of 1 to 10 visits are not shown, here or in the files, and neither is any figure that would give one away.",
+      "source": "scripts/cost-reports.mjs; src/data/medicare-cost-reports/reports.csv",
+      "check": "The tables write \"under 11\" and leave the cost, the cost per visit or the payment that rests on it empty. The test reads every state’s file for one."
+    },
+    {
+      "id": "C50",
+      "page": "/health-centers/cost-per-visit/",
+      "text": "CMS replaces its file every quarter. Reports for 2024 can still be added or changed.",
+      "source": "https://www.cms.gov/data-research/statistics-trends-and-reports/cost-reports/fqhc-224-2014-form",
+      "check": "CMS puts out a new copy each quarter; the one used was last changed on 5 October 2026 (SOURCE.json, changed_at_cms)."
+    },
+    {
+      "id": "C51",
+      "page": "/health-centers/cost-per-visit/",
+      "text": "The 2019 rate is from CMS’s own notice: “The 2020 base payment rate reflects a 2.2 percent increase above the 2019 base payment rate of $169.77.”",
+      "source": "CMS transmittal R4403CP (src/data/medicare-cost-reports/SOURCE.json, rate_2019)",
+      "check": "The sentence is in the transmittal’s text; the later rates are in rate.csv with a quote each."
+    },
+    {
+      "id": "C52",
+      "page": "/health-centers/cost-per-visit/",
+      "text": "Each state’s page has a file with every full report of its health centers since 2019, as filed. In the three files below, an empty cell is a group too small to describe.",
+      "source": "src/pages/data/health-centers/costs/",
+      "check": "55 state files hold all 12,776 full reports of 2019 to 2025. The test reads states.csv for the empty cells."
+    }
+  ]
+}

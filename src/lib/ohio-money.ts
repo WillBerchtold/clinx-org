@@ -118,6 +118,19 @@ export function moneyOf(view: WorkbookCells): FilerMoney {
   return { ways, added, paid: add((w) => w.paid), cost: add((w) => w.cost), left: add((w) => w.left), counted: counted.length > 0 };
 }
 
+/**
+ * The line at a drug table with a cost and no payments (rule 1), so that a reader does not subtract. Undefined for any
+ * other table. A workbook with two such tables gives the reason at the first and does not repeat it at the second.
+ */
+export function costOnlyMark(view: WorkbookCells, id: string): string | undefined {
+  const { ways } = moneyOf(view);
+  const alike = CHANNELS.filter((c) => ways[c.id as MoneyChannel].state === 'cost only');
+  const at = alike.findIndex((c) => c.id === id);
+  if (at < 0) return undefined;
+  const why = at === 0 ? 'A 0 can mean none was paid or none was reported, so do not subtract.' : 'Here too, do not subtract.';
+  return `Drugs ${alike[at]!.label.toLowerCase()} have a cost here and no payments above 0. ${why}`;
+}
+
 /** The tables of a workbook whose Total cell was never filled in, so that their rows were added instead. */
 export const totalsReplaced = (view: WorkbookCells): { id: string; payments: boolean }[] =>
   CHANNELS.flatMap((c) => [{ schedule: c.cost, id: c.id, payments: false }, { schedule: c.paid, id: c.id, payments: true }])

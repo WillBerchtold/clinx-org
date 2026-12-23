@@ -103,6 +103,9 @@ describe('which way the money came in', () => {
     expect([tablesThat(all, 'cost only').length, tablesThat(all, 'payments only').length]).toEqual([25, 10]);
     expect([cost.length, new Set(cost.map((t) => t.r.id)).size, paid.length]).toEqual([25, 21, 10]);
     expect(add(cost.map((t) => t.r.ways[t.w].cost))).toBeCloseTo(107365276.95, 1);
+    // The line on a filing's page says there are no payments above 0: no payments cell of these tables holds a figure but 0.
+    const paidIn: Record<Way, string[]> = { 'in-house': ['in_house_payments_received'], contract: ['contract_payments_received'], administered: ['administered_payments_actual', 'administered_payments_estimated', 'administered_payments_total'] };
+    for (const t of cost) for (const s of paidIn[t.w]) for (const l of [...PAYERS, 'indeterminate', 'total']) expect(n(t.r.id, s, l), `${t.r.id} ${s} ${l}`).toBe(0);
     expect(add(paid.map((t) => t.r.ways[t.w].paid))).toBeCloseTo(1489852.57, 1);
     expect(add(again.map((r) => (r.extra ? r.extra.paid - r.extra.cost : 0)))).toBeCloseTo(28959392.1, 1);
   });

@@ -106,6 +106,35 @@ export function sumCells(views: readonly WorkbookCells[], cells: ReadonlyArray<r
   return { value, text, shown: formatDollars(text), cells: added, workbooks: books, left, looked };
 }
 
+export interface LineAnswers {
+  sum: SumResult;
+  /** Filers whose cell holds a number above 0. */
+  above: number;
+  /** Filers whose cell holds 0. */
+  zero: number;
+  /** Filers whose cell holds no number: it is empty, or holds a dash or words. */
+  none: number;
+  /** Cells that begin with an amount and go on in words. They hold no number, so the sum leaves the amount out. */
+  worded: { view: WorkbookView; amount: string }[];
+}
+
+/** One line that every workbook has once, added, with how the filers answered it. */
+export function lineAnswers(views: readonly WorkbookView[], schedule: string, line: string): LineAnswers {
+  const sum = sumCells(views, [[schedule, line]]);
+  let above = 0;
+  let zero = 0;
+  const worded: LineAnswers['worded'] = [];
+  for (const view of views) {
+    const cell = view.cell(schedule, line);
+    const read = readCell(cell);
+    if (read.kind === 'figure' && read.value > 0n) above += 1;
+    if (read.kind === 'figure' && read.value === 0n) zero += 1;
+    const amount = read.kind === 'words' ? /^\$?(\d[\d,]*(?:\.\d+)?)/.exec(cell!.amountAsFiled.trim())?.[1] : undefined;
+    if (amount) worded.push({ view, amount: amount.replaceAll(',', '') });
+  }
+  return { sum, above, zero, none: sum.looked - sum.cells, worded };
+}
+
 /** The cells left out, in words: "2 empty and 1 with words". Empty text when none. */
 export function leftOutWords(left: Record<LeftOutKind, number>): string {
   const parts = [

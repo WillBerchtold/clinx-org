@@ -1,0 +1,189 @@
+---
+/**
+ * The front of the clinic picture: a box that finds a health center by its name, town or ZIP code, three pictures drawn
+ * small beside it so a reader sees what comes back, the same list with scripts off, what a picture holds, and where
+ * its figures come from. The small maps are cut when the site is built from the map each page itself draws. Page type: tool (STANDARD.md). The box is
+ * src/scripts/clinic-picture/find.ts, the same one that stands beside every map.
+ */
+import KPage from '../../../components/kit/KPage.astro';
+import KHead from '../../../components/kit/KHead.astro';
+import KSection from '../../../components/kit/KSection.astro';
+import KFacts from '../../../components/kit/KFacts.astro';
+import KMore from '../../../components/kit/KMore.astro';
+import KMoreList from '../../../components/kit/KMoreList.astro';
+import KTable from '../../../components/kit/KTable.astro';
+import KSideNav from '../../../components/kit/KSideNav.astro';
+import '../../../styles/clinic-picture.css';
+import { count } from '../../../lib/kit';
+import { coreShare, findNames, pictureDoc, pictureSource, pictureThumb, plainName } from '../../../lib/clinic-picture';
+import { NO_PICTURE, withoutPicture } from '../../../lib/clinic-picture-cut';
+import { plainTown } from '../../../scripts/clinic-picture/draft/names';
+import { NOW, PICTURE_NAME, PICTURE_PATH, PICTURE_YEARS, picturePath } from '../../../lib/clinic-picture-shared';
+import { RECORDS_PATH, formatDay, listRows, slugOf } from '../../../lib/hc-records';
+import { hcNeighbors } from '../../../lib/hc-neighbors';
+import { HC_HOME, HC_NAME } from '../../../lib/site';
+
+const year = PICTURE_YEARS[NOW], from = PICTURE_YEARS[0];
+const names = findNames();
+const byKey = new Map(names.map((n) => [n[0], n]));
+/** The picture drawn on this page, and two more to open: a large city, a second one, and a town on the plains. */
+const [shown, ...more] = ['020490', '093110', '08E00468'].map((key) => {
+  const found = byKey.get(key);
+  if (!found) throw new Error(`An example of the clinic picture has no page any more: ${key}`);
+  return { key, name: found[1], town: found[2] };
+});
+if (!shown) throw new Error('The front page of the clinic picture has no example to draw');
+const thumb = pictureThumb(shown.key), share = coreShare(pictureDoc(shown.key));
+const zipWords = (n: number): string => `${count(n)} ZIP code${n === 1 ? '' : 's'}`;
+const rows = [...names].sort((a, b) => a[1].localeCompare(b[1])).map(([key, name, town]) => ({ name: { text: name, href: picturePath(key) }, town }));
+const noPicture = new Map(withoutPicture().map((w) => [w.key, NO_PICTURE[w.why]]));
+const missing = listRows().filter((c) => noPicture.has(c.key)).map((c) => ({ name: { text: plainName(c.name), href: `${RECORDS_PATH}${slugOf(c.key)}/` }, town: `${plainTown(c.city)}, ${c.state}`, why: noPicture.get(c.key)! })).sort((a, b) => a.name.text.localeCompare(b.name.text));
+const { sources } = pictureSource();
+const uds = sources.find((s) => s.id === 'uds')!;
+const sourceRows = sources.map((s) => ({ what: { text: s.title, href: s.url }, by: s.by, day: formatDay(s.copied) }));
+---
+
+<KPage
+  type="tool"
+  title={PICTURE_NAME}
+  crumbs={[{ name: HC_NAME, path: HC_HOME }, { name: PICTURE_NAME, path: PICTURE_PATH }]}
+  description={`Type a health center’s name, town or ZIP code and see on one map where its patients live, which other health centers report patients there, and what changed since ${from}.`}
+>
+  <KHead
+    slot="head"
+    title={PICTURE_NAME}
+    trail={[{ label: 'ClinX', href: '/' }, { label: HC_NAME, href: HC_HOME }, { label: PICTURE_NAME }]}
+    why="One health center on one map: where its patients live, who else serves them, and what changed."
+    reader="Grants managers, planners and boards"
+    use="open their own map here and take away a Word draft of the need section."
+    updated={formatDay(uds.copied)}
+    source={{ href: uds.url, label: `HRSA’s health center reports for ${year} (Excel file)` }}
+  >
+    <div slot="next" id="find" class="cp-front-find">
+      <div class="cp-find is-front">
+        <label for="cp-find">Name, town or ZIP code</label>
+        <input id="cp-find" type="search" autocomplete="off" spellcheck="false" data-year={year} />
+        <div class="cp-found" hidden><p role="status" aria-live="polite"></p><ul></ul></div>
+      </div>
+    </div>
+    <div class="cp-front-seen">
+      <a class="cp cp-thumb" href={picturePath(shown.key)}>
+        <span class="cp-thumb-map">
+          <svg viewBox={thumb.box} role="img" aria-label={`Map of the ZIP areas where patients of ${shown.name} live, shaded by the number of patients in ${year}, with a line around ${zipWords(thumb.outlined)} and a dot at each of its sites.`} focusable="false">
+            <path class="cp-t-land" d={thumb.land} />
+            {thumb.shades.map((q) => <path class:list={['cp-t-z', q.shade]} d={q.d} />)}
+            <path class="cp-t-water" d={thumb.water} />
+            <path class="cp-t-road" d={thumb.roads} />
+            <path id="cp-t-line" class="cp-t-under" d={thumb.core} />
+            <use href="#cp-t-line" class="cp-t-core" />
+            {thumb.sites.map((q) => <circle class="cp-t-site" cx={q.x} cy={q.y} r="6.2" />)}
+            <g class="cp-t-names" aria-hidden="true">
+              {thumb.names.filter((n) => n.dot).map((n) => <circle class="cp-t-place" cx={n.dot!.x} cy={n.dot!.y} r="3.3" />)}
+              {thumb.names.map((n) => <text class={`cp-t-${n.rank}`} x={n.x} y={n.y}>{n.text}</text>)}
+            </g>
+          </svg>
+        </span>
+        <span class="cp-thumb-name">{shown.name}, {shown.town}</span>
+      </a>
+      <p class="cp-seen-say">Darker means more patients in {year}. The line goes around the {zipWords(thumb.outlined)} where {share} of them live; the dots are its sites.</p>
+    </div>
+    <p class="cp-seen-more">Or open {more.map((e, i) => <>{i > 0 && ', or '}<a href={picturePath(e.key)}>{e.name}</a>, {e.town}</>)}.</p>
+  </KHead>
+
+  <KSection id="list" title="Every health center">
+    <KMoreList>
+      <KMore title="The whole list, A to Z" meta={count(names.length)}>
+        <KTable
+          id="centers"
+          title="Health centers with a picture"
+          quiet
+          bare
+          columns={[
+            { key: 'name', label: 'Health center' },
+            { key: 'town', label: 'Town', kind: 'words', room: 'short' },
+          ]}
+          rows={rows}
+          source={{ href: uds.url, label: 'Reports to HRSA (Uniform Data System)', date: `copied ${formatDay(uds.copied)}` }}
+        />
+      </KMore>
+      {missing.length > 0 && <KMore title="Health centers without a picture, and why" meta={count(missing.length)}>
+        <KTable
+          id="without"
+          title="Health centers without a picture"
+          quiet
+          columns={[
+            { key: 'name', label: 'Health center' },
+            { key: 'town', label: 'Town', kind: 'words', room: 'short' },
+            { key: 'why', label: 'Why', kind: 'words' },
+          ]}
+          rows={missing}
+          source={{ href: uds.url, label: 'Reports to HRSA (Uniform Data System)', date: `copied ${formatDay(uds.copied)}` }}
+        />
+      </KMore>}
+    </KMoreList>
+  </KSection>
+
+  <KSection id="holds" title="What a picture holds">
+    <KFacts
+      rows={[
+        { label: 'Where patients live', value: `Each ZIP code shaded by the patients the health center reported from it, every year from ${from} to ${year}.` },
+        { label: 'Who else serves them', value: 'The other health centers that reported patients from the same ZIP codes, by name.' },
+        { label: 'What changed', value: 'More patients or fewer in each ZIP code, from the year you pick.' },
+        { label: 'Who lives there', value: 'Income, insurance, age and language in the ZIP codes most patients come from, beside the state and the country.' },
+        { label: 'A Word draft', value: 'The need section of a grant application, with a source for each figure and a mark at each gap only you can fill.' },
+      ]}
+    />
+  </KSection>
+
+  <KSection id="limits" title="What it cannot show">
+    <div class="k-prose">
+      <ul>
+        <li><strong>Small counts.</strong> HRSA does not print a count from 1 to 15. The map marks those ZIP codes as withheld.</li>
+        <li><strong>Other clinics.</strong> The reports used here come from health centers with a federal grant. Look-alikes, hospitals and private practices are not on the map.</li>
+        <li><strong>Exact ZIP code edges.</strong> The shapes are the Census Bureau’s ZIP areas, which come close to a mail route’s edges and do not follow them exactly. A ZIP code with no area is in the table only.</li>
+        {missing.length > 0 && <li><strong>{count(missing.length)} health centers.</strong> They have no report for {year}, or no ZIP code with both a printed count and a Census area. <a href="#without">Their names</a> are in the list above.</li>}
+      </ul>
+    </div>
+  </KSection>
+
+  <KSection id="sources" title="Where the figures come from">
+    <KMoreList>
+      <KMore title="The public files behind every picture" meta={count(sourceRows.length)}>
+        <KTable
+          id="sources-table"
+          title="The public files behind every picture"
+          quiet
+          columns={[
+            { key: 'what', label: 'File' },
+            { key: 'by', label: 'Published by', kind: 'words' },
+            { key: 'day', label: 'Copied', kind: 'words', room: 'short' },
+          ]}
+          rows={sourceRows}
+          source={{ href: '/methods/#health-centers-picture', label: 'How the pictures are made' }}
+        />
+      </KMore>
+    </KMoreList>
+  </KSection>
+
+  <KSideNav
+    slot="aside"
+    back={{ href: HC_HOME, label: HC_NAME }}
+    groups={[
+      {
+        label: 'On this page',
+        links: [
+          { href: '#find', label: 'Find a health center' },
+          { href: '#list', label: 'The whole list' },
+          { href: '#holds', label: 'What a picture holds' },
+          { href: '#limits', label: 'What it cannot show' },
+          { href: '#sources', label: 'Where the figures come from' },
+        ],
+      },
+      { label: HC_NAME, links: hcNeighbors(PICTURE_PATH) },
+    ]}
+  />
+</KPage>
+
+<script>
+  import '../../../scripts/clinic-picture/find';
+</script>

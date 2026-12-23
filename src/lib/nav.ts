@@ -101,11 +101,11 @@ export const NAV: readonly (NavLink | NavGroup)[] = [
       {
         label: 'Who comes and who pays',
         items: [
+          { href: '/health-centers/picture/', label: 'Clinic Picture', note: 'Where a health center’s patients live, on one map' },
           { href: '/health-centers/zip-codes/', label: 'ZIP codes', note: 'Which health centers report patients from a ZIP code' },
           { href: '/health-centers/patients/', label: 'Patients by year', note: 'Patients by group, from one year to the next' },
           { href: '/health-centers/insurance/', label: 'Insurance by year', note: 'Private, Medicaid or none, adults and children apart' },
           { href: '/health-centers/payers/', label: 'Charges and payments', note: 'Collected for each dollar charged, by who paid' },
-          { href: '/tools/sliding-fee/', label: 'Sliding Fee', note: 'Pay stubs to a percent of the poverty guideline' },
         ],
       },
       {
@@ -115,6 +115,7 @@ export const NAV: readonly (NavLink | NavGroup)[] = [
           { href: '/health-centers/opioid-use-disorder/', label: 'Opioid use disorder', note: 'How many centers reported patients on medication for it' },
           { href: '/health-centers/sites/', label: 'Sites and hours', note: 'Weekly hours of clinics, school sites and vans' },
           { href: '/health-centers/cost-per-visit/', label: 'Cost per visit', note: 'What a visit costs, beside Medicare’s rate' },
+          { href: '/tools/sliding-fee/', label: 'Sliding Fee', note: 'Pay stubs to a percent of the poverty guideline' },
         ],
       },
       {

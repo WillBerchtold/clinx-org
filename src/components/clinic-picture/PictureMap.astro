@@ -1,0 +1,161 @@
+---
+/**
+ * The clinic picture's map: the first view drawn here, when the site is built, as vector drawing the page holds.
+ * src/scripts/clinic-picture/map.ts adopts this very picture (it draws the same path text on a canvas laid over it)
+ * and then answers the pointer, touch and the keyboard. With scripts off, and on paper, this drawing is the map.
+ *
+ * Layers, from the bottom: land, the ZIP areas in their shade, the shoreline (the water's edge, kept to the land),
+ * water, rivers, lines of counties and states, roads, the line around the core. Over them, in a second drawing whose
+ * places are percentages so that its type keeps its size on any screen: small squares for areas too small to see, the
+ * health center's sites, the names.
+ */
+import { SAFE, SCALE_STEPS, STATIC_STEPS, VH, VW, type PictureMap } from '../../lib/clinic-picture';
+import { PICTURE_PATH, PICTURE_YEARS, NOW, VIEWS, keyOf, opening, patientsOf, type Readout } from '../../lib/clinic-picture-shared';
+
+interface Props {
+  id: string;
+  map: PictureMap;
+  /** What the map shows, for a screen reader, in one or two sentences. */
+  label: string;
+  readout: Readout;
+  /** The health center's key. */
+  center: string;
+  /** The core ZIP codes. */
+  core: readonly string[];
+  /** Every ZIP code in the health center's file. */
+  all: readonly string[];
+  /** The year the map compares with at first, as a place in PICTURE_YEARS. */
+  from: number;
+  /** How much of the patients the core holds, in words. */
+  share: string;
+}
+const { id, map, label, readout, center, core, all, from, share } = Astro.props;
+const pctX = (x: number): string => `${((100 * x) / VW).toFixed(2)}%`;
+const pctY = (y: number): string => `${((100 * y) / VH).toFixed(2)}%`;
+const inBox = (x: number, y: number): boolean => x > -20 && x < VW + 20 && y > -20 && y < VH + 20;
+/**
+ * Names in the page itself, for the steps of scale a page can have before its script runs. A name is one piece of text
+ * for each run of steps in which it stands at the same place from its point: `x` and `y` are the place's true point,
+ * `dx` and `dy` the pixels from it, `s` the step it shows from and `e` the step it no longer shows at.
+ */
+const names = map.names.filter((n) => inBox(n.x, n.y)).flatMap((n) => {
+  const runs: { n: typeof n; from: number; to: number; dx: number; dy: number }[] = [];
+  for (let i = 0; i < STATIC_STEPS; i++) {
+    const at = n.at[i];
+    if (!at) continue;
+    const last = runs[runs.length - 1];
+    if (last && last.to === i && last.dx === at[0] && last.dy === at[1]) last.to = i + 1;
+    else runs.push({ n, from: i, to: i + 1, dx: at[0], dy: at[1] });
+  }
+  return runs;
+});
+const small = map.zips.filter((z) => z.shade && z.size < 9 / SCALE_STEPS[0] && inBox(z.x, z.y));
+/** The step from which an area is large enough to be seen without its square. */
+const until = (size: number): number => { const i = SCALE_STEPS.findIndex((s) => size * s >= 9); return i < 0 ? SCALE_STEPS.length : i; };
+const VIEW_WORDS = { patients: 'Patients', others: 'Other health centers', change: `Change since ${PICTURE_YEARS[from]}` } as const;
+const BAR_H = 30;
+const mapKey = keyOf('patients', NOW, 0);
+---
+
+<div class="cp" id={id} data-key={center} data-w={VW} data-h={VH} data-safe={SAFE} data-live={`${PICTURE_PATH}${center.toLowerCase()}.live.js`} data-first={readout.zip} data-core={core.join(' ')} data-all={all.join(' ')} data-from={from} data-share={share}>
+  <div class="cp-bar">
+    <fieldset class="cp-seg cp-views">
+      <legend class="visually-hidden">What the map shades</legend>
+      {VIEWS.map((v, i) => (
+        <label><input type="radio" name={`${id}-view`} value={v} checked={i === 0} /><span data-view={v}>{VIEW_WORDS[v]}</span></label>
+      ))}
+    </fieldset>
+    <fieldset class="cp-seg cp-years">
+      <legend>Year</legend>
+      {PICTURE_YEARS.map((y, i) => (
+        <label><input type="radio" name={`${id}-year`} value={i} checked={i === NOW} /><span>{y}</span></label>
+      ))}
+    </fieldset>
+  </div>
+  <p class="cp-off">The map shows {PICTURE_YEARS[NOW]}. With scripts on it also shows each year from {PICTURE_YEARS[0]}, the other health centers and what changed. Every figure is in the tables below.</p>
+
+  <div class="cp-stage">
+    <div class="cp-map" id={`${id}-map`} tabindex="0" role="group" aria-label={label} aria-describedby={`${id}-how`}>
+      <div class="cp-cover">
+        <svg class="cp-pic" viewBox={`0 0 ${VW} ${VH}`} aria-hidden="true" focusable="false">
+          <defs>
+            <pattern id="cp-hatch" class="cp-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" /><line x1="0" y1="0" x2="0" y2="6" /></pattern>
+            <path id="cp-d-land" data-l="land" fill-rule="evenodd" clip-rule="evenodd" d={map.land} />
+            <path id="cp-d-water" data-l="water" fill-rule="evenodd" d={map.water} />
+            <path id="cp-d-core" data-l="core" d={map.core} />
+            <clipPath id="cp-on-land"><use href="#cp-d-land" /></clipPath>
+          </defs>
+          <path class="cp-abroad" data-l="abroad" fill-rule="evenodd" d={map.abroad} />
+          <use href="#cp-d-land" class="cp-land" />
+          <g class="cp-zips">
+            {map.zips.map((z) => <path class:list={['cp-z', z.shade]} data-z={z.zip} d={z.d} />)}
+          </g>
+          <g clip-path="url(#cp-on-land)"><use href="#cp-d-water" class="cp-shore" /></g>
+          <use href="#cp-d-water" class="cp-water" />
+          <path class="cp-river" data-l="rivers" d={map.rivers} />
+          <path class="cp-county" data-l="counties" d={map.counties} />
+          <path class="cp-line" data-l="lines" d={map.lines} />
+          <path class="cp-lane" data-l="lanes" d={map.lanes} />
+          <path class="cp-road" data-l="roads" d={map.roads} />
+          <use href="#cp-d-core" class="cp-core-under" />
+          <use href="#cp-d-core" class="cp-core" />
+        </svg>
+        <svg class="cp-over" aria-hidden="true" focusable="false" data-k-part="tool">
+          {small.map((z) => <rect class:list={['cp-dot', z.shade, `u${until(z.size)}`]} data-z={z.zip} x={pctX(z.x)} y={pctY(z.y)} width="9" height="9" transform="translate(-4.5 -4.5)" />)}
+          {map.sites.filter((s) => inBox(s.x, s.y)).map((s) => <circle class="cp-site" cx={pctX(s.x)} cy={pctY(s.y)} r="4" />)}
+          {names.filter((r) => r.n.dot).map((r) => <circle class:list={['cp-place', `s${r.from}`, r.to < STATIC_STEPS && `e${r.to}`]} cx={pctX(r.n.x)} cy={pctY(r.n.y)} r="2" />)}
+          {names.map((r) => <text class:list={[`cp-${r.n.rank}`, `s${r.from}`, r.to < STATIC_STEPS && `e${r.to}`]} x={pctX(r.n.x)} y={pctY(r.n.y)} dx={r.dx} dy={r.dy}>{r.n.text}</text>)}
+        </svg>
+      </div>
+      <div class="cp-zoom" role="group" aria-label="Zoom">
+        <button type="button" data-zoom="in" aria-label="Zoom in"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" /></svg></button>
+        <button type="button" data-zoom="out" aria-label="Zoom out"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10" /></svg></button>
+        <button type="button" data-zoom="home" aria-label="Back to the first view" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 8a4.8 4.8 0 1 0 1.5-3.5M3 2.6v2.6h2.6" /></svg></button>
+      </div>
+      <p class="cp-hint" id={`${id}-hint`} hidden></p>
+      <p class="cp-picking" hidden>Choosing your service area: click an area to add it or take it out</p>
+    </div>
+    <div class="cp-key" id={`${id}-key`}>
+      <p class="cp-key-say">{mapKey.title}</p>
+      <div class="cp-scale">{mapKey.shades.map((c) => <i class={c} />)}</div>
+      <div class:list={['cp-ticks', { under: mapKey.under }]}>{mapKey.ticks.map((t) => <span>{t}</span>)}</div>
+      <p class="cp-key-more">{mapKey.extra.map((e) => <span><i class={e.shade} />{e.text}</span>)}</p>
+      <p class="cp-key-more cp-key-marks"><span class="cp-key-core"><i />{opening(patientsOf(share))}</span><span class="cp-key-site"><i />Its sites</span><span class="cp-key-small" hidden={small.length === 0}><i />Area too small to draw</span></p>
+    </div>
+    <p class="cp-credit">ZIP areas, water and roads: U.S. Census Bureau{map.across && <>. Land across the border © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors</>}</p>
+  </div>
+  {map.sitesNotShown > 0 && <p class="cp-unplaced">{map.sitesNotShown === 1 ? '1 site is not shown: HRSA’s list gives no place for it.' : `${map.sitesNotShown} sites are not shown: HRSA’s list gives no place for them.`}</p>}
+  <p class="visually-hidden" id={`${id}-how`}>With the map in focus: arrow keys step from one ZIP area to the next, Enter keeps one, Escape lets go, plus and minus zoom, Shift with an arrow key moves the map, zero goes back to the first view. The same figures are in the table of ZIP codes below.</p>
+
+  <div class="cp-read" id={`${id}-read`} role="status" aria-live="polite" aria-atomic="true">
+    <div class="cp-read-id">
+      <p class="cp-read-zip"><span>ZIP code</span> <b data-r="zip">{readout.zip}</b></p>
+      <p class="cp-read-town" data-r="town">{readout.town}</p>
+      <p class="cp-read-how" data-r="how"><span class="cp-fine">Point at any area.</span><span class="cp-coarse">Tap an area.</span></p>
+    </div>
+    <div class="cp-read-years">
+      <svg class="cp-bars" viewBox={`0 0 250 ${BAR_H + 30}`} role="img" aria-label={readout.bars.map((b) => `${b.year}: ${b.text}`).join('. ')} data-r="bars">
+        {readout.bars.map((b, i) => (
+          <g transform={`translate(${i * 50} 0)`}>
+            <rect class:list={['cp-bar-b', { held: b.tall === -1, none: b.tall === -2, now: i === NOW }]} x="4" width="42" y={b.tall >= 0 ? BAR_H - Math.max(1, b.tall * BAR_H) : BAR_H - 6} height={b.tall >= 0 ? Math.max(1, b.tall * BAR_H) : 6} />
+            <text class:list={['cp-bar-n', { word: b.tall < 0 }]} x="25" y={BAR_H + 13}>{b.text}</text>
+            <text class="cp-bar-y" x="25" y={BAR_H + 26}>{b.year}</text>
+          </g>
+        ))}
+      </svg>
+      <p class="cp-read-change" data-r="change">{readout.change}</p>
+    </div>
+    <div class="cp-read-kinds">
+      <p class="cp-read-head">Insurance, {PICTURE_YEARS[NOW]}</p>
+      <dl data-r="kinds">
+        {readout.kinds.map((k) => <div><dt>{k.label}</dt><dd>{k.text}</dd></div>)}
+      </dl>
+    </div>
+    <div class="cp-read-others">
+      <ol data-r="others">
+        {readout.others.map((o) => <li><span>{o.name}</span><b>{o.text}</b></li>)}
+      </ol>
+      <p data-r="more">{readout.othersSay}</p>
+    </div>
+  </div>
+</div>

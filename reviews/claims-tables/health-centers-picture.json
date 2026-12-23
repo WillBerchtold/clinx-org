@@ -1,0 +1,109 @@
+{
+  "template": "health-centers/picture/index",
+  "covers": [
+    "/health-centers/picture/"
+  ],
+  "pages": [
+    "/health-centers/picture/"
+  ],
+  "claims": [
+    {
+      "id": "C1",
+      "page": "/health-centers/picture/",
+      "text": "One health center on one map: where its patients live, who else serves them, and what changed.",
+      "source": "src/components/clinic-picture/PictureMap.astro",
+      "check": "The map on each picture has three views with these names: Patients, Other health centers, and Change."
+    },
+    {
+      "id": "C2",
+      "page": "/health-centers/picture/",
+      "text": "open their own map here and take away a Word draft of the need section.",
+      "source": "src/pages/health-centers/picture/[key].astro; src/scripts/clinic-picture/draft/",
+      "check": "Every picture page has the button that makes the Word file, and the file holds the Need section of HRSA’s notice."
+    },
+    {
+      "id": "C3",
+      "page": "/health-centers/picture/",
+      "text": "Darker means more patients in 2025. The line goes around the 25 ZIP codes where about three of every four of them live; the dots are its sites.",
+      "source": "src/data/health-centers/records/centers/*.json (HRSA UDS, Patients by ZIP Code Table); src/data/health-centers/picture/sites.csv",
+      "check": "The same 25 ZIP codes were found a second time from the center file, in the same order. The exact share is not printed."
+    },
+    {
+      "id": "C4",
+      "page": "/health-centers/picture/",
+      "text": "Each ZIP code shaded by the patients the health center reported from it, every year from 2021 to 2025.",
+      "source": "src/data/health-centers/records/centers/*.json (HRSA UDS, Patients by ZIP Code Table)",
+      "check": "The center files hold a ZIP code table for each year from 2021 to 2025 in which the health center reported."
+    },
+    {
+      "id": "C5",
+      "page": "/health-centers/picture/",
+      "text": "The other health centers that reported patients from the same ZIP codes, by name.",
+      "source": "src/data/health-centers/records/centers/*.json (HRSA UDS, Patients by ZIP Code Table)",
+      "check": "The list on a picture page is made from the ZIP code tables of all the center files."
+    },
+    {
+      "id": "C6",
+      "page": "/health-centers/picture/",
+      "text": "More patients or fewer in each ZIP code, from the year you pick.",
+      "source": "src/scripts/clinic-picture/map.ts",
+      "check": "The change view has a choice of the year to start from."
+    },
+    {
+      "id": "C7",
+      "page": "/health-centers/picture/",
+      "text": "Income, insurance, age and language in the ZIP codes most patients come from, beside the state and the country.",
+      "source": "src/data/health-centers/picture/SOURCE.json, entry acs; src/data/health-centers/picture/people.json",
+      "check": "The survey tables named in the entry hold income, insurance, age and language, for the ZIP areas, each state and the country."
+    },
+    {
+      "id": "C8",
+      "page": "/health-centers/picture/",
+      "text": "The need section of a grant application, with a source for each figure and a mark at each gap only you can fill.",
+      "source": "src/scripts/clinic-picture/draft/",
+      "check": "A test asks a source of every figure and a mark at every gap (tests/clinic-picture/draft.test.ts)."
+    },
+    {
+      "id": "C9",
+      "page": "/health-centers/picture/",
+      "text": "HRSA does not print a count from 1 to 15.",
+      "source": "HRSA 2025 UDS Manual, Patients by ZIP Code Table, as filed with OMB: https://www.reginfo.gov/public/do/DownloadDocument?objectID=159274201",
+      "check": "HRSA’s workbook prints two dashes in place of a count from 1 to 15; the note in the workbook says so."
+    },
+    {
+      "id": "C10",
+      "page": "/health-centers/picture/",
+      "text": "The reports used here come from health centers with a federal grant. Look-alikes, hospitals and private practices are not on the map.",
+      "source": "src/data/health-centers/picture/SOURCE.json, entry uds",
+      "check": "The files are HRSA’s H80 files, the health centers with a Health Center Program award."
+    },
+    {
+      "id": "C11",
+      "page": "/health-centers/picture/",
+      "text": "The shapes are the Census Bureau’s ZIP areas, which come close to a mail route’s edges and do not follow them exactly.",
+      "source": "src/data/health-centers/picture/SOURCE.json, entry zcta",
+      "check": "The Bureau’s ZIP Code Tabulation Areas are built from census blocks by the ZIP code most addresses in a block have."
+    },
+    {
+      "id": "C12",
+      "page": "/health-centers/picture/",
+      "text": "27 health centers. They have no report for 2025, or no ZIP code with both a printed count and a Census area.",
+      "source": "NO_PICTURE in src/lib/clinic-picture-cut.ts",
+      "check": "1,377 health centers less 1,350 with a picture: 21 have no report for 2025 and 6 have no printed count in a ZIP code with an area."
+    },
+    {
+      "id": "C13",
+      "page": "/health-centers/picture/",
+      "text": "Land across the border",
+      "source": "src/data/health-centers/picture/SOURCE.json, entry map-abroad",
+      "check": "OpenStreetMap, under the Open Database License; each picture that shows it carries the credit."
+    },
+    {
+      "id": "C14",
+      "page": "/health-centers/picture/",
+      "text": "Health centers without a picture, and why",
+      "source": "src/lib/clinic-picture-cut.ts",
+      "check": "27 rows, each with one of three reasons the program gives: no report for the latest year, no ZIP code with a printed count, or no Census area for any of them."
+    }
+  ]
+}

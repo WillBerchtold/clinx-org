@@ -106,7 +106,8 @@ describe('more on this health center', () => {
       expect(labels.includes('Peers')).toBe(latest);
       expect(labels.filter((l) => l === 'Care by year' || l === 'Record systems')).toHaveLength(2);
       expect(new Set(labels).size).toBe(labels.length);
-      expect(labels.length).toBeLessThanOrEqual(7);
+      // Eight only where the site holds a 340B form and Medicare cost reports too, in Rhode Island.
+      expect(labels.length, key).toBeLessThanOrEqual(8);
     }
   });
   it('promises a row in the record systems list and no name, since six health centers named no system', () => {

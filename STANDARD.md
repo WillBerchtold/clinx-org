@@ -320,6 +320,8 @@ heading level is skipped.
 | `laws/index` | directory |
 | `methods/index` | story |
 | `notices/index` | directory |
+| `health-centers/picture/[key]` | tool |
+| `health-centers/picture/index` | tool |
 | `preview/standard/[...type]` | hub |
 | `privacy/index` | story |
 | `products/index` | hub |

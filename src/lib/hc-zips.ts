@@ -82,7 +82,7 @@ const held = (published: string, where: string): Held => {
   return Number(published);
 };
 
-interface Entry {
+export interface Entry {
   center: ListRow;
   /** Patients in each year, in the order of `years`. */
   patients: Held[];
@@ -219,6 +219,8 @@ function placeAll(zips: ReadonlyMap<string, Entry[]>, sites: ReadonlyMap<string,
 // Counts
 
 export const zipYears = (): number[] => everything().years;
+/** Every ZIP code named in any year with the health centers that named it, for the clinic picture (clinic-picture-cut.ts). */
+export const namedZips = (): ReadonlyMap<string, readonly Entry[]> => everything().zips;
 export const latestYear = (): number => zipYears()[zipYears().length - 1]!;
 /** The first and the latest year HRSA's files hold here. */
 export const yearSpan = (): [number, number] => [zipYears()[0]!, latestYear()];

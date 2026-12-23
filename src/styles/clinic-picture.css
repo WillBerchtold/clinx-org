@@ -1,0 +1,419 @@
+/*
+  The clinic picture: the map of one health center's patients by ZIP code, its controls, its key and the readout under
+  it, and the first screen they sit on. Only that page loads this sheet. Colours of the map are named here once, for
+  light and for dark; the live map (src/scripts/clinic-picture/map.ts) reads these same names, so the picture drawn
+  when the site is built and the live map cannot differ.
+
+  The map's colours. Purple is this health center's patients, green is the other health centers, amber against purple
+  is change. Water is a grey teal that is none of them. Each scale steps in lightness as well as in hue, so it reads in
+  grey. Dark is its own scale, deep to bright: it is not the light one turned over.
+*/
+/* Finer measures than the page's scale, named once: the lap of two framed choices' edges, the shadow under the list of found
+   health centers, and nothing else. */
+.cp, .cp-find { --cp-lap: -1px; --cp-lift: 0 8px 24px rgb(10 12 40 / 0.14); }
+.cp {
+  --cp-water: #c5cfdc;
+  --cp-shore: #8b9bb0;
+  --cp-river: #a5b3c6;
+  --cp-water-name: #3f5269;
+  --cp-land: #fcfcfe;
+  /* Land of another country: a quiet tone of its own, so it is not read as places with no patients. */
+  --cp-abroad: #e7e8ee;
+  --cp-edge: #fcfcfe;
+  --cp-line: #9096b4;
+  --cp-road: #8f95b0;
+  --cp-rim: #0b0d24;
+  --cp-rim-under: #ffffff;
+  --cp-name: #1b1e3c;
+  --cp-name-small: #454a6c;
+  --cp-name-edge: #fdfdff;
+  --cp-hatch: #7b7fdc;
+  --cp-hatch-quiet: #c9cbe0;
+  --cp-frame: #c5c9e2;
+  --cp-site: #0b0d24;
+  --cp-site-ring: #ffffff;
+  --p1: #f1f1fd;
+  --p2: #d9dafa;
+  --p3: #b3b6f5;
+  --p4: #8588ee;
+  --p5: #4a4de0;
+  --p6: #1b1d86;
+  --o0: #f3f7f4;
+  --o1: #c4e4d2;
+  --o2: #95cdaf;
+  --o3: #5fb389;
+  --o4: #2a8a5d;
+  --o5: #083f29;
+  --d0: #f1f1f5;
+  --d1: #a45200;
+  --d2: #efc590;
+  --d3: #bfc1d2;
+  --d4: #b3b6f5;
+  --d5: #4a4de0;
+  /* The ink of a ZIP code's number on each shade. */
+  --on-pale: #23264a;
+  --on-deep: #ffffff;
+  display: grid;
+  gap: var(--s2);
+  min-width: 0;
+}
+@media (prefers-color-scheme: dark) {
+  /* The still map for a document is always drawn in the light colours: the script asks for them with this mark. */
+  .cp:not(.is-still) {
+    --cp-water: #26364d;
+    --cp-shore: #51688a;
+    --cp-river: #33465f;
+    --cp-water-name: #c0d0e4;
+    --cp-land: #12142b;
+    --cp-abroad: #1d1f2c;
+    --cp-edge: #0b0d22;
+    --cp-line: #5a6090;
+    --cp-road: #5f658f;
+    --cp-rim: #ffffff;
+    --cp-rim-under: #080a1a;
+    --cp-name: #f3f4fc;
+    --cp-name-small: #c3c8e4;
+    --cp-name-edge: #0a0c20;
+    --cp-hatch: #7d82e6;
+    --cp-hatch-quiet: #34385c;
+    --cp-frame: #2b3058;
+    --cp-site: #ffffff;
+    --cp-site-ring: #080a1a;
+    --p1: #1c1f44;
+    --p2: #2b2f6e;
+    --p3: #4347a8;
+    --p4: #666be0;
+    --p5: #9da3ff;
+    --p6: #e4e6ff;
+    --o0: #182624;
+    --o1: #1a3d30;
+    --o2: #215b44;
+    --o3: #2c8160;
+    --o4: #4db386;
+    --o5: #b4f2d3;
+    --d0: #24273f;
+    --d1: #ffb547;
+    --d2: #8e6021;
+    --d3: #4a4d68;
+    --d4: #4347a8;
+    --d5: #b9bdff;
+    --on-pale: #f1f2fb;
+    --on-deep: #0b0d24;
+  }
+}
+
+/* ---------- The first screen: the map, and beside it the name box, three facts and the draft ---------- */
+/* This page works at the width of the window: the menu, the content and the foot keep one edge. */
+body:has(.cp-first) .wrap { max-width: 104rem; }
+/* The page fills the window, so a button floating at the window's edge would lie over the tables: the footer's link is the way back up. */
+body:has(.cp-first) .to-top { display: none; }
+.k-type-tool.is-wide:has(.cp-first) .k-head { display: block; padding-block: 0; margin: 0 0 var(--s3); }
+.k-page:has(.cp-first) .k-frame, .k-page:has(.cp-first) .k-main { margin-top: 0; padding-top: 0; }
+.k-page:has(.cp-first) { gap: 0; row-gap: 0; }
+body:has(.cp-first) main > .wrap, body:has(.cp-first) .k-page { padding-top: var(--s3); margin-top: 0; }
+.k-type-tool.is-wide:has(.cp-first) .k-head .kicker { margin-bottom: 0; font-size: 0.75rem; }
+.k-type-tool.is-wide:has(.cp-first) .k-head h1 { max-width: none; font-size: clamp(1.375rem, 1.9vw, 1.875rem); line-height: 1.1; letter-spacing: -0.02em; margin: 0; }
+.k-type-tool.is-wide:has(.cp-first) .k-why { max-width: none; font-size: var(--text-sm); color: var(--muted); margin: var(--s1) 0 0; }
+body:has(.cp-first) main { padding-top: 0; }
+.cp-first { display: grid; grid-template-columns: minmax(0, 1fr) minmax(17rem, 21rem); gap: var(--s5); align-items: start; }
+.cp-side { display: grid; gap: var(--s4); min-width: 0; }
+.cp-find { position: relative; display: grid; gap: var(--s1); }
+@media (scripting: none) { .cp-find { display: none; } }
+.cp-find label { font-size: var(--text-xs); font-weight: 600; color: var(--muted); }
+.cp-find input { width: 100%; height: var(--control); padding: 0 var(--s3); font: inherit; font-size: var(--text-sm); color: var(--ink); background: var(--surface); border: 1px solid var(--choice-edge); border-radius: var(--r-sm); }
+.cp-find input:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+/* On the section's own front page the box is the page's one task, so it is larger. */
+.cp-find.is-front { max-width: 40rem; }
+/* ---------- The front page: the box that finds a health center, and one picture, drawn, beside it ---------- */
+.cp-front-find { margin-top: var(--s2); order: 1; }
+.cp-front-seen { margin-top: var(--s4); order: 2; display: flex; flex-direction: column; gap: var(--s2); min-width: 0; }
+.k-head:has(.cp-front-seen) > .cp-seen-more { order: 3; }
+.k-head:has(.cp-front-seen) > .k-meta { order: 4; }
+.cp-seen-say, .cp-seen-more { margin: 0; font-size: var(--text-xs); color: var(--muted); line-height: 1.4; }
+.cp-seen-more { font-size: var(--text-sm); color: var(--ink); }
+.cp-thumb { display: flex; flex-direction: column; gap: var(--s2); color: var(--ink); text-decoration: none; }
+.cp-thumb-map { position: relative; display: block; aspect-ratio: 896 / 560; background: var(--cp-water); border: 1px solid var(--cp-frame); border-radius: var(--r-md); overflow: hidden; }
+.cp-thumb svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.cp-thumb path { vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; fill: none; }
+.cp-thumb .cp-t-land { fill: var(--cp-land); }
+.cp-thumb .cp-t-water { fill: var(--cp-water); }
+.cp-thumb .cp-t-road { stroke: var(--cp-road); stroke-width: 0.9; }
+.cp-thumb .cp-t-z { stroke: var(--cp-edge); stroke-width: 0.6; }
+.cp-thumb .cp-t-z.p1 { fill: var(--p1); } .cp-thumb .cp-t-z.p2 { fill: var(--p2); } .cp-thumb .cp-t-z.p3 { fill: var(--p3); } .cp-thumb .cp-t-z.p4 { fill: var(--p4); } .cp-thumb .cp-t-z.p5 { fill: var(--p5); } .cp-thumb .cp-t-z.p6 { fill: var(--p6); }
+/* The line is one path drawn twice: once wide in the ground's colour and over it, by reference, thin in ink. A path
+   drawn by reference is matched by its own class only, not by where it stands, so these rules name the class alone. */
+.cp-t-under { fill: none; stroke: var(--rim-ink, var(--cp-rim-under)); stroke-width: var(--rim-wide, 3.5); vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; }
+.cp-t-core { --rim-ink: var(--cp-rim); --rim-wide: 1.5; }
+.cp-thumb .cp-t-site { fill: var(--cp-site); stroke: var(--cp-site-ring); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.cp-thumb .cp-t-place { fill: var(--cp-name-small); stroke: var(--cp-name-edge); stroke-width: 1; vector-effect: non-scaling-stroke; }
+/* Names in the drawing's own units: 19 units is the 11.5 pixels of the page's map at the size the drawing has on a desktop. */
+.cp-t-names text { font: 600 19px / 1 var(--body); text-anchor: middle; dominant-baseline: central; fill: var(--cp-name); paint-order: stroke fill; stroke: var(--cp-name-edge); stroke-width: 5.5px; stroke-linejoin: round; }
+.cp-t-names .cp-t-city { font-size: 24px; font-weight: 700; }
+.cp-t-names .cp-t-base { font-size: 21px; font-weight: 700; }
+.cp-t-names .cp-t-faint { font-size: 17.5px; font-weight: 500; fill: var(--cp-name-small); }
+.cp-thumb-name { font-weight: 700; font-size: var(--text-sm); line-height: 1.25; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
+.cp-thumb:hover .cp-thumb-map, .cp-thumb:focus-visible .cp-thumb-map { border-color: var(--ink); }
+.cp-thumb:hover .cp-thumb-name { text-decoration-color: var(--ink); }
+.cp-thumb:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; border-radius: var(--r-md); }
+/* On a wide window the picture fills the right half of the head, from the title down to where the words and the box end. */
+@media (min-width: 1100px) {
+  .k-head:has(.cp-front-seen) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--s7); align-items: start; }
+  .k-head:has(.cp-front-seen) > * { grid-column: 1; }
+  .k-head:has(.cp-front-seen) > .kicker { grid-column: 1 / -1; grid-row: 1; }
+  .k-head:has(.cp-front-seen) > h1 { grid-row: 2; }
+  .k-head:has(.cp-front-seen) > .k-why { grid-row: 3; }
+  .k-head:has(.cp-front-seen) > .k-reader { grid-row: 4; }
+  .k-head:has(.cp-front-seen) > .cp-front-find { grid-row: 5; }
+  .k-head:has(.cp-front-seen) > .cp-seen-more { grid-row: 6; }
+  .k-head:has(.cp-front-seen) > .k-meta { grid-row: 7; }
+  .k-head:has(.cp-front-seen) > .cp-front-seen { grid-column: 2; grid-row: 2 / 8; margin-top: 0; align-self: start; }
+}
+/* On a phone a name in the drawing would be under 8 pixels: the shapes, the line and the dots carry it there. */
+/* The long tables fold on a phone only (page.ts). On a wide screen an open one needs no line to open it by. */
+@media (min-width: 601px) {
+  .cp-fold > .k-more[open] { border: 0; }
+  .cp-fold > .k-more[open] > summary { display: none; }
+}
+@media (max-width: 600px) {
+  .cp-t-names { display: none; }
+}
+.cp-find.is-front label { font-size: var(--text-sm); color: var(--ink); }
+.cp-find.is-front input { height: var(--control); padding: 0 var(--s4); font-size: 1.125rem; }
+/* What was found lies over what is below, so nothing moves as the reader types. */
+.cp-found { position: absolute; z-index: 5; top: calc(100% + 4px); left: 0; right: 0; background: var(--surface); border: 1px solid var(--choice-edge); border-radius: var(--r-sm); box-shadow: var(--cp-lift); font-size: var(--text-sm); }
+.cp-found p { margin: 0; padding: var(--s2) var(--s3); color: var(--muted); font-size: var(--text-xs); }
+.cp-found ul { margin: 0; padding: 0; list-style: none; max-height: 19rem; overflow-y: auto; overscroll-behavior: contain; }
+.cp-found a { display: block; padding: var(--s2) var(--s3); border-top: 1px solid var(--line); color: var(--ink); font-weight: 600; text-decoration: none; }
+.cp-found a:hover, .cp-found a:focus-visible { background: var(--surface-2); }
+.cp-found a:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.cp-found a span { display: block; font-weight: 400; font-size: var(--text-xs); color: var(--muted); }
+/* One layout for the three facts: the figures share a column as wide as the widest of them ("10 of 25"), the words stand beside. */
+.cp-facts { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: var(--s4); }
+.cp-facts li { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; padding: var(--s2) 0; border-top: 1px solid var(--line); }
+.cp-facts li:last-child { border-bottom: 1px solid var(--line); }
+.cp-fact-n { font: 800 1.75rem / 1 var(--display); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cp-fact-say { font-size: var(--text-sm); line-height: 1.3; font-weight: 600; }
+.cp-fact-say small { display: block; margin-top: 0; font-size: 0.75rem; font-weight: 400; color: var(--muted); line-height: 1.3; }
+.cp-fact-say a { font-weight: 600; white-space: nowrap; }
+.cp-draft { border: 1px solid var(--line); border-radius: var(--r-md); padding: var(--s3) var(--s4); background: var(--surface); display: grid; gap: var(--s2); }
+.cp-draft h2 { margin: 0; font: 700 var(--text-base) / 1.2 var(--display); }
+.cp-draft p { margin: 0; font-size: 0.75rem; color: var(--muted); line-height: 1.4; }
+.cp-draft .btn { justify-self: start; }
+.cp-area { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s3); font-size: var(--text-sm) !important; color: var(--ink) !important; }
+/* A long list keeps the button in view: four lines, and all of them behind "Change" and on paper. */
+.cp-area-list { font-variant-numeric: tabular-nums; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; overflow: hidden; }
+.cp-text-btn { display: inline-flex; align-items: center; min-height: var(--control); padding: 0; border: 0; background: none; font: inherit; font-weight: 600; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.cp-text-btn:focus-visible, .cp-chips button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.cp-pick { display: grid; gap: var(--s2); padding: var(--s3); border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--bg); }
+/* With the chooser open the Word button stays in view: it stands above the chooser, and the lines under it give way. */
+.cp-draft > * { order: 3; }
+.cp-draft > h2, .cp-draft > .cp-area, .cp-draft > .cp-area-list { order: 0; }
+.cp-draft > .cp-draft-go { order: 1; }
+.cp-draft > .cp-pick { order: 2; }
+.cp-pick:not([hidden]) ~ p, .cp-draft:has(.cp-pick:not([hidden])) .cp-area-list { display: none; }
+.cp-chips { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: var(--s1); max-height: 5.4rem; overflow: auto; }
+.cp-chips button { display: inline-flex; align-items: center; gap: var(--s1); height: var(--control); padding: 0 var(--s2); border: 1px solid var(--choice-edge); border-radius: var(--r-xs); background: var(--surface); color: var(--ink); font: 600 var(--text-xs) / 1 var(--body); font-variant-numeric: tabular-nums; cursor: pointer; }
+.cp-chips button span { color: var(--muted); font-size: 1rem; line-height: 1; }
+.cp-pick-add { display: grid; gap: var(--s1); }
+.cp-pick-add label { font-size: 0.75rem; font-weight: 600; color: var(--muted); }
+.cp-pick-add div { display: flex; gap: var(--s2); }
+.cp-pick-add input { flex: 1; min-width: 0; height: var(--control); padding: 0 var(--s2); font: inherit; font-size: var(--text-sm); color: var(--ink); background: var(--surface); border: 1px solid var(--choice-edge); border-radius: var(--r-sm); }
+.cp-pick-add .btn { height: var(--control); min-height: 0; padding: 0 var(--s3); }
+.cp-pick-note { min-height: 1.2em; color: var(--ink) !important; }
+.cp-pick-end { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); font-size: var(--text-xs); }
+.cp-pick-end .btn { height: var(--control); min-height: 0; padding: 0 var(--s4); }
+.cp-draft-go { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); }
+.cp-check input { margin: 0; }
+.cp-check { display: inline-flex; align-items: center; gap: var(--s2); font-size: 0.75rem; color: var(--muted); }
+.cp-since { display: flex; align-items: center; gap: var(--s2); }
+.cp-since label { font-weight: 600; }
+.cp-since select { height: var(--control); padding: 0 var(--s2); font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--choice-edge); border-radius: var(--r-xs); }
+.cp-since a { margin-left: auto; }
+@media (scripting: none) { #cp-area-change, .cp-since, .cp-check { display: none; } }
+.cp-draft .btn:disabled { background: var(--surface-2); color: var(--muted); border: 1px dashed var(--choice-edge); cursor: not-allowed; }
+.cp-attach { margin: 0; font-size: 0.75rem; color: var(--muted); line-height: 1.4; }
+
+/* ---------- The controls ---------- */
+.cp-bar { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s5); align-items: center; justify-content: space-between; min-height: 2rem; }
+.cp-off { display: none; margin: 0; font-size: var(--text-sm); color: var(--muted); }
+@media (scripting: none) {
+  .cp-bar, .cp-zoom { display: none; }
+  .cp-off { display: block; }
+}
+.cp-seg { margin: 0; padding: 0; border: 0; display: flex; align-items: center; gap: 0; min-width: 0; }
+.cp-seg legend { float: left; padding: 0; margin-right: var(--s3); font-size: var(--text-xs); font-weight: 600; color: var(--muted); }
+.cp-seg label { position: relative; display: block; }
+/* The radio button itself is not seen (its label is the control), so it keeps no round corner of its own. */
+.cp-seg input[type='radio'] { position: absolute; inset: 0; opacity: 0; margin: 0; border-radius: 0; appearance: none; cursor: pointer; }
+.cp-seg span { display: block; padding: 0 var(--s3); height: 2rem; line-height: calc(2rem - 2px); font-size: var(--text-sm); font-weight: 600; color: var(--muted); border: 1px solid var(--choice-edge); margin-left: var(--cp-lap); background: var(--surface); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cp-seg label:first-of-type span { border-radius: var(--r-sm) 0 0 var(--r-sm); margin-left: 0; }
+.cp-seg label:last-of-type span { border-radius: 0 var(--r-sm) var(--r-sm) 0; }
+.cp-seg input:checked + span { background: var(--ink); border-color: var(--ink); color: var(--bg); position: relative; }
+.cp-seg input:focus-visible + span { outline: 2px solid var(--focus); outline-offset: 2px; position: relative; z-index: 1; }
+.cp-seg input:disabled + span { opacity: 0.4; }
+.cp-seg label:hover input:not(:checked):not(:disabled) + span { color: var(--ink); }
+
+/* ---------- The map ---------- */
+.cp-stage { position: relative; min-width: 0; }
+.cp-map {
+  position: relative;
+  height: clamp(17rem, calc(100svh - 20.9rem), 54rem);
+  background: var(--cp-water);
+  border: 1px solid var(--cp-frame);
+  border-radius: var(--r-md);
+  overflow: hidden;
+  container-type: size;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: default;
+}
+.cp-map:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.cp-map.is-held { cursor: grabbing; }
+.cp-map.is-picking { cursor: pointer; outline: 2px solid var(--accent); outline-offset: -2px; }
+.cp-picking { position: absolute; left: 50%; top: var(--s3); transform: translateX(-50%); margin: 0; padding: var(--s1) var(--s3); background: var(--accent); color: var(--choice-on-ink); border-radius: var(--r-sm); font-size: var(--text-xs); font-weight: 600; max-width: calc(100% - 7rem); text-align: center; pointer-events: none; }
+/* The picture is 1600 by 900 and the first view sits in the square of 560 in its middle. It is scaled so that this
+   square just fits the frame, whatever the frame's shape; the rest of the picture fills what is left around it. */
+.cp-cover { position: absolute; left: 50%; top: 50%; width: calc(min(100cqw, 100cqh) * 1600 / 560); aspect-ratio: 16 / 9; transform: translate(-50%, -50%); }
+.cp-pic, .cp-over, .cp-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.cp-over { pointer-events: none; }
+.cp-canvas { inset: auto; left: 0; top: 0; }
+.cp-pic path { vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; }
+.cp-pic > path, .cp-pic .cp-z { fill: none; }
+.cp-pic .cp-land { fill: var(--cp-land); }
+.cp-pic > .cp-abroad { fill: var(--cp-abroad); }
+.cp-pic .cp-z { stroke: var(--cp-edge); stroke-width: 0.75; }
+.cp-pic .cp-shore { fill: none; stroke: var(--cp-shore); stroke-width: 1.5; }
+.cp-pic .cp-water { fill: var(--cp-water); }
+.cp-pic .cp-river { stroke: var(--cp-river); stroke-width: 1.1; }
+.cp-pic .cp-line { stroke: var(--cp-line); stroke-width: 1; stroke-dasharray: 6 3; }
+.cp-pic .cp-county { stroke: var(--cp-line); stroke-width: 0.6; stroke-dasharray: 2 3; opacity: 0.7; }
+.cp-pic .cp-road { stroke: var(--cp-road); stroke-width: 1; }
+.cp-pic .cp-lane { stroke: var(--cp-road); stroke-width: 0.5; opacity: 0.75; }
+.cp-pic .cp-core-under { fill: none; stroke: var(--cp-rim-under); stroke-width: 3.5; }
+.cp-pic .cp-core { fill: none; stroke: var(--cp-rim); stroke-width: 1.5; }
+.cp-hatch rect { fill: var(--p1); }
+.cp-pic .cp-z.p1 { fill: url(#cp-hatch); }
+.cp-hatch line { stroke: var(--cp-hatch); stroke-width: 0.8; }
+.cp .p1 { fill: var(--p1); } .cp .p2 { fill: var(--p2); } .cp .p3 { fill: var(--p3); } .cp .p4 { fill: var(--p4); } .cp .p5 { fill: var(--p5); } .cp .p6 { fill: var(--p6); }
+/* Names: one way for every name in a theme. Light: ink with a light edge. Dark: light with a dark edge. The edge is wide
+   enough to carry the name over any shade, so a name's contrast is the same wherever it stands (measured in
+   colors.mjs: 4.5 to 1 or more for every rank, also on a washed-out monitor). Rank shows in size and weight only. */
+.cp-over text { font: 600 11.5px / 1 var(--body); text-anchor: middle; dominant-baseline: central; fill: var(--cp-name); paint-order: stroke fill; stroke: var(--cp-name-edge); stroke-width: 3.25px; stroke-linejoin: round; }
+.cp-over .cp-city { font-size: 14.5px; font-weight: 700; letter-spacing: -0.005em; stroke-width: 3.75px; }
+.cp-over .cp-base { font-size: 12.5px; font-weight: 700; }
+.cp-over .cp-faint { font-size: 10.5px; font-weight: 500; fill: var(--cp-name-small); }
+.cp-over .cp-country { font-size: 11px; font-weight: 600; fill: var(--cp-name-small); letter-spacing: 0.12em; text-transform: uppercase; }
+.cp-over .cp-water { font: italic 500 11px / 1 var(--body); fill: var(--cp-water-name); letter-spacing: 0.02em; }
+.cp-over .cp-zip { font: 600 10px / 1 var(--body); font-variant-numeric: tabular-nums; letter-spacing: 0.03em; stroke-width: 2.75px; }
+.cp-over .cp-place { fill: var(--cp-name-small); stroke: var(--cp-name-edge); stroke-width: 1; }
+.cp-over .cp-site { fill: var(--cp-site); stroke: var(--cp-site-ring); stroke-width: 1.75; }
+.cp-over .cp-dot { stroke: var(--cp-rim); stroke-width: 1; }
+/* A name shows once the map is large enough for it: the steps of scale in clinic-picture.ts. The script takes over from these rules. */
+.cp-map:not(.is-live) .cp-over :is(.s1, .s2, .s3, .s4) { display: none; }
+@container (min-width: 280px) and (min-height: 280px) { .cp-map:not(.is-live) .cp-over .s1 { display: inline; } .cp-map:not(.is-live) .cp-over :is(.u1, .e1) { display: none; } }
+@container (min-width: 392px) and (min-height: 392px) { .cp-map:not(.is-live) .cp-over .s2 { display: inline; } .cp-map:not(.is-live) .cp-over :is(.u2, .e2) { display: none; } }
+@container (min-width: 560px) and (min-height: 560px) { .cp-map:not(.is-live) .cp-over .s3 { display: inline; } .cp-map:not(.is-live) .cp-over :is(.u3, .e3) { display: none; } }
+@container (min-width: 784px) and (min-height: 784px) { .cp-map:not(.is-live) .cp-over .s4 { display: inline; } .cp-map:not(.is-live) .cp-over :is(.u4, .e4) { display: none; } }
+.cp-map:not(.is-live) .cp-over .u0 { display: none; }
+.cp-map.is-live .cp-pic { visibility: hidden; }
+
+.cp-key { position: absolute; left: var(--s3); bottom: var(--s3); padding: var(--s2) var(--s3); background: color-mix(in srgb, var(--surface) 95%, transparent); border: 1px solid var(--cp-frame); border-radius: var(--r-sm); font-size: 0.6875rem; line-height: 1.2; color: var(--ink); width: max-content; max-width: min(19rem, calc(100% - 1.5rem)); --sw: 2.5rem; }
+.cp-key p { margin: 0; }
+.cp-key-say { font-weight: 700; font-size: 0.75rem; margin-bottom: var(--s1) !important; }
+.cp-scale { display: flex; }
+.cp-scale i { flex: none; width: var(--sw); height: 9px; box-shadow: inset 0 0 0 0.5px color-mix(in srgb, var(--ink) 22%, transparent); }
+.cp-ticks { display: grid; grid-auto-flow: column; grid-auto-columns: var(--sw); margin: var(--s1) 0 0 calc(var(--sw) / 2); font-variant-numeric: tabular-nums; color: var(--muted); font-weight: 600; }
+.cp-ticks.under { margin-left: 0; }
+.cp-ticks span { text-align: center; white-space: nowrap; }
+.cp-key-more { display: flex; flex-direction: column; gap: var(--s1); margin-top: var(--s1) !important; }
+.cp-key-marks { flex-direction: row; flex-wrap: wrap; gap: var(--s1) var(--s3); }
+.cp-key-marks span { white-space: nowrap; }
+.cp-key-more span { display: inline-flex; align-items: baseline; gap: var(--s2); }
+.cp-key-more i { align-self: center; }
+.cp-key-more i { flex: none; width: 16px; height: 9px; box-shadow: inset 0 0 0 0.5px color-mix(in srgb, var(--ink) 30%, transparent); }
+.cp-key i.p1 { background-image: repeating-linear-gradient(45deg, transparent 0 3px, var(--cp-hatch) 3px 3.8px); }
+.cp-key .none { background: var(--cp-land); }
+.cp-key .p1 { background-color: var(--p1); } .cp-key .p2 { background: var(--p2); } .cp-key .p3 { background: var(--p3); } .cp-key .p4 { background: var(--p4); } .cp-key .p5 { background: var(--p5); } .cp-key .p6 { background: var(--p6); }
+.cp-key .o0 { background: var(--o0); } .cp-key .o1 { background: var(--o1); } .cp-key .o2 { background: var(--o2); } .cp-key .o3 { background: var(--o3); } .cp-key .o4 { background: var(--o4); } .cp-key .o5 { background: var(--o5); }
+.cp-key .d0 { background-color: var(--d0); box-shadow: none; outline: 1px dotted var(--cp-line); outline-offset: -1px; } .cp-key .d1 { background: var(--d1); } .cp-key .d2 { background: var(--d2); } .cp-key .d3 { background: var(--d3); } .cp-key .d4 { background: var(--d4); } .cp-key .d5 { background: var(--d5); }
+.cp-key .cp-key-core i { height: 0; border-radius: 0; box-shadow: none; border-top: 2px solid var(--cp-rim); }
+.cp-key .cp-key-small i { width: 9px; height: 9px; border-radius: 0; background: var(--p3); box-shadow: inset 0 0 0 1px var(--cp-rim); margin-inline: var(--s1); }
+.cp-key .cp-key-small[hidden] { display: none; }
+/* The site mark in the key is drawn as a round patch of colour on a square, as the kit keeps small marks square. */
+.cp-key .cp-key-site i { width: 13px; height: 13px; box-shadow: none; background: radial-gradient(circle, var(--cp-site) 0 4.2px, var(--cp-site-ring) 4.7px 5.8px, transparent 6.3px); margin-inline: 0; }
+.cp-zoom { position: absolute; right: var(--s3); top: var(--s3); display: grid; border: 1px solid var(--cp-frame); border-radius: var(--r-sm); overflow: hidden; background: var(--surface); }
+.cp-zoom button { width: var(--control); height: var(--control); padding: 0; display: grid; place-items: center; border: 0; background: none; color: var(--ink); cursor: pointer; }
+.cp-zoom button + button { border-top: 1px solid var(--cp-frame); }
+.cp-zoom button:hover:not(:disabled) { background: var(--surface-2); }
+.cp-zoom button:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.cp-zoom button:disabled { color: var(--tick); cursor: default; }
+.cp-zoom svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.cp-hint { position: absolute; left: 50%; top: var(--s3); transform: translateX(-50%); margin: 0; padding: var(--s2) var(--s3); background: var(--ink); color: var(--bg); border-radius: var(--r-sm); font-size: var(--text-xs); font-weight: 600; white-space: nowrap; pointer-events: none; }
+.cp-credit a { color: inherit; }
+.cp-credit { position: absolute; right: 1px; bottom: 1px; margin: 0; padding: 0 var(--s2); font-size: 0.625rem; color: var(--muted); background: color-mix(in srgb, var(--surface) 88%, transparent); border-radius: var(--r-xs) 0 var(--r-md) 0; }
+.cp-unplaced { margin: 0; font-size: var(--text-xs); color: var(--muted); }
+
+/* ---------- The readout ---------- */
+.cp-read { display: grid; grid-template-columns: minmax(8.5rem, 0.7fr) 14.5rem minmax(11rem, 1fr) minmax(13rem, 1.5fr); gap: var(--s5); align-items: start; padding: var(--s2) var(--s4); border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); min-height: 6.6rem; font-size: 0.75rem; line-height: 1.3; }
+.cp-read p, .cp-read dl, .cp-read ol { margin: 0; padding: 0; list-style: none; }
+.cp-read-zip span { color: var(--muted); font-weight: 600; }
+.cp-read-zip b { display: block; font: 800 1.625rem / 1 var(--display); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.cp-read-town { font-weight: 600; font-size: var(--text-xs); margin-top: 0 !important; }
+.cp-read-how { color: var(--muted); }
+.cp-coarse { display: none; }
+@media (pointer: coarse) { .cp-coarse { display: inline; } .cp-fine { display: none; } }
+.cp-bars { display: block; width: 14.5rem; height: auto; overflow: visible; }
+.cp-bar-b { fill: color-mix(in srgb, var(--accent) 38%, var(--surface)); }
+.cp-bar-b.now { fill: var(--accent); }
+.cp-bar-b.held { fill: var(--cp-hatch); opacity: 0.45; }
+.cp-bar-b.none { fill: none; stroke: var(--tick); stroke-width: 1; stroke-dasharray: 2 2; }
+.cp-bar-n { font: 600 11px / 1 var(--body); font-variant-numeric: tabular-nums; text-anchor: middle; fill: var(--ink); }
+.cp-bar-n.word { font-size: 9px; font-weight: 500; fill: var(--muted); }
+.cp-bar-y { font: 500 10px / 1 var(--body); font-variant-numeric: tabular-nums; text-anchor: middle; fill: var(--muted); }
+.cp-read-change { color: var(--ink); margin-top: 0 !important; max-width: 14.5rem; }
+.cp-read-head { color: var(--muted); font-weight: 600; margin-bottom: 0 !important; }
+.cp-read-kinds div, .cp-read-others li { display: flex; justify-content: space-between; gap: var(--s3); padding: 0; border-bottom: 1px solid var(--line); }
+.cp-read-kinds dd, .cp-read-others b { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cp-read-kinds dt, .cp-read-others span { color: var(--muted); min-width: 0; }
+.cp-read-others p { color: var(--muted); margin-top: var(--s1) !important; }
+@media (max-width: 1250px) {
+  .cp-read { grid-template-columns: minmax(8rem, 0.6fr) 14.5rem minmax(12rem, 1fr); }
+  .cp-read-kinds { display: none; }
+}
+@media (max-width: 1000px) {
+  .cp-first { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  .k-type-tool.is-wide:has(.cp-first) .k-head { padding-block: 0 var(--s2); }
+  .k-type-tool.is-wide:has(.cp-first) .k-head .kicker { display: none; }
+  .k-type-tool.is-wide:has(.cp-first) .k-head h1 { font-size: 1.25rem; }
+  .k-type-tool.is-wide:has(.cp-first) .k-why { font-size: 0.75rem; line-height: 1.3; margin-top: 0; }
+  /* On a phone the map comes first: the list of the page's parts would push it down a third of the screen. */
+  .k-page:has(.cp-first) .k-parts { display: none; }
+  .cp-map { height: min(23rem, 96vw); }
+  .cp-bar { gap: var(--s2); }
+  /* On a phone every choice is as tall as a finger needs. */
+  .cp-seg span { padding: 0 var(--s2); font-size: var(--text-xs); height: var(--control); line-height: calc(var(--control) - 2px); }
+  .cp-years legend { display: none; }
+  /* On a phone the figures of the area just tapped come straight under the map, and the key after them. */
+  .cp-stage { display: contents; }
+  .cp-bar { order: 1; } .cp-off { order: 1; } .cp-map { order: 2; } .cp-read { order: 3; } .cp-key { order: 4; } .cp-unplaced { order: 4; } .cp-credit { order: 5; }
+  .cp-key { position: static; width: auto; max-width: none; background: var(--surface); --sw: 2.6rem; }
+  .cp-credit { position: static; background: none; padding: var(--s1) 0 0; text-align: right; }
+  .cp-read { grid-template-columns: minmax(0, 1fr); gap: var(--s3); height: auto; padding: var(--s3); }
+  .cp-read-id { display: grid; grid-template-columns: auto 1fr; column-gap: var(--s3); align-items: end; }
+  .cp-read-how { grid-column: 1 / -1; }
+  .cp-bars { width: 100%; max-width: 19rem; }
+}
+@media print {
+  .cp-bar, .cp-zoom, .cp-hint, .cp-canvas { display: none !important; }
+  .cp-map.is-live .cp-pic { visibility: visible; }
+  /* A service area of the reader's own is only on the canvas: that is what prints then. */
+  .cp.is-own .cp-canvas { display: block !important; }
+  .cp.is-own .cp-map.is-live .cp-pic { visibility: hidden; }
+  .cp-map { height: 14cm; break-inside: avoid; }
+  .cp-pick, .cp-draft-go, .cp-since, #cp-area-change, .cp-find, .cp-picking { display: none !important; }
+  .cp-draft .cp-area-list { display: block !important; overflow: visible; }
+  .cp-first { grid-template-columns: minmax(0, 1fr); }
+}

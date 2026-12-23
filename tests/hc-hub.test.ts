@@ -13,6 +13,7 @@ import { PAYERS_PATH, countryMiddle, forOne } from '../src/lib/hc-payers';
 import { OPIOID_PATH, opioidYears } from '../src/lib/hc-opioid';
 import { LINES, PATIENTS_PATH, mustCompare, pairChange } from '../src/lib/hc-patients';
 import { SITES_PATH } from '../src/lib/hc-sites';
+import { PICTURE_PATH } from '../src/lib/clinic-picture-shared';
 import { PEERS_PATH, reachOf } from '../src/lib/hc-peers';
 import { REPORT_CHANGES_PATH } from '../src/lib/hc-report-changes';
 import { SYSTEMS_PATH, ofFamily, systemYears } from '../src/lib/hc-systems';
@@ -144,7 +145,7 @@ describe('the menu', () => {
     expect(labels.indexOf('AI in Healthcare')).toBe(0);
     expect(labels.indexOf('340B')).toBe(1);
     expect(labels.indexOf(HC_NAME)).toBe(2);
-    expect(group!.items.map((i) => i.href)).toEqual([RECORDS_PATH, PEERS_PATH, GRANTS_PATH, SYSTEMS_PATH, REPORT_CHANGES_PATH, ZIPS_PATH, PATIENTS_PATH, INSURANCE_PATH, PAYERS_PATH, '/tools/sliding-fee/', CARE_PATH, OPIOID_PATH, `${HC_HOME}sites/`, COST_PATH, FUNDING_HOME, `${HC_HOME}medicare-medicaid/`, WORK_RULE_PATH, AREAS_PATH, '/bills/119-hr-2290/']);
+    expect(group!.items.map((i) => i.href)).toEqual([RECORDS_PATH, PEERS_PATH, GRANTS_PATH, SYSTEMS_PATH, REPORT_CHANGES_PATH, PICTURE_PATH, ZIPS_PATH, PATIENTS_PATH, INSURANCE_PATH, PAYERS_PATH, CARE_PATH, OPIOID_PATH, `${HC_HOME}sites/`, COST_PATH, '/tools/sliding-fee/', FUNDING_HOME, `${HC_HOME}medicare-medicaid/`, WORK_RULE_PATH, AREAS_PATH, '/bills/119-hr-2290/']);
     // A page under another is reached from its parent. Every other page of the section has its line.
     expect(group!.items.map((i) => i.href)).not.toContain(CHANGES_PATH);
     expect(group!.home).toBe(HC_HOME);
@@ -357,6 +358,9 @@ describe('the allowance in check-dist for the agencies\' own words', () => {
     const [name] = names as [string];
     expect(BANNED.test(withoutPrintedHcWords('/health-centers/work-rule/pa/index.html', `<td>${name} </td>`, words))).toBe(false);
     expect(BANNED.test(withoutPrintedHcWords('/health-centers/work-rule/pa/index.html', 'the top state', words))).toBe(true);
+    for (const name of ['Rocky Top ', 'Broad Top Area Medical Center', 'On Top of the World ']) expect(BANNED.test(withoutPrintedHcWords('/health-centers/picture/093110/index.html', name, words)), name).toBe(false);
+    for (const own of ['the top state', 'the best map', 'the highest count']) expect(BANNED.test(withoutPrintedHcWords('/health-centers/picture/093110/index.html', own, words)), own).toBe(true);
+    expect(BANNED.test(withoutPrintedHcWords('/health-centers/index.html', 'Rocky Top ', words))).toBe(true);
     for (const title of RECORDS_TITLES) expect(BANNED.test(withoutPrintedHcWords('/health-centers/work-rule/index.html', title, words))).toBe(true);
   });
 

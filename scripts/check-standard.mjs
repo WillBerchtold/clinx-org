@@ -274,9 +274,10 @@ const MEASURE = ({ spacing, radii, control }) => {
 
   // The text, without the status line of a filter (it counts what a script narrowed, and is not content),
   // what a search box draws from what is typed in it (its results, examples and messages), and the
-  // working surface of a tool, which a script draws from what a person puts into it.
+  // working surface of a tool, which a script draws from what a person puts into it. A table's sort menu on a phone
+  // is drawn by a script too and only repeats the column headings.
   const copy = kit.cloneNode(true);
-  copy.querySelectorAll('[data-k-count], [data-k-search="page"] > [data-k-search-out], [data-k-part="tool"], script, style').forEach((el) => el.remove());
+  copy.querySelectorAll('[data-k-count], [data-k-search="page"] > [data-k-search-out], [data-k-part="tool"], .k-table-sort, script, style').forEach((el) => el.remove());
   out.text = copy.textContent;
   return out;
 };

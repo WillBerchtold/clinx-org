@@ -47,6 +47,23 @@ The registry's export names people: each entity's contacts. The site has no use 
 
 A safety rule that has never been tried is a hope. The job can be started by hand with a "force a failure" box ticked. Every step and check then runs and passes, and the run fails on purpose at the end (exit 9). The drill shows that a failed run publishes nothing and opens its issue.
 
+## The clinic picture
+
+The clinic picture (`/health-centers/picture/`) is no part of the monthly job. Nothing is kept for a single health center: the build cuts each page from the yearly reports in `src/data/health-centers/records` and the national files in `src/data/health-centers/picture`. `SOURCE.json` there names each source, its date and the fingerprint of each file, and `npm run check:data` compares them.
+
+| When | What to do |
+|---|---|
+| HRSA publishes a new year of reports | Copy the reports in as for the other health center pages. Move the years on in `PICTURE_YEARS` (`src/lib/clinic-picture-shared.ts`); a test fails until that is done. Who has a page follows by rule. |
+| HRSA's list of sites changes | Save the list and run `node scripts/picture-sites.mjs <the file>`. It makes `sites.csv` again. Sites without a point are counted under the map. |
+| The Census Bureau publishes a new five-year survey (most Decembers; the one for 2021 to 2025 is due in January 2027) | `node scripts/picture-people.mjs --list 2025` prints the address of each file. Save them in one folder and run `node scripts/picture-people.mjs <folder> 2025`. It makes `people.json` and the survey's columns of `zip-areas.csv` again. Then change the survey's years in `src/scripts/clinic-picture/draft/need.ts`; a test fails until that is done. |
+| The Census Bureau draws new ZIP areas (after each ten-year census) | Make the files below again, from the same edition. |
+
+Both scripts work from saved files and fetch nothing. They bring `SOURCE.json` up to date, and stop if a column is not what it was.
+
+The other files were made outside this repository and change about once in ten years. Their sources are in `SOURCE.json`: `zcta` and `rel` for `outlines.br` and the first eight columns of `zip-areas.csv`; `map-lines`, `land` and `map-abroad` for `surroundings.br`; `towns` for `towns.csv`. The Census Bureau has new water, roads and town lists each year, but no count on the page needs them.
+
+After any change to these files, `tests/clinic-picture/national.test.ts` fails, because it holds fingerprints of three pages. Look at the three pages, then set the new fingerprints.
+
 ## The FDA names, by hand
 
 After a new dataset version with new drug codes, the names file can be rebuilt without waiting for the month:

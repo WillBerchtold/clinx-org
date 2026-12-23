@@ -55,8 +55,10 @@ if (nav && box && name && count) {
   document.addEventListener('click', (event) => {
     if (box.open && event.target instanceof Element && (!box.contains(event.target) || event.target.closest('a'))) box.open = false;
   });
-  // The keyboard has left the bar: close the list, so it never covers what has focus.
+  // The keyboard has left the bar: close the list, so it never covers what has focus. A press on a link in Safari
+  // hands focus to the page around the bar, which is not leaving it.
   box.addEventListener('focusout', (event) => {
-    if (event.relatedTarget instanceof Node && !box.contains(event.relatedTarget)) box.open = false;
+    const to = event.relatedTarget;
+    if (to instanceof Node && !box.contains(to) && !to.contains(box)) box.open = false;
   });
 }

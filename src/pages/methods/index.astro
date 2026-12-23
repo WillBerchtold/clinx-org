@@ -20,6 +20,7 @@ import { ENOUGH as PAID_ENOUGH, PAYERS_PATH, SINCE as PAID_SINCE } from '../../l
 import { OPIOID_PATH } from '../../lib/hc-opioid';
 import { PATIENTS_PATH, STATE_RULE } from '../../lib/hc-patients';
 import { SITES_PATH, listDay as sitesListDay } from '../../lib/hc-sites';
+import { PICTURE_PATH } from '../../lib/clinic-picture-shared';
 import { NEVER_HELD, REPORT_CHANGES_PATH } from '../../lib/hc-report-changes';
 import { FUNDING_HOME } from '../../lib/hc-funding';
 import { AREAS_PATH } from '../../lib/hc-areas';
@@ -157,6 +158,7 @@ const side = {
         { href: '#health-centers', label: 'How the pages are made' },
         { href: '#health-centers-records', label: 'The records' },
         { href: '#health-centers-zips', label: 'ZIP codes' },
+        { href: '#health-centers-picture', label: 'Clinic Picture' },
         { href: '#health-centers-patients', label: 'Patients by year' },
         { href: '#health-centers-insurance', label: 'Insurance by year' },
         { href: '#health-centers-payers', label: 'Charges and payments' },
@@ -433,6 +435,10 @@ const ohioEstimates = estimates(ohioFilers());
       </p>
       <p>
         HRSA's file does not say which state a ZIP code is in. ClinX files it under the state on HRSA's own addresses of health center sites with the same ZIP code. If there are none, it uses the sites with the same first three digits, when at least nine in ten of them are in one state. If there are none of those either, it uses the nearest first three digits on both sides, when both are in the same state and a health center there reported patients from the ZIP code. A ZIP code that fits none of these is not placed. The state decides which file and which line of the state table a ZIP code is in, and nothing else.
+      </p>
+      <h3 id="health-centers-picture">Clinic Picture</h3>
+      <p>
+        Each <a href={PICTURE_PATH}>clinic picture</a> is cut from the patients by ZIP code table of the same workbooks. A ZIP code is drawn as the Census Bureau's ZIP area with the same number. The town beside it is the Census Bureau's. Where the Census Bureau gives none, it is the town in HRSA's own list of sites for that ZIP code, or else the county. The dark line on the map goes around the core: the ZIP codes with the most patients, taken in order until they hold three quarters of the patients in the rows HRSA prints. That line is ClinX's suggestion, and a reader can change it. A withheld count is never estimated, and nothing is added up across health centers. Another health center is named where it reported patients from the same ZIP code in the latest year. The figures for the people who live in the core ZIP areas are the Census Bureau's five-year survey, added up from its counts, with its margin of error at 90 percent. A site stands where HRSA's own list of sites places it. A site with no place in that list is counted under the map.
       </p>
       <h3 id="health-centers-patients">Patients by year</h3>
       <p>

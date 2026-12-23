@@ -12,6 +12,8 @@ import KTable from '../../../../components/kit/KTable.astro';
 import KSideNav from '../../../../components/kit/KSideNav.astro';
 import PeersList from '../../../../components/hc/PeersList.astro';
 import { count, type Source } from '../../../../lib/kit';
+import { hasPicture } from '../../../../lib/clinic-picture-cut';
+import { picturePath } from '../../../../lib/clinic-picture-shared';
 import { ENOUGH, FREE_MEASURES, PEERS_DATA, PEERS_NAME, PEERS_PATH, RULES, centerByKey, isNumber, outOf, peerCenters, peersCenterPath, peersDay, peersOf, peersYear, shown, spotsOf, type Figure, type RuleId } from '../../../../lib/hc-peers';
 import { grantsCenterPath } from '../../../../lib/hc-grants';
 import { RECORDS_PATH, centerPath, centersWord, recordsSource, slugOf } from '../../../../lib/hc-records';
@@ -199,6 +201,7 @@ const parts = [
         label: 'This health center',
         links: [
           { href: centerPath(centerKey, year), label: 'Its report to HRSA' },
+          ...(hasPicture(centerKey) ? [{ href: picturePath(centerKey), label: 'Where its patients live' }] : []),
           { href: grantsCenterPath(centerKey), label: 'Its federal grants' },
           { href: peersCenterPath(centerKey), label: 'Its peers', current: true },
         ],

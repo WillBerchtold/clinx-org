@@ -117,6 +117,10 @@ for (const part of PARTS) {
     healthCenterLines.push(`check-data: health centers, ${part}: ${Object.keys(partRecord.files).length} files match their record (${String(partRecord.source_commit).slice(0, 7)}).`);
   }
 }
+// The clinic picture's national files: ZIP areas, what lies around them, people, places and sites (docs/the-monthly-refresh.md).
+const picture = copyProblems(root, 'picture');
+problems.push(...picture);
+if (picture.length === 0) healthCenterLines.push(`check-data: health centers, picture: ${Object.keys(readRecord(root, 'picture').files).length} files match their record.`);
 
 if (problems.length > 0) {
   for (const p of problems) console.error(`check-data: ${p}`);

@@ -411,6 +411,15 @@ for (const file of files.filter((f) => /\.(js|html|css)$/.test(f))) {
   }
 }
 
+/** The names a Word file must carry in its properties and settings. */
+const WORD_FORMAT_NAMES = new Set(['http://purl.org/dc/elements/1.1/', 'http://purl.org/dc/terms/', 'http://schemas.microsoft.com/office/word']);
+/** The data of a health center's Word draft: "export default" and one JSON value. Such a file holds no code, so it can call nothing. */
+function isDraftData(name, js) {
+  const body = /^\/health-centers\/picture\/[0-9a-z]+\.draft\.js$/.test(name) ? /^export default (\{[^]*\});\n$/.exec(js) : null;
+  if (!body) return false;
+  try { JSON.parse(body[1]); return true; } catch { return false; }
+}
+
 // Scripts: nothing on this site may connect anywhere. The one exception is the demo's
 // "Try to send something" button: a single request to a reserved address that the policy refuses.
 for (const file of files.filter((f) => f.endsWith('.js'))) {
@@ -432,11 +441,13 @@ for (const file of files.filter((f) => f.endsWith('.js'))) {
   const isDemo = /\/_astro\/demo\.[^/]*\.js$/.test(name);
   if (calls > (isDemo ? 1 : 0)) fail(name, `script has ${calls} network call(s)`);
   if (isDemo && calls === 1 && !/fetch\(\s*[`'"]https:\/\/example\.invalid\//.test(js)) fail(name, 'the demo\'s one network call does not go to the reserved address');
+  if (js.includes('://') && isDraftData(name, js)) continue; // The draft prints the addresses of its sources.
   for (const m of js.matchAll(/https?:\/\/[^\s`'"\\)]+/g)) {
     // Two kinds of address are names and are never fetched: the web's own format names (w3.org) and
     // the names the Excel file format requires inside every workbook (schemas.openxmlformats.org).
     // Cleaner Copy writes the second kind into the legend workbook it builds.
-    const formatName = /^http:\/\/www\.w3\.org\//.test(m[0]) || /^http:\/\/schemas\.openxmlformats\.org\//.test(m[0]);
+    // The Word draft of the clinic picture writes two kinds more, exactly these, that Word's own format uses.
+    const formatName = /^http:\/\/www\.w3\.org\//.test(m[0]) || /^http:\/\/schemas\.openxmlformats\.org\//.test(m[0]) || WORD_FORMAT_NAMES.has(m[0]);
     if (!/^https:\/\/example\.invalid\//.test(m[0]) && !formatName) fail(name, `script names an outside address: ${m[0]}`);
   }
 }

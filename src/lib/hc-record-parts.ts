@@ -17,6 +17,8 @@ import { grantStates, grantsCenterPath, totalOf, yearsDrawn, type GrantYear } fr
 import { INSURANCE_NAME, insuranceCenterPath } from './hc-insurance';
 import { COST_REPORT_STATES, costReportsOf } from './hc-medicare';
 import { PAYERS_NAME, payersCenterPath } from './hc-payers';
+import { hasPicture } from './clinic-picture-cut';
+import { PICTURE_NAME, picturePath } from './clinic-picture-shared';
 import { PEERS_NAME, hasPeersPage, peersCenterPath, peersYear } from './hc-peers';
 import { headerRows, lastYearOf, listOfYears, recordsSource, yearsMissing } from './hc-records';
 import { SYSTEMS_LIST, SYSTEMS_PATH } from './hc-systems';
@@ -46,6 +48,7 @@ export function moreOf(key: string, year: number): { label: string; value: strin
   // Nothing where HRSA withholds the payment table in every year.
   const paid = payersCenterPath(key);
   return [
+    ...(hasPicture(key) ? [{ label: PICTURE_NAME, value: 'See where its patients live, on a map', href: picturePath(key) }] : []),
     ...(grantStrip(key, year).length === 0 ? [{ label: 'Federal grants', value: 'See its federal grants, year by year', href: grantsCenterPath(key) }] : []),
     { label: INSURANCE_NAME, value: 'See its patients by insurance, year by year', href: insuranceCenterPath(key) },
     ...(paid ? [{ label: PAYERS_NAME, value: 'See what it collected for each dollar charged, by who paid', href: paid }] : []),

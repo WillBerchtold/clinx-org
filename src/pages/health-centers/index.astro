@@ -17,7 +17,7 @@ import { ACT_PATH } from '../../lib/act-2290';
 import { partCards } from '../../lib/hc-hub';
 import { HC_HOME, HC_NAME, SLIDING_FEE } from '../../lib/site';
 import { rateLine } from '../../lib/hc-medicare';
-import { PEERS_PATH } from '../../lib/hc-peers';
+import { PICTURE_NAME, PICTURE_PATH } from '../../lib/clinic-picture-shared';
 import { WORK_RULE_PATH } from '../../lib/hc-work-rule';
 
 const rates = rateLine();
@@ -55,7 +55,9 @@ const GROUPS = [
 ];
 /** A page of the bills section that is about health centers too, listed after the parts on funding. */
 const ACT_ROW = { href: ACT_PATH, title: 'What H.R. 2290 means for health centers', say: 'The new money and the new required service in the health care extenders act, section by section, and when each part starts.', meta: 'Bills' };
-/** A tool for the desk where patients come in, listed after the parts on patients and payers. */
+/** The map of one health center, listed before the parts on patients and payers. */
+const PICTURE_ROW = { href: PICTURE_PATH, title: 'Where a health center’s patients live', say: 'One map for each health center: its patients by ZIP code, the other health centers there, what changed, and a Word draft of the need section.', meta: PICTURE_NAME };
+/** A tool for the desk where patients come in, listed after the parts on care and its cost. */
 const DESK_ROW = { href: '/tools/sliding-fee/', title: SLIDING_FEE, say: 'Turn pay stubs into a percent of the federal poverty guideline and the discount class on your clinic’s own schedule.', meta: 'Tool' };
 const groups = GROUPS.map((g) => ({
   ...g,
@@ -88,7 +90,7 @@ if (left.length > 0) throw new Error(`The health centers page leaves a part out 
   <KSplit id="start" label="Start here" title="Start with one health center">
     <Fragment slot="say">
       <p>{start.say}</p>
-      <KActions actions={[{ href: start.href, label: start.go }, { href: PEERS_PATH, label: 'See the health centers like it', kind: 'ghost' }]} />
+      <KActions actions={[{ href: start.href, label: start.go }, { href: PICTURE_PATH, label: 'See where its patients live', kind: 'ghost' }]} />
     </Fragment>
     <KFacts rows={startFacts} />
   </KSplit>
@@ -96,7 +98,7 @@ if (left.length > 0) throw new Error(`The health centers page leaves a part out 
   {
     groups.map((g) => (
       <KSection id={g.id} title={g.title}>
-        <KLinks {...(g.id === 'pay' ? { id: 'medicare-heading' } : {})} label={g.title} rows={g.id === 'pay' ? [...g.rows, ACT_ROW] : g.id === 'who' ? [...g.rows, DESK_ROW] : g.rows} />
+        <KLinks {...(g.id === 'pay' ? { id: 'medicare-heading' } : {})} label={g.title} rows={g.id === 'pay' ? [...g.rows, ACT_ROW] : g.id === 'who' ? [PICTURE_ROW, ...g.rows] : g.id === 'care' ? [...g.rows, DESK_ROW] : g.rows} />
       </KSection>
     ))
   }

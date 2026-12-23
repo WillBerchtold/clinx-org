@@ -11,7 +11,9 @@
 //      prints them on the cost per visit pages, which set its capitals as ordinary words,
 //   3. the paragraphs of HRSA's own descriptions and eligibility texts on the funding pages, and
 //   4. the names in HRSA's shortage area and site files (of a designation, a site or a health center), as the
-//      shortage area pages and the list of every health center's sites print them.
+//      shortage area pages and the list of every health center's sites print them, and
+//   5. the names of towns, sites and health centers on the clinic picture's pages and maps, from HRSA's site file
+//      and the Census Bureau's lists of places (Rocky Top in Tennessee, for example).
 // Exactly that text is let through, on exactly those pages. ClinX's own sentences on the same pages are still
 // held to the rule: only a stretch of text equal to the agency's phrase is taken out before the rule is applied.
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
@@ -37,6 +39,7 @@ export const FUNDING_PAGES = '/health-centers/funding/';
 export const AREAS_PAGES = '/health-centers/shortage-areas/';
 /** The work rule's pages list the same health centers as the records, by the same published names and cities. */
 export const WORK_RULE_PAGES = '/health-centers/work-rule/';
+export const PICTURE_PAGES = '/health-centers/picture/';
 
 /** HRSA's own titles, as its workbooks print them, that hold a banned word. Longer first. */
 export const RECORDS_TITLES = [
@@ -135,9 +138,22 @@ export function costReportNames(root) {
 }
 const escapeRule = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
+/** The names on the clinic picture that hold a banned word, as its data files print them. */
+export function pictureNames(root) {
+  const names = { 'sites.csv': ['name', 'city'], 'towns.csv': ['name'], 'zip-areas.csv': ['town', 'county'] };
+  const found = new Set();
+  for (const [file, columns] of Object.entries(names)) {
+    const path = join(root, 'src', 'data', 'health-centers', 'picture', file);
+    if (!existsSync(path)) continue;
+    for (const row of parseCsv(readFileSync(path, 'utf8')).records) for (const c of columns) if (BANNED.test(`${row[c]} `)) found.add(row[c]);
+  }
+  return [...found];
+}
+
 /** Everything the allowance needs, read once. */
 export function printedHcWords(root) {
   return {
+    picture: [...recordsNames(root), ...pictureNames(root)].flatMap(both).sort((a, b) => b.length - a.length),
     records: [...RECORDS_TITLES, ...recordsNames(root)].flatMap(both).sort((a, b) => b.length - a.length),
     names: recordsNames(root).flatMap(both).sort((a, b) => b.length - a.length),
     funding: fundingParagraphs(root).flatMap(both).sort((a, b) => b.length - a.length),
@@ -154,6 +170,8 @@ export function withoutPrintedHcWords(page, text, words) {
   if (page === PATIENTS_PAGE || page === REPORT_CHANGES_PAGE) checked = checked.replaceAll(LANGUAGE_TITLE, ' ');
   if (page === REPORT_CHANGES_PAGE) for (const words of both(CATEGORY_WORDS)) checked = checked.replaceAll(words, ' ');
   if (page.startsWith(GRANTS_PAGES) || page.startsWith(CARE_PAGES) || page.startsWith(INSURANCE_PAGES) || page.startsWith(PAYERS_PAGES) || page.startsWith(SYSTEMS_PAGES) || page.startsWith(PEERS_PAGES)) for (const name of words.names ?? []) checked = checked.replaceAll(name, ' ');
+  // The picture sets HRSA's capitals as ordinary words.
+  if (page.startsWith(PICTURE_PAGES)) for (const name of words.picture ?? []) checked = checked.replace(new RegExp(escapeRule(name), 'gi'), ' ');
   if (page.startsWith(COST_PAGES)) for (const name of words.costs ?? []) checked = checked.replace(new RegExp(escapeRule(name), 'gi'), ' ');
   if (page.startsWith(FUNDING_PAGES)) for (const paragraph of words.funding) checked = checked.replaceAll(paragraph, ' ');
   if (page.startsWith(WORK_RULE_PAGES)) for (const name of words.names ?? []) checked = checked.replaceAll(name, ' ');

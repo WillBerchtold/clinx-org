@@ -1,0 +1,230 @@
+{
+  "template": "health-centers/picture/[key]",
+  "covers": [
+    "/health-centers/picture/*"
+  ],
+  "pages": [
+    "/health-centers/picture/020490/",
+    "/health-centers/picture/09e01294/",
+    "/health-centers/picture/02e01239/"
+  ],
+  "claims": [
+    {
+      "id": "C1",
+      "page": "/health-centers/picture/020490/",
+      "text": "Where patients live, who else serves them, and what changed since 2022.",
+      "source": "the map and its three views, src/components/clinic-picture/PictureMap.astro",
+      "check": "The three buttons over the map are Patients, Other health centers and Change since 2022. The year opened with is three years before the latest."
+    },
+    {
+      "id": "C2",
+      "page": "/health-centers/picture/020490/",
+      "text": "61 other health centers share at least one ZIP code with this one",
+      "source": "src/data/health-centers/records/centers/*.json (HRSA UDS, Patients by ZIP Code Table)",
+      "check": "Health centers with a 2025 row for any of this one’s 2025 ZIP codes, counted a second time from the center files with no code shared with the loader: 61."
+    },
+    {
+      "id": "C3",
+      "page": "/health-centers/picture/020490/",
+      "text": "25 ZIP codes hold about three of every four patients Outlined on the map. Of patients in ZIP codes with a printed count, 2025.",
+      "source": "coreOf in src/lib/clinic-picture-cut.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Patients by ZIP Code Table)",
+      "check": "The fewest ZIP codes, largest first, that reach 75 in 100 of the patients in the printed rows. Counted a second time: the same 25, in the same order. The exact share is not printed."
+    },
+    {
+      "id": "C4",
+      "page": "/health-centers/picture/020490/",
+      "text": "42 other health centers reported patients from at least one of them in 2025",
+      "source": "src/data/health-centers/records/centers/*.json (HRSA UDS, Patients by ZIP Code Table)",
+      "check": "Counted a second time from the center files: 42."
+    },
+    {
+      "id": "C5",
+      "page": "/health-centers/picture/020490/",
+      "text": "13 of 25 had more patients than in 2022; 12 had fewer",
+      "source": "src/data/health-centers/records/centers/*.json (HRSA UDS, Patients by ZIP Code Table)",
+      "check": "The 2025 count of each core ZIP code beside its 2022 count, counted a second time: 13 up, 12 down, none the same, none without a 2022 count."
+    },
+    {
+      "id": "C6",
+      "page": "/health-centers/picture/020490/",
+      "text": "ZIP code 10025 New York",
+      "source": "src/lib/clinic-picture-cut.ts and src/data/health-centers/records/centers/*.json (HRSA UDS, Patients by ZIP Code Table)",
+      "check": "The page opens on the ZIP code with the most patients: 6,340 in 2025."
+    },
+    {
+      "id": "C7",
+      "page": "/health-centers/picture/020490/",
+      "text": "237 fewer patients than in 2022 (4% fewer)",
+      "source": "src/data/health-centers/records/centers/*.json (HRSA UDS, Patients by ZIP Code Table)",
+      "check": "10025: 6,577 in 2022 and 6,340 in 2025, 237 fewer, 3.6 percent."
+    },
+    {
+      "id": "C8",
+      "page": "/health-centers/picture/020490/",
+      "text": "No insurance 233 Medicaid, other public 3,267 Medicare 1,659 Private 1,181",
+      "source": "src/data/health-centers/records/centers/*.json (HRSA UDS, Patients by ZIP Code Table)",
+      "check": "The four parts of the 2025 row for 10025, as published. They add up to its 6,340."
+    },
+    {
+      "id": "C9",
+      "page": "/health-centers/picture/020490/",
+      "text": "2 of the 29 other health centers that reported patients from it in 2025.",
+      "source": "src/data/health-centers/records/centers/*.json (HRSA UDS, Patients by ZIP Code Table)",
+      "check": "Counted a second time: 29 other health centers have a 2025 row for 10025. The two with the largest printed counts are named."
+    },
+    {
+      "id": "C10",
+      "page": "/health-centers/picture/020490/",
+      "text": "The map shows 2025. With scripts on it also shows each year from 2021, the other health centers and what changed. Every figure is in the tables below.",
+      "source": "src/components/clinic-picture/PictureMap.astro",
+      "check": "The drawing in the page is the 2025 map; the tables hold every year. Opened with scripts off: the drawn map and its names show, and the buttons that would do nothing do not."
+    },
+    {
+      "id": "C11",
+      "page": "/health-centers/picture/020490/",
+      "text": "Count withheld by HRSA (1 to 15) Not listed (10 or fewer, or none)",
+      "source": "HRSA 2025 UDS Manual, Patients by ZIP Code Table, as filed with OMB: https://www.reginfo.gov/public/do/DownloadDocument?objectID=159274201; the marks in HRSA’s workbook",
+      "check": "HRSA prints two dashes for a count from 1 to 15. The manual has a health center put ZIP codes with 10 or fewer patients in one row, Other ZIP Codes."
+    },
+    {
+      "id": "C12",
+      "page": "/health-centers/picture/020490/",
+      "text": "Area too small to draw",
+      "source": "src/lib/clinic-picture-cut.ts",
+      "check": "A ZIP area narrower than one step of the map is drawn as a mark, so no patients drop off the map unseen."
+    },
+    {
+      "id": "C13",
+      "page": "/health-centers/picture/020490/",
+      "text": "ZIP areas, water and roads: U.S. Census Bureau",
+      "source": "src/data/health-centers/picture/SOURCE.json",
+      "check": "The entries zcta, map-lines and land name the Census Bureau’s files."
+    },
+    {
+      "id": "C14",
+      "page": "/health-centers/picture/020490/",
+      "text": "Five to eight pages with the map: each figure with its source, and marked gaps for what only you know.",
+      "source": "src/scripts/clinic-picture/draft/",
+      "check": "Drafts made from three of the pictures (020490, 010580, 08E00468) and opened as documents run to 7, 7 and 8 pages with the map in them. A test asks a source of every figure and a mark at every gap."
+    },
+    {
+      "id": "C15",
+      "page": "/health-centers/picture/020490/",
+      "text": "Attachment 1, the service area map, must be made with HRSA’s own",
+      "source": "HRSA-27-006, the notice of funding opportunity on Grants.gov, page 39; the notice’s list of attachments",
+      "check": "Page 39 of the saved copy: the map and table are to be made with the Health Center Program GeoCare Navigator. The link on the page goes to that tool."
+    },
+    {
+      "id": "C16",
+      "page": "/health-centers/picture/020490/",
+      "text": "This picture is for the narrative, a board paper or a local needs assessment.",
+      "source": "ClinX’s statement about src/pages/health-centers/picture/[key].astro",
+      "check": "Says what the picture can stand in for, after saying what it cannot."
+    },
+    {
+      "id": "C17",
+      "page": "/health-centers/picture/020490/",
+      "text": "42 of them, first in the table, reported patients from a core ZIP code, inside the dark line on the map.",
+      "source": "src/data/health-centers/records/centers/*.json (HRSA UDS, Patients by ZIP Code Table)",
+      "check": "The same 42 as above; the table is sorted with them first."
+    },
+    {
+      "id": "C18",
+      "page": "/health-centers/picture/020490/",
+      "text": "HRSA’s notice asks for letters of support from the other health centers it supports, look-alikes included.",
+      "source": "HRSA-27-006, the notice of funding opportunity on Grants.gov, page 31",
+      "check": "Page 31 of the saved copy, under Collaboration, asks for documentation from “Other HRSA-supported health centers, including look-alikes.”"
+    },
+    {
+      "id": "C19",
+      "page": "/health-centers/picture/020490/",
+      "text": "This list holds only those with a federal grant: no look-alike, hospital or private practice.",
+      "source": "src/data/health-centers/picture/SOURCE.json",
+      "check": "The uds entry names HRSA’s H80 files, the health centers with a Health Center Program award."
+    },
+    {
+      "id": "C20",
+      "page": "/health-centers/picture/020490/",
+      "text": "A name opens that health center’s record.",
+      "source": "src/lib/hc-records.ts",
+      "check": "Each name in the table links to its page under /health-centers/records/."
+    },
+    {
+      "id": "C21",
+      "page": "/health-centers/picture/020490/",
+      "text": "Withheld is a count from 1 to 15 that HRSA does not print. In the insurance list beside the map a few larger counts are withheld too, so that a small one cannot be worked out. Not listed is not a zero: a ZIP code with 10 or fewer patients goes into a row with no ZIP code.",
+      "source": "HRSA 2025 UDS Manual, Patients by ZIP Code Table: https://www.reginfo.gov/public/do/DownloadDocument?objectID=159274201",
+      "check": "The manual’s rule for the row Other ZIP Codes, and the note in HRSA’s workbook on counts from 1 to 15. The insurance counts follow the rule in src/lib/hc-zips.ts."
+    },
+    {
+      "id": "C22",
+      "page": "/health-centers/picture/020490/",
+      "text": "2 ZIP codes have no ZIP area drawn by the Census Bureau and are in the table only: 10108, 10116.",
+      "source": "src/data/health-centers/picture/SOURCE.json, entries zcta and rel",
+      "check": "Both have a row in this health center’s 2025 table, and neither has an area in the Bureau’s file."
+    },
+    {
+      "id": "C23",
+      "page": "/health-centers/picture/020490/",
+      "text": "1,464,075 people live in these ZIP areas.",
+      "source": "src/data/health-centers/picture/zip-areas.csv and people.json (U.S. Census Bureau, American Community Survey, 2020 to 2024)",
+      "check": "Table B01003 added up over the 25 areas, a second time by hand script: 1,464,075."
+    },
+    {
+      "id": "C24",
+      "page": "/health-centers/picture/020490/",
+      "text": "42.7% have income under twice the poverty line (NY: 28.4%) and 5.9% have no health insurance (NY: 5.1%).",
+      "source": "src/data/health-centers/picture/zip-areas.csv and people.json (U.S. Census Bureau, American Community Survey, 2020 to 2024)",
+      "check": "Parts and wholes of tables C17002 and B27020 added up over the 25 areas a second time: 42.7 and 5.9. The state’s figures are the Bureau’s own rows for New York. The Bureau counts a person whose only coverage is the Indian Health Service as having no insurance (Health Insurance Glossary, https://www.census.gov/topics/health/health-insurance/about/glossary.html, revised 15 October 2026); the Word draft says so."
+    },
+    {
+      "id": "C25",
+      "page": "/health-centers/picture/020490/",
+      "text": "Everyone who lives there, not only patients. Each figure is the Census Bureau’s estimate with its own margin of error at 90 percent.",
+      "source": "src/data/health-centers/picture/zip-areas.csv and people.json (U.S. Census Bureau, American Community Survey, 2020 to 2024)",
+      "check": "The survey asks a sample of everyone. The margins in the table follow the Bureau’s own way of adding margins."
+    },
+    {
+      "id": "C26",
+      "page": "/health-centers/picture/020490/",
+      "text": "The draft states facts and marks gaps. It follows the headings of HRSA’s notice and does not say what an application must hold beyond the notice’s own words.",
+      "source": "src/scripts/clinic-picture/draft/words.ts and HRSA-27-006, the notice of funding opportunity on Grants.gov, page 29",
+      "check": "The headings of the draft are those of the notice’s Need part, pages 28 and 29."
+    },
+    {
+      "id": "C27",
+      "page": "/health-centers/picture/020490/",
+      "text": "The notice asks a continuing applicant to describe changes “since your last SAC application using Uniform Data System (UDS) data” (HRSA-27-006, page 29, item 4d).",
+      "source": "HRSA-27-006, the notice of funding opportunity on Grants.gov, page 29, item 4d",
+      "check": "Read in the saved copy of the notice; the words in quotation marks are the notice’s."
+    },
+    {
+      "id": "C28",
+      "page": "/health-centers/picture/020490/",
+      "text": "What only the health center knows: the ZIP codes on its own forms, the reasons behind a change, projections, partners.",
+      "source": "src/scripts/clinic-picture/draft/words.ts",
+      "check": "Each of the four is a marked gap in the draft."
+    },
+    {
+      "id": "C29",
+      "page": "/health-centers/picture/020490/",
+      "text": "It is a Word file, made in your browser. Nothing you pick on this page is sent to ClinX.",
+      "source": "src/scripts/clinic-picture/draft/docx.ts; public/_headers",
+      "check": "The file is put together by the page’s own script. The page loads its map and lists as files; the site’s security policy lets no page send data anywhere."
+    },
+    {
+      "id": "C30",
+      "page": "/health-centers/picture/09e01294/",
+      "text": "The Census Bureau’s yearly survey does not cover these islands, so it has no figures for the people who live there.",
+      "source": "src/data/health-centers/picture/SOURCE.json, entry acs",
+      "check": "The five-year survey tables have rows for the 50 states, the District of Columbia and Puerto Rico only; the page has this sentence where a health center’s core ZIP areas have no row."
+    },
+    {
+      "id": "C31",
+      "page": "/health-centers/picture/02e01239/",
+      "text": "No comparison with 2022: no report for it",
+      "source": "src/data/health-centers/records/centers/02E01239.json",
+      "check": "The health center’s only report in HRSA’s files is for 2025; the four earlier years read No report."
+    }
+  ]
+}

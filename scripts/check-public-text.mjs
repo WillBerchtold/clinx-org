@@ -38,6 +38,10 @@ export const ALLOW = [
   // A pharmacy's parent company, on the Whose pharmacies? page and its stylesheet.
   { path: 'src/pages/writing/whose-pharmacies/index.astro', term: 'site-owner', text: 'the owner names are in', why: "the pharmacies' parent companies" },
   { path: 'src/styles/whose-pharmacies.css', term: 'site-owner', text: 'the owner heads its names', why: "a pharmacy's parent company" },
+  // Towns in Pennsylvania and Hawaii, in the Census Bureau's lists.
+  { path: 'src/data/health-centers/picture/zip-areas.csv', term: 'model-name', text: ',Muse,Washington County,PA,', why: 'a town in Pennsylvania' },
+  { path: 'src/data/health-centers/picture/towns.csv', term: 'model-name', text: 'Muse,-80', why: 'a town in Pennsylvania' },
+  { path: 'src/data/health-centers/picture/towns.csv', term: 'model-name', text: 'Haiku-Pauwela,-156', why: 'a town in Hawaii' },
 ];
 
 const TEXT = /\.(?:md|mdx|mjs|cjs|js|ts|mts|astro|css|html|json|jsonc|csv|tsv|txt|yml|yaml|toml|svg|xml|ics|sh|py)$|^[^.]+$/i;

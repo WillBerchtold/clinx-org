@@ -114,6 +114,8 @@ export const BUDGETS = {
   '/health-centers/*/*/': { kb: 1100, requests: 13 }, // main 916 KB, 10 files; this build 917 KB, 12 files
   '/health-centers/*/centers/': { kb: 1250, requests: 13 }, // every health center in one list that reads whole with no script: 1,356 rows of six figures for the care each reported, 1130 KB, 100 KB as sent; the list of record systems 931 KB
   '/health-centers/*/*/*/': { kb: 970, requests: 10 }, // main 800 KB, 7 files; this build 800 KB, 9 files
+  '/health-centers/picture/': { kb: 320, requests: 13 }, // 288 KB: one center's map at full size, drawn, and the 27 health centers with no picture
+  '/health-centers/picture/*/': { kb: 1600, requests: 14 }, // 1,350 pages: half are under 250 KB, 9 in 10 under 450; the largest, 1,360 KB and about 240 KB as sent, is a center with patients from 893 ZIP codes, whose drawn map and whose table of every ZIP code are both there with no script
   '/laws/': { kb: 90, requests: 10 }, // 74 KB: the drawn map is 30 KB of it, and the table of the states reads with no script
   '/laws/*/': { kb: 110, requests: 10 }, // 91 KB for the kind with the most laws, a state's page is up to 70 KB: the drawn map is 30 KB of each
   '/laws/delivery-and-payment/': { kb: 135, requests: 10 }, // 133 KB: the drawn map is 30 KB of it, and the 51 rows with their dates and the words of 19 laws and court orders read with no script
@@ -326,7 +328,7 @@ export function pageRequests(html) {
 
 /** The ceiling for a page at this path: its own, or that of its section, with a star for each level under it. */
 export function budgetFor(path) {
-  return BUDGETS[path] ?? BUDGETS[budgetKey(path, true)] ?? BUDGETS[budgetKey(path, false)] ?? BUDGET_DEFAULT;
+  return BUDGETS[path] ?? BUDGETS[path.replace(/[^/]+\/$/, '*/')] ?? BUDGETS[budgetKey(path, true)] ?? BUDGETS[budgetKey(path, false)] ?? BUDGET_DEFAULT;
 }
 
 /**

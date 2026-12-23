@@ -1,0 +1,204 @@
+---
+/**
+ * The clinic picture of one health center: where its patients live, who else reports patients from those
+ * ZIP codes and what changed, on one map, with the lists a grants manager takes away. Page type: tool, wide.
+ */
+import type { GetStaticPaths } from 'astro';
+import KPage from '../../../components/kit/KPage.astro';
+import KHead from '../../../components/kit/KHead.astro';
+import KSection from '../../../components/kit/KSection.astro';
+import KMore from '../../../components/kit/KMore.astro';
+import KTable from '../../../components/kit/KTable.astro';
+import PictureMap from '../../../components/clinic-picture/PictureMap.astro';
+import '../../../styles/clinic-picture.css';
+import { coreShare, firstFrom, otherCenters, pagePart, pictureDoc, pictureFacts, pictureKeys, pictureSource, placeOfZip, plainName, sayPeople, sayWhere } from '../../../lib/clinic-picture';
+import { NOW, PICTURE_NAME, PICTURE_PATH, PICTURE_YEARS, picturePath, othersCount, readoutOf, yearsWithout } from '../../../lib/clinic-picture-shared';
+import { wordsOf } from '../../../lib/zip-lookup';
+import { count } from '../../../lib/kit';
+import { centerKeys, formatDay, RECORDS_PATH, slugOf } from '../../../lib/hc-records';
+import { HC_HOME, HC_NAME } from '../../../lib/site';
+
+export const getStaticPaths: GetStaticPaths = () => pictureKeys().map((key) => ({ params: { key: key.toLowerCase() }, props: { key } }));
+const { key } = Astro.props as { key: string };
+const doc = pictureDoc(key), { map, centers, rows } = pagePart(key);
+const name = plainName(doc.name);
+const year = PICTURE_YEARS[NOW];
+const facts = pictureFacts(doc), from = firstFrom(doc);
+const without = yearsWithout(doc.zips.map((z) => z.patients));
+const readout = readoutOf(rows[0]!, centers, NOW, from, without);
+const others = otherCenters(doc);
+const inCore = others.filter((o) => o.inCore > 0).length;
+const othersTitle = others.length === 0 ? `No other health center shares a ZIP code with this one` : `${count(others.length)} other health center${others.length === 1 ? ' shares' : 's share'} at least one ZIP code with this one`;
+const othersPoint = others.length === 0 ? '' : `${inCore === others.length ? (inCore === 1 ? 'It reported' : 'All reported') : inCore === 0 ? 'None reported' : `${count(inCore)} of them, first in the table, reported`} patients from a core ZIP code, inside the dark line on the map. HRSA’s notice asks for letters of support from the other health centers it supports, look-alikes included. `;
+/** The state's own figures; the survey has none for the island areas, and none for the people who live there. */
+const state = doc.people_places.state, surveyed = doc.people_core.total[0] !== null;
+// A name links to that health center's record only where the site has one.
+const hasRecord = new Set<string>(centerKeys());
+const uds = pictureSource().sources.find((s) => s.id === 'uds')!;
+const acs = pictureSource().sources.find((s) => s.id === 'acs')!;
+const GEOCARE = 'https://geocarenavigator.hrsa.gov/';
+const label = `Map of the ZIP areas where patients of ${name} live, shaded by the number of patients in ${year}. ${sayWhere(doc)}`;
+
+const zipRows = doc.zips.filter((z) => z.patients.some((v) => v !== null)).map((z) => ({
+  zip: z.zip,
+  town: placeOfZip(z, doc.state),
+  ...Object.fromEntries(PICTURE_YEARS.map((y, i) => [`y${y}`, typeof z.patients[i] === 'number' ? { text: count(z.patients[i] as number), value: z.patients[i] as number } : without.has(i) ? 'No report' : wordsOf(z.patients[i] ?? null)])),
+  others: { text: String(othersCount(z.others.map((o) => o.patients), NOW)), value: othersCount(z.others.map((o) => o.patients), NOW) },
+}));
+const PEOPLE = [
+  ['below_100', 'Income below the poverty line'],
+  ['below_200', 'Income below twice the poverty line'],
+  ['uninsured', 'No health insurance'],
+  ['under_18', 'Under 18'],
+  ['from_65', '65 and over'],
+  ['other_language', 'Speak a language other than English at home'],
+  ['english_less_than_very_well', 'Speak English less than “very well”'],
+] as const;
+const share = (who: { shares: Record<string, readonly [number | null, number | null]> }, k: string): string => { const v = who.shares[k]; return v && v[0] !== null ? `${v[0]}%${v[1] !== null ? ` ±${v[1]}` : ''}` : ''; };
+---
+
+<KPage
+  type="tool"
+  wide
+  title={`${name}: where its patients live`}
+  crumbs={[{ name: HC_NAME, path: HC_HOME }, { name: PICTURE_NAME, path: PICTURE_PATH }, { name, path: picturePath(key) }]}
+  description={`A map of the ZIP codes where patients of ${name} live, the other health centers that report patients there and what changed from ${PICTURE_YEARS[0]} to ${year}.`}
+>
+  <KHead
+    slot="head"
+    title={name}
+    trail={[{ label: 'ClinX', href: '/' }, { label: HC_NAME, href: HC_HOME }, { label: PICTURE_NAME, href: PICTURE_PATH }, { label: name }]}
+    compact
+    reader="Where patients live,"
+    use="who else serves them,"
+    why={without.has(from) ? 'and how they are insured.' : `and what changed since ${PICTURE_YEARS[from]}.`}
+  />
+
+  <div class="cp-first">
+    <PictureMap id="cp" map={map} label={label} readout={readout} center={key} core={doc.core} from={from} share={coreShare(doc)} all={doc.zips.map((z) => z.zip)} />
+    <div class="cp-side">
+      <div class="cp-find">
+        <label for="cp-find">Find a health center</label>
+        <input id="cp-find" type="search" autocomplete="off" spellcheck="false" placeholder="Name, town or ZIP code" data-year={year} />
+        <div class="cp-found" hidden><p role="status" aria-live="polite"></p><ul></ul></div>
+      </div>
+      <ul class="cp-facts">
+        {facts.map((f) => (
+          <li>
+            <b class="cp-fact-n" data-fact={f.id}>{f.figure}</b>
+            <span class="cp-fact-say"><span data-fact-say={f.id}>{f.text}</span>{f.href && <> <a href={f.href} data-fact-link={f.id}>{f.link}</a></>}{f.note && <small data-fact-note={f.id}>{f.note}</small>}</span>
+          </li>
+        ))}
+      </ul>
+      <div class="cp-draft" id="draft">
+        <h2>The need section, as a Word draft</h2>
+        <p class="cp-area"><span id="cp-area-say">Your service area: <b>{doc.core.length} ZIP code{doc.core.length === 1 ? '' : 's'}</b></span> <button type="button" class="cp-text-btn" id="cp-area-change" aria-expanded="false" aria-controls="cp-pick">Change</button></p>
+        <p class="cp-area-list" id="cp-area-list">{[...doc.core].sort().join(', ')}</p>
+        <div class="cp-pick" id="cp-pick" hidden>
+          <p>Click an area on the map to add it or take it out, or type the list from your Form 5B.</p>
+          <ul class="cp-chips" id="cp-chips" aria-label="ZIP codes in your service area" data-k-part="tool"></ul>
+          <div class="cp-pick-add">
+            <label for="cp-pick-box">ZIP codes to add</label>
+            <div><input id="cp-pick-box" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="02909, 02907" /><button type="button" class="btn ghost" id="cp-pick-add">Add</button></div>
+          </div>
+          <p class="cp-pick-note" id="cp-pick-note" role="status" aria-live="polite"></p>
+          <div class="cp-pick-end"><button type="button" class="cp-text-btn" id="cp-pick-reset">Back to the suggested {doc.core.length}</button><button type="button" class="btn" id="cp-pick-done">Done</button></div>
+        </div>
+        <div class="cp-draft-go">
+          <button class="btn accent" type="button" id="cp-draft-get" data-file={`${PICTURE_PATH}${key.toLowerCase()}.draft.js`} disabled>Get the Word draft</button>
+          <label class="cp-check"><input type="checkbox" id="cp-draft-map" /> Put the map in the draft</label>
+        </div>
+        <noscript><p>The button needs scripts, which are off in this browser.</p></noscript>
+        <p id="cp-draft-say" role="status" aria-live="polite">Five to eight pages with the map: each figure with its source, and marked gaps for what only you know.</p>
+        <p class="cp-since"><label for="cp-since">Changes since</label> <select id="cp-since">{PICTURE_YEARS.slice(0, NOW).map((y, i) => <option value={i} selected={i === from}>{y}</option>)}</select> <a href="#draft-holds">What it holds</a></p>
+      </div>
+      <p class="cp-attach">Attachment 1, the service area map, must be made with HRSA’s own <a href={GEOCARE}>GeoCare Navigator</a>. This picture is for the narrative, a board paper or a local needs assessment.</p>
+    </div>
+  </div>
+
+  <KSection id="others" title={othersTitle} point={`${othersPoint}This list holds only those with a federal grant: no look-alike, hospital or private practice.`}>
+    <div class="cp-fold"><KMore title="The table" meta={`${others.length} health center${others.length === 1 ? '' : 's'}`} open>
+      <KTable
+        id="others-table"
+        title={`Other health centers and the ZIP codes both reported patients from, ${year}`}
+        opens="A name opens that health center’s record."
+        columns={[
+          { key: 'name', label: 'Health center', sort: true },
+          { key: 'town', label: 'Town', kind: 'words', room: 'short', sort: true },
+          { key: 'n', label: 'Shared', sort: true, full: `ZIP codes that both reported patients from in ${year}` },
+          { key: 'core', label: 'In the core', sort: true, full: 'Of them, ZIP codes inside the dark line on the map' },
+          { key: 'zips', label: 'ZIP codes', kind: 'words', room: 'sentence' },
+        ]}
+        sorted={{ key: 'core', dir: 'descending' }}
+        rows={others.map((o) => ({
+          name: hasRecord.has(o.key) ? { text: o.name, href: `${RECORDS_PATH}${slugOf(o.key)}/` } : o.name,
+          town: o.town,
+          n: { text: String(o.shared.length), value: o.shared.length },
+          core: { text: String(o.inCore), value: o.inCore },
+          zips: o.shared.length > 12 ? `${o.shared.slice(0, 12).join(', ')} and ${o.shared.length - 12} more` : o.shared.join(', '),
+        }))}
+        source={{ href: uds.url, label: 'Reports to HRSA (Uniform Data System), Patients by ZIP Code Table', date: `copied ${formatDay(uds.copied)}` }}
+      />
+    </KMore></div>
+  </KSection>
+
+  <KSection id="zips" title="Every ZIP code, year by year" point={`Each count is as ${name} reported it. Withheld is a count from 1 to 15 that HRSA does not print. In the insurance list beside the map a few larger counts are withheld too, so that a small one cannot be worked out. Not listed is not a zero: a ZIP code with 10 or fewer patients goes into a row with no ZIP code.`}>
+    <div class="cp-fold"><KMore title="The table" meta={`${zipRows.length} ZIP code${zipRows.length === 1 ? '' : 's'}`} open>
+      <KTable
+        id="zips-table"
+        title={`Patients by ZIP code, ${PICTURE_YEARS[0]} to ${year}`}
+        columns={[
+          { key: 'zip', label: 'ZIP code', sort: true },
+          { key: 'town', label: 'Town', kind: 'words', room: 'short' },
+          ...PICTURE_YEARS.map((y) => ({ key: `y${y}`, label: String(y), sort: true })),
+          { key: 'others', label: 'Others', sort: true, full: `Other health centers that reported patients from the ZIP code in ${year}` },
+        ]}
+        sorted={{ key: `y${year}`, dir: 'descending' }}
+        names="code"
+        rows={zipRows}
+        source={{ href: uds.url, label: 'Reports to HRSA (Uniform Data System), Patients by ZIP Code Table', date: `copied ${formatDay(uds.copied)}` }}
+      />
+    </KMore></div>
+    {(map.offMap.length > 0 || map.noArea.length > 0) && (
+      <div class="k-prose">
+        <p>
+          {map.noArea.length > 0 && `${count(map.noArea.length)} ZIP code${map.noArea.length === 1 ? ' has' : 's have'} no ZIP area drawn by the Census Bureau and ${map.noArea.length === 1 ? 'is' : 'are'} in the table only: ${map.noArea.join(', ')}. `}
+          {map.offMap.length > 0 && `${count(map.offMap.length)} ZIP code${map.offMap.length === 1 ? ' lies' : 's lie'} too far away for the map and ${map.offMap.length === 1 ? 'is' : 'are'} in the table only.`}
+        </p>
+      </div>
+    )}
+  </KSection>
+
+  <KSection id="people" title="The people who live in the core ZIP areas" point={surveyed ? `${sayPeople(doc)} Everyone who lives there, not only patients. Each figure is the Census Bureau’s estimate with its own margin of error at 90 percent.` : sayPeople(doc)}>
+    {surveyed && <KTable
+      id="people-table"
+      title={`People in the ${doc.core.length === 1 ? 'core ZIP area' : `${doc.core.length} core ZIP areas`} beside ${state ? `${state.code} and ` : ''}the country`}
+      columns={[
+        { key: 'what', label: 'Share of people' },
+        { key: 'core', label: 'Core ZIP areas', kind: 'words', room: 'short' },
+        ...(state ? [{ key: 'state', label: state.code, kind: 'words' as const, room: 'short' as const }] : []),
+        { key: 'us', label: 'United States', kind: 'words', room: 'short' },
+      ]}
+      rows={PEOPLE.map(([k, what]) => ({ what, core: share(doc.people_core, k), ...(state && { state: share(state, k) }), us: share(doc.people_places.country, k) }))}
+      source={{ href: acs.url, label: `${acs.by}, ${acs.title}`, date: `copied ${formatDay(acs.copied)}` }}
+    />}
+  </KSection>
+
+  <KSection id="draft-holds" title="What the Word draft holds" point="The draft states facts and marks gaps. It follows the headings of HRSA’s notice and does not say what an application must hold beyond the notice’s own words.">
+    <div class="k-prose">
+      <ul>
+        <li><strong>The area.</strong> The ZIP codes of your service area, as you set them beside the map, with patients by ZIP code for {PICTURE_YEARS[0]} to {year}, and the towns and counties. This map goes in as a picture if you ask for it.</li>
+        <li><strong>The people who live there.</strong> Income, insurance and language, each with the Census Bureau’s margin, beside the state and the country.</li>
+        <li><strong>Other health centers.</strong> Who else reported patients in your area, and in the notes the ones to ask for a letter of support.</li>
+        <li><strong>What changed.</strong> Patients by ZIP code from the year you pick to {year}. The notice asks a continuing applicant to describe changes “since your last SAC application using Uniform Data System (UDS) data” (HRSA-27-006, page 29, item 4d).</li>
+        <li><strong>Marked gaps.</strong> What only the health center knows: the ZIP codes on its own forms, the reasons behind a change, projections, partners.</li>
+      </ul>
+      <p>It is a Word file, made in your browser. Nothing you pick on this page is sent to ClinX.</p>
+    </div>
+  </KSection>
+
+  <script>
+    import '../../../scripts/clinic-picture/map';
+    import '../../../scripts/clinic-picture/page';
+  </script>
+</KPage>

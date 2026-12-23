@@ -182,7 +182,7 @@ describe('a section with many pages', () => {
   });
   it('lists these pages of 340B, in this order', () => {
     const group = parted.find((g) => g.label === '340B')!;
-    expect(group.items.map((i) => i.href)).toEqual(['/scorecard/', '/scorecard/reporting-laws/', '/scorecard/oh/money/', '/scorecard/oh/accounting/', '/scorecard/in/', '/laws/', '/laws/delivery-and-payment/', '/bills/', '/notices/', '/calendar/', '/registry/', '/registry/reach/', '/rebate-pilot/', '/tools/rebate-cash/', '/tools/pharmacy-payments/']);
+    expect(group.items.map((i) => i.href)).toEqual(['/scorecard/', '/scorecard/reporting-laws/', '/scorecard/oh/money/', '/scorecard/oh/accounting/', '/scorecard/in/', '/laws/', '/laws/delivery-and-payment/', '/laws/when-broken/', '/bills/', '/notices/', '/calendar/', '/registry/', '/registry/reach/', '/rebate-pilot/', '/tools/rebate-cash/', '/tools/pharmacy-payments/']);
   });
   it('uses the headings of the health centers front page', () => {
     const hc = parted.find((g) => g.label === HC_NAME)!;

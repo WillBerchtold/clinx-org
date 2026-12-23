@@ -1,9 +1,10 @@
 ---
 /**
  * The sections of one state's laws page (src/pages/laws/[slug]): every law with what it does, who it
- * applies to, its dates, the passage that names the program and the official pages; its limits and how
- * it is enforced; the saved copies of the official pages; and the ways on. Everything shown comes from
- * the dataset's laws table (src/lib/laws.ts).
+ * applies to, its dates, the passage that names the program and the official pages; who can act when it
+ * is broken (LawsBroken.astro); its limits; the saved copies of the official pages; and the ways on.
+ * Everything shown comes from the dataset's laws table (src/lib/laws.ts), and the court papers and the
+ * letters' passages from src/lib/when-broken.ts.
  */
 import KSection from './kit/KSection.astro';
 import KEntries from './kit/KEntries.astro';
@@ -11,15 +12,16 @@ import KTable from './kit/KTable.astro';
 import KLinks from './kit/KLinks.astro';
 import KNoted from './kit/KNoted.astro';
 import KAtlasMap from './kit/KAtlasMap.astro';
+import LawsBroken from './LawsBroken.astro';
 import LawsRely from './LawsRely.astro';
 import { billsPath, getBills } from '../lib/bills';
 import type { LinkRow } from '../lib/kit';
 import { NOT_NOTED, kindRows, lawCell, lawEntries, lawsSource, limitRows } from '../lib/kit-laws';
-import { formatDate } from '../lib/data';
-import { COURTS_READ_ON, PAIRS_PATH, billLabel, pairLaws } from '../lib/law-pairs';
+import { shortName } from '../lib/kit-when-broken';
 import { buildDay, getLaws, lawName, lawsMapCards, lawsMapSvg, lawsOf, savedTextUrl } from '../lib/laws';
 import { numberWordCap } from '../lib/site';
 import { STATE_REGISTRY, type StateTile } from '../lib/states';
+import { brokenId, brokenIn } from '../lib/when-broken';
 
 interface Props {
   state: StateTile;
@@ -30,9 +32,10 @@ const own = lawsOf(laws, state.code);
 const one = own.length === 1;
 const source = lawsSource(laws);
 const entries = lawEntries(own, laws, buildDay());
-/** The laws of this state whose rule a court order touches (src/lib/law-pairs.ts), each with the day of the order. */
-const ordered = pairLaws().filter((l) => l.read.court && l.law.state === state.code);
-const blanks = own.some((law) => !law.limits || !law.enforcement);
+const broken = brokenIn(state.code);
+/** The laws of this state that a court has ruled against. */
+const ordered = broken.filter((b) => b.standing?.kind === 'ordered' || b.standing?.kind === 'hold');
+const blanks = own.some((law) => !law.limits);
 
 // The saved words of each official page, in the dataset's public repository.
 const saved = own.map((law) => ({
@@ -53,11 +56,11 @@ const related: LinkRow[] = [
 
 <KSection id="laws" title={one ? 'The law' : 'The laws'} {...(one ? {} : { point: 'Oldest session first.' })}>
   {
-    ordered.map((l) => (
+    ordered.map((b) => (
       <div class="k-prose">
         <p>
-          <strong>Under a court order.</strong> {`A federal court ordered on ${formatDate(l.read.court!.day)} that the delivery rule in ${billLabel(l)} may not be enforced against those who sued, while their cases are open. We last looked for later orders on ${formatDate(COURTS_READ_ON)}. `}
-          <a href={`${PAIRS_PATH}#cannot`}>Who the order covers</a>.
+          <strong>{b.standing!.kind === 'ordered' ? 'Under a court order.' : 'A court has ruled on it.'}</strong> {`Before you rely on ${shortName(b.law)}, read `}
+          <a href={`#${brokenId(b.law.lawId)}`}>whom the court’s order covers</a>.
         </p>
       </div>
     ))
@@ -65,15 +68,16 @@ const related: LinkRow[] = [
   <KEntries id="laws-list" label={`${state.name} laws on the 340B program`} entries={entries} />
 </KSection>
 
-<KSection id="limits" title="Limits and enforcement" {...(blanks ? { point: `“${NOT_NOTED}” means our table records none. The law itself may say more.` } : {})}>
+<LawsBroken laws={broken} />
+
+<KSection id="limits" title="Limits" {...(blanks ? { point: `“${NOT_NOTED}” means our table records none. The law itself may say more.` } : {})}>
   <KTable
     id="law-limits"
-    title={one ? 'The limits of the law, and how it is enforced' : 'The limits of each law, and how it is enforced'}
+    title={one ? 'The limits of the law' : 'The limits of each law'}
     quiet
     columns={[
       { key: 'law', label: 'Law' },
       { key: 'limits', label: 'Limits', kind: 'words' },
-      { key: 'enforcement', label: 'Enforcement', kind: 'words' },
     ]}
     rows={limitRows(own)}
     source={source}

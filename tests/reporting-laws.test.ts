@@ -37,7 +37,7 @@ describe('the reporting laws, read for dates and penalties', () => {
   });
 
   it('agrees with the enforcement column of the laws table, which was filled on its own', () => {
-    const late = tagged.filter((l) => /\blate\b|can lose licen/.test(cell(l, 'enforcement'))).map((l) => cell(l, 'law_id')).sort();
+    const late = tagged.filter((l) => /\blate\b|can lose [^.]*licen/.test(cell(l, 'enforcement'))).map((l) => cell(l, 'law_id')).sort();
     expect(late).toEqual(laws.filter(namesOne).map((l) => l.id).sort());
   });
 

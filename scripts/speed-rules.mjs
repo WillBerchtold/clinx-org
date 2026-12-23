@@ -119,6 +119,7 @@ export const BUDGETS = {
   '/laws/': { kb: 90, requests: 10 }, // 74 KB: the drawn map is 30 KB of it, and the table of the states reads with no script
   '/laws/*/': { kb: 110, requests: 10 }, // 91 KB for the kind with the most laws, a state's page is up to 70 KB: the drawn map is 30 KB of each
   '/laws/delivery-and-payment/': { kb: 135, requests: 10 }, // 133 KB: the drawn map is 30 KB of it, and the 51 rows with their dates and the words of 19 laws and court orders read with no script
+  '/laws/when-broken/': { kb: 190, requests: 11 }, // 179 KB, 11 files, four of them styles and one each for the filter, the sorting and the parts that open: the drawn map is 30 KB of it, and the 78 laws, the federal rule and what was left unread read with no script (23 December 2026)
   '/methods/': { kb: 390, requests: 9 }, // 371 KB: how every part is made, on one page that reads with no script; each new part adds a section (22 December 2026)
   '/notices/': { kb: 140, requests: 10 }, // main 111 KB, 7 files; this build 111 KB, 9 files
   '/preview/*/': { kb: 170, requests: 16 }, // main 125 KB, 12 files; this build 134 KB, 15 files

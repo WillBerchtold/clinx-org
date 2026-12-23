@@ -102,8 +102,8 @@ describe('the fact of each beat, counted a second time', () => {
     expect(laws!.figure).toBe(String(states('contract-pharmacy')));
     expect(laws!.say).toContain(`In ${states('payer-nondiscrimination')} states a law limits what an insurer`);
     // The page the fact opens gives the same caution on court rulings.
-    expect(laws!.say).toContain('Court rulings on these laws are not covered here.');
-    expect(rely).toContain('court rulings on them are not covered here');
+    expect(laws!.say).toContain('We do not track every court case on these laws.');
+    expect(rely).toContain('we do not track every court case');
   });
 
   it('each names its source and a day, and says ClinX did the sum', () => {

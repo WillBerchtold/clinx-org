@@ -65,6 +65,16 @@ describe('laws pages: links to the saved texts', () => {
     expect(run(good().slice(0, 1))).toEqual(['no laws page links sources/laws/ma/b.txt, a saved text in the laws table']);
   });
 
+  it('lets a page link the saved copies that the passages on who can act stand in, if they are in the dataset at the tag', () => {
+    const passage = 'sources/laws/ma/code/9.txt';
+    const laws = [LAWS[0]!, { ...LAWS[1]!, who_can_act: { sue_text: `${passage} | sources/laws/ma/b.txt`, penalty_text: '' } }];
+    const pages = good();
+    pages[1]!.html += link('v1.2.0', passage);
+    const tree = parseTree(`tag v1.2.0\ncommit abc\n${[...TREE.paths, passage].join('\n')}\n`);
+    expect(lawsLinkProblems({ pages, laws, version: '1.2.0', commit: 'abc', tree })).toEqual([]);
+    expect(lawsLinkProblems({ pages, laws, version: '1.2.0', commit: 'abc', tree: TREE })).toEqual([`/laws/ma/: ${passage} is not in the dataset at v1.2.0`]);
+  });
+
   it('fails a laws table that names one saved text twice', () => {
     const laws = [...LAWS, { source_text: 'sources/laws/ma/b.txt', more_text: '' }];
     expect(lawsLinkProblems({ pages: good(), laws, version: '1.2.0', commit: 'abc', tree: TREE })).toEqual(['the laws table names 4 saved texts but only 3 different files']);

@@ -505,7 +505,11 @@ export function pageProblems(html) {
   const sources = (main.match(/data-k-source/g) ?? []).length;
   const legacy = /data-k-legacy/.test(main);
   if (tables > kitTables && !legacy) problems.push(`${tables - kitTables} table(s) are not drawn by KTable, so they carry no key or source line`);
-  if (sources < kitTables) problems.push('a table has no source line');
+  // A run of tables from one source may share one line: each names its id, and the line stands on the page.
+  const shared = [...main.matchAll(/data-k-shares="([^"]*)"/g)].map((m) => m[1]);
+  const lines = new Set((main.match(/<p\b[^>]*\sdata-k-source(?=[\s>])[^>]*>/g) ?? []).map((tag) => /\sid="([^"]+)"/.exec(tag)?.[1]).filter(Boolean));
+  for (const at of new Set(shared)) if (!lines.has(at)) problems.push(`a table names the source line "${at}", which is not on the page`);
+  if (sources < kitTables - shared.length + new Set(shared).size) problems.push('a table has no source line');
   const styled = main.match(/<[a-z][^>]*\sstyle="[^"]*"/gi) ?? [];
   if (styled.length > 0) problems.push(`${styled.length} tag(s) carry a style of their own, e.g. ${styled[0].slice(0, 80)}`);
   const kitMain = dropLegacy(main);

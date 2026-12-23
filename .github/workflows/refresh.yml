@@ -38,7 +38,8 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    # The whole site is built twice, and one hosted machine can take twice as long as the next.
+    timeout-minutes: 90
     outputs:
       date: ${{ steps.date.outputs.date }}
       published: ${{ steps.published.outputs.commit }}
@@ -112,7 +113,7 @@ jobs:
     needs: refresh
     if: ${{ needs.refresh.result == 'success' && vars.PUBLISH_ENABLED == 'true' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 20
     # One queue for every publish, with publish.yml and the bills refresh.
     concurrency:
       group: publish

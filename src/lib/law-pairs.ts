@@ -9,9 +9,9 @@
  * with the law's own words. Each law carries the SHA-256 of the copy it was read from, so tests/law-pairs.test.ts asks
  * for a new reading when the dataset saves a new text.
  *
- * Two of the rules are under a court order (`court` in the same file): each was read in the court's own paper, with the
- * day it was last looked for (COURTS_READ_ON). This is not a list of every case, and nothing here says whether a law is
- * enforced.
+ * Two of the rules are under a court order. The orders stand with the other court papers in when-broken.ts, each with
+ * the day it was last looked for (COURTS_READ_ON). This is not a list of every case, and nothing here says whether a law
+ * is enforced.
  */
 import file from '../data/law-pairs/law-pairs.json';
 import { atlasMapSvg, type MapTile } from './atlas-map';
@@ -23,6 +23,7 @@ import { listWords } from './hc-records';
 import { getLaws, lawsPath, type Law, type LawKind, type LawsData } from './laws';
 import type { MapCard } from './state-map';
 import { STATES } from './states';
+import { COURTS_READ_ON, orderAgainst, type Order } from './when-broken';
 
 export const PAIRS_PATH = '/laws/delivery-and-payment/';
 export const PAIRS_CSV = '/data/340b-delivery-and-payment-rules.csv';
@@ -56,12 +57,6 @@ export interface Hard extends Words {
   /** The end of the same list, where the words name its first item. */
   more?: string;
 }
-/** A court order against enforcing a law's rule: the court's words, the day, and how the law is counted. */
-export interface Court extends Words {
-  day: string;
-  placed: string;
-  why: string;
-}
 /** The tag of a rule under a court order, in the table of states. */
 export const COURT_TAG = 'Court order';
 /** An end date in the law's text: of a whole rule, of a part of one, or of an older copy that another law carries on. */
@@ -80,13 +75,13 @@ interface Row {
   contracts?: Contracts;
   hard?: Hard;
   ends?: Ends;
-  court?: Court;
+  /** From when-broken.ts, not from this file. */
+  court?: Order;
 }
-const document = file as unknown as { read: string; courts: string; laws: Row[]; neither: Record<string, string> };
+const document = file as unknown as { read: string; laws: Row[]; neither: Record<string, string> };
 /** The day the laws were read for this page, as an ISO date. */
 export const READ_ON = document.read;
-/** The day the court orders were last looked for, as an ISO date. */
-export const COURTS_READ_ON = document.courts;
+export { COURTS_READ_ON };
 
 /** A law of one of the two kinds, with what was read in its text. */
 export interface PairLaw {
@@ -111,11 +106,13 @@ export function pairLaws(data: LawsData = getLaws()): PairLaw[] {
   const ids = new Set(of.map((l) => l.lawId));
   for (const id of rows.keys()) if (!ids.has(id)) stop(id, 'is not a law of either kind in the laws table');
   return of.map((law) => {
-    const read = rows.get(law.lawId) ?? stop(law.lawId, 'has not been read');
-    for (const part of [read.begins, read.contracts, read.hard, read.ends, read.court]) {
+    const own = rows.get(law.lawId) ?? stop(law.lawId, 'has not been read');
+    const court = orderAgainst(law.lawId);
+    const read: Row = court ? { ...own, court } : own;
+    for (const part of [read.begins, read.contracts, read.hard, read.ends]) {
       if (part && (part.words.trim() === '' || part.at.trim() === '')) stop(law.lawId, 'has a reading with no words or no section');
     }
-    for (const day of [read.begins?.day, read.contracts?.day, read.ends?.day, read.court?.day]) if (day !== undefined && !DAY.test(day)) stop(law.lawId, `has "${day}" where a date belongs`);
+    for (const day of [read.begins?.day, read.contracts?.day, read.ends?.day]) if (day !== undefined && !DAY.test(day)) stop(law.lawId, `has "${day}" where a date belongs`);
     return { law, name: nameOf.get(law.state)!, read };
   });
 }

@@ -34,6 +34,7 @@ export const SUNOH: Label = {
       { doc: 'healow Terms of Use Agreement', on: '2026-12-17' },
       { doc: 'eClinicalWorks Terms and Conditions (license terms)', on: '2026-12-18' },
     ],
+    notified: '2026-12-23',
     rechecked: '2026-12-18',
     log: [
       { on: '2026-12-22', say: 'Added: Sunoh’s home page said that “patient data is not used to train Sunoh”, the BAA also says it may be changed only in a writing both sides sign, and the clinic’s outside vendors may get de-identified data from eClinicalWorks.' },

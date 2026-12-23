@@ -34,6 +34,7 @@ export const NEXTGEN: Label = {
       { doc: 'General Terms and Conditions (footer “August 2026”)', on: '2026-12-18' },
       { doc: 'Business Associate Agreement (footer “October 2024”)', on: '2026-12-18' },
     ],
+    notified: '2026-12-23',
     rechecked: '2026-12-18',
     log: [
       { on: '2026-12-22', say: 'Read again. After the 30 days to retrieve data, NextGen deletes what remains. Added: the only remedy under its warranty, and the 15 days, not 30, to cure unpaid, undisputed fees.' },

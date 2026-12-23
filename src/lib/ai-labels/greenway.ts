@@ -40,6 +40,7 @@ export const GREENWAY: Label = {
       { doc: 'Master Agreement (footer “2026v1”)', on: '2026-12-18' },
       { doc: 'Nabla End User License Agreement, on Greenway’s legal site (no date printed)', on: '2026-12-18' },
     ],
+    notified: '2026-12-23',
     rechecked: '2026-12-18',
     log: [
       { on: '2026-12-22', say: 'Read again. The clinic’s duty to defend is not limited to claims that output was wrong. It covers claims related to Clinical Assist, except what Greenway’s own breach or misconduct caused. The right to object to a change stands in the Master Agreement too, where silence counts as acceptance. Greenway’s 2026 attachment names Nabla among its partners. Added: Nabla’s license defends users against some infringement claims, Greenway goes on protecting patient data it keeps, and the last words of AI Attachment 4.4.' },

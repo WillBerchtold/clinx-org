@@ -36,6 +36,7 @@ export const ATHENAAMBIENT: Label = {
       { doc: 'athenaOne Base Service Description, published 9 December 2026', on: '2026-12-17' },
       { doc: 'Master Services Agreement Third Party Terms (footer “2025.v1”)', on: '2026-12-18' },
     ],
+    notified: '2026-12-23',
     rechecked: '2026-12-18',
     log: [
       { on: '2026-12-22', say: 'Read again. The BAA reads the same in the two county copies. The two proposals name different service descriptions, and we have read only the Base one. Two of our web searches did use the name “Ambient Notes”. Added: athenahealth may use or disclose de-identified data as the law permits, and the opening words of Exhibit A 7.' },

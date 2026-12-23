@@ -77,6 +77,12 @@ export function payerTotals(payer: string, list: readonly Filer[] = filers()) {
   return { cost, paid, ratio: number(paid) / number(cost) };
 }
 
+/** A cost in the uninsured column that a filer typed twice, once as dispensed in house and once as administered. Null where the two differ. */
+export function sameCostTwice(f: Filer, payer = 'uninsured'): bigint | null {
+  const [own, given] = ['in-house', 'administered'].map((id) => sumCells([f.view], [[CHANNELS.find((c) => c.id === id)!.cost, payer]]).value);
+  return own === given && own !== 0n ? own! : null;
+}
+
 // ---- Middles ----
 const number = (value: bigint): number => Number(scaledToText(value));
 /** The value a given part of the way through a list in order, between two neighbors when it falls between them. */

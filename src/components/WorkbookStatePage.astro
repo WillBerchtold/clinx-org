@@ -21,7 +21,7 @@ import { STATE_REGISTRY, stateName } from '../lib/states';
 import { formatDollars, roundDecimal, showCell, typedHtml, type ShownCell } from '../lib/workbook';
 import { PRISONS, billions as inBillions, dollars, filers, groupOf, left, withMoney } from '../lib/ohio-accounting';
 import { ACCOUNTING_PATH, MONEY_PATH, OHIO_PAGES } from '../lib/ohio-pages';
-import { payerTotals } from '../lib/ohio-ways';
+import { payerTotals, sameCostTwice } from '../lib/ohio-ways';
 import { OTHER_SHEETS } from '../lib/workbook-sheets';
 import { CHANNELS, PAYERS, SUM_SCALE, blocksOf, countedWorkbooks, lineAnswers, payerCellsAgree, readCell, repeatedFilers, sumCells, type SumResult } from '../lib/workbook-totals';
 import { retrievalDays } from '../lib/retrieval-days';
@@ -180,6 +180,8 @@ const hcLine = code === 'OH' ? ` With ${numberWord(lookAlikes)} look-alikes and 
 const both = code === 'OH' ? withMoney(filers()) : [];
 const prisons = code === 'OH' ? payerTotals('uninsured', filers().filter((f) => f.id === PRISONS)) : null;
 if (prisons && (prisons.cost === 0n || prisons.paid !== 0n)) throw new Error(`${name}: the note under the table by payer no longer fits the state prison agency's workbook`);
+const typedTwice = prisons ? sameCostTwice(filers().find((f) => f.id === PRISONS)!) : null;
+if (prisons && (typedTwice === null || typedTwice * 2n !== prisons.cost)) throw new Error(`${name}: the state prison agency's cost is no longer one figure typed in two tables`);
 
 // ---- The list of the workbooks ----
 const repeated = repeatedFilers(views);
@@ -337,7 +339,7 @@ if (dayOf(data.dataDate) < days.at(-1)!.day) throw new Error(`${name}: the datas
     >
       <Fragment slot="note">
         {`Calculated by ClinX: each amount adds a payer's cells across the three ways of dispensing. A filer's payer cells do not always add to its own Total cell: in ${agree.differ} of the ${agree.compared.toLocaleString('en-US')} tables where the Total and all five payer cells hold figures, they differ by more than a tenth of a cent. ClinX has corrected none of them, so this table does not add to the totals above. `}
-        {prisons && `The uninsured row holds ${dollars(prisons.cost)} of drug cost from the state prison agency, which reports no payments for it. `}
+        {prisons && `The uninsured row holds ${dollars(prisons.cost)} of drug cost from the state prison agency, which reports no payments for it. That is ${dollars(typedTwice!)} typed in two tables, Dispensed in house and Administered, so it may be one cost entered twice. `}
       </Fragment>
     </KTable>
   </KSection>

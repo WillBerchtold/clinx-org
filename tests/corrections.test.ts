@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { foot } from '../src/lib/nav';
 import { REPOSITORIES } from '../src/lib/site';
 import log from '../src/data/corrections/log.json';
 import base from '../src/layouts/Base.astro?raw';
@@ -45,7 +46,8 @@ describe('the corrections log', () => {
   });
 
   it('is linked from the foot of every page', () => {
-    expect(base).toContain("{ href: '/corrections/', label: 'Corrections' }");
+    expect(foot().maker).toContainEqual({ href: '/corrections/', label: 'Corrections' });
+    expect(base).toContain('footer.maker.map(');
   });
 
   it('leaves no correction note on a page', () => {

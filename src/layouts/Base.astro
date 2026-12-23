@@ -8,7 +8,7 @@ import bodyFont from '../../node_modules/@fontsource-variable/instrument-sans/fi
 // The dialog's styles come with its script, on first use (src/scripts/search-door.ts).
 import searchStyles from '../styles/search-link.css?url';
 import { CSP_FORM_META, CSP_META, PREVIEW, SITE_NAME, SITE_URL } from '../lib/site';
-import { FRONT_LABEL, NAV, OTHER_PRODUCTS, SEARCH_LINK, currentIn, searchQuiet } from '../lib/nav';
+import { FRONT_LABEL, NAV, OTHER_PRODUCTS, SEARCH_LINK, currentIn, foot, searchQuiet } from '../lib/nav';
 import SiteSearch from '../components/SiteSearch.astro';
 import { shareCard, shareCardFor } from '../lib/share-cards';
 import { formatDate, getDataset } from '../lib/data';
@@ -38,32 +38,8 @@ const path = Astro.url.pathname;
 const here = currentIn(path);
 /** True for the menu group the page is in: one of its pages, or the group's own front page. */
 const groupOn = (group: { items: readonly { href: string }[]; home?: string }): boolean => group.items.some((link) => here(link) !== undefined) || (group.home !== undefined && path === group.home);
-// The footer follows the main menu: the groups (340B, health centers), then the data and the tools, then the rest of the site.
-const footGroups = NAV.flatMap((item) => ('items' in item ? [item] : []));
-const footLinks = NAV.flatMap((item) => ('href' in item ? [item] : []));
-const WORK = ['/data/', '/methods/', '/tools/', '/writing/'];
-const footWork = footLinks.filter((link) => WORK.includes(link.href));
-const footSite = [...footLinks.filter((link) => !WORK.includes(link.href)), { href: '/reporters/', label: 'For reporters' }, { href: '/privacy/', label: 'Privacy and security' }, { href: '/terms/', label: 'Terms of use' }, { href: '/corrections/', label: 'Corrections' }];
-// On a narrow screen the footer's lists sit two to a row. A group stays one of the pair while it is no longer than the longest list there (Site, six links); a longer one takes the full width.
-const FOOT_PAIRED = 6;
-// A list left without a partner, alone between two full-width ones, takes the full width too, so no row is half empty.
-const footWide = new Set<string>();
-{
-  let run: string[] = [];
-  const close = (): void => {
-    const first = run[0];
-    if (run.length % 2 === 1 && first !== undefined) footWide.add(first);
-    run = [];
-  };
-  for (const group of footGroups) {
-    if (group.items.length > FOOT_PAIRED) {
-      footWide.add(group.label);
-      close();
-    } else run.push(group.label);
-  }
-  run.push('Data and tools');
-  close();
-}
+// The foot of the page names the sections, never their pages (src/lib/nav.ts, foot).
+const footer = foot();
 // Search opens in place on most pages; on the tools, the demo and the contact pages its link is only a link.
 const searchOn = !searchQuiet(path);
 const fullTitle = path === '/' ? title : `${title} | ${SITE_NAME}`;
@@ -266,84 +242,67 @@ const labels: Node[] = unlisted ? [] : [...about, ...(crumbs.length > 0 ? [trail
     </main>
     <footer class="site-footer">
       <div class="wrap">
-        <div class="foot-grid">
-          <div>
-            <a class="mark" href="/" aria-label="ClinX home"><Wordmark /></a>
-            <p>Open healthcare data and tools, built by Will Berchtold in New England.</p>
-          </div>
-          <div class="foot-links">
+        <nav class="foot-next" aria-label="Sections">
+          <ul class="foot-sections">
             {
-              footGroups.map((group) => (
-                <nav class:list={{ 'foot-wide': footWide.has(group.label) }} aria-label={group.label}>
-                  <h2>{group.label}</h2>
-                  {group.parts ? (
-                    group.parts.map((part) => (
-                      <>
-                        <h3>{part.label}</h3>
-                        <ul>
-                          {part.items.map((link) => (
-                            <li>
-                              <a href={link.href}>{link.label}</a>
-                            </li>
-                          ))}
-                        </ul>
-                      </>
-                    ))
-                  ) : (
-                    <ul>
-                      {group.items.map((link) => (
-                        <li>
-                          <a href={link.href}>{link.label}</a>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </nav>
+              footer.sections.map((section) => (
+                <li>
+                  <a href={section.href}>{section.label}</a>
+                  <p>{section.note}</p>
+                </li>
               ))
             }
-            <nav class:list={{ 'foot-wide': footWide.has('Data and tools') }} aria-label="Data and tools">
-              <h2>Data and tools</h2>
-              <ul>
-                {footWork.map((link) => (
+          </ul>
+          <ul class="foot-work">
+            {
+              footer.work.map((link) => (
+                <li>
+                  <a href={link.href}>{link.label}</a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+        <div class="foot-maker">
+          <div class="foot-who">
+            <a class="mark" href="/" aria-label="ClinX home"><Wordmark /></a>
+            <p>Open healthcare data and tools, built by Will Berchtold in New England.</p>
+            <p class="foot-other">
+              Other products: {OTHER_PRODUCTS.map((link) => <a href={link.href}>{link.label}</a>)}
+            </p>
+          </div>
+          <nav aria-label="About ClinX">
+            <ul class="foot-row">
+              {
+                footer.maker.map((link) => (
                   <li>
                     <a href={link.href}>{link.label}</a>
                   </li>
-                ))}
-              </ul>
-            </nav>
-            <div class="foot-pair">
-              <nav aria-label="Site">
-                <h2>Site</h2>
-                <ul>
-                  {footSite.map((link) => (
-                    <li>
-                      <a href={link.href}>{link.label}</a>
-                    </li>
-                  ))}
-                  <li>
-                    <a href="/sponsors/">Support ClinX</a>
-                  </li>
-                </ul>
-              </nav>
-              <nav aria-label="Other products">
-                <h2>Other products</h2>
-                <ul>
-                  {OTHER_PRODUCTS.map((link) => (
-                    <li>
-                      <a href={link.href}>{link.label}</a>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
-            </div>
-          </div>
+                ))
+              }
+            </ul>
+          </nav>
         </div>
         <div class="foot-base">
-          <span>
-            Dataset version {data.version} (<span class="mono">{data.commit.slice(0, 7)}</span>). Latest filing retrieved {formatDate(data.dataDate)}.
-          </span>
-          <span>Code: MIT. Data: CC BY 4.0. No cookies, no trackers, no sign-in.</span>
-          <a class="foot-top" href="#top">Back to top</a>
+          <p>
+            <span>Dataset version {data.version} (<span class="mono">{data.commit.slice(0, 7)}</span>). Latest filing retrieved {formatDate(data.dataDate)}.</span>
+            <span>Code: MIT. Data: CC BY 4.0. <span class="foot-keep">No cookies, no trackers, no sign-in.</span></span>
+          </p>
+          <nav aria-label="Terms and privacy">
+            <ul class="foot-row">
+              {
+                footer.terms.map((link) => (
+                  <li>
+                    <a href={link.href}>{link.label}</a>
+                  </li>
+                ))
+              }
+            </ul>
+          </nav>
+          <a class="foot-top" href="#top">
+            <svg width="12" height="12" viewBox="0 0 14 14" fill="none" aria-hidden="true" focusable="false"><path d="M7 11.5v-9M3 6l4-4 4 4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            Back to top
+          </a>
         </div>
       </div>
     </footer>

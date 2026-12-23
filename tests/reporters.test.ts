@@ -10,7 +10,7 @@ import hub from '../src/pages/ai/index.astro?raw';
 import rely from '../src/components/LawsRely.astro?raw';
 import { LABELS } from '../src/lib/ai-labels';
 import { OWED, OWED_MORE } from '../src/lib/ai-who-pays';
-import { NAV } from '../src/lib/nav';
+import { NAV, foot } from '../src/lib/nav';
 import { LARGEST } from '../src/lib/ohio-accounting';
 import { BEATS, REPORTERS_PATH, limits, lookups, reporterFacts, stateRows } from '../src/lib/reporters';
 import { statePages } from '../src/lib/state-pages';
@@ -147,7 +147,8 @@ describe('the links', () => {
   });
 
   it('come from the footer, About and Contact, and not from the top menu', () => {
-    expect(base).toContain("{ href: '/reporters/', label: 'For reporters' }");
+    expect(foot().maker).toContainEqual({ href: '/reporters/', label: 'For reporters' });
+    expect(base).toContain('footer.maker.map(');
     for (const source of [about, contact]) expect(source).toContain('<a href="/reporters/">For reporters</a>');
     const menu = NAV.flatMap((item) => ('items' in item ? item.items : [item])).map((l) => l.href);
     expect(menu).not.toContain(REPORTERS_PATH);

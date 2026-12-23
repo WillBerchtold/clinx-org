@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { foot } from '../src/lib/nav';
 import { TERMS_CHANGED } from '../src/lib/site';
 import base from '../src/layouts/Base.astro?raw';
 import termsPage from '../src/pages/terms/index.astro?raw';
@@ -44,6 +45,10 @@ describe('the Terms of use page', () => {
   });
 
   it('is linked from the foot of every page, after Privacy and security', () => {
-    expect(base).toContain("{ href: '/privacy/', label: 'Privacy and security' }, { href: '/terms/', label: 'Terms of use' }, { href: '/corrections/', label: 'Corrections' }];");
+    expect(foot().terms).toEqual([
+      { href: '/privacy/', label: 'Privacy and security' },
+      { href: '/terms/', label: 'Terms of use' },
+    ]);
+    expect(base).toContain('footer.terms.map(');
   });
 });

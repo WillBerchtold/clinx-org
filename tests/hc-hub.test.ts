@@ -172,7 +172,7 @@ describe('a section with many pages', () => {
         // In a column a longer note takes a third line; with five pages under each heading the panel would then run off a laptop's window.
         for (const page of part.items) expect(page.note!.length, page.note).toBeLessThanOrEqual(60);
       }
-      // The flat list the footer's count, the About page and the marks read is the parts, in order.
+      // The flat list the About page and the marks read is the parts, in order.
       expect(g.items).toEqual(g.parts!.flatMap((part) => part.items));
       expect(new Set(g.items.map((i) => i.href)).size).toBe(g.items.length);
     }
@@ -192,10 +192,11 @@ describe('a section with many pages', () => {
     const hrefs = hc.items.map((i) => i.href);
     for (const card of partCards()) expect(hrefs, card.href).toContain(card.href);
   });
-  it('is drawn under its headings in the wide menu, the phone menu and the foot of the page', () => {
+  it('is drawn under its headings in the wide menu and the phone menu, and not at the foot of the page', () => {
     const layout = readFileSync(join(root, 'src', 'layouts', 'Base.astro'), 'utf8');
     expect(layout.match(/item\.parts\.map\(/g)?.length).toBe(2);
-    expect(layout).toContain('group.parts.map(');
+    // The foot of the page names the sections and never their pages (tests/footer.test.ts).
+    expect(layout).not.toContain('group.parts.map(');
     // Each heading and its pages are one item of the list, so a screen reader says them together with no id to carry.
     expect(layout.match(/<li>\s*<p>\{part\.label\}<\/p>\s*<ul>/g)?.length).toBe(2);
   });

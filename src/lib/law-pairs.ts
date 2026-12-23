@@ -81,8 +81,6 @@ interface Row {
   hard?: Hard;
   ends?: Ends;
   court?: Court;
-  /** What the law leaves out, where the laws table's own cell does not say it yet. */
-  limits?: string;
 }
 const document = file as unknown as { read: string; courts: string; laws: Row[]; neither: Record<string, string> };
 /** The day the laws were read for this page, as an ISO date. */
@@ -121,9 +119,6 @@ export function pairLaws(data: LawsData = getLaws()): PairLaw[] {
     return { law, name: nameOf.get(law.state)!, read };
   });
 }
-
-/** What a law leaves out: the laws table's words, and what was read beside them. */
-export const limitsOf = ({ law, read }: PairLaw): string => [law.limits, read.limits].filter(Boolean).join(' ');
 
 /** How exactly the start of a rule is known. */
 export type Basis = 'rule' | 'act' | 'signed' | 'session';

@@ -9,6 +9,7 @@
 import '../../styles/registry.css';
 import Base from '../../layouts/Base.astro';
 import events from '../../data/registry/events.json';
+import { getLaws } from '../../lib/laws';
 import {
   FULL_RECORD_FROM,
   H,
@@ -252,7 +253,8 @@ const types = lineChart({
   desc: T.groups.map((g) => `${g} ${fmt(at(T.arrangements[g]!, last))}`).join(', ') + ` on ${monthLong(last)}.`,
 });
 
-// 6. The laws.
+// 6. The laws. The sentence counts them in the laws table; the charts use the registry record's list, each state's first law.
+const accessLaws = getLaws().laws.filter((l) => l.kinds.includes('contract-pharmacy'));
 const lawsIn = lawStates();
 const aligned = lawAligned();
 const alignedChart = lawAlignedChart();
@@ -600,7 +602,7 @@ const parts = [
       <p class="rx-step">6</p>
       <h2 id="laws-h">The states step in</h2>
       <p class="rx-text">
-        In July 2020 one drug maker limited the 340B price of one product at contract pharmacies; it widened the cutoff that autumn and others followed. Starting with Arkansas in 2021, states passed laws that bar those limits. The ClinX table of state laws holds {H.laws.length} such laws in {new Set(H.laws.map((l) => l.state)).size} states.
+        In July 2020 one drug maker limited the 340B price of one product at contract pharmacies; it widened the cutoff that autumn and others followed. Starting with Arkansas in 2021, states passed laws that bar those limits. The ClinX table of state laws holds {accessLaws.length} such laws in {new Set(accessLaws.map((l) => l.state)).size} states.
       </p>
       <div class="rx-lawmap">
         <Fragment set:html={lawMap()} />

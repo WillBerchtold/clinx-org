@@ -88,7 +88,7 @@ function lawsFact(): Finding {
   return {
     figure: String(maker.states),
     say: `states have a law that limits what a drug maker may do about 340B drugs at contract pharmacies. In ${payer.states} states a law limits what an insurer or a pharmacy benefit manager may do about 340B drugs. Court rulings on these laws are not covered here.`,
-    source: { href: kindPath('contract-pharmacy'), label: 'Contract pharmacy laws', date: `State laws, last read ${formatDate(lawsDay(laws))}` },
+    source: { href: kindPath('contract-pharmacy'), label: 'Contract pharmacy laws', date: `State laws, as of ${formatDate(lawsDay(laws))}` },
     calculated: true,
   };
 }

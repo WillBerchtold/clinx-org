@@ -273,7 +273,7 @@ export function lawsOfKind(data: LawsData, kind: LawKind): Law[] {
     .sort((a, b) => stateName(a.state).localeCompare(stateName(b.state), 'en') || a.sessionYear.localeCompare(b.sessionYear) || a.lawId.localeCompare(b.lawId));
 }
 
-/** The day the laws were last read (ISO): the latest day any row of the table was read. The data page dates the laws files by it. */
+/** The latest day any law in the table was read (ISO); each law has its own day. The data page dates the laws files by it. */
 export function lawsDay(data: LawsData): string {
   return data.laws.reduce((day, l) => (l.retrieved > day ? l.retrieved : day), '');
 }

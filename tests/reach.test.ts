@@ -122,6 +122,12 @@ describe('what the contract pharmacy laws say about place', () => {
     expect(placeLaws()).toHaveLength(22);
   });
 
+  it('lets the act that rewrote Utah’s law stand for the state, and Vermont’s first act, whose words on place the second left alone', () => {
+    const later = lawReadings().filter((l) => l.replaced_by || l.adds_to).map((l) => [l.id, l.replaced_by ?? l.adds_to]);
+    expect(later).toEqual([['ut-2025-sb69', 'ut-2026-hb356'], ['vt-2026-h611', 'vt-2025-h266']]);
+    expect(placeLaws().filter((l) => ['UT', 'VT'].includes(l.state)).map((l) => l.id)).toEqual(['ut-2026-hb356', 'vt-2025-h266']);
+  });
+
   it('was read from the texts the dataset holds now; if this fails, read the law again before changing the hash', () => {
     for (const l of lawReadings()) {
       const line = tagged.find((t) => t['law_id'] === l.id)!;

@@ -20,7 +20,7 @@ import { GROUPS, PRISONS, billions, dollars, estimated, estimates, millions, sha
 import type { MoneyChannel, Way } from '../../../../lib/ohio-money';
 import { MONEY_PATH } from '../../../../lib/ohio-pages';
 import {
-  FEW, MONEY_COLUMNS, MONEY_CSV, WAYS, besideCommercial, feeCell, feeLists, feeShare, feeSummary, feesByDrugCost, filerWays, halfEstimates, inGroup, inLargestSystem, isLargest, mainWay, partWay, payerTotals, sameInBoth, shareOf, tablesThat, waysOf, withEstimate,
+  FEW, MONEY_COLUMNS, MONEY_CSV, WAYS, besideCommercial, feeCell, feeLists, feeShare, feeSummary, feesByDrugCost, filerWays, halfEstimates, inGroup, inLargestSystem, isLargest, mainWay, partWay, payerTotals, sameCostTwice, sameInBoth, shareOf, tablesThat, waysOf, withEstimate,
   type FilerWays, type Spread,
 } from '../../../../lib/ohio-ways';
 import { textOf } from '../../../../lib/workbook';
@@ -140,6 +140,7 @@ const farApart = {
 const [ohioUninsured, ohioCommercial] = [payerTotals('uninsured'), payerTotals('commercial')];
 const prisonsUninsured = payerTotals('uninsured', [prisons.filer]);
 if (prisonsUninsured.paid !== 0n) throw new Error('Ohio: the state prison agency now reports payments in its uninsured column');
+if (sameCostTwice(prisons.filer) === null) throw new Error('Ohio: the state prison agency no longer types one cost in two tables');
 const lowerOver = own.pairs.filter((r) => r.uninsured.over < r.commercial.over).length;
 const lowerRatio = own.pairs.filter((r) => r.uninsured.ratio < r.commercial.ratio).length;
 const lowerRatioContract = contract.pairs.filter((r) => r.uninsured.ratio < r.commercial.ratio).length;
@@ -355,7 +356,7 @@ const parts = [
         Most of the gap in dollars goes with what the drugs cost. The middle filer's cost for a prescription was {each(own.middle((r) => r.uninsured.cost))} in the uninsured column and {each(own.middle((r) => r.commercial.cost))} in the commercial one. What is paid over the cost also has to pay for filling the prescription.
       </p>
       <p>
-        The <a href="/scorecard/oh/">Ohio page</a> gives {each(ohioUninsured.ratio)} and {each(ohioCommercial.ratio)} for these two columns. It adds every filer and all three ways, clinic drugs too. {share(prisonsUninsured.cost, ohioUninsured.cost).shown} of its uninsured drug cost is the state prison agency's, which reports no payments. This page leaves that agency out of the comparison.
+        The <a href="/scorecard/oh/">Ohio page</a> gives {each(ohioUninsured.ratio)} and {each(ohioCommercial.ratio)} for these two columns. It adds every filer and all three ways, clinic drugs too. {share(prisonsUninsured.cost, ohioUninsured.cost).shown} of its uninsured drug cost is the state prison agency's, which reports no payments and typed one cost in two tables. This page leaves that agency out of the comparison.
       </p>
       <p>
         At contract pharmacies the uninsured column is lower on both measures: against drug cost, at {lowerRatioContract} of {contract.pairs.length} filers. {belowCost(contract)} of the {contract.pairs.length} were paid less than the drugs cost, and {belowCost(own)} of {own.pairs.length} in own pharmacies. {contract.pairs.length} filers are a small group to judge by.

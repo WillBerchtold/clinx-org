@@ -3,7 +3,7 @@ import answersCsv from '../src/data/ohio-accounting/answers.csv?raw';
 import { parseCsv } from '../src/lib/csv';
 import { LARGEST, PRISONS, dollars, estimated, estimates, filers, share } from '../src/lib/ohio-accounting';
 import {
-  MONEY_COLUMNS, MONEY_CSV, besideCommercial, feeLists, feeShare, feeSummary, feesByDrugCost, filerWays, halfEstimates, inGroup, inLargestSystem, isLargest, mainWay, moneyCsv, partWay, payerTotals, sameInBoth, tablesThat, waysOf, withEstimate,
+  MONEY_COLUMNS, MONEY_CSV, besideCommercial, feeLists, feeShare, feeSummary, feesByDrugCost, filerWays, halfEstimates, inGroup, inLargestSystem, isLargest, mainWay, moneyCsv, partWay, payerTotals, sameCostTwice, sameInBoth, tablesThat, waysOf, withEstimate,
   type FilerWays,
 } from '../src/lib/ohio-ways';
 import { PAYERS, WAY_IDS as IDS, indeterminate, n, num, recount, table, type Way } from './ohio-recount';
@@ -247,6 +247,10 @@ describe('the uninsured column beside the commercial one', () => {
     expect([u[1] / u[0], c[1] / c[0]].map((v) => v.toFixed(2))).toEqual(['1.12', '2.78']);
     expect([payerTotals('uninsured'), payerTotals('commercial')].map((p) => p.ratio.toFixed(2))).toEqual(['1.12', '2.78']);
     expect([prisons[0], prisons[1], one((100 * prisons[0]) / u[0])]).toEqual([28127964.68, 0, '34.2%']);
+    // One cost in two tables, and the same share of prescriptions beside each.
+    expect(['in_house_acquisition_cost', 'administered_acquisition_cost'].map((t) => n(PRISONS, t, 'uninsured'))).toEqual([14063982.34, 14063982.34]);
+    expect(dollars(sameCostTwice(filers().find((f) => f.id === PRISONS)!)!)).toBe('$14,063,982.34');
+    expect(sameCostTwice(filers().find((f) => f.id === LARGEST)!)).toBeNull();
     const site1 = payerTotals('uninsured', filers().filter((f) => f.id === PRISONS));
     expect([dollars(site1.cost), site1.paid, share(site1.cost, payerTotals('uninsured').cost).shown]).toEqual(['$28,127,964.68', 0n, '34.2%']);
   });

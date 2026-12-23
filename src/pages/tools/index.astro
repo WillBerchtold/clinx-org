@@ -4,10 +4,10 @@ import KHead from '../../components/kit/KHead.astro';
 import KSplit from '../../components/kit/KSplit.astro';
 import KLinks from '../../components/kit/KLinks.astro';
 import ToolChoices from '../../components/choices/ToolChoices.astro';
-import { PHARMACY_PAYMENTS, REBATE_CASH } from '../../lib/site';
+import { PHARMACY_PAYMENTS, REBATE_CASH, RECORD_READER, SLIDING_FEE } from '../../lib/site';
 ---
 
-<KPage type="hub" title="Tools" crumbs={[{ name: 'Tools', path: '/tools/' }]} description="Plan a clinic schedule, prepare a report file, sort a fax, compare pharmacy payments or work out what a 340B rebate ties up. Your files and figures stay on the computer.">
+<KPage type="hub" title="Tools" crumbs={[{ name: 'Tools', path: '/tools/' }]} description="Plan a clinic schedule, prepare a report file, sort a fax, read an outside record, turn pay stubs into a percent of the poverty guideline, compare pharmacy payments or work out what a 340B rebate ties up. Your files and figures stay on the computer.">
   <KHead
     slot="head"
     compact
@@ -18,6 +18,18 @@ import { PHARMACY_PAYMENTS, REBATE_CASH } from '../../lib/site';
     why="Your files stay on your computer."
   />
   <ToolChoices />
+  <KSplit id="front-desk" title="For the front desk">
+    <Fragment slot="say"><p>One sum that comes up while a patient waits, worked out from the pay stubs.</p></Fragment>
+    <KLinks label="Front desk tools" rows={[
+      { href: '/tools/sliding-fee/', title: SLIDING_FEE, say: 'Type the family’s size and each pay. See the percent of the federal poverty guideline and the discount class on your clinic’s own schedule, and print a sheet to sign.', meta: 'Calculator' },
+    ]} />
+  </KSplit>
+  <KSplit id="records-office" title="For the records office">
+    <Fragment slot="say"><p>For the .xml file that opens as angle brackets.</p></Fragment>
+    <KLinks label="Records tools" rows={[
+      { href: '/tools/record-reader/', title: RECORD_READER, say: 'Open the C-CDA or CCD record a hospital or specialist sent, read it as plain pages, and print it.', meta: 'Reads a file' },
+    ]} />
+  </KSplit>
   <KSplit id="team-340b" title="For the 340B team">
     <Fragment slot="say"><p>What a rebate ties up, from figures you type, and what contract pharmacies were paid, from a claims export.</p></Fragment>
     <KLinks label="340B tools" rows={[

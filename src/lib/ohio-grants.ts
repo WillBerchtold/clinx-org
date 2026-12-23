@@ -72,6 +72,8 @@ export interface NotJoined {
   said: string;
   /** What the amount does not hold, as for a center. */
   note: string;
+  /** The report with the same grant number, where it is filed from another state. */
+  report?: HeaderRow;
 }
 
 const listRows = parseCsv(grantsCsv);
@@ -101,7 +103,7 @@ function whyNot(row: Record<string, string>, report: HeaderRow | undefined): Omi
     return { why: 'not in list', said: `HRSA's list has no ID ${id}, so there is no grant number to match.${near ? ` The IDs in it that begin the same way belong to ${near.name}.` : ''}` };
   }
   if (row['entity_type'] === 'FQHCLA') return { why: 'look-alike', said: 'A look-alike. It meets the rules for a health center and gets no health center grant.' };
-  if (report && report.state !== 'OH') return { why: 'another state', said: `HRSA's list gives this ID to ${row['name_in_list']}, whose report to HRSA is filed from ${report.city}, ${report.state}. This page covers centers that report from Ohio.` };
+  if (report && report.state !== 'OH') return { why: 'another state', report, said: `HRSA's list gives this ID to ${row['name_in_list']}, whose report to HRSA is filed from ${report.city}, ${report.state}. This page covers centers that report from Ohio.` };
   throw new Error(`Ohio grants: ${row['filing_id']} has no report to HRSA for ${YEAR}, and no reason is on file`);
 }
 
@@ -144,10 +146,12 @@ export function ohioGrants(): { centers: Center[]; notJoined: NotJoined[]; noWor
   return cached;
 }
 
+/** Every workbook that shares a grant number with a report to HRSA: Ohio's health centers, and one that reports from another state and is not in Ohio's comparison. */
+const paired = (): { filer: Filer; report: HeaderRow }[] => [...ohioGrants().centers, ...ohioGrants().notJoined.flatMap(({ filer, report }) => (report ? [{ filer, report }] : []))];
 /** The workbook page of the health center with this key, where the two share a grant number. For the link on its record. */
-export const workbookOf = (key: string): WorkbookView | undefined => ohioGrants().centers.find((c) => c.report.key === key)?.filer.view;
-/** The other way: the report to HRSA with the grant number of a filing's 340B ID, or nothing where none was joined. */
-export const reportFor = (filingId: string): HeaderRow | undefined => ohioGrants().centers.find((c) => c.filer.id === filingId)?.report;
+export const workbookOf = (key: string): WorkbookView | undefined => paired().find((c) => c.report.key === key)?.filer.view;
+/** The other way: the report to HRSA with the grant number of a filing's 340B ID, or nothing where none has it. */
+export const reportFor = (filingId: string): HeaderRow | undefined => paired().find((c) => c.filer.id === filingId)?.report;
 
 /** Whose ID it is, for a filer that HRSA's list places in another state: the name in the list, the city and the state. */
 export function listedElsewhere(filingId: string): { name: string; city: string; state: string } | undefined {

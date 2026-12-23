@@ -71,7 +71,7 @@ describe.skipIf(!built)('the search index in the build', () => {
   });
 
   it('keeps search a plain link on the tools, the demo and the contact pages', () => {
-    const quiet = ['tools', 'tools/fax-desk', 'tools/rebate-cash', 'tools/file-check', 'tools/cleaner-copy', 'tools/pharmacy-payments', 'tools/schedule-designer', 'writing/no-phi/demo', 'contact', 'contact/sent', 'contact/problem'];
+    const quiet = ['tools', 'tools/fax-desk', 'tools/rebate-cash', 'tools/file-check', 'tools/cleaner-copy', 'tools/pharmacy-payments', 'tools/record-reader', 'tools/sliding-fee', 'tools/schedule-designer', 'writing/no-phi/demo', 'contact', 'contact/sent', 'contact/problem'];
     for (const path of quiet) {
       const source = page(path);
       expect([path, source !== null]).toEqual([path, true]);

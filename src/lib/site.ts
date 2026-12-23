@@ -116,8 +116,12 @@ export const CLEANER_COPY_ARTICLE_PUBLISHED = '2026-11-16';
 export const FILE_CHECK = 'File Check';
 /** The tool that sorts the pages of a fax: splits, joins, turns, removes, and saves a TIFF as a PDF. */
 export const FAX_DESK = 'Fax Desk';
+/** The tool that opens the clinical record (C-CDA) another hospital or specialist sent, and shows it as pages a person can read. */
+export const RECORD_READER = 'Record Reader';
 /** The tool that works out how much cash a 340B rebate ties up while a clinic waits for it. */
 export const REBATE_CASH = 'Rebate Cash';
+/** The tool that turns pay stubs into a percent of the poverty guideline and a class on the clinic's own schedule. */
+export const SLIDING_FEE = 'Sliding Fee';
 /** The tool that sets contract pharmacy payments beside each other and beside Medicaid's public price. */
 export const PHARMACY_PAYMENTS = 'Pharmacy Payments';
 /** The tool for designing a clinic's template week. The name is written here once. */
@@ -141,16 +145,22 @@ export const CARD_TOOL_LINKS: readonly NavLink[] = [
   { href: '/tools/file-check/', label: FILE_CHECK, note: 'What in a report will trip up a script or a pivot table' },
   { href: '/tools/fax-desk/', label: FAX_DESK, note: 'One fax split into a file for each patient, or several files joined into one' },
 ];
+/** The tools for the records office that are not on a card: a list on the Tools page. */
+export const RECORDS_LINKS: readonly NavLink[] = [{ href: '/tools/record-reader/', label: RECORD_READER, note: 'The .xml record a hospital or specialist sent, as pages you can read and print' }];
 /** The tools for the 340B team: a list on the Tools page, under the cards. */
 export const TEAM_340B_LINKS: readonly NavLink[] = [
   { href: '/tools/pharmacy-payments/', label: PHARMACY_PAYMENTS, note: 'Contract pharmacy payments, compared by pharmacy, payer and drug' },
   { href: '/tools/rebate-cash/', label: REBATE_CASH, note: 'How much cash a 340B rebate ties up while you wait for it' },
 ];
+/** The tools for the front desk: a list on the Tools page, above the ones for the 340B team. */
+export const FRONT_DESK_LINKS: readonly NavLink[] = [
+  { href: '/tools/sliding-fee/', label: SLIDING_FEE, note: 'A family’s percent of the poverty guideline, and its class on your own schedule' },
+];
 /**
  * All the tools, each with one line on what it gives back. The About page lists them and stops the build
  * when a tool page exists that is not named here.
  */
-export const TOOL_LINKS: readonly NavLink[] = [...CARD_TOOL_LINKS, ...TEAM_340B_LINKS];
+export const TOOL_LINKS: readonly NavLink[] = [...CARD_TOOL_LINKS, ...FRONT_DESK_LINKS, ...RECORDS_LINKS, ...TEAM_340B_LINKS];
 /** The article about what a workbook holds outside its cells, and the day it goes public. */
 export const WORKBOOK_ARTICLE_TITLE = 'What an Excel workbook carries besides its cells';
 export const WORKBOOK_ARTICLE_PUBLISHED = '2026-11-16';

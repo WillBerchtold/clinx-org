@@ -9,6 +9,7 @@ import { MCP_DIR, MCP_FILES } from './sync-mcp.mjs';
 import { PARTS, partModule } from './sync-health-centers.mjs';
 import { DATA_DIR as COST_DIR, costReportProblems, readCostReports } from './cost-reports.mjs';
 import { copyProblems, readRecord } from './hc/shared.mjs';
+import { guidelineProblems } from './poverty-guidelines.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const dir = join(root, 'src', 'data', 'dataset');
@@ -54,6 +55,8 @@ if (BILL_FILES.every((name) => existsSync(join(billsDir, name)))) {
   problems.push(...billsProblems(Object.fromEntries(BILL_FILES.map((name) => [name, readFileSync(join(billsDir, name), 'utf8')]))));
 }
 
+// The federal poverty guidelines that Sliding Fee reads: every figure is held to a saved copy of its notice.
+problems.push(...guidelineProblems());
 // The public drug price list that Pharmacy Payments reads has a record of its own (scripts/nadac-prices.mjs).
 const nadacDir = join(root, 'src', 'data', 'nadac');
 const nadac = JSON.parse(readFileSync(join(nadacDir, 'about.json'), 'utf8'));

@@ -15,7 +15,7 @@ import KActions from '../../components/kit/KActions.astro';
 import KLinks from '../../components/kit/KLinks.astro';
 import { ACT_PATH } from '../../lib/act-2290';
 import { partCards } from '../../lib/hc-hub';
-import { HC_HOME, HC_NAME } from '../../lib/site';
+import { HC_HOME, HC_NAME, SLIDING_FEE } from '../../lib/site';
 import { rateLine } from '../../lib/hc-medicare';
 import { PEERS_PATH } from '../../lib/hc-peers';
 import { WORK_RULE_PATH } from '../../lib/hc-work-rule';
@@ -55,6 +55,8 @@ const GROUPS = [
 ];
 /** A page of the bills section that is about health centers too, listed after the parts on funding. */
 const ACT_ROW = { href: ACT_PATH, title: 'What H.R. 2290 means for health centers', say: 'The new money and the new required service in the health care extenders act, section by section, and when each part starts.', meta: 'Bills' };
+/** A tool for the desk where patients come in, listed after the parts on patients and payers. */
+const DESK_ROW = { href: '/tools/sliding-fee/', title: SLIDING_FEE, say: 'Turn pay stubs into a percent of the federal poverty guideline and the discount class on your clinic’s own schedule.', meta: 'Tool' };
 const groups = GROUPS.map((g) => ({
   ...g,
   rows: g.ids.map((id) => {
@@ -94,7 +96,7 @@ if (left.length > 0) throw new Error(`The health centers page leaves a part out 
   {
     groups.map((g) => (
       <KSection id={g.id} title={g.title}>
-        <KLinks {...(g.id === 'pay' ? { id: 'medicare-heading' } : {})} label={g.title} rows={g.id === 'pay' ? [...g.rows, ACT_ROW] : g.rows} />
+        <KLinks {...(g.id === 'pay' ? { id: 'medicare-heading' } : {})} label={g.title} rows={g.id === 'pay' ? [...g.rows, ACT_ROW] : g.id === 'who' ? [...g.rows, DESK_ROW] : g.rows} />
       </KSection>
     ))
   }

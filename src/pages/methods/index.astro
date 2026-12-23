@@ -32,6 +32,7 @@ import { payerSplits, saysSplit, stateRatios } from '../../lib/workbook-split';
 import { replacedTotals } from '../../lib/ohio-money';
 import { dollars, estimates, filers as ohioFilers, sum } from '../../lib/ohio-accounting';
 import { LARGEST_NAME, listDay, ohioGrants } from '../../lib/ohio-grants';
+import { riListDay } from '../../lib/ri-grants';
 import { inBoth as minnesotaBoth, listed as minnesotaListed, printedCount as minnesotaCells } from '../../lib/minnesota-two-years';
 import { TWO_YEARS_PATH } from '../../lib/minnesota-pages';
 import { LAW_ITEMS, indiana, itemsThat, shareFloor } from '../../lib/indiana-report';
@@ -422,6 +423,9 @@ const ohioEstimates = estimates(ohioFilers());
       </p>
       <p>
         ClinX has one rule of its own. In a column that counts patients, a published whole number from 1 to 15 is withheld, and the page says "Withheld by ClinX".{readTwice ? ' Each workbook is read a second time after LibreOffice converts it to a CSV file, and the two reads are compared cell by cell. They agree on every cell.' : ''}
+      </p>
+      <p>
+        A record links to the 340B report the health center filed with Ohio or Rhode Island, and that report links back. Each 340B ID on the filing is looked up in HRSA's 340B list for its grant number. The two are linked only where that number is the one on the report to HRSA, never because the names look alike. The list is of {listDay} for Ohio and {riListDay} for Rhode Island.
       </p>
       <h3 id="health-centers-zips">ZIP codes</h3>
       <p>

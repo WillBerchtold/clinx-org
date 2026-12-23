@@ -1,11 +1,15 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import entitiesCsv from '../src/data/dataset/entities.csv?raw';
+import filingsCsv from '../src/data/dataset/filings.csv?raw';
 import ohioCsv from '../src/data/ohio-health-centers/grants.csv?raw';
+import riCsv from '../src/data/rhode-island-health-centers/grants.csv?raw';
 import headerCsv from '../src/data/health-centers/records/health-centers.csv?raw';
 import linesCsv from '../src/data/health-centers/records/lines.csv?raw';
 import fundingJson from '../src/data/health-centers/funding/opportunities.json?raw';
 import centerPage from '../src/components/hc/RecordsCenterPage.astro?raw';
 import statePage from '../src/components/hc/RecordsStatePage.astro?raw';
+import filingPage from '../src/pages/scorecard/[state]/[slug].astro?raw';
 import { parseCsv } from '../src/lib/csv';
 import { amountOf, centerAnchor, grantStates } from '../src/lib/hc-grants';
 import { getFunding } from '../src/lib/hc-funding';
@@ -16,6 +20,7 @@ import { centerPath } from '../src/lib/hc-records';
 import { systemCenters } from '../src/lib/hc-systems';
 import { daysToApply, postedRows } from '../src/lib/kit-funding';
 import { reportFor, workbookOf } from '../src/lib/ohio-grants';
+import { riFilingOf, riListDay, riReportFor } from '../src/lib/ri-grants';
 
 // These tests read every report of every health center.
 vi.setConfig({ testTimeout: 60_000 });
@@ -23,7 +28,7 @@ vi.setConfig({ testTimeout: 60_000 });
 /**
  * The parts that tie a record page to the rest of the site. Each figure is counted a second time here, from the kept
  * files themselves and with none of the site's functions: the grants by HRSA's line numbers, the withheld cost tables
- * by their cells, the Ohio pairs by the grant number, the days by the calendar.
+ * by their cells, the Ohio and Rhode Island pairs by the grant number, the days by the calendar.
  */
 const dir = 'src/data/health-centers/records/centers';
 const headers = parseCsv(headerCsv);
@@ -101,7 +106,7 @@ describe('more on this health center', () => {
       expect(labels.includes('Peers')).toBe(latest);
       expect(labels.filter((l) => l === 'Care by year' || l === 'Record systems')).toHaveLength(2);
       expect(new Set(labels).size).toBe(labels.length);
-      expect(labels.length).toBeLessThanOrEqual(6);
+      expect(labels.length).toBeLessThanOrEqual(7);
     }
   });
   it('promises a row in the record systems list and no name, since six health centers named no system', () => {
@@ -120,20 +125,51 @@ describe('more on this health center', () => {
 
 describe('a 340B report and a report to HRSA', () => {
   const grantOf = parseCsv(ohioCsv).filter((r) => r['grant_number'] !== '');
-  const pairs = grantOf.flatMap((r) => headers.filter((h) => h['year'] === '2025' && h['state'] === 'OH' && h['grant_number'] === r['grant_number']).map((h) => [r['filing_id']!, h['health_center']!] as const));
+  const pairs = grantOf.flatMap((r) => headers.filter((h) => h['year'] === '2025' && h['grant_number'] === r['grant_number']).map((h) => [r['filing_id']!, h['health_center']!] as const));
+  const said = (key: string) => moreOf(key, 2025).filter((r) => r.label === '340B report');
 
   it('link to each other where they share one grant number, and nowhere else', () => {
-    expect(pairs).toHaveLength(41);
+    // 41 report from Ohio, and one from West Virginia.
+    expect(pairs).toHaveLength(42);
+    expect(pairs.filter(([, key]) => headers.find((h) => h['health_center'] === key)!['state'] !== 'OH')).toEqual([['oh-2025-chc0823800', '0321030']]);
     for (const [filing, key] of pairs) {
       expect(reportFor(filing)?.key, filing).toBe(key);
       expect(workbookOf(key)?.filing.filingId, key).toBe(filing);
-      expect(moreOf(key, 2025).find((r) => r.label === '340B report')?.href).toBe(workbookOf(key)!.path);
+      expect(said(key)).toEqual([{ label: '340B report', value: 'See the workbook it filed with Ohio for 2025, matched by grant number', href: workbookOf(key)!.path }]);
     }
     expect(keys.filter((k) => workbookOf(k)).sort()).toEqual(pairs.map(([, key]) => key).sort());
     for (const r of parseCsv(ohioCsv)) if (!pairs.some(([f]) => f === r['filing_id'])) expect(reportFor(r['filing_id']!), r['filing_id']).toBeUndefined();
   });
   it('lead to a page that exists', () => {
     for (const [, key] of pairs) expect(centerPath(key, 2025)).toBe(`/health-centers/records/${key.toLowerCase()}/`);
+  });
+
+  // A second way, without HRSA's 340B list. After CH, a 340B ID has HRSA's own number for the health center. After CHC, this one has the digits of its grant number.
+  const filed = parseCsv(entitiesCsv).filter((e) => e['state'] === 'RI' && e['entity_type'] === 'health_center').map((e) => ({ id: e['entity_id']!.replace(/^ri-/, 'ri-2025-'), path: `/scorecard/ri/${e['entity_id']!.replace(/^ri-/, '')}/`, first: e['opais_ids_as_filed']!.split(',')[0]!.trim() }));
+  const keyOf = (first: string): string | undefined =>
+    headers.find((h) => h['year'] === '2025' && h['state'] === 'RI' && (/^CH\d/.test(first) ? h['health_center'] === first.slice(2) : h['grant_number'] === `H80CS${first.slice(3, 8)}`))?.['health_center'];
+
+  it('are matched for every health center filing in Rhode Island, both ways', () => {
+    expect(filed).toHaveLength(7);
+    expect(parseCsv(riCsv).map((r) => r['filing_id']).sort()).toEqual(filed.map((f) => f.id).sort());
+    for (const f of filed) {
+      const key = keyOf(f.first)!;
+      expect(riReportFor(f.id)?.key, f.id).toBe(key);
+      expect(riFilingOf(key)?.entity.path, key).toBe(f.path);
+      expect(said(key)).toEqual([{ label: '340B report', value: 'See the form it filed with Rhode Island for 2025, matched by grant number', href: f.path }]);
+    }
+    expect(keys.filter((k) => riFilingOf(k))).toHaveLength(7);
+    expect(riListDay).toBe('11 November 2026');
+  });
+  it('are not linked for a filer that is no health center, or a health center with no filing', () => {
+    const others = parseCsv(filingsCsv).filter((f) => !filed.some((h) => h.id === f['filing_id']));
+    expect(others.filter((f) => f['state'] === 'RI')).toHaveLength(7);
+    for (const f of others) expect(riReportFor(f['filing_id']!), f['filing_id']).toBeUndefined();
+    // Tri-County Community Action Agency reports to HRSA, and ClinX shows no 340B filing of it.
+    expect(riFilingOf('01E00040')).toBeUndefined();
+    expect(said('01E00040')).toEqual([]);
+    expect(filingPage).toContain('const report = riReportFor(filing.filingId);');
+    expect(filingPage).toContain("...(report ? [{ label: 'Health center record'");
   });
 });
 

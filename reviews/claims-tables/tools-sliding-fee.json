@@ -1,0 +1,417 @@
+{
+ "template": "tools/sliding-fee/index",
+ "covers": [
+  "/tools/sliding-fee/"
+ ],
+ "pages": [
+  "/tools/sliding-fee/"
+ ],
+ "claims": [
+  {
+   "id": "C1",
+   "page": "/tools/sliding-fee/",
+   "text": "From pay stubs to one yearly income, its percent of the federal poverty guideline, and the discount class on your clinic’s own schedule.",
+   "source": "src/scripts/sliding-fee/engine.ts; src/scripts/sliding-fee/clinic.ts",
+   "check": "The page's answer. The class shows only with a clinic's file open; tests/browser/sliding-fee.mjs reads both."
+  },
+  {
+   "id": "C2",
+   "page": "/tools/sliding-fee/",
+   "text": "Front desk and enrollment staff at health centers",
+   "source": "ClinX's statement",
+   "check": "Purpose."
+  },
+  {
+   "id": "C3",
+   "page": "/tools/sliding-fee/",
+   "text": "Runs in your browser",
+   "source": "src/scripts/sliding-fee/main.ts",
+   "check": "The page script does the sums. tests/sliding-fee/page-scan.test.ts finds nothing in it that could send them."
+  },
+  {
+   "id": "C4",
+   "page": "/tools/sliding-fee/",
+   "text": "Opens no connection",
+   "source": "public/_headers, /* (connect-src 'none')",
+   "check": "The rule served with every page of the site but the few it names, and this is not one of them. tests/browser/sliding-fee.mjs sees no request once the page is ready."
+  },
+  {
+   "id": "C5",
+   "page": "/tools/sliding-fee/",
+   "text": "Keeps nothing you type",
+   "source": "src/scripts/sliding-fee/main.ts",
+   "check": "No storage, cookie, database or cache is written, and a page the browser kept comes back empty; read in a browser with tests/browser/sliding-fee.mjs."
+  },
+  {
+   "id": "C6",
+   "page": "/tools/sliding-fee/",
+   "text": "Your clinic’s policy says what counts, and whether to use pay before or after taxes.",
+   "source": "42 CFR 51c.304(d)(3)(iii), as of 1 October 2025: https://www.govinfo.gov/content/pkg/CFR-2025-title42-vol1/pdf/CFR-2025-title42-vol1-sec51c-304.pdf",
+   "check": "The board of the center adopts the policy on eligibility for services, including criteria for partial payment schedules. The notice (91 FR 1797) defines neither income nor family and sends questions such as net or gross income to the body that administers or funds the program."
+  },
+  {
+   "id": "C44",
+   "page": "/tools/sliding-fee/",
+   "text": "Type the pay for one pay period, not the year-to-date total. For an hourly rate, type the rate times the hours in a usual week.",
+   "source": "src/scripts/sliding-fee/engine.ts (yearly)",
+   "check": "What the arithmetic needs: one amount is multiplied by its number of pays in a year. tests/sliding-fee/words.test.ts reads the notes under a pay that looks like either slip."
+  },
+  {
+   "id": "C7",
+   "page": "/tools/sliding-fee/",
+   "text": "Copy it from your clinic’s own policy. You type it once, and it is saved as a file for you to keep.",
+   "source": "src/scripts/sliding-fee/clinic.ts",
+   "check": "tests/browser/sliding-fee.mjs saves the file, opens it again and saves it a second time with the same content."
+  },
+  {
+   "id": "C8",
+   "page": "/tools/sliding-fee/",
+   "text": "Each class takes in its own limit. If your schedule reads “101% to 125%”, type 125: an income at 100.4% then falls in that class too.",
+   "source": "src/scripts/sliding-fee/engine.ts (within, classAt)",
+   "check": "ClinX's choice, said here and under A pay stub is not a year. tests/sliding-fee/engine.test.ts checks a limit hit exactly, one cent under and one cent over."
+  },
+  {
+   "id": "C9",
+   "page": "/tools/sliding-fee/",
+   "text": "Every two weeks is 26 pays a year. Twice a month is 24. Mixing them up is an easy slip: for a pay of $1,240 it moves the year by $2,480.",
+   "source": "src/scripts/sliding-fee/engine.ts (TIMES); src/scripts/sliding-fee/example.ts",
+   "check": "26 × 1,240 = 32,240 and 24 × 1,240 = 29,760, which is 2,480 less. Counted again in tests/sliding-fee/page.test.ts."
+  },
+  {
+   "id": "C10",
+   "page": "/tools/sliding-fee/",
+   "text": "First job, every two weeks: 26 × $1,240 = $32,240 a year",
+   "source": "src/scripts/sliding-fee/example.ts; src/data/poverty-guidelines/2026-notice.txt (91 FR 1797, 15 January 2026)",
+   "check": "An invented family, labeled so. Counted again in tests/sliding-fee/page.test.ts."
+  },
+  {
+   "id": "C11",
+   "page": "/tools/sliding-fee/",
+   "text": "Second job, twice a month: 24 × $820 = $19,680 a year",
+   "source": "src/scripts/sliding-fee/example.ts; src/data/poverty-guidelines/2026-notice.txt (91 FR 1797, 15 January 2026)",
+   "check": "An invented family, labeled so. Counted again in tests/sliding-fee/page.test.ts."
+  },
+  {
+   "id": "C12",
+   "page": "/tools/sliding-fee/",
+   "text": "Child support, monthly: 12 × $300 = $3,600 a year",
+   "source": "src/scripts/sliding-fee/example.ts; src/data/poverty-guidelines/2026-notice.txt (91 FR 1797, 15 January 2026)",
+   "check": "An invented family, labeled so. Counted again in tests/sliding-fee/page.test.ts."
+  },
+  {
+   "id": "C13",
+   "page": "/tools/sliding-fee/",
+   "text": "Together: $55,520 a year",
+   "source": "src/scripts/sliding-fee/example.ts; src/data/poverty-guidelines/2026-notice.txt (91 FR 1797, 15 January 2026)",
+   "check": "An invented family, labeled so. Counted again in tests/sliding-fee/page.test.ts."
+  },
+  {
+   "id": "C14",
+   "page": "/tools/sliding-fee/",
+   "text": "The 2026 guideline for 5 people is $38,680",
+   "source": "src/scripts/sliding-fee/example.ts; src/data/poverty-guidelines/2026-notice.txt (91 FR 1797, 15 January 2026)",
+   "check": "The notice's first table, the row for five people."
+  },
+  {
+   "id": "C15",
+   "page": "/tools/sliding-fee/",
+   "text": "$55,520 ÷ $38,680 = 1.4353…, or 143.5%",
+   "source": "src/scripts/sliding-fee/example.ts; src/data/poverty-guidelines/2026-notice.txt (91 FR 1797, 15 January 2026)",
+   "check": "An invented family, labeled so. Counted again in tests/sliding-fee/page.test.ts."
+  },
+  {
+   "id": "C16",
+   "page": "/tools/sliding-fee/",
+   "text": "A weekly pay counts 52 times and a monthly one 12. The tool adds in whole cents and rounds only the percent it shows, to one decimal. It finds the class from the exact amounts.",
+   "source": "src/scripts/sliding-fee/engine.ts",
+   "check": "The amounts are whole numbers of cents, and a class is found by multiplying, with no division. tests/sliding-fee/engine.test.ts checks one cent on each side of a limit."
+  },
+  {
+   "id": "C17",
+   "page": "/tools/sliding-fee/",
+   "text": "Dollars a year, by the number of people in the family.",
+   "source": "src/data/poverty-guidelines/2026-notice.txt (91 FR 1797, 15 January 2026)",
+   "check": "Every figure of the three tables, and the amount for each person past eight, is held to the notice by scripts/poverty-guidelines.mjs in check:data and read a second way in tests/sliding-fee/guidelines.test.ts."
+  },
+  {
+   "id": "C18",
+   "page": "/tools/sliding-fee/",
+   "text": "The notice says the law asks for an update at least once a year.",
+   "source": "src/data/poverty-guidelines/2026-notice.txt (91 FR 1797, 15 January 2026)",
+   "check": "The notice: 42 U.S.C. 9902(2) requires the Secretary to update the poverty guidelines at least annually."
+  },
+  {
+   "id": "C19",
+   "page": "/tools/sliding-fee/",
+   "text": "On the day new ones come out, nothing changes on this page by itself. We add the new table beside this one. The day in your clinic’s file then decides when your sums move to it. Without a file, the page uses the newest table it holds.",
+   "source": "src/scripts/sliding-fee/engine.ts (chooseYear); scripts/poverty-guidelines.mjs",
+   "check": "The tables are part of the page. tests/sliding-fee/engine.test.ts checks the day before a clinic's first day with a new year's table, the day itself, and a file with no day."
+  },
+  {
+   "id": "C20",
+   "page": "/tools/sliding-fee/",
+   "text": "Effective Date: January 13, 2026 unless an office administering a program using the guidelines specifies a different effective date for that particular program.",
+   "source": "src/data/poverty-guidelines/2026-notice.txt (91 FR 1797, 15 January 2026)",
+   "check": "Quoted; held to the notice by scripts/poverty-guidelines.mjs."
+  },
+  {
+   "id": "C21",
+   "page": "/tools/sliding-fee/",
+   "text": "So a program’s office can set another day. The notice names none for health centers.",
+   "source": "src/data/poverty-guidelines/2026-notice.txt (91 FR 1797, 15 January 2026)",
+   "check": "The sentence quoted beside it. The notice has no mention of health centers; tests/sliding-fee/page.test.ts searches its text."
+  },
+  {
+   "id": "C22",
+   "page": "/tools/sliding-fee/",
+   "text": "The notice has no table for them, so this tool has none.",
+   "source": "src/data/poverty-guidelines/2026-notice.txt (91 FR 1797, 15 January 2026)",
+   "check": "The notice prints three tables: the 48 contiguous states and the District of Columbia, Alaska, and Hawaii."
+  },
+  {
+   "id": "C23",
+   "page": "/tools/sliding-fee/",
+   "text": "Ask the federal office that runs your program which guidelines to use.",
+   "source": "src/data/poverty-guidelines/2026-notice.txt (91 FR 1797, 15 January 2026)",
+   "check": "The words quoted beside it: the federal office that administers the program is generally responsible for deciding."
+  },
+  {
+   "id": "C24",
+   "page": "/tools/sliding-fee/",
+   "text": "The poverty guidelines are not defined for Puerto Rico or other outlying jurisdictions. In cases in which a Federal program using the poverty guidelines serves any of those jurisdictions, the Federal office that administers the program is generally responsible for deciding whether to use the contiguous-states-and-DC guidelines for those jurisdictions or to follow some other procedure.",
+   "source": "src/data/poverty-guidelines/2026-notice.txt (91 FR 1797, 15 January 2026)",
+   "check": "Quoted; held to the notice by scripts/poverty-guidelines.mjs."
+  },
+  {
+   "id": "C25",
+   "page": "/tools/sliding-fee/",
+   "text": "The notice leaves both to each program. Where the law does not define them, it says, the body that runs or funds the program does.",
+   "source": "src/data/poverty-guidelines/2026-notice.txt (91 FR 1797, 15 January 2026)",
+   "check": "The words quoted beside it, and the sentence after them: the entity that administers or funds the program is responsible to define such terms."
+  },
+  {
+   "id": "C45",
+   "page": "/tools/sliding-fee/",
+   "text": "A health center’s board adopts the policy on who gets a discount.",
+   "source": "42 CFR 51c.304(d)(3)(iii), as of 1 October 2025: https://www.govinfo.gov/content/pkg/CFR-2025-title42-vol1/pdf/CFR-2025-title42-vol1-sec51c-304.pdf",
+   "check": "The governing board has specific responsibility for adopting policy that includes eligibility for services and criteria for partial payment schedules."
+  },
+  {
+   "id": "C26",
+   "page": "/tools/sliding-fee/",
+   "text": "This notice does not provide definitions of such terms as “income” or “family” as there is considerable variation of these terms among programs that use the poverty guidelines.",
+   "source": "src/data/poverty-guidelines/2026-notice.txt (91 FR 1797, 15 January 2026)",
+   "check": "Quoted; held to the notice by scripts/poverty-guidelines.mjs."
+  },
+  {
+   "id": "C27",
+   "page": "/tools/sliding-fee/",
+   "text": "This rule is for community health centers that are funded under it.",
+   "source": "42 CFR 51c.303(f), as of 1 October 2025: https://www.govinfo.gov/content/pkg/CFR-2025-title42-vol1/pdf/CFR-2025-title42-vol1-sec51c-303.pdf",
+   "check": "The section opens with: A community health center supported under this subpart must."
+  },
+  {
+   "id": "C46",
+   "page": "/tools/sliding-fee/",
+   "text": "Sites with a National Health Service Corps member have a law of their own, which also asks for discounts based on ability to pay (42 U.S.C. 254g(b)(1)(B)).",
+   "source": "42 U.S.C. 254g(b)(1)(B), 2024 edition: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap6A-subchapII-partD-subpartii-sec254g.htm",
+   "check": "Section 254g applies to an entity to which a Corps member is assigned. Subsection (b)(1)(B): the entity shall prepare a schedule of discounts and adjust the discounts on the basis of a patient's ability to pay. Read on govinfo.gov on 23 December 2026."
+  },
+  {
+   "id": "C47",
+   "page": "/tools/sliding-fee/",
+   "text": "Any clinic can use the tool with its own schedule.",
+   "source": "src/scripts/sliding-fee/clinic.ts",
+   "check": "The set-up takes any limits that rise. Limits other than 100% and 200% get a note and are saved and opened all the same; read in tests/browser/sliding-fee.mjs."
+  },
+  {
+   "id": "C28",
+   "page": "/tools/sliding-fee/",
+   "text": "The law behind this rule asks for a schedule of discounts “adjusted on the basis of the patient’s ability to pay” (42 U.S.C. 254b(k)(3)(G)). It names no percent.",
+   "source": "42 U.S.C. 254b(k)(3)(G), 2024 edition: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap6A-subchapII-partD-subparti-sec254b.htm",
+   "check": "Paragraph (G)(i). The paragraph has no percent and no mention of the poverty guidelines."
+  },
+  {
+   "id": "C29",
+   "page": "/tools/sliding-fee/",
+   "text": "It also asks the center to assure that “no patient will be denied health care services due to an individual’s inability to pay for such services”.",
+   "source": "42 U.S.C. 254b(k)(3)(G), 2024 edition: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap6A-subchapII-partD-subparti-sec254b.htm",
+   "check": "Paragraph (G)(iii)(I)."
+  },
+  {
+   "id": "C30",
+   "page": "/tools/sliding-fee/",
+   "text": "A full discount. “Nominal fees” may be collected where that “is consistent with project goals”.",
+   "source": "42 CFR 51c.303(f), as of 1 October 2025: https://www.govinfo.gov/content/pkg/CFR-2025-title42-vol1/pdf/CFR-2025-title42-vol1-sec51c-303.pdf",
+   "check": "The proviso of paragraph (f), quoted in full under the rows."
+  },
+  {
+   "id": "C31",
+   "page": "/tools/sliding-fee/",
+   "text": "This rule names no classes and no amounts here. They come from your clinic’s schedule.",
+   "source": "42 CFR 51c.303(f), as of 1 October 2025: https://www.govinfo.gov/content/pkg/CFR-2025-title42-vol1/pdf/CFR-2025-title42-vol1-sec51c-303.pdf",
+   "check": "Paragraph (f) names a full discount at or below the guidelines and none above twice them, and nothing between."
+  },
+  {
+   "id": "C32",
+   "page": "/tools/sliding-fee/",
+   "text": "No discount under this rule.",
+   "source": "42 CFR 51c.303(f), as of 1 October 2025: https://www.govinfo.gov/content/pkg/CFR-2025-title42-vol1/pdf/CFR-2025-title42-vol1-sec51c-303.pdf",
+   "check": "The proviso: no discount to individuals and families with annual incomes greater than twice those set forth in such Guidelines."
+  },
+  {
+   "id": "C33",
+   "page": "/tools/sliding-fee/",
+   "text": "Provided, That such schedule of discounts shall provide for a full discount to individuals and families with annual incomes at or below those set forth in the poverty guidelines updated periodically in the Federal Register by the U.S. Department of Health and Human Services under the authority of 42 U.S.C. 9902(2); and for no discount to individuals and families with annual incomes greater than twice those set forth in such Guidelines, except that nominal fees for services may be collected from individuals with annual incomes at or below such levels where imposition of such fees is consistent with project goals.",
+   "source": "42 CFR 51c.303(f), as of 1 October 2025: https://www.govinfo.gov/content/pkg/CFR-2025-title42-vol1/pdf/CFR-2025-title42-vol1-sec51c-303.pdf",
+   "check": "Quoted in full from the rule's text."
+  },
+  {
+   "id": "C34",
+   "page": "/tools/sliding-fee/",
+   "text": "A health center’s board adopts the policy on “eligibility for services including criteria for partial payment schedules” (42 CFR 51c.304(d)(3)(iii)).",
+   "source": "42 CFR 51c.304(d)(3)(iii), as of 1 October 2025: https://www.govinfo.gov/content/pkg/CFR-2025-title42-vol1/pdf/CFR-2025-title42-vol1-sec51c-304.pdf",
+   "check": "The governing board has specific responsibility for adopting policy for financial management practices, including these words."
+  },
+  {
+   "id": "C50",
+   "page": "/tools/sliding-fee/",
+   "text": "The rule sets the discounts. HRSA’s compliance manual says how a health center shows that it meets the rule, and chapter 9 is on these discounts.",
+   "source": "HRSA, Health Center Program Compliance Manual, technical revision of 20 November 2025, hc-compliance-manual.pdf, PDF pages 6 to 8 and 37 (printed 1 to 3 and 32), saved by hand on 23 December 2026: https://bphc.hrsa.gov/sites/default/files/bphc/hc-compliance-manual.pdf",
+   "check": "The introduction: the manual identifies the requirements of the law and the regulations, and its sections called Demonstrating Compliance describe how health centers would demonstrate it to HRSA. Chapter 9 is titled Sliding Fee Discount Program and names 42 CFR 51c.303(f) as an authority."
+  },
+  {
+   "id": "C51",
+   "page": "/tools/sliding-fee/",
+   "text": "The manual is for health centers that apply for or receive grants under HRSA’s Health Center Program, and for look-alikes. Other clinics may follow other rules.",
+   "source": "HRSA, Health Center Program Compliance Manual, technical revision of 20 November 2025, hc-compliance-manual.pdf, PDF page 6 (printed 1), saved by hand on 23 December 2026: https://bphc.hrsa.gov/sites/default/files/bphc/hc-compliance-manual.pdf",
+   "check": "Under Applicability: health centers that apply for or receive Federal award funds under section 330, their subrecipients, and look-alikes. Grants stands for award funds."
+  },
+  {
+   "id": "C52",
+   "page": "/tools/sliding-fee/",
+   "text": "When you type your schedule, the tool compares four points and puts a note beside it where the two differ. It stops nothing. No note does not mean that a schedule meets the manual.",
+   "source": "src/scripts/sliding-fee/manual.ts (manualNotes)",
+   "check": "Three classes, the nominal charge, a share that rises, and nothing above 200%. tests/sliding-fee/manual.test.ts reads each note both ways, and tests/browser/sliding-fee.mjs saves a schedule that has notes."
+  },
+  {
+   "id": "C53",
+   "page": "/tools/sliding-fee/",
+   "text": "A full discount, or a flat nominal charge. That charge is nominal “from the perspective of the patient”, and less than what the first class above 100% pays (page 33).",
+   "source": "HRSA, Health Center Program Compliance Manual, technical revision of 20 November 2025, hc-compliance-manual.pdf, PDF page 38 (printed 33), saved by hand on 23 December 2026: https://bphc.hrsa.gov/sites/default/files/bphc/hc-compliance-manual.pdf",
+   "check": "Element b: a flat nominal charge at a level that would be nominal from the perspective of the patient. Element c: a full discount unless the center elects a nominal charge, which would be less than the fee paid in the first class above 100 percent."
+  },
+  {
+   "id": "C54",
+   "page": "/tools/sliding-fee/",
+   "text": "At least three classes, with discounts that change with income (page 34).",
+   "source": "HRSA, Health Center Program Compliance Manual, technical revision of 20 November 2025, hc-compliance-manual.pdf, PDF pages 38 and 39 (printed 33 and 34), saved by hand on 23 December 2026: https://bphc.hrsa.gov/sites/default/files/bphc/hc-compliance-manual.pdf",
+   "check": "Element c: partial discounts above 100 percent and at or below 200 percent adjust by gradations in income levels and include at least three discount pay classes. The sentence ends on printed page 34."
+  },
+  {
+   "id": "C55",
+   "page": "/tools/sliding-fee/",
+   "text": "No discount from the schedule (page 34). Another grant or subsidy may support more (page 62).",
+   "source": "HRSA, Health Center Program Compliance Manual, technical revision of 20 November 2025, hc-compliance-manual.pdf, PDF pages 39 and 67 (printed 34 and 62), saved by hand on 23 December 2026: https://bphc.hrsa.gov/sites/default/files/bphc/hc-compliance-manual.pdf",
+   "check": "Element c: no discounts above 200 percent; its footnote 8 sends centers with other grants or subsidies to chapter 16. Chapter 16: such funding sources may support discounts greater than those of the sliding fee discount program, under their own terms."
+  },
+  {
+   "id": "C56",
+   "page": "/tools/sliding-fee/",
+   "text": "Income and family size only (page 33), by the current guidelines (page 34).",
+   "source": "HRSA, Health Center Program Compliance Manual, technical revision of 20 November 2025, hc-compliance-manual.pdf, PDF pages 38 and 39 (printed 33 and 34), saved by hand on 23 December 2026: https://bphc.hrsa.gov/sites/default/files/bphc/hc-compliance-manual.pdf",
+   "check": "Element b: assessment based only on income and family size. Element e: the schedule has incorporated the most recent guidelines."
+  },
+  {
+   "id": "C57",
+   "page": "/tools/sliding-fee/",
+   "text": "Pays no more out of pocket than under their class, where law and contract allow: in the manual’s example, $40 and not the $60 co-pay (page 35).",
+   "source": "HRSA, Health Center Program Compliance Manual, technical revision of 20 November 2025, hc-compliance-manual.pdf, PDF page 40 (printed 35), saved by hand on 23 December 2026: https://bphc.hrsa.gov/sites/default/files/bphc/hc-compliance-manual.pdf",
+   "check": "Element k, for patients who may have the discount and have third-party coverage, subject to legal and contractual restrictions. Footnote 9: a fee of $80, a co-pay of $60, and a class that pays half of the fee, $40."
+  },
+  {
+   "id": "C58",
+   "page": "/tools/sliding-fee/",
+   "text": "At least once every three years (page 35).",
+   "source": "HRSA, Health Center Program Compliance Manual, technical revision of 20 November 2025, hc-compliance-manual.pdf, PDF page 40 (printed 35), saved by hand on 23 December 2026: https://bphc.hrsa.gov/sites/default/files/bphc/hc-compliance-manual.pdf",
+   "check": "Element l: the health center evaluates its sliding fee discount program at least once every three years."
+  },
+  {
+   "id": "C59",
+   "page": "/tools/sliding-fee/",
+   "text": "How to document income and family size, whether to take a patient’s own statement, how often to reassess, how many classes to have past three, and whether a class pays a percentage or a flat fee (page 36).",
+   "source": "HRSA, Health Center Program Compliance Manual, technical revision of 20 November 2025, hc-compliance-manual.pdf, PDF page 41 (printed 36), saved by hand on 23 December 2026: https://bphc.hrsa.gov/sites/default/files/bphc/hc-compliance-manual.pdf",
+   "check": "Under Related Considerations, each as something the health center determines. The patient’s own statement is there called self-declaration."
+  },
+  {
+   "id": "C60",
+   "page": "/tools/sliding-fee/",
+   "text": "Source: HRSA, Health Center Program Compliance Manual, technical revision of 20 November 2025, read on 23 December 2026. The pages are the printed ones.",
+   "source": "HRSA, Health Center Program Compliance Manual, technical revision of 20 November 2025, hc-compliance-manual.pdf, title page and PDF pages 37 to 41 (printed 32 to 36), saved by hand on 23 December 2026: https://bphc.hrsa.gov/sites/default/files/bphc/hc-compliance-manual.pdf",
+   "check": "The title page: last updated 20 August 2018, technical revision 20 November 2025. The printed number is five less than the page of the PDF."
+  },
+  {
+   "id": "C36",
+   "page": "/tools/sliding-fee/",
+   "text": "This is the weak point of any sum like this one. The tool multiplies what you type, and it cannot know if the stub shows a usual pay.",
+   "source": "src/scripts/sliding-fee/engine.ts (yearly)",
+   "check": "One amount times a fixed number of pays."
+  },
+  {
+   "id": "C37",
+   "page": "/tools/sliding-fee/",
+   "text": "Overtime, seasonal work, tips, or a job that began this spring. Follow your clinic’s policy on how many stubs to average. Type the average.",
+   "source": "42 CFR 51c.304(d)(3)(iii), as of 1 October 2025: https://www.govinfo.gov/content/pkg/CFR-2025-title42-vol1/pdf/CFR-2025-title42-vol1-sec51c-304.pdf",
+   "check": "The board adopts the policy, which is the clinic's own. What to type is ClinX's advice."
+  },
+  {
+   "id": "C49",
+   "page": "/tools/sliding-fee/",
+   "text": "Monthly always counts twelve months, so for work that lasts part of the year, add up the pay and choose Yearly if your policy counts it that way.",
+   "source": "src/scripts/sliding-fee/engine.ts (TIMES)",
+   "check": "A monthly amount is taken twelve times and a yearly one once. How part of a year counts is left to the policy."
+  },
+  {
+   "id": "C38",
+   "page": "/tools/sliding-fee/",
+   "text": "Now and then a year holds 27 paydays two weeks apart, or 53 weekly ones. The tool always counts 26 and 52.",
+   "source": "src/scripts/sliding-fee/engine.ts (TIMES)",
+   "check": "A year has 365 or 366 days, one or two more than 52 weeks. tests/sliding-fee/page.test.ts counts the paydays of the years 2020 to 2040 day by day."
+  },
+  {
+   "id": "C39",
+   "page": "/tools/sliding-fee/",
+   "text": "If your clinic drops or rounds the part of a percent before it looks up the class, its answer can differ from this one near a limit. This tool does not round. It warns you within two points of a limit, so you can check by your own rule.",
+   "source": "src/scripts/sliding-fee/engine.ts (NEAR, nearLimit)",
+   "check": "The warning is checked in tests/sliding-fee/engine.test.ts. A rule that drops the part of a percent puts 100.4% in the class that ends at 100%; this tool puts it in the next."
+  },
+  {
+   "id": "C40",
+   "page": "/tools/sliding-fee/",
+   "text": "This page gives no answer about Medicaid, the Marketplace or any other program. The notice says programs differ in what they mean by income and family.",
+   "source": "src/data/poverty-guidelines/2026-notice.txt (91 FR 1797, 15 January 2026)",
+   "check": "The definitions paragraph quoted above."
+  },
+  {
+   "id": "C41",
+   "page": "/tools/sliding-fee/",
+   "text": "This page sends nothing and keeps nothing. Close it and the family’s numbers are gone. Your browser may still keep copies of what you save or print.",
+   "source": "src/scripts/sliding-fee/main.ts; public/_headers",
+   "check": "Read in a browser with tests/browser/sliding-fee.mjs."
+  },
+  {
+   "id": "C42",
+   "page": "/tools/sliding-fee/",
+   "text": "It goes to your downloads folder. It holds your schedule and your wording, and nothing about a patient.",
+   "source": "src/scripts/sliding-fee/clinic.ts (fileText)",
+   "check": "tests/browser/sliding-fee.mjs reads the saved file and finds no pay in it. A browser set to ask puts the file where the person says."
+  },
+  {
+   "id": "C43",
+   "page": "/tools/sliding-fee/",
+   "text": "The page asks for no name, and it puts none in a file’s name.",
+   "source": "src/scripts/sliding-fee/main.ts; src/scripts/sliding-fee/clinic.ts (fileName)",
+   "check": "There is no box for a name. The file is named after the clinic; read in tests/browser/sliding-fee.mjs."
+  }
+ ]
+}

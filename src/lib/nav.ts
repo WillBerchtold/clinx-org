@@ -105,6 +105,7 @@ export const NAV: readonly (NavLink | NavGroup)[] = [
           { href: '/health-centers/patients/', label: 'Patients by year', note: 'Patients by group, from one year to the next' },
           { href: '/health-centers/insurance/', label: 'Insurance by year', note: 'Private, Medicaid or none, adults and children apart' },
           { href: '/health-centers/payers/', label: 'Charges and payments', note: 'Collected for each dollar charged, by who paid' },
+          { href: '/tools/sliding-fee/', label: 'Sliding Fee', note: 'Pay stubs to a percent of the poverty guideline' },
         ],
       },
       {

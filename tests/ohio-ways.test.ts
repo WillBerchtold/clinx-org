@@ -3,7 +3,7 @@ import answersCsv from '../src/data/ohio-accounting/answers.csv?raw';
 import { parseCsv } from '../src/lib/csv';
 import { LARGEST, PRISONS, dollars, estimated, estimates, filers, share } from '../src/lib/ohio-accounting';
 import {
-  MONEY_COLUMNS, MONEY_CSV, besideCommercial, feeLists, feeShare, feeSummary, filerWays, halfEstimates, inGroup, inLargestSystem, isLargest, mainWay, moneyCsv, partWay, payerTotals, sameInBoth, tablesThat, waysOf, withEstimate,
+  MONEY_COLUMNS, MONEY_CSV, besideCommercial, feeLists, feeShare, feeSummary, feesByDrugCost, filerWays, halfEstimates, inGroup, inLargestSystem, isLargest, mainWay, moneyCsv, partWay, payerTotals, sameInBoth, tablesThat, waysOf, withEstimate,
   type FilerWays,
 } from '../src/lib/ohio-ways';
 import { PAYERS, WAY_IDS as IDS, indeterminate, n, num, recount, table, type Way } from './ohio-recount';
@@ -162,6 +162,8 @@ describe('what contract pharmacies and administrators were paid', () => {
     expect(big.map((r) => [part([r]), feeShare(all.find((x) => x.filer.id === r.r.id)!, 'contract_pharmacies')!.shown])).toEqual([['0.7%', '0.7%'], ['3.8%', '3.8%']]);
   });
 
+  const count = (id: string): number => (num(`${id}|contract_rx_340b|pharmacy_1_total`) === null ? n(id, 'contract_rx_340b', 'total') : 0) + (indeterminate(id)?.count ?? 0);
+
   it('gives the amounts for each prescription, counted twice', () => {
     const { each } = feeSummary(lists.paying);
     expect([each.filers, each.withheld, each.few]).toEqual([91, 3, 11]);
@@ -169,10 +171,23 @@ describe('what contract pharmacies and administrators were paid', () => {
     expect(shown).toEqual(['345.38', '72.58', '30.58']);
     // The one workbook with a block of figures for each pharmacy has a count withheld in one of them, so it has no sum.
     expect(num('oh-2025-dsh360003|contract_rx_340b|pharmacy_3_total')).toBeNull();
-    const count = (id: string): number => (num(`${id}|contract_rx_340b|pharmacy_1_total`) === null ? n(id, 'contract_rx_340b', 'total') : 0) + (indeterminate(id)?.count ?? 0);
     const enough = rows.map((r) => ({ ...r, count: count(r.r.id) })).filter((r) => r.count >= 100);
     expect(enough).toHaveLength(91);
     expect([median(enough.map((r) => r.left / r.count)), median(enough.map((r) => r.pharmacies / r.count)), median(enough.filter((r) => r.administrators > 0).map((r) => r.administrators / r.count))].map((v) => v.toFixed(2))).toEqual(shown);
+  });
+
+  it('sorts the filers by the price of the drugs: the fee rises and the share does not, counted twice', () => {
+    const ours = feesByDrugCost(lists.paying);
+    const cost = (r: (typeof rows)[number]): number => r.r.ways.contract.cost / count(r.r.id);
+    const byCost = rows.filter((r) => count(r.r.id) >= 100).sort((a, b) => cost(a) - cost(b));
+    const thirds = [byCost.slice(0, 30), byCost.slice(30, 60), byCost.slice(60)];
+    expect([ours.map((g) => g.from), ours.map((g) => g.rows.length), thirds.map((t) => t.length)]).toEqual([[0, 171, 454], [30, 30, 31], [30, 30, 31]]);
+    const shown = ours.map((g) => feeSummary(g.rows)).map((s) => [s.each.pharmacies!.middle.toFixed(2), one(s.pharmacies!.middle)]);
+    expect(shown).toEqual([['35.05', '30.0%'], ['72.73', '24.8%'], ['341.25', '24.8%']]);
+    expect(thirds.map((t) => [median(t.map((r) => r.pharmacies / count(r.r.id))).toFixed(2), one(median(t.map((r) => (100 * r.pharmacies) / r.left)))])).toEqual(shown);
+    // The printed limits part the filers as the list does.
+    expect([byCost.filter((r) => cost(r) < 171).length, byCost.filter((r) => cost(r) >= 454).length]).toEqual([30, 31]);
+    expect(() => feesByDrugCost(lists.paying.slice(0, 14))).toThrow('too few');
   });
 });
 

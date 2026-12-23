@@ -1,0 +1,596 @@
+{
+  "template": "tools/record-reader/index",
+  "covers": [
+    "/tools/record-reader/"
+  ],
+  "pages": [
+    "/tools/record-reader/"
+  ],
+  "claims": [
+    {
+      "id": "C1",
+      "page": "/tools/record-reader/",
+      "text": "Open the .xml record a hospital or specialist sent, and read it or print it.",
+      "source": "src/scripts/record-reader/open.ts; src/scripts/record-reader/view.ts",
+      "check": "tests/browser/record-reader.mjs opens records and prints them to a PDF."
+    },
+    {
+      "id": "C2",
+      "page": "/tools/record-reader/",
+      "text": "Medical records staff and clinicians see what the specialist wrote before the visit.",
+      "source": "ClinX's statement",
+      "check": "Purpose. The page shows the text of every section."
+    },
+    {
+      "id": "C3",
+      "page": "/tools/record-reader/",
+      "text": "Runs in your browser",
+      "source": "src/scripts/record-reader/main.ts; src/scripts/record-reader/worker.ts",
+      "check": "tests/record-reader/page-scan.test.ts finds one worker, from this folder, and no network call."
+    },
+    {
+      "id": "C4",
+      "page": "/tools/record-reader/",
+      "text": "Opens no connection",
+      "source": "public/_headers (connect-src 'none')",
+      "check": "tests/browser/record-reader.mjs applies the policy and counts no request after a file is chosen."
+    },
+    {
+      "id": "C5",
+      "page": "/tools/record-reader/",
+      "text": "Shows the sender’s own words",
+      "source": "src/scripts/record-reader/engine/narrative.ts; src/scripts/record-reader/draw.ts",
+      "check": "tests/record-reader/record.test.ts: every word of the text, in order. src/scripts/record-reader/second.ts compares each section letter for letter."
+    },
+    {
+      "id": "C6",
+      "page": "/tools/record-reader/",
+      "text": "No connection can be opened from this page",
+      "source": "public/_headers (connect-src 'none')",
+      "check": "The rule for all pages. No tool page has an exception."
+    },
+    {
+      "id": "C7",
+      "page": "/tools/record-reader/",
+      "text": "A file that ends in .xml, or a .zip with one or more inside. Hospitals call it a C-CDA, a CCD, a summary of care or a health summary.",
+      "source": "src/scripts/record-reader/open.ts; https://hl7.org/cda/us/ccda/generalguidance.html (C-CDA 5.0.0)",
+      "check": "The guide names the standard Consolidated CDA and its Continuity of Care Document (CCD). The other two are names in common use."
+    },
+    {
+      "id": "C8",
+      "page": "/tools/record-reader/",
+      "text": "The invented record is a heart clinic’s note. Its patient, clinic and findings are made up.",
+      "source": "src/scripts/record-reader/engine/sample.ts",
+      "check": "Read SAMPLE: Invented Heart Clinic, a patient named Ejemplo-Sample, no real address or number."
+    },
+    {
+      "id": "C9",
+      "page": "/tools/record-reader/",
+      "text": "A record holds text for a person to read, and most hold codes for a computer to import. The two can differ. The page shows the text, in the sender’s order and words.",
+      "source": "https://hl7.org/cda/stds/core/overview.html (Recipient Responsibilities); https://hl7.org/cda/stds/core/narrative.html; counts in sample files, 23 December 2026",
+      "check": "HL7: a section has a narrative block that must be shown, and may have entries for computers. 30 sections in the sample files have codes and no text."
+    },
+    {
+      "id": "C10",
+      "page": "/tools/record-reader/",
+      "text": "The text is counted and read twice",
+      "source": "see the next row",
+      "check": "Heading of the next row."
+    },
+    {
+      "id": "C11",
+      "page": "/tools/record-reader/",
+      "text": "The page counts the sections, table rows and list items, reads the file again with the browser’s own reader, and says whether the two agree. That checks the copy, not the record.",
+      "source": "src/scripts/record-reader/second.ts; src/scripts/record-reader/view.ts (verdict)",
+      "check": "tests/browser/record-reader.mjs --samples compares the two readings on every sample file."
+    },
+    {
+      "id": "C12",
+      "page": "/tools/record-reader/",
+      "text": "The codes are used for warnings",
+      "source": "see the next row",
+      "check": "Heading of the next row."
+    },
+    {
+      "id": "C13",
+      "page": "/tools/record-reader/",
+      "text": "A flag repeats what the codes call “not”, entered in error, resolved, paused, ended, high or low, where the text does not say so. The page also lists entries whose name it cannot find in the text. It can miss some. A “not” on a general word, such as “allergy”, gets no flag where the text itself says there is none.",
+      "source": "src/scripts/record-reader/engine/entries.ts; src/scripts/record-reader/engine/match.ts",
+      "check": "tests/record-reader/record.test.ts, group 'what the codes add': one test for each kind of flag, and for each of the three rules for allergies and medicines."
+    },
+    {
+      "id": "C14",
+      "page": "/tools/record-reader/",
+      "text": "Where text and codes disagree, ask the sender",
+      "source": "ClinX's advice on the file, not on care",
+      "check": "The page draws both the text and the flag."
+    },
+    {
+      "id": "C15",
+      "page": "/tools/record-reader/",
+      "text": "Where the page sees a difference, it shows both and does not choose. It does not find every one, such as a changed dose, or a unit that only the codes give.",
+      "source": "src/scripts/record-reader/view.ts (drawSection); src/scripts/record-reader/engine/match.ts",
+      "check": "The text is drawn whole; flags and coded entries stand beside or under it. No dose and no unit is compared: match.ts looks for names only."
+    },
+    {
+      "id": "C16",
+      "page": "/tools/record-reader/",
+      "text": "High and low are the sender’s words",
+      "source": "src/scripts/record-reader/engine/entries.ts (interpretationCode)",
+      "check": "tests/record-reader/record.test.ts: 'never flags a result as high or low by itself'."
+    },
+    {
+      "id": "C17",
+      "page": "/tools/record-reader/",
+      "text": "The page grades no result itself. It checks no medicine against another, and gives no advice.",
+      "source": "src/scripts/record-reader/engine/entries.ts; src/scripts/record-reader/engine/record.ts",
+      "check": "No comparison of a value with a range and no list of medicines is in the scripts. A flag on a result repeats the sender’s interpretationCode."
+    },
+    {
+      "id": "C18",
+      "page": "/tools/record-reader/",
+      "text": "The page reads one file. These need a person.",
+      "source": "ClinX's statement",
+      "check": "Heads the list of limits below it."
+    },
+    {
+      "id": "C19",
+      "page": "/tools/record-reader/",
+      "text": "Compare the name and the date of birth with your own chart. The record number is the sender’s, not yours.",
+      "source": "src/scripts/record-reader/engine/header.ts (numberOf)",
+      "check": "The page matches no patient; it has nothing to match with. The number is the patientRole id, which the sender’s system gives."
+    },
+    {
+      "id": "C20",
+      "page": "/tools/record-reader/",
+      "text": "Three things for the person who decides which tools the clinic uses.",
+      "source": "ClinX's statement",
+      "check": "Heads the three rows below it."
+    },
+    {
+      "id": "C21",
+      "page": "/tools/record-reader/",
+      "text": "Nothing goes into your chart. Enter or import what matters into your own system, the way your clinic does it.",
+      "source": "public/_headers (connect-src 'none'); src/scripts/record-reader/main.ts",
+      "check": "The page can send nothing, so it cannot file a record anywhere."
+    },
+    {
+      "id": "C22",
+      "page": "/tools/record-reader/",
+      "text": "A record system can be certified for receiving such records, and the federal test includes showing them to a person. Look there first, or ask your vendor. This page is not a certified record system.",
+      "source": "https://healthit.gov/test-method/transitions-care/ (test method for 170.315(b)(1))",
+      "check": "Opened 23 December 2026. Step (B), Display: \"Display in human readable format the data included in transition of care/referral summaries received\"."
+    },
+    {
+      "id": "C23",
+      "page": "/tools/record-reader/",
+      "text": "The file is read by the browser on this computer, and ClinX receives no part of it. What stays is yours to handle: the file you downloaded, any PDF or attachment you save, and the printer’s copy. A browser extension that can read pages can read this one.",
+      "source": "public/_headers (connect-src 'none'); src/scripts/record-reader/main.ts",
+      "check": "tests/browser/record-reader.mjs counts no request after a file is chosen and finds nothing stored. The security policy of a page does not bind extensions."
+    },
+    {
+      "id": "C24",
+      "page": "/tools/record-reader/",
+      "text": "A record can be replaced after it was sent, and this file would not say so.",
+      "source": "https://hl7.org/cda/stds/core/overview.html (Recipient Responsibilities)",
+      "check": "HL7: outside the system that manages the document it cannot be known whether it has been revised."
+    },
+    {
+      "id": "C25",
+      "page": "/tools/record-reader/",
+      "text": "It means the sender’s system had nothing to send. It does not mean the patient has no allergies or takes no medicine.",
+      "source": "https://hl7.org/cda/us/ccda/supportingguidance.html (C-CDA 5.0.0)",
+      "check": "The guide keeps 'no information' (nullFlavor NI) apart from a statement that there are none known."
+    },
+    {
+      "id": "C26",
+      "page": "/tools/record-reader/",
+      "text": "Many systems write “completed” in the codes of every medicine, so the page gives that word no flag. That is a question for the patient or the sender.",
+      "source": "https://hl7.org/cda/us/ccda/StructureDefinition-MedicationActivity.html; counts in sample files, 23 December 2026",
+      "check": "2,549 medicines in the sample files carry 'completed' with no end date, against 328 with one. 24 of the 69 senders with medicines in the samples write 'completed' on every one. The standard gives the word no meaning of its own for a medicine."
+    },
+    {
+      "id": "C27",
+      "page": "/tools/record-reader/",
+      "text": "A PDF or a picture inside the record cannot be shown here. You can save it and open it on your computer.",
+      "source": "public/_headers (img-src 'self'); src/scripts/record-reader/main.ts (saveAttachment)",
+      "check": "tests/browser/record-reader.mjs saves the attachment of an invented record."
+    },
+    {
+      "id": "C28",
+      "page": "/tools/record-reader/",
+      "text": "HL7 publishes the C-CDA standard, and says what a program that shows a record owes the reader.",
+      "source": "https://hl7.org/cda/stds/core/overview.html (Recipient Responsibilities); https://hl7.org/cda/us/ccda/generalguidance.html (C-CDA 5.0.0)",
+      "check": "The five addresses in the list open the pages."
+    },
+    {
+      "id": "C29",
+      "page": "/tools/record-reader/",
+      "text": "Every section’s title and text are shown, with tables, lists, footnotes and captions where the sender put them. Words the sender deleted or crossed out are shown crossed out. A link is written out as words and cannot be clicked. The sender’s colors and fonts are not used.",
+      "source": "https://hl7.org/cda/stds/core/narrative.html; src/scripts/record-reader/draw.ts",
+      "check": "tests/record-reader/record.test.ts, group 'the sender’s text'; tests/browser/record-reader.mjs, 'a file that tries to reach out'."
+    },
+    {
+      "id": "C30",
+      "page": "/tools/record-reader/",
+      "text": "The patient, the document, its date, who wrote and signed it and what dates it covers come first. The number the sender keeps the patient under stands beside the date of birth. Every other person and organization in the head is in the list at the end. A Social Security number is cut to its last four digits.",
+      "source": "https://hl7.org/cda/us/ccda/generalguidance.html (C-CDA 5.0.0); src/scripts/record-reader/engine/header.ts",
+      "check": "tests/record-reader/record.test.ts: 'shows only the end of a Social Security number'. The first facts and the last list are in view.ts."
+    },
+    {
+      "id": "C31",
+      "page": "/tools/record-reader/",
+      "text": "An allergy or a medicine counts as found when a line of the text holds a word of its name, and one line counts for one entry. Any other entry counts as found when it points to a line, or when a word of its name is in the text. A flag stands under a line only when that line holds a word of the entry’s name. If not, it stands at the end of the section.",
+      "source": "src/scripts/record-reader/engine/match.ts; src/scripts/record-reader/engine/entries.ts",
+      "check": "tests/record-reader/record.test.ts: rules A, B and C, and 'never puts a flag under a line that does not name the entry'."
+    },
+    {
+      "id": "C32",
+      "page": "/tools/record-reader/",
+      "text": "A brand name beside a generic one, or a name spelled two ways, can make an entry look missing. Each section has a list of all its coded entries, with who each is about and the sender’s own words where the codes hold them.",
+      "source": "src/scripts/record-reader/engine/match.ts; src/scripts/record-reader/view.ts (codes, entryList)",
+      "check": "tests/record-reader/record.test.ts: 'says whose condition it is first'. In the sample files the brand names Bayer and Benadryl did this."
+    },
+    {
+      "id": "C33",
+      "page": "/tools/record-reader/",
+      "text": "It is read in the browser’s memory, and let go when you open another file or leave the page.",
+      "source": "src/scripts/record-reader/main.ts (forgetFile, pagehide); src/scripts/record-reader/worker.ts",
+      "check": "tests/browser/record-reader.mjs: nothing is stored, and the Back button does not bring the record back."
+    },
+    {
+      "id": "C34",
+      "page": "/tools/record-reader/",
+      "text": "Each printed page carries the patient, date of birth, record number, sender and date of the record. A record with a wide table is printed with the paper on its side. A table too wide for that is printed row by row, each value with its heading. Page numbers appear where the browser can print them. The name the browser suggests for a PDF is this page’s title and holds nothing about the patient. Delete the PDF from a shared computer when you are done.",
+      "source": "src/styles/record-reader.css (@media print); src/scripts/record-reader/paper.ts; src/scripts/record-reader/view.ts",
+      "check": "tests/browser/record-reader.mjs reads the printed PDF page by page. The title of the page never changes."
+    },
+    {
+      "id": "C35",
+      "page": "/tools/record-reader/",
+      "text": "A damaged file, a zip with a password, a file over 60 MB, an XML file that is not a clinical record, and a file with a DOCTYPE, where instructions that harm an XML reader can hide. A file that is cut off is shown up to the cut when the patient can still be named, under a warning on every page.",
+      "source": "src/scripts/record-reader/engine/unzip.ts; src/scripts/record-reader/engine/kind.ts; src/scripts/record-reader/engine/xml.ts; src/scripts/record-reader/limits.ts",
+      "check": "tests/record-reader/open.test.ts and xml.test.ts; tests/browser/record-reader.mjs prints a cut-off record and reads every page."
+    },
+    {
+      "id": "C36",
+      "page": "/tools/record-reader/",
+      "text": "A record comes from outside, so the page treats it as unsafe. Its links, pictures and scripts are never loaded or run. Every word goes onto the page as plain text.",
+      "source": "src/scripts/record-reader/draw.ts; src/scripts/record-reader/ui.ts",
+      "check": "tests/browser/record-reader.mjs, 'a file that tries to reach out'."
+    },
+    {
+      "id": "C37",
+      "page": "/tools/record-reader/",
+      "text": "This tool works in your browser, so it needs scripts turned on.",
+      "source": "src/scripts/record-reader/main.ts",
+      "check": "With scripts off, the line stands in place of the tool and the sections under it are readable."
+    }
+  ],
+  "written": [
+    {
+      "id": "S1",
+      "text": "Every word of the sender’s text is on this page",
+      "source": "src/scripts/record-reader/view.ts",
+      "check": "Said only when the two readings of second.ts agree letter for letter on a whole file with text."
+    },
+    {
+      "id": "S2",
+      "text": "… , the same in two readings. This checks the copy, not the record. The codes can say more than the text.",
+      "source": "src/scripts/record-reader/view.ts",
+      "check": "The counts are those of record.ts, held against the browser’s own count."
+    },
+    {
+      "id": "S3",
+      "text": "Only the part before the cut is on this page",
+      "source": "src/scripts/record-reader/view.ts",
+      "check": "tests/browser/record-reader.mjs opens a cut-off record."
+    },
+    {
+      "id": "S4",
+      "text": "The sender wrote no text in this file",
+      "source": "src/scripts/record-reader/view.ts",
+      "check": "Every section of the file is without a letter of text."
+    },
+    {
+      "id": "S5",
+      "text": "This file has no section of text to show",
+      "source": "src/scripts/record-reader/view.ts",
+      "check": "tests/browser/record-reader.mjs opens a record with a head alone."
+    },
+    {
+      "id": "S6",
+      "text": "Two readings of this file do not agree",
+      "source": "src/scripts/record-reader/view.ts",
+      "check": "second.ts found another count or other letters."
+    },
+    {
+      "id": "S7",
+      "text": "This page could not check its own reading",
+      "source": "src/scripts/record-reader/view.ts",
+      "check": "The browser’s own reader refused the file."
+    },
+    {
+      "id": "S8",
+      "text": "This file is cut off. It ends on line …",
+      "source": "src/scripts/record-reader/engine/record.ts",
+      "check": "tests/record-reader/record.test.ts: 'never drops a cut at any place without saying so'."
+    },
+    {
+      "id": "S9",
+      "text": "This one file names … patients: … Ask the sender whose record it is.",
+      "source": "src/scripts/record-reader/engine/record.ts",
+      "check": "tests/record-reader/record.test.ts: 'names two patients in one file as a reason to stop'."
+    },
+    {
+      "id": "S10",
+      "text": "The file does not name the patient.",
+      "source": "src/scripts/record-reader/engine/record.ts",
+      "check": "No recordTarget with a name."
+    },
+    {
+      "id": "S11",
+      "text": "No patient named",
+      "source": "src/scripts/record-reader/view.ts; src/scripts/record-reader/main.ts",
+      "check": "Stands where the name would, on the screen, in the list and at the head of each printed page."
+    },
+    {
+      "id": "S12",
+      "text": "The sender gives the status of the whole document as …",
+      "source": "src/scripts/record-reader/engine/record.ts",
+      "check": "The document’s own statusCode, in the sender’s word."
+    },
+    {
+      "id": "S13",
+      "text": "… marked in the codes as entered in error. The text may show … like any other.",
+      "source": "src/scripts/record-reader/engine/record.ts; https://terminology.hl7.org/en/CodeSystem-v3-ActStatus.html",
+      "check": "nullified: HL7 says the act was entered in error. tests/record-reader/record.test.ts."
+    },
+    {
+      "id": "S14",
+      "text": "The text says there are no known allergies. The codes name … Ask the sender.",
+      "source": "src/scripts/record-reader/engine/record.ts; src/scripts/record-reader/engine/match.ts",
+      "check": "tests/record-reader/record.test.ts: rule C. None of the 1,317 sample records gives this notice."
+    },
+    {
+      "id": "S15",
+      "text": "… \"not\": it did not happen, or it is not there. Compare … with the text.",
+      "source": "src/scripts/record-reader/engine/record.ts; https://hl7.org/cda/us/ccda/supportingguidance.html (C-CDA 5.0.0)",
+      "check": "The guide: negationInd true says that the thing did not happen or is not there. tests/record-reader/record.test.ts."
+    },
+    {
+      "id": "S16",
+      "text": "… a status or an end date in the codes, such as resolved, completed or paused, that the text does not give.",
+      "source": "src/scripts/record-reader/engine/record.ts; https://terminology.hl7.org/en/CodeSystem-v3-ActStatus.html",
+      "check": "tests/record-reader/record.test.ts: the tests on states and on the end date of a medicine."
+    },
+    {
+      "id": "S17",
+      "text": "… marked by the sender’s code as high, low or abnormal, and the text does not say so.",
+      "source": "src/scripts/record-reader/engine/record.ts; src/scripts/record-reader/engine/words.ts (MARKED)",
+      "check": "tests/record-reader/record.test.ts: 'repeats the sender’s own code'. A line that says H, high, or carries a star gets no flag."
+    },
+    {
+      "id": "S18",
+      "text": "… coded entries and no text a person can read: … What the codes say is listed there.",
+      "source": "src/scripts/record-reader/engine/record.ts",
+      "check": "tests/record-reader/record.test.ts: 'tells no information, held back, empty and codes without text apart'."
+    },
+    {
+      "id": "S19",
+      "text": "The page could not match … with the text by name. …",
+      "source": "src/scripts/record-reader/engine/record.ts; src/scripts/record-reader/engine/match.ts",
+      "check": "tests/record-reader/record.test.ts: rules A and B, and 'lists an entry the text does not mention'."
+    },
+    {
+      "id": "S20",
+      "text": "The sender held back what is in: …",
+      "source": "src/scripts/record-reader/engine/record.ts; https://hl7.org/cda/us/ccda/supportingguidance.html (C-CDA 5.0.0)",
+      "check": "nullFlavor MSK on a section. tests/record-reader/record.test.ts."
+    },
+    {
+      "id": "S21",
+      "text": "The sender held back … in: … The text may not say so.",
+      "source": "src/scripts/record-reader/engine/record.ts; https://hl7.org/cda/us/ccda/supportingguidance.html (C-CDA 5.0.0)",
+      "check": "nullFlavor MSK on an entry. tests/record-reader/record.test.ts."
+    },
+    {
+      "id": "S22",
+      "text": "… about someone other than the patient: …",
+      "source": "src/scripts/record-reader/engine/record.ts",
+      "check": "tests/record-reader/record.test.ts: 'says when a section is about somebody else'."
+    },
+    {
+      "id": "S23",
+      "text": "The sender marked this record … Follow your clinic’s rule for such records before you print or share it.",
+      "source": "src/scripts/record-reader/engine/record.ts",
+      "check": "tests/record-reader/record.test.ts: 'says a restricted record is one'."
+    },
+    {
+      "id": "S24",
+      "text": "The record itself is in another file, … This one only points to it. Look for that file beside this one, or ask the sender for it.",
+      "source": "src/scripts/record-reader/engine/record.ts",
+      "check": "tests/record-reader/record.test.ts: 'a body in another file is not here'."
+    },
+    {
+      "id": "S25",
+      "text": "This record has a head and no body. There is nothing in it to read.",
+      "source": "src/scripts/record-reader/engine/record.ts",
+      "check": "tests/browser/record-reader.mjs opens one."
+    },
+    {
+      "id": "S26",
+      "text": "… inside this file. The page cannot show … You can save what it can give back, and open that on your computer.",
+      "source": "src/scripts/record-reader/engine/record.ts",
+      "check": "tests/browser/record-reader.mjs saves one."
+    },
+    {
+      "id": "S27",
+      "text": "The sender marked words as deleted since the last version. They are shown crossed out.",
+      "source": "src/scripts/record-reader/engine/record.ts; https://hl7.org/cda/stds/core/narrative.html",
+      "check": "revised='delete' in the text."
+    },
+    {
+      "id": "S28",
+      "text": "The sender marked some words with a style this page does not show.",
+      "source": "src/scripts/record-reader/engine/record.ts; src/scripts/record-reader/engine/narrative.ts",
+      "check": "tests/record-reader/record.test.ts: 'shows a crossed-out style as one'."
+    },
+    {
+      "id": "S29",
+      "text": "The title and the code of a section do not agree: … Read what is in it before you rely on its title.",
+      "source": "src/scripts/record-reader/engine/record.ts; src/scripts/record-reader/engine/words.ts (TITLES)",
+      "check": "tests/record-reader/record.test.ts: 'when a title and its code are of two kinds'. None of the 1,317 sample records gives this notice."
+    },
+    {
+      "id": "S30",
+      "text": "It replaces an earlier document … It adds to an earlier document … It was made from another document … It is tied to another document",
+      "source": "src/scripts/record-reader/engine/header.ts; src/scripts/record-reader/engine/words.ts (RELATED); https://hl7.org/cda/stds/core/overview.html (Recipient Responsibilities)",
+      "check": "tests/record-reader/record.test.ts: 'a replaced one is one'."
+    },
+    {
+      "id": "S31",
+      "text": "… no title of the sender’s.",
+      "source": "src/scripts/record-reader/engine/record.ts",
+      "check": "A section without a title element, or with an empty one."
+    },
+    {
+      "id": "S32",
+      "text": "The text uses tags that are not part of the standard … Their words are shown without their layout.",
+      "source": "src/scripts/record-reader/engine/record.ts; https://hl7.org/cda/stds/core/narrative.html",
+      "check": "tests/record-reader/record.test.ts: 'keeps every word of it, in order, whatever the tags'."
+    },
+    {
+      "id": "S33",
+      "text": "The file leaves out the line that says which standard it follows. The page read it as C-CDA.",
+      "source": "src/scripts/record-reader/engine/record.ts",
+      "check": "The root has no HL7 namespace."
+    },
+    {
+      "id": "S34",
+      "text": "The file says its letters are written as … and they are written as UTF-8. The page read them as UTF-8. Check the accented letters in names.",
+      "source": "src/scripts/record-reader/engine/decode.ts",
+      "check": "tests/record-reader/xml.test.ts reads such a file."
+    },
+    {
+      "id": "S35",
+      "text": "The file says its letters are written as … which this page does not know. It read them as UTF-8. Check the accented letters.",
+      "source": "src/scripts/record-reader/engine/decode.ts",
+      "check": "tests/record-reader/xml.test.ts."
+    },
+    {
+      "id": "S36",
+      "text": "The file is not written in the letters it says it is. The page read it as Windows-1252, the usual mistake. Check the accented letters in names.",
+      "source": "src/scripts/record-reader/engine/decode.ts",
+      "check": "tests/record-reader/xml.test.ts."
+    },
+    {
+      "id": "S37",
+      "text": "The records in this zip name … patients, or write one patient’s name or date of birth in different ways. Check the name and the date of birth each time you open one.",
+      "source": "src/scripts/record-reader/main.ts",
+      "check": "tests/browser/record-reader.mjs opens a zip with two patients."
+    },
+    {
+      "id": "S38",
+      "text": "Two records here have the same name and date of birth and different record numbers. Check whose they are.",
+      "source": "src/scripts/record-reader/main.ts; src/scripts/record-reader/open.ts (apart)",
+      "check": "tests/record-reader/open.test.ts: 'says when two records have one name and one date of birth'."
+    },
+    {
+      "id": "S39",
+      "text": "The sender’s code says … entered in error … stopped before it was finished … paused … put on hold … replaced by a newer entry",
+      "source": "src/scripts/record-reader/engine/entries.ts; src/scripts/record-reader/engine/words.ts (STATES); https://terminology.hl7.org/en/CodeSystem-v3-ActStatus.html",
+      "check": "HL7’s meaning of each state, shortened. tests/record-reader/record.test.ts."
+    },
+    {
+      "id": "S40",
+      "text": "The sender’s code gives an end date, …",
+      "source": "src/scripts/record-reader/engine/entries.ts",
+      "check": "tests/record-reader/record.test.ts: 'gives the end date of a medicine that the text leaves out'."
+    },
+    {
+      "id": "S41",
+      "text": "The codes also say this. The page found no line of the text that names it:",
+      "source": "src/scripts/record-reader/view.ts",
+      "check": "Heads the flags at the foot of a section."
+    },
+    {
+      "id": "S42",
+      "text": "The text says there are no known allergies, and the codes name:",
+      "source": "src/scripts/record-reader/view.ts",
+      "check": "Heads the entries of rule C."
+    },
+    {
+      "id": "S43",
+      "text": "In the codes, and not found by name in the text above. It can stand there in other words, such as a brand name:",
+      "source": "src/scripts/record-reader/view.ts",
+      "check": "Heads the entries of rules A and B."
+    },
+    {
+      "id": "S44",
+      "text": "The sender wrote no text here. These are the main points of the codes, not all of them. Ask the sender for the text.",
+      "source": "src/scripts/record-reader/view.ts",
+      "check": "Stands over the list of codes in a section with no text."
+    },
+    {
+      "id": "S45",
+      "text": "The sender marked this section \"no information\". The sender’s system had nothing to send here. That does not mean the patient has none.",
+      "source": "src/scripts/record-reader/engine/words.ts (SECTION_NULLS); https://hl7.org/cda/us/ccda/supportingguidance.html (C-CDA 5.0.0)",
+      "check": "nullFlavor NI: the guide says it means no information, and not that there is none. tests/record-reader/record.test.ts."
+    },
+    {
+      "id": "S46",
+      "text": "The sender marked this section as held back. There is information here, and the sender left it out for security, privacy or another reason.",
+      "source": "src/scripts/record-reader/engine/words.ts (SECTION_NULLS); https://terminology.hl7.org/en/CodeSystem-v3-NullFlavor.html",
+      "check": "HL7’s meaning of MSK, shortened."
+    },
+    {
+      "id": "S47",
+      "text": "The sender marked this section … unknown … not asked … asked, and not known … not applicable … not available for now",
+      "source": "src/scripts/record-reader/engine/words.ts (SECTION_NULLS); https://terminology.hl7.org/en/CodeSystem-v3-NullFlavor.html",
+      "check": "HL7’s names of UNK, NASK, ASKU, NA and NAV, in plain words."
+    },
+    {
+      "id": "S48",
+      "text": "What the sender wrote here is shown all the same.",
+      "source": "src/scripts/record-reader/view.ts",
+      "check": "A section with a mark and with text."
+    },
+    {
+      "id": "S49",
+      "text": "This section is empty. The sender wrote no text and no codes.",
+      "source": "src/scripts/record-reader/view.ts",
+      "check": "No letter of text, no entry and no mark."
+    },
+    {
+      "id": "S50",
+      "text": "This section is about someone other than the patient: …",
+      "source": "src/scripts/record-reader/view.ts",
+      "check": "The section’s own subject. tests/record-reader/record.test.ts."
+    },
+    {
+      "id": "S51",
+      "text": "The sender marked this section \"…\".",
+      "source": "src/scripts/record-reader/view.ts",
+      "check": "The section’s own confidentialityCode, in HL7’s word."
+    },
+    {
+      "id": "S52",
+      "text": "here … headings and no rows under them. That is how the sender wrote …",
+      "source": "src/scripts/record-reader/view.ts",
+      "check": "A table with a head and no body."
+    },
+    {
+      "id": "S53",
+      "text": "The file ends here. The rest of this section is missing.",
+      "source": "src/scripts/record-reader/view.ts",
+      "check": "tests/browser/record-reader.mjs opens a cut-off record."
+    },
+    {
+      "id": "S54",
+      "text": "This table is wider than the page. Scroll it sideways to see every column.",
+      "source": "src/scripts/record-reader/draw.ts (watchTables)",
+      "check": "tests/browser/record-reader.mjs reads the line at three widths, and after a change of size."
+    }
+  ]
+}

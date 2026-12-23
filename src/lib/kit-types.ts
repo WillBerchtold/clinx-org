@@ -96,6 +96,8 @@ export const TEMPLATE_TYPES: Readonly<Record<string, PageType>> = {
   'tools/file-check/index': 'tool',
   'tools/index': 'hub',
   'tools/pharmacy-payments/index': 'tool',
+  'tools/sliding-fee/index': 'tool',
+  'tools/record-reader/index': 'tool',
   'tools/schedule-designer/index': 'tool',
   'writing/check-a-page/index': 'story',
   'writing/cleaner-copy/index': 'story',

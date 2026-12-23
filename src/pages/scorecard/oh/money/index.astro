@@ -20,7 +20,7 @@ import { GROUPS, PRISONS, billions, dollars, estimated, estimates, millions, sha
 import type { MoneyChannel, Way } from '../../../../lib/ohio-money';
 import { MONEY_PATH } from '../../../../lib/ohio-pages';
 import {
-  FEW, MONEY_COLUMNS, MONEY_CSV, WAYS, besideCommercial, feeCell, feeLists, feeShare, feeSummary, filerWays, halfEstimates, inGroup, inLargestSystem, isLargest, mainWay, partWay, payerTotals, sameInBoth, shareOf, tablesThat, waysOf, withEstimate,
+  FEW, MONEY_COLUMNS, MONEY_CSV, WAYS, besideCommercial, feeCell, feeLists, feeShare, feeSummary, feesByDrugCost, filerWays, halfEstimates, inGroup, inLargestSystem, isLargest, mainWay, partWay, payerTotals, sameInBoth, shareOf, tablesThat, waysOf, withEstimate,
   type FilerWays, type Spread,
 } from '../../../../lib/ohio-ways';
 import { textOf } from '../../../../lib/workbook';
@@ -99,6 +99,15 @@ const eachRows = feeGroups.map(({ label, id }): Record<string, Cell> => {
   const s = feesOf(id).each;
   return { group: { text: label, sub: `${s.filers} filers` }, left: middleCell(s.left, each), pharmacies: middleCell(s.pharmacies, each), administrators: middleCell(s.administrators, each) };
 });
+const byDrugCost = feesByDrugCost(paying).map((g, i, groups) => ({ from: g.from, to: groups[i + 1]?.from ?? null, ...feeSummary(g.rows) }));
+const drugCostRows = byDrugCost.map((g): Record<string, Cell> => ({
+  cost: { text: g.to === null ? `$${g.from} or more` : g.from === 0 ? `Under $${g.to}` : `$${g.from} to under $${g.to}`, sub: `${g.filers} filers` },
+  fee: { text: each(g.each.pharmacies!.middle) },
+  share: { text: percent(g.pharmacies!.middle) },
+}));
+// The words over that table: the middle fee rises from group to group, and the middle share does not.
+const rises = (of: (g: (typeof byDrugCost)[number]) => number): boolean => byDrugCost.every((g, i) => i === 0 || of(g) > of(byDrugCost[i - 1]!));
+if (!rises((g) => g.each.pharmacies!.middle) || rises((g) => g.pharmacies!.middle)) throw new Error('Ohio money: fees by drug cost no longer read as the page says');
 const noFee = lists.above.length - paying.length;
 const notAbove = lists.tables.length - lists.above.length;
 
@@ -288,6 +297,21 @@ const parts = [
       source={source}
     >
       <Fragment slot="note">The middle filer. The small print is the range of the middle half. Each column has a middle of its own, so one row is not one filer. Only filers with 100 prescriptions or more.{' '}</Fragment>
+    </KTable>
+    <KTable
+      id="table-drug-cost"
+      title="Fees by the price of the drugs"
+      point="The costlier the drugs, the larger the fee for a prescription. The pharmacy's share of what they left shows no such pattern, so a fee in dollars says little without the price of the drugs."
+      columns={[
+        { key: 'cost', label: 'Drug cost for each prescription', kind: 'words' },
+        { key: 'fee', label: 'Middle fee' },
+        { key: 'share', label: 'Middle share' },
+      ]}
+      width="wide"
+      rows={drugCostRows}
+      source={source}
+    >
+      <Fragment slot="note">The {fees.each.filers} filers of the table above, in three groups of about the same size.{' '}</Fragment>
     </KTable>
     <KNoted>
       <p>

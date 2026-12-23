@@ -1,0 +1,162 @@
+---
+import KPage from '../../../components/kit/KPage.astro';
+import KHead from '../../../components/kit/KHead.astro';
+import KPromises from '../../../components/kit/KPromises.astro';
+import KTool from '../../../components/kit/KTool.astro';
+import KToolStep from '../../../components/kit/KToolStep.astro';
+import KDrop from '../../../components/kit/KDrop.astro';
+import KSplit from '../../../components/kit/KSplit.astro';
+import KFacts from '../../../components/kit/KFacts.astro';
+import KMore from '../../../components/kit/KMore.astro';
+// What only this tool draws inside the surface: the record, on the screen and on paper.
+import '../../../styles/record-reader.css';
+import { RECORD_READER } from '../../../lib/site';
+
+const STEPS = ['Open the file', 'Read the record'];
+
+/** The published rules the page follows, each at its own address. */
+const rules = [
+  { label: 'What a receiver must show', value: 'HL7, CDA: Recipient Responsibilities', href: 'https://hl7.org/cda/stds/core/overview.html' },
+  { label: 'How the text is laid out', value: 'HL7, CDA: Narrative Block', href: 'https://hl7.org/cda/stds/core/narrative.html' },
+  { label: 'What to show from the head', value: 'HL7, C-CDA 5.0.0: General Guidance', href: 'https://hl7.org/cda/us/ccda/generalguidance.html' },
+  { label: '“Not”, “no information”, status', value: 'HL7, C-CDA 5.0.0: Supporting Guidance', href: 'https://hl7.org/cda/us/ccda/supportingguidance.html' },
+  { label: 'What each status means', value: 'HL7 Terminology: ActStatus', href: 'https://terminology.hl7.org/en/CodeSystem-v3-ActStatus.html' },
+];
+---
+
+<KPage
+  type="tool"
+  wide
+  title={`${RECORD_READER}: open a C-CDA or CCD file and read it`}
+  crumbs={[
+    { name: 'Tools', path: '/tools/' },
+    { name: RECORD_READER, path: '/tools/record-reader/' },
+  ]}
+  description="Open the .xml or .zip record a hospital or specialist sent (a C-CDA or CCD) and read it as plain pages. It runs in your browser, and the file stays on your computer."
+>
+  <KHead
+    slot="head"
+    title={RECORD_READER}
+    trail={[{ label: 'Tools', href: '/tools/' }, { label: RECORD_READER }]}
+    why="Open the .xml record a hospital or specialist sent, and read it or print it."
+    reader="Medical records staff and clinicians"
+    use="see what the specialist wrote before the visit."
+  >
+    <KPromises items={['Runs in your browser', 'Opens no connection', 'Shows the sender’s own words']} />
+  </KHead>
+
+  <svg class="k-tool-sprite" width="0" height="0" aria-hidden="true" focusable="false">
+    <symbol id="rr-i-right" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12M11 5l5 5-5 5"></path></symbol>
+    <symbol id="rr-i-left" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M16 10H4M9 5l-5 5 5 5"></path></symbol>
+    <symbol id="rr-i-save" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3v10M5.5 9l4.5 4.5L14.5 9M4 16.5h12"></path></symbol>
+    <symbol id="rr-i-print" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7.5V3h8v4.5M6 14H3.5V7.5h13V14H14M6 11.5h8V17H6z"></path></symbol>
+    <symbol id="rr-i-flag" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17.5v-15M5 3.5h10l-2.5 3.75L15 11H5"></path></symbol>
+  </svg>
+
+  <KTool id="rr" class="rr" label={RECORD_READER} steps={STEPS}>
+    <p slot="off" id="rr-off" class="panel cc-off">This tool works in your browser, so it needs scripts turned on.</p>
+    <Fragment slot="status">
+      <p class="k-tool-wire" id="rr-wire"><span class="k-tool-dot" aria-hidden="true"></span><span id="rr-wire-say">No connection can be opened from this page</span></p>
+      <p class="k-tool-wire" id="rr-selftest"><span class="k-tool-dot" aria-hidden="true"></span><span id="rr-selftest-say">Testing itself on the invented record</span></p>
+    </Fragment>
+    <p slot="where" id="rr-where" class="k-tool-where" aria-hidden="true"></p>
+
+    <KToolStep id="rr-step-1" heading="rr-h-1" title="Open the file">
+      <p slot="point">A file that ends in .xml, or a .zip with one or more inside. Hospitals call it a C-CDA, a CCD, a summary of care or a health summary.</p>
+      <p id="rr-problem" class="k-tool-problem" role="alert" hidden></p>
+      <KDrop id="rr-drop" say="Drop the .xml or .zip file here">
+        <Fragment slot="pick">
+          <input id="rr-file" type="file" accept=".xml,.zip,.cda,.ccda,.ccd,text/xml,application/xml,application/zip" aria-describedby="rr-drop-help" />
+          <label for="rr-file" class="btn accent">Choose a file</label>
+        </Fragment>
+        <button slot="more" id="rr-sample" class="btn ghost" type="button">Try it with an invented record</button>
+        <p slot="help" id="rr-drop-help">The invented record is a heart clinic’s note. Its patient, clinic and findings are made up.</p>
+      </KDrop>
+      <div id="rr-loaded" class="k-tool-loaded" hidden>
+        <div class="k-tool-file">
+          <div class="k-tool-file-say">
+            <strong id="rr-file-name"></strong>
+            <span id="rr-file-meta" class="small muted"></span>
+          </div>
+          <button id="rr-other" class="k-tool-link" type="button">Choose another file</button>
+        </div>
+        <div id="rr-found" class="rr-found"></div>
+      </div>
+    </KToolStep>
+
+    <KToolStep id="rr-step-2" heading="rr-h-2" title="Read the record" quiet hidden>
+      <div id="rr-record"></div>
+    </KToolStep>
+
+    <div slot="foot" class="k-tool-foot">
+      <button id="rr-back" class="btn ghost k-tool-back" type="button"><svg width="18" height="18" aria-hidden="true" focusable="false"><use href="#rr-i-left"></use></svg>Back</button>
+      <p id="rr-tally" class="k-tool-tally" aria-live="polite"></p>
+      <button id="rr-next" class="btn accent k-tool-next" type="button" hidden><span id="rr-next-say">Read the record</span><svg width="18" height="18" aria-hidden="true" focusable="false"><use href="#rr-i-right"></use></svg></button>
+    </div>
+    <p slot="live" id="rr-live" class="visually-hidden" role="status" aria-live="polite"></p>
+  </KTool>
+
+  <KSplit id="text" title="The text comes first">
+    <Fragment slot="say">
+      <p>A record holds text for a person to read, and most hold codes for a computer to import. The two can differ. The page shows the text, in the sender’s order and words.</p>
+    </Fragment>
+    <ul class="k-rows">
+      <li><div class="k-row"><span class="k-row-main"><strong>The text is counted and read twice</strong><span>The page counts the sections, table rows and list items, reads the file again with the browser’s own reader, and says whether the two agree. That checks the copy, not the record.</span></span></div></li>
+      <li><div class="k-row"><span class="k-row-main"><strong>The codes are used for warnings</strong><span>A flag repeats what the codes call “not”, entered in error, resolved, paused, ended, high or low, where the text does not say so. The page also lists entries whose name it cannot find in the text. It can miss some. A “not” on a general word, such as “allergy”, gets no flag where the text itself says there is none.</span></span></div></li>
+      <li><div class="k-row"><span class="k-row-main"><strong>Where text and codes disagree, ask the sender</strong><span>Where the page sees a difference, it shows both and does not choose. It does not find every one, such as a changed dose, or a unit that only the codes give.</span></span></div></li>
+      <li><div class="k-row"><span class="k-row-main"><strong>High and low are the sender’s words</strong><span>The page grades no result itself. It checks no medicine against another, and gives no advice.</span></span></div></li>
+    </ul>
+  </KSplit>
+
+  <KSplit id="limits" title="What it cannot tell you">
+    <Fragment slot="say"><p>The page reads one file. These need a person.</p></Fragment>
+    <ul class="k-rows">
+      <li><div class="k-row"><span class="k-row-main"><strong>Whether this is your patient</strong><span>Compare the name and the date of birth with your own chart. The record number is the sender’s, not yours.</span></span></div></li>
+      <li><div class="k-row"><span class="k-row-main"><strong>Whether a newer version exists</strong><span>A record can be replaced after it was sent, and this file would not say so.</span></span></div></li>
+      <li><div class="k-row"><span class="k-row-main"><strong>What “no information” hides</strong><span>It means the sender’s system had nothing to send. It does not mean the patient has no allergies or takes no medicine.</span></span></div></li>
+      <li><div class="k-row"><span class="k-row-main"><strong>Whether a medicine is still taken</strong><span>Many systems write “completed” in the codes of every medicine, so the page gives that word no flag. That is a question for the patient or the sender.</span></span></div></li>
+      <li><div class="k-row"><span class="k-row-main"><strong>What is in an attachment</strong><span>A PDF or a picture inside the record cannot be shown here. You can save it and open it on your computer.</span></span></div></li>
+    </ul>
+  </KSplit>
+
+  <KSplit id="before" title="Before your clinic uses it">
+    <Fragment slot="say"><p>Three things for the person who decides which tools the clinic uses.</p></Fragment>
+    <ul class="k-rows">
+      <li><div class="k-row"><span class="k-row-main"><strong>It does not file the record</strong><span>Nothing goes into your chart. Enter or import what matters into your own system, the way your clinic does it.</span></span></div></li>
+      <li><div class="k-row"><span class="k-row-main"><strong>Your own system may open this file</strong><span>A record system can be certified for receiving such records, and <a href="https://healthit.gov/test-method/transitions-care/">the federal test</a> includes showing them to a person. Look there first, or ask your vendor. This page is not a certified record system.</span></span></div></li>
+      <li><div class="k-row"><span class="k-row-main"><strong>For your privacy officer</strong><span>The file is read by the browser on this computer, and ClinX receives no part of it. What stays is yours to handle: the file you downloaded, any PDF or attachment you save, and the printer’s copy. A browser extension that can read pages can read this one.</span></span></div></li>
+    </ul>
+  </KSplit>
+
+  <KSplit id="rules" title="The rules it follows">
+    <Fragment slot="say"><p>HL7 publishes the C-CDA standard, and says what a program that shows a record owes the reader.</p></Fragment>
+    <KFacts rows={rules} />
+    <KMore title="From the text">
+      <p>Every section’s title and text are shown, with tables, lists, footnotes and captions where the sender put them. Words the sender deleted or crossed out are shown crossed out. A link is written out as words and cannot be clicked. The sender’s colors and fonts are not used.</p>
+    </KMore>
+    <KMore title="From the head">
+      <p>The patient, the document, its date, who wrote and signed it and what dates it covers come first. The number the sender keeps the patient under stands beside the date of birth. Every other person and organization in the head is in the list at the end. A Social Security number is cut to its last four digits.</p>
+    </KMore>
+    <KMore title="From the codes">
+      <p>An allergy or a medicine counts as found when a line of the text holds a word of its name, and one line counts for one entry. Any other entry counts as found when it points to a line, or when a word of its name is in the text. A flag stands under a line only when that line holds a word of the entry’s name. If not, it stands at the end of the section.</p>
+      <p>A brand name beside a generic one, or a name spelled two ways, can make an entry look missing. Each section has a list of all its coded entries, with who each is about and the sender’s own words where the codes hold them.</p>
+    </KMore>
+  </KSplit>
+
+  <KSplit id="file" title="What happens to the file">
+    <Fragment slot="say"><p>It is read in the browser’s memory, and let go when you open another file or leave the page.</p></Fragment>
+    <KMore title="On paper">
+      <p>Each printed page carries the patient, date of birth, record number, sender and date of the record. A record with a wide table is printed with the paper on its side. A table too wide for that is printed row by row, each value with its heading. Page numbers appear where the browser can print them. The name the browser suggests for a PDF is this page’s title and holds nothing about the patient. Delete the PDF from a shared computer when you are done.</p>
+    </KMore>
+    <KMore title="Files it refuses">
+      <p>A damaged file, a zip with a password, a file over 60 MB, an XML file that is not a clinical record, and a file with a DOCTYPE, where instructions that harm an XML reader can hide. A file that is cut off is shown up to the cut when the patient can still be named, under a warning on every page.</p>
+    </KMore>
+    <KMore title="What the file could try">
+      <p>A record comes from outside, so the page treats it as unsafe. Its links, pictures and scripts are never loaded or run. Every word goes onto the page as plain text.</p>
+    </KMore>
+  </KSplit>
+
+  <script>
+    import '../../../scripts/record-reader/main';
+  </script>
+</KPage>

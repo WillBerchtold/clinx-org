@@ -4,7 +4,7 @@ import { FORMS, workbookFormSpec } from '../src/lib/forms';
 import { STATE_REGISTRY } from '../src/lib/states';
 import { retrievalDays } from '../src/lib/retrieval-days';
 import { besideCells, blankOrDash, formatDollars, formatPercent, otherCellText, roundDecimal, showCell, textOf, typedId } from '../src/lib/workbook';
-import { administeredAdded, administeredError, blocksOf, chooseWorkbooks, costBesideTable, countedWorkbooks, indeterminateInTotal, payerCellsAgree, repeatedFilers, sumCells, CHANNELS, PAYERS } from '../src/lib/workbook-totals';
+import { administeredAdded, administeredError, blocksOf, chooseWorkbooks, costBesideTable, countedWorkbooks, indeterminateInTotal, lineAnswers, payerCellsAgree, repeatedFilers, sumCells, CHANNELS, PAYERS } from '../src/lib/workbook-totals';
 import { OTHER_SHEETS, otherSheetsLine } from '../src/lib/workbook-sheets';
 import methodsMd from '../src/data/dataset/METHODS.md?raw';
 import filingsCsv from '../src/data/dataset/filings.csv?raw';
@@ -341,6 +341,23 @@ describe('the totals of a state of workbooks', () => {
     const got = sumCells(pageCounted, [['contract_acquisition_cost', 'total']]);
     expect(got.left.empty + got.left.words).toBeGreaterThan(0);
     expect(got.workbooks).toBeLessThan(pageCounted.length);
+  });
+
+  it('adds what filers paid contract pharmacies and administrators, and counts how each answered', () => {
+    const want = { contract_pharmacies: ['$99,641,915.44', 195, 113, 82, 44], third_party_administrators: ['$39,144,093.01', 189, 116, 73, 50] } as const;
+    for (const line of ['contract_pharmacies', 'third_party_administrators'] as const) {
+      const got = lineAnswers(pageCounted, 'costs', line);
+      const again = expected([['costs', line]]);
+      const numbers = counted.map((f) => scaled(f['filing_id']!, 'costs', line)).filter((n) => typeof n === 'bigint');
+      const [above, zeros] = [numbers.filter((n) => n > 0n).length, numbers.filter((n) => n === 0n).length];
+      expect([got.sum.shown, got.sum.cells, got.above, got.zero, got.none], line).toEqual(want[line]);
+      expect([shown(again.sum), again.added, above, zeros, again.left.empty + again.left.words + again.left.withheld], line).toEqual(want[line]);
+      expect(got.sum.cells + got.none, line).toBe(pageCounted.length);
+      // Every cell with words and an amount in dollars is one the page names; the rest are dashes, N/A or a sentence with no amount.
+      const words = counted.filter((f) => scaled(f['filing_id']!, 'costs', line) === 'words').map((f) => [f['filing_id']!, cell.get(`${f['filing_id']}|costs|${line}`)!['amount_as_filed']!] as const);
+      expect(got.worded.map((w) => w.view.filing.filingId), line).toEqual(words.filter(([, t]) => /\$|\d{4,}\.\d/.test(t)).map(([id]) => id));
+    }
+    expect(lineAnswers(pageCounted, 'costs', 'contract_pharmacies').worded.map((w) => [w.view.filing.filingId, formatDollars(w.amount)])).toEqual([['oh-2025-chc4321500', '$211,841.11'], ['oh-2025-hm43205', '$3,797,549']]);
   });
 
   it('finds what a filer typed beside a table, and not the template\'s own words there', () => {

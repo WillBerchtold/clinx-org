@@ -20,6 +20,7 @@ import { WITHHELD_SENTENCE, besideCells, blankOrDash, filledUses, isDash, otherC
 import { centerPath } from '../../../lib/hc-records';
 import { listedElsewhere, reportFor } from '../../../lib/ohio-grants';
 import { otherSheetsLine, otherSheetsOf } from '../../../lib/workbook-sheets';
+import { costOnlyMark } from '../../../lib/ohio-money';
 import { SPLIT_MARK, SPLIT_MARK_BUT_ONE, payerSplits, saysSplit, splitRatios } from '../../../lib/workbook-split';
 import { administeredAdded, administeredError, blocksOf, chooseWorkbooks, costBesideTable, indeterminateInTotal, scaledToText, sumCells } from '../../../lib/workbook-totals';
 
@@ -108,6 +109,12 @@ const otherSheets = otherSheetsOf(filing.sourceFile);
 // Drug tables that repeat one ratio of payments to cost for every payer: marked on the table, and explained once below.
 const splits = payerSplits(view);
 const butOne = splits.find((s) => s.butOne)?.butOne;
+/** The line at a section's first table: the split, or a cost that has no payments beside it. A split has both. */
+const markOf = (channel: string): string | undefined => {
+  const split = splits.find((s) => s.channel === channel);
+  if (split) return split.butOne ? SPLIT_MARK_BUT_ONE : SPLIT_MARK;
+  return costOnlyMark(view, channel);
+};
 const ownSplit = splits.length > 0 ? saysSplit(view) : null;
 const sections = spec.sections.map((section) => {
   const holds = section.tables.some((t) => section.columns.some((c) => showCell(at(t.schedule, c.id), t.unit).kind !== 'none'));
@@ -342,7 +349,7 @@ const amountColumn = { key: 'amount', label: 'Amount' };
         {!holds && <p>No figures in this section.</p>}
         {copied?.section === section.id && <p>The 0 in this table is not all the filer gave. The Total cell of the sheet “{copied.sheet}” holds an acquisition cost of {formatDollars(copied.cost)} for drugs administered. <a href={filing.sourceUrl}>{filing.sourceFile}</a> has it.</p>}
         {blocks.length > 0 && <p>This {spec.noun} uses an earlier layout of the template. It has a block of figures for each contract pharmacy it names and one for all others, and no total over the {blocks.length} blocks. The name and number of each pharmacy are as the filer typed them. {grids.some((g) => g.rows.some((r) => Object.values(r).some((c) => typeof c === 'object' && 'text' in c && c.text === 'Withheld'))) && <>The reasons for a count marked Withheld are under <a href="#reading">How to read the figures</a>.</>}</p>}
-        {grids.map((g, k) => <KTable id={g.id} title={g.title} columns={g.columns} rows={g.rows} width={g.width} source={source} {...(k === 0 && splits.some((x) => x.channel === section.id) ? { point: splits.find((x) => x.channel === section.id)!.butOne ? SPLIT_MARK_BUT_ONE : SPLIT_MARK } : {})} />)}
+        {grids.map((g, k) => <KTable id={g.id} title={g.title} columns={g.columns} rows={g.rows} width={g.width} source={source} {...(k === 0 && markOf(section.id) ? { point: markOf(section.id)! } : {})} />)}
       </KSection>
     ))
   }

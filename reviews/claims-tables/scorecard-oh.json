@@ -344,6 +344,90 @@
       "text": "With seven look-alikes and two filers whose ID HRSA's list does not have, the other Ohio pages count 51 health centers.",
       "source": "src/components/WorkbookStatePage.astro (hcLine); src/lib/ohio-accounting.ts (groupOf)",
       "check": "42 + 7 + 2 = 51, the group of health centers on the money, accounting and health center pages."
+    },
+    {
+      "id": "C50",
+      "page": "/scorecard/oh/",
+      "text": "See the split for hospitals, health centers and other grantees",
+      "source": "src/pages/scorecard/oh/money/index.astro, the table under Which way it came in (#ways)",
+      "check": "The table it links divides the $7,029,851,171.26 of the sentence before by own pharmacy, contract pharmacy and clinic, with a row for hospitals (88 filers), health centers (51) and other grantees (45)."
+    },
+    {
+      "id": "C51",
+      "page": "/scorecard/oh/",
+      "text": "113 of the 239 filers reported an amount above 0 for contract pharmacies, and 116 did for administrators, the companies that sort out which prescriptions are 340B.",
+      "source": "src/data/dataset/line_items.csv, schedule costs, lines contract_pharmacies and third_party_administrators of the 239 counted workbooks; lineAnswers in src/lib/workbook-totals.ts",
+      "check": "A cell counts when its whole text is a number above 0. 195 filers gave a number for contract pharmacies, 82 of them 0; 189 gave one for administrators, 73 of them 0. tests/workbook.test.ts counts it a second time from the CSV files. The words for an administrator are those of /scorecard/oh/money/."
+    },
+    {
+      "id": "C52",
+      "page": "/scorecard/oh/",
+      "text": "What filers reported paying contract pharmacies and administrators, calendar year 2025",
+      "source": "src/data/dataset/line_items.csv, schedule costs, lines contract_pharmacies ('Total Payments made to Contract Pharmacies by the Covered Entity …') and third_party_administrators ('Total Payments to 340B Third Party Administrators')",
+      "check": "Contract pharmacies: $99,641,915.44 from 195 filers, 82 of them 0; 44 with no number (42 with a dash or words, 2 empty). Administrators: $39,144,093.01 from 189 filers, 73 of them 0; 50 with no number (44 with a dash or words, 6 empty). tests/workbook.test.ts counts it a second time from the CSV files."
+    },
+    {
+      "id": "C53",
+      "page": "/scorecard/oh/",
+      "text": "$99,641,915.44",
+      "source": "src/data/dataset/line_items.csv, schedule costs, line contract_pharmacies",
+      "check": "The exact sum of the 195 numbers. tests/workbook.test.ts counts it a second time from the CSV files."
+    },
+    {
+      "id": "C54",
+      "page": "/scorecard/oh/",
+      "text": "$39,144,093.01",
+      "source": "src/data/dataset/line_items.csv, schedule costs, line third_party_administrators",
+      "check": "The exact sum of the 189 numbers. tests/workbook.test.ts counts it a second time from the CSV files."
+    },
+    {
+      "id": "C55",
+      "page": "/scorecard/oh/",
+      "text": "By the form's own words, payments to contract pharmacies include dispensing fees and shares of profit.",
+      "source": "src/data/dataset/line_items.csv, schedule costs, label_as_filed of line contract_pharmacies",
+      "check": "The label reads 'Total Payments made to Contract Pharmacies by the Covered Entity (includes dispensing fees and profit sharing arrangements)'."
+    },
+    {
+      "id": "C56",
+      "page": "/scorecard/oh/",
+      "text": "Two filers typed an amount and words in the contract pharmacy line. The sum leaves both out, and they are among the 44 with no number.",
+      "source": "src/data/dataset/line_items.csv, schedule costs, line contract_pharmacies of oh-2025-chc4321500 and oh-2025-hm43205",
+      "check": "The cells are C46 of each workbook, quoted in C57 and C60. The build stops if either reads another way, or if another filer types an amount with words. The third cell with a sentence, at oh-2025-chc2568200, gives no amount. No cell for administrators holds an amount with words. tests/workbook.test.ts counts it a second time from the CSV files."
+    },
+    {
+      "id": "C57",
+      "page": "/scorecard/oh/",
+      "text": "typed $211,841.11 and says it includes the cost of the drugs.",
+      "source": "src/data/dataset/line_items.csv, schedule costs, line contract_pharmacies of oh-2025-chc4321500 (cell C46)",
+      "check": "The cell reads '211841.11 Including med cost $196.574.17 Fees and profit sharing $15,267.23'."
+    },
+    {
+      "id": "C58",
+      "page": "/scorecard/oh/",
+      "text": "sets what pharmacies and administrators were paid beside what contract pharmacy drugs left after their cost.",
+      "source": "src/pages/scorecard/oh/money/index.astro, the table Fees as a share of what the drugs left (#fees)",
+      "check": "The table it links has a column of shares for pharmacies and one for administrators, for the 105 filers that pay their contract pharmacies."
+    },
+    {
+      "id": "C59",
+      "page": "/scorecard/oh/",
+      "text": "For how each filer accounted for the money, see",
+      "source": "src/pages/scorecard/oh/accounting/index.astro, Look up a filer (#filers)",
+      "check": "The table it links has a row for each of the 239 filers with its answer and a filter on it."
+    },
+    {
+      "id": "C60",
+      "page": "/scorecard/oh/",
+      "text": "typed $3,797,549 and says it was paid to an in-house pharmacy, because the form has no line for one.",
+      "source": "src/data/dataset/line_items.csv, schedule costs, line contract_pharmacies of oh-2025-hm43205 (cell C46)",
+      "check": "The cell reads '$3,797,549 (Note: These are payments to in-house pharmacy, given there is no dedicated in-house pharmacy field)'."
+    },
+    {
+      "id": "C61",
+      "page": "/scorecard/oh/",
+      "text": "A 0 is added as filed. The workbooks do not say whether it means nothing was paid or the line did not apply.",
+      "source": "src/data/dataset/line_items.csv, schedule costs, lines contract_pharmacies and third_party_administrators",
+      "check": "82 cells for contract pharmacies and 73 for administrators hold 0 and nothing else. The labels of the two lines do not say what to enter when a filer has no such company."
     }
   ]
 }

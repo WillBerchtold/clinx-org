@@ -20,10 +20,10 @@ import { numberWord, numberWordCap } from '../lib/site';
 import { STATE_REGISTRY, stateName } from '../lib/states';
 import { formatDollars, roundDecimal, showCell, typedHtml, type ShownCell } from '../lib/workbook';
 import { PRISONS, billions as inBillions, dollars, filers, groupOf, left, withMoney } from '../lib/ohio-accounting';
-import { MONEY_PATH, OHIO_PAGES } from '../lib/ohio-pages';
+import { ACCOUNTING_PATH, MONEY_PATH, OHIO_PAGES } from '../lib/ohio-pages';
 import { payerTotals } from '../lib/ohio-ways';
 import { OTHER_SHEETS } from '../lib/workbook-sheets';
-import { CHANNELS, PAYERS, SUM_SCALE, blocksOf, countedWorkbooks, payerCellsAgree, readCell, repeatedFilers, sumCells, type SumResult } from '../lib/workbook-totals';
+import { CHANNELS, PAYERS, SUM_SCALE, blocksOf, countedWorkbooks, lineAnswers, payerCellsAgree, readCell, repeatedFilers, sumCells, type SumResult } from '../lib/workbook-totals';
 import { retrievalDays } from '../lib/retrieval-days';
 
 /**
@@ -145,6 +145,22 @@ const payerPaid = payers.reduce((s, p) => s + p.paid.value, 0n);
 const leadPayer = payers.filter((p) => p.label !== NOT_STATED).reduce((a, b) => (b.paid.value > a.paid.value ? b : a));
 const agree = payerCellsAgree(counted);
 
+// What the filers paid two kinds of companies: one cost line of the workbook for each.
+const answersTo = (line: string) => lineAnswers(counted, spec.costs.schedule, line);
+const [toPharmacies, toAdministrators] = [answersTo('contract_pharmacies'), answersTo('third_party_administrators')];
+// An amount with words after it is left out of the sum. The note says what the words are, so the build stops when a cell reads another way.
+const SAYS: Record<string, { reads: string; says: string }> = code !== 'OH' ? {} : {
+  'oh-2025-chc4321500': { reads: '211841.11 Including med cost $196.574.17 Fees and profit sharing $15,267.23', says: 'includes the cost of the drugs' },
+  'oh-2025-hm43205': { reads: '$3,797,549 (Note: These are payments to in-house pharmacy, given there is no dedicated in-house pharmacy field)', says: 'was paid to an in-house pharmacy, because the form has no line for one' },
+};
+const worded = toPharmacies.worded.map(({ view, amount }) => {
+  const known = SAYS[view.filing.filingId];
+  const cell = view.cell(spec.costs.schedule, 'contract_pharmacies')!;
+  if (known?.reads !== cell.amountAsFiled.replace(/\s+/g, ' ').trim()) throw new Error(`${name}: cell ${cell.sourceCell} of ${view.filing.filingId} does not read as the note under the table says`);
+  return { view, amount, says: known.says };
+});
+if (worded.length !== Object.keys(SAYS).length || toAdministrators.worded.length > 0) throw new Error(`${name}: the filers that typed an amount and words are not those the note under the table names`);
+
 // Filers counted in the totals, by the kind of entity HRSA lists for the first 340B ID of each workbook: most first.
 const NOT_LISTED = "Not in HRSA's list";
 const kindOf = (v: WorkbookView): string => (v.entities[0]!.kindName !== '' ? v.entities[0]!.kindName : NOT_LISTED);
@@ -227,6 +243,7 @@ const lead = {
 const parts = [
   { id: 'by-channel', label: 'By how the drug reached the patient' },
   { id: 'by-payer', label: 'By payer' },
+  { id: 'costs', label: 'Paid to pharmacies and administrators' },
   { id: 'who-filed', label: 'Who filed' },
   { id: 'filers', label: `The ${spec.nounPlural}` },
   { id: 'read-with-care', label: 'Read it with care' },
@@ -294,7 +311,7 @@ if (dayOf(data.dataDate) < days.at(-1)!.day) throw new Error(`${name}: the datas
       <Fragment slot="note">
         {`Calculated by ClinX: each amount adds the Total cell of one table from each of the ${numberWord(counted.length)} ${spec.nounPlural}. For drugs administered, the payments table read is the template's TOTAL table, which sits beside its Actual and Estimated payments tables. A cell left out is empty, holds words where a figure belongs, or is withheld. `}
         {notHeld.map((n) => <>The sums also leave out {formatDollars(n.cost)} of acquisition cost for drugs administered, which <a href={n.v.path}>{shownName(n.v)}</a> gives on a sheet named “{n.sheet}” that ClinX has not copied.{' '}</>)}
-        {code === 'OH' && <>Do not subtract one total from the other. In {allNoPay.count} tables the payments total is 0 beside a cost. Where a cost and payments are both given, {inBillions(left(both))} was left after drug costs, at {both.length} filers: <a href={MONEY_PATH}>Where does the money come in?</a>{' '}</>}
+        {code === 'OH' && <>Do not subtract one total from the other. In {allNoPay.count} tables the payments total is 0 beside a cost. Where a cost and payments are both given, {inBillions(left(both))} was left after drug costs, at {both.length} filers: <a href={MONEY_PATH}>Where does the money come in?</a> See <a href={`${MONEY_PATH}#ways`}>the split for hospitals, health centers and other grantees</a>.{' '}</>}
       </Fragment>
     </KTable>
   </KSection>
@@ -321,6 +338,33 @@ if (dayOf(data.dataDate) < days.at(-1)!.day) throw new Error(`${name}: the datas
       <Fragment slot="note">
         {`Calculated by ClinX: each amount adds a payer's cells across the three ways of dispensing. A filer's payer cells do not always add to its own Total cell: in ${agree.differ} of the ${agree.compared.toLocaleString('en-US')} tables where the Total and all five payer cells hold figures, they differ by more than a tenth of a cent. ClinX has corrected none of them, so this table does not add to the totals above. `}
         {prisons && `The uninsured row holds ${dollars(prisons.cost)} of drug cost from the state prison agency, which reports no payments for it. `}
+      </Fragment>
+    </KTable>
+  </KSection>
+
+  <KSection id="costs" title="Paid to pharmacies and administrators" point={`${toPharmacies.above} of the ${numberWord(counted.length)} filers reported an amount above 0 for contract pharmacies, and ${toAdministrators.above} did for administrators, the companies that sort out which prescriptions are 340B.`}>
+    <KTable
+      id="table-paid-to"
+      title={`What filers reported paying contract pharmacies and administrators, ${spec.periodWord} ${year}`}
+      columns={[
+        { key: 'to', label: 'Paid to' },
+        { key: 'amount', label: 'Amount' },
+        { key: 'gave', label: 'Gave a number', full: 'Filers whose cell holds a number, 0 included' },
+        { key: 'none', label: 'No number', full: 'Filers whose cell is empty, or holds a dash or words' },
+      ]}
+      rows={[{ to: 'Contract pharmacies', line: toPharmacies }, { to: 'Administrators', line: toAdministrators }].map(({ to, line }): Record<string, Cell> => ({
+        to,
+        amount: line.sum.shown,
+        gave: { text: String(line.sum.cells), sub: `${line.zero} gave 0` },
+        none: String(line.none),
+      }))}
+      source={source}
+    >
+      <Fragment slot="note">
+        ClinX added each amount from one cost line of the {spec.nounPlural}. A 0 is added as filed. The {spec.nounPlural} do not say whether it means nothing was paid or the line did not apply. By the form's own words, payments to contract pharmacies include dispensing fees and shares of profit.{' '}
+        {worded.length > 0 && <>Two filers typed an amount and words in the contract pharmacy line. The sum leaves both out, and they are among the {toPharmacies.none} with no number.{' '}</>}
+        {worded.map((w) => <><a href={w.view.path}>{shownName(w.view)}</a> typed {formatDollars(w.amount)} and says it {w.says}.{' '}</>)}
+        {code === 'OH' && <><a href={`${MONEY_PATH}#fees`}>Where does the money come in?</a> sets what pharmacies and administrators were paid beside what contract pharmacy drugs left after their cost.{' '}</>}
       </Fragment>
     </KTable>
   </KSection>
@@ -366,6 +410,7 @@ if (dayOf(data.dataDate) < days.at(-1)!.day) throw new Error(`${name}: the datas
       <Fragment slot="note">
         Amounts are in US dollars, shown to the cent. A cell the filer left empty is empty here.
         {repeated.length > 0 && ` ${numberWordCap(repeated.length)} ${repeated.length === 1 ? 'filer has' : 'filers have'} ${repeated.every((g) => g.views.length === 2) ? 'two' : 'more than one'} ${spec.nounPlural}, each listed with its file name.`}{' '}
+        {code === 'OH' && <>For how each filer accounted for the money, see <a href={`${ACCOUNTING_PATH}#filers`}>Where did the money go?</a>{' '}</>}
       </Fragment>
     </KTable>
   </KSection>

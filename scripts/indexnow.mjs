@@ -6,22 +6,23 @@
 // it opens nothing: anyone may read it, and all it lets anyone do is ask a search engine to re-read a page
 // of this site. A new key can replace it at any time (put a new file in public/ and delete the old one).
 //
-//   node scripts/indexnow.mjs plan [--out <file>]          before a publish: list the pages in dist/sitemap.xml
-//                                                          that the live sitemap does not have yet (new pages)
+//   node scripts/indexnow.mjs plan [--out <file>]          before a publish: list the pages in the built site
+//                                                          map that the live one does not have yet (new pages)
 //   node scripts/indexnow.mjs send [--from <file>]         after a publish: send the planned list
-//   node scripts/indexnow.mjs send --all                   send every page in dist/sitemap.xml (after a change
+//   node scripts/indexnow.mjs send --all                   send every page in the built site map (after a change
 //                                                          that touches many pages, such as new page titles)
 //   node scripts/indexnow.mjs send <address> [...]         send the pages named
 //   add --dry-run to send: print what would be sent, send nothing
 //
+// The site map is an index and the maps it names (scripts/sitemap-files.mjs); all of them are read.
 // It needs no secret. scripts/deploy/publish.sh runs plan and send around every publish; a failure there is
 // reported and never stops a publish.
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { SITE, builtMaps, entriesOf, liveMaps } from './sitemap-files.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const SITE = 'https://clinx.org';
 const HOST = 'clinx.org';
 const ENDPOINT = 'https://api.indexnow.org/indexnow';
 // IndexNow takes up to 10,000 addresses in one request.
@@ -38,9 +39,9 @@ export function readKey(dir = join(root, 'public')) {
   return key;
 }
 
-/** The addresses in a sitemap's text. */
+/** The addresses in the text of a map, or of several. */
 export function sitemapAddresses(xml) {
-  return [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].replace(/&amp;/g, '&'));
+  return entriesOf(xml).map((e) => e.address);
 }
 
 /** Only this site's own pages are ever sent. */
@@ -48,7 +49,7 @@ export function ownPages(addresses) {
   return [...new Set(addresses.map((a) => a.trim()).filter((a) => a === `${SITE}/` || a.startsWith(`${SITE}/`)))];
 }
 
-/** The pages in the new sitemap that the live one does not list. */
+/** The pages in the new maps that the live ones do not list. */
 export function newPages(builtXml, liveXml) {
   const live = new Set(sitemapAddresses(liveXml));
   return ownPages(sitemapAddresses(builtXml)).filter((a) => !live.has(a));
@@ -62,9 +63,9 @@ export function requests(key, pages) {
 }
 
 function builtSitemap() {
-  const file = join(root, 'dist', 'sitemap.xml');
-  if (!existsSync(file)) throw new Error('indexnow: dist/sitemap.xml is missing. Build the site first.');
-  return readFileSync(file, 'utf8');
+  const maps = builtMaps(join(root, 'dist'));
+  if (maps === null) throw new Error('indexnow: dist/sitemap.xml is missing. Build the site first.');
+  return maps;
 }
 
 function option(args, name) {
@@ -74,12 +75,18 @@ function option(args, name) {
 
 async function plan(args) {
   const out = option(args, '--out') ?? DEFAULT_PLAN;
-  const response = await fetch(`${SITE}/sitemap.xml`);
-  // With no live sitemap to compare against, nothing is planned: sending all would be a guess.
-  const liveXml = response.ok ? await response.text() : '';
-  const pages = response.ok ? newPages(builtSitemap(), liveXml) : [];
+  // With no live site map to compare against, nothing is planned: sending all would be a guess.
+  let live = '';
+  let problem = 'the live site map lists no page';
+  try {
+    live = await liveMaps();
+  } catch (error) {
+    problem = error instanceof Error ? error.message : String(error);
+  }
+  const readable = sitemapAddresses(live).length > 0;
+  const pages = readable ? newPages(builtSitemap(), live) : [];
   writeFileSync(out, pages.length > 0 ? `${pages.join('\n')}\n` : '');
-  console.log(response.ok ? `indexnow: ${pages.length} new pages planned in ${out}.` : `indexnow: the live sitemap answered ${response.status}; nothing planned.`);
+  console.log(readable ? `indexnow: ${pages.length} new pages planned in ${out}.` : `indexnow: ${problem}; nothing planned.`);
 }
 
 async function send(args) {

@@ -59,6 +59,8 @@ export const NEVER_FETCHED = [
   '/give/',
   '/data/discrepancies.csv',
   '/sitemap.xml',
+  '/sitemap-pages.xml',
+  '/sitemap-records.xml',
   '/robots.txt',
   '/speculation-rules.json',
   '/laws/?state=ri',

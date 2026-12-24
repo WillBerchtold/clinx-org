@@ -100,7 +100,7 @@ The directory's files are data. The script copies their text as listed and runs 
 **Once a year, in December**
 
 1. **The sections of the state codes** are reread in the dataset, as its Methods describe.
-2. **The federal part.** Open 42 CFR part 10, the list of penalty amounts and 42 CFR part 423, compare each passage under `federal`, and set `read` to that day. The penalty amount changes every year.
+2. **The federal part.** Open 42 CFR part 10, the list of penalty amounts and 42 CFR part 423, compare each passage under `federal`, and set `read` to that day. The penalty amount changes every year. Open [HRSA's page on the dispute process](https://www.hrsa.gov/opa/340b-administrative-dispute-resolution) in a browser, since it refuses software, and compare the two passages under `start` and the date at its foot.
 
 Three lists in the file follow the dataset's table, so look at them when it changes. `notEnforcing` names the laws whose office writes rules or decides a detail and is not said to enforce the law: a new one of that kind goes in, and one leaves when its rule has been read. `whole` holds a sentence in full where the table has it in parts. `letters` holds the passage each letter quotes, with its section under `at`.
 

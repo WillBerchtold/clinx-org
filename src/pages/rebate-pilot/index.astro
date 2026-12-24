@@ -23,7 +23,7 @@ import { CONGRESS, billHref, billsPath, getBills, stepOf, type Bill } from '../.
 import { byMonth, calendarFilePath, calendarPath, eventsOf, getCalendar } from '../../lib/calendar';
 import { datedEvents } from '../../lib/kit-calendar';
 import { AGENCIES, NOTICES_HOME, PILOT_NOTICE, getNotices, noticeHref, typeLabel } from '../../lib/notices';
-import { CLAIM_FIELDS, CLOCKS, DRUG_LIST, HRSA_340B, PILOT_HOME, SELECTED_DRUGS, rebateBills } from '../../lib/pilot';
+import { CLAIM_FIELDS, CLOCKS, DRUG_LIST, HRSA_340B, PILOT_HOME, PILOT_STATUS, SELECTED_DRUGS, rebateBills } from '../../lib/pilot';
 import { REBATE_CASH, numberWord, numberWordCap } from '../../lib/site';
 
 const notices = getNotices();
@@ -69,7 +69,7 @@ const drugSource = { href: DRUG_LIST.url, label: `CMS, ${DRUG_LIST.name}`, date:
 
 <KPage
   type="story"
-  title={`The 340B rebate pilot: what changes on ${start}`}
+  title={`340B rebate pilot from ${start}: the ${drugCount} drugs on its list`}
   crumbs={[{ name: 'Rebate pilot', path: PILOT_HOME }]}
   description={`From ${start}, drug makers with an approved plan may give the 340B price on ${drugCount} selected drugs as a rebate after the sale. Which drugs, what a covered entity does and by when, and the limits on a drug maker, from the federal notice.`}
 >
@@ -77,7 +77,7 @@ const drugSource = { href: DRUG_LIST.url, label: `CMS, ${DRUG_LIST.name}`, date:
     slot="head"
     title="The 340B rebate pilot"
     trail={[{ label: 'ClinX', href: '/' }, { label: 'Federal notices', href: NOTICES_HOME }, { label: 'Rebate pilot' }]}
-    why={`From ${start}, a drug maker with an approved plan may give the 340B price on certain drugs as a rebate after the sale, where today it is a discount at the time of purchase. This page sets out what the federal notice says: which drugs, what a covered entity does and by when, and the limits on a drug maker.`}
+    why={`From ${start}, a drug maker with an approved plan may give the 340B price on ${drugCount} selected drugs as a rebate after the sale, where today it is a discount at the time of purchase. Hospitals are in court against it: a federal court declined to block it on ${formatDate(PILOT_STATUS.court.refused)}, and their appeal was open when ClinX last checked, on ${formatDate(PILOT_STATUS.checked)}. This page sets out what the federal notice says: which drugs, what a covered entity does and by when, and the limits on a drug maker.`}
     reader="Covered entities and the staff who run their 340B programs,"
     use="use this page to see what the pilot asks of them, for which drugs, and by when."
     updated={formatDate(notices.retrieved)}
@@ -233,7 +233,7 @@ const drugSource = { href: DRUG_LIST.url, label: `CMS, ${DRUG_LIST.name}`, date:
 
   <KSection id="authority" title="The notice is the authority, and it can be changed">
     <div class="k-prose">
-      <p>This page says what the notice says. It does not say which makers have an approved plan, and it does not follow court cases: a court stopped the first pilot days before its start. <a href="/tools/rebate-cash/#pilot">{REBATE_CASH} lists the makers and where the court case stood on the day it was checked</a>. Read the notice, and check with HRSA, before you plan around a date.</p>
+      <p>This page says what the notice says. It does not say which makers have an approved plan, and it does not follow the court case past the line at its top: a court stopped the first pilot days before its start. <a href="/tools/rebate-cash/#pilot">{REBATE_CASH} lists the makers and where the court case stood on the day it was checked</a>. Read the notice, and check with HRSA, before you plan around a date.</p>
       <p>See something missing or out of date? <a href="/contact/">Tell us</a>.</p>
     </div>
   </KSection>

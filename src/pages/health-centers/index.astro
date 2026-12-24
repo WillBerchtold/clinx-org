@@ -17,10 +17,14 @@ import { ACT_PATH } from '../../lib/act-2290';
 import { partCards } from '../../lib/hc-hub';
 import { HC_HOME, HC_NAME, SLIDING_FEE } from '../../lib/site';
 import { rateLine } from '../../lib/hc-medicare';
+import { coverageRows, recordsSource } from '../../lib/hc-records';
 import { PICTURE_NAME, PICTURE_PATH } from '../../lib/clinic-picture-shared';
 import { WORK_RULE_PATH } from '../../lib/hc-work-rule';
 
 const rates = rateLine();
+const latest = recordsSource().latest_year;
+/** The health centers whose reports are in HRSA's latest file. */
+const reported = coverageRows().filter((c) => c.year === latest).reduce((sum, c) => sum + c.healthCenters, 0).toLocaleString('en-US');
 const MEDICARE_PAGE = `${HC_HOME}medicare-medicaid/`;
 
 /** Where this page words a part more closely than the library's card, so the sentence says no more than the part's page. */
@@ -74,15 +78,15 @@ if (left.length > 0) throw new Error(`The health centers page leaves a part out 
 
 <KPage
   type="hub"
-  title={HC_NAME}
+  title="Health center (FQHC) data: UDS reports, patients, payment, grants"
   crumbs={[{ name: HC_NAME, path: HC_HOME }]}
-  description="Public information about federally funded health centers, packaged from the files that federal agencies and states publish. Each part links to the files it came from."
+  description={`${reported} federally qualified health centers (FQHCs) with a HRSA grant filed a Uniform Data System (UDS) report for ${latest}. Read each one, and see patients, insurance, grants, Medicare’s rate and the Medicaid rules.`}
 >
   <KHead
     slot="head"
     title={HC_NAME}
     trail={[{ label: 'ClinX', href: '/' }, { label: HC_NAME }]}
-    why="Public information about federally funded health centers, packaged from the files that federal agencies and states publish. Each part links to the files it came from."
+    why={`Federally qualified health centers (FQHCs) with a HRSA grant send the agency a report every year in the Uniform Data System (UDS). ${reported} did for ${latest}. This section has those reports, what Medicare and Medicaid pay, the grants and the rules, and each part links to the files it came from.`}
     reader="Health center finance, grants and operations staff, and the state associations that work with health centers,"
     use="use this page to open one health center’s report, see the health centers like it, and reach every other part of the section."
   />

@@ -28,7 +28,8 @@ import {
 } from '../../lib/kit-areas';
 import { CHANGES_NAME, CHANGES_PATH, cannotTell, centersInside, couldEnd, inside, withoutCounty } from '../../lib/hc-area-changes';
 import { hcNeighbors } from '../../lib/hc-neighbors';
-import { HC_HOME, HC_NAME } from '../../lib/site';
+import { placeInWords } from '../../lib/hc-records';
+import { HC_HOME, HC_NAME, fitTitle } from '../../lib/site';
 import { statePages } from '../../lib/state-pages';
 import type { Finding } from '../../lib/kit';
 
@@ -63,12 +64,20 @@ const source = hrsaSource(when);
 const sites = sitesSource(when);
 
 // The figures at the head, from the same counts as the table below them.
+const one = (n: number, single: string, many: string): string => (n === 1 ? single : many);
 const designatedIn = (series: readonly (keyof typeof c.designations)[]): number => series.reduce((sum, s) => sum + c.designations[s].Designated.designations, 0);
 const hpsas = designatedIn(['hpsa-pc', 'hpsa-dh', 'hpsa-mh']);
 const muas = designatedIn(['mua']);
 const proposedCount = SERIES.reduce((sum, s) => sum + c.designations[s]['Proposed For Withdrawal'].designations, 0);
+/** The total of the shortage areas adds three kinds, so it names them. One area or none is no total. */
+const kindsAdded = hpsas > 1 ? ', primary care, dental health and mental health together,' : '';
+/** What the page lists one by one. The other designations are in its counts. */
+const eventsHere = designated.length + withdrawn.length + updated.length;
+const listsHere = [...(proposed.length > 0 ? [one(proposed.length, 'the marked one', 'the marked ones')] : []), ...(eventsHere > 0 ? ['those designated, withdrawn or updated in the 365 days before'] : [])];
+const holds = `This page counts them by kind${listsHere.length === 0 ? '' : `, and lists ${listsHere.join(' and ')}`}.`;
+const listed = [...(proposed.length > 0 ? ['marked Proposed For Withdrawal'] : []), ...(eventsHere > 0 ? ['changed in the 365 days before'] : [])];
+const holdsBrief = `Counts by kind${listed.length === 0 ? '' : `, and lists of those ${listed.join(' or ')}`}.`;
 const sitesAdded = c.sites_added_to_scope_in_window;
-const one = (n: number, single: string, many: string): string => (n === 1 ? single : many);
 const findings: Finding[] = [
   { figure: num(hpsas), say: `${one(hpsas, 'health professional shortage area is', 'health professional shortage areas are')} designated${noState ? ' with no state' : ''}, across primary care, dental health and mental health.`, source, calculated: true },
   { figure: num(muas), say: `${one(muas, 'medically underserved area or population is', 'medically underserved areas or populations are')} designated.`, source },
@@ -138,9 +147,9 @@ const findDesignation = { things: 'designations', find: 'Search the list', hint:
 
 <KPage
   type="report"
-  title={noState ? `${title}: shortage areas and health center sites` : `${name} shortage areas (HPSA, MUA) and health center sites`}
+  title={noState ? `${title}: shortage areas and health center sites` : fitTitle(`${name} shortage areas (HPSA, MUA)`, ' and health center sites')}
   crumbs={[{ name: HC_NAME, path: HC_HOME }, { name: 'Shortage areas', path: AREAS_PATH }, { name: title, path: areaPath(code) }]}
-  description={`${noState ? 'Rows with no state' : name} in HRSA’s files of ${when}: designated shortage areas and underserved areas, those HRSA marks Proposed For Withdrawal, what HRSA’s own dates say happened in the 365 days before, and health center sites added.`}
+  description={noState ? `Rows with no state in HRSA’s files of ${when}: designated shortage areas and underserved areas, those HRSA marks Proposed For Withdrawal, what HRSA’s own dates say happened in the 365 days before, and health center sites added.` : `On ${when}, HRSA’s files had ${num(hpsas)} designated shortage ${one(hpsas, 'area (HPSA)', 'areas (HPSAs)')} in ${placeInWords(code)}${hpsas > 1 ? ' for primary care, dental health and mental health' : ''}, and ${num(muas)} underserved ${one(muas, 'area or population (MUA)', 'areas or populations (MUAs)')}. ${holdsBrief}`}
 >
   <KHead
     slot="head"
@@ -149,7 +158,7 @@ const findDesignation = { things: 'designations', find: 'Search the list', hint:
     why={
       noState
         ? 'HRSA writes the code XX where a row gives no state. These rows have a page so that the counts of all the pages cover every row in HRSA’s files.'
-        : `The shortage areas and underserved areas HRSA has designated for ${name}, the ones it marks Proposed For Withdrawal, and the health center sites it added to scope in the last year.`
+        : `On ${when}, HRSA’s files gave the status Designated to ${num(hpsas)} health professional shortage ${one(hpsas, 'area (HPSA)', 'areas (HPSAs)')} in ${placeInWords(code)}${kindsAdded} and to ${num(muas)} medically underserved ${one(muas, 'area (MUA) or population', 'areas (MUAs) or populations')}. ${proposedCount === 0 ? 'None there is' : `Another ${num(proposedCount)} ${one(proposedCount, 'is', 'are')}`} marked Proposed For Withdrawal. ${holds}`
     }
     reader="Health center planning, grant and recruitment staff"
     use="use this page to look up a designation, its score and its status, and to see what HRSA’s own dates say has happened to it."

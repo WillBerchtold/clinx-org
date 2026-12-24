@@ -27,10 +27,15 @@ const here = '/health-centers/medicare-medicaid/';
 const rates = rateLine();
 const first = rates[0]!;
 const last = rates[rates.length - 1]!;
+/** The change from the year before, without its sign, and the word for its direction. */
+const rise = Number(last.change);
+const moved = `${Math.abs(rise)}% ${rise < 0 ? 'less' : 'more'} than in ${last.year - 1}`;
 const shortDoc = (doc: string): string => doc.replace(/ \(.*$/, '').replace(/;.*$/, '');
 const rateSource = { href: last.url, label: shortDoc(last.document), date: formatDay(last.date) };
 
 const factors = areaFactors();
+/** The states whose area factors are here. CMS has one for each area of the country. */
+const factorStates = [...new Set(factors.map((f) => stateName(f.state)))].join(' and ');
 const factorYears = [...new Set(factors.map((f) => f.year))].sort((a, b) => a - b);
 const places = [...new Map(factors.map((f) => [`${f.state} ${f.locality}`, f])).values()];
 const factorUrl = (y: number): string => factors.find((f) => f.year === y)!.url;
@@ -98,16 +103,16 @@ const lead = {
 
 <KPage
   type="report"
-  title="Medicare and Medicaid payment to health centers"
-  description={`Medicare’s per-visit rate for health centers each year from ${first.year} to ${last.year}, with CMS’s own sentence for each, the area factors for Rhode Island and Massachusetts, and how Medicaid pays health centers in ${stateWords}, field by field.`}
+  title={`FQHC PPS rate ${last.year}: how Medicare and Medicaid pay health centers`}
+  description={`Medicare’s national base rate for a visit to a federally qualified health center (FQHC) is $${last.rate} in ${last.year}, ${moved}. See each year since ${first.year} in CMS’s own words${factorStates === stateWords ? `, and the area factors and Medicaid rules for ${stateWords}` : `, the area factors for ${factorStates}, and the Medicaid rules in ${stateWords}`}.`}
 >
   <KHead
     slot="head"
     title="Medicare and Medicaid"
     trail={[{ label: 'ClinX', href: '/' }, { label: HC_NAME, href: HC_HOME }, { label: 'Medicare and Medicaid' }]}
-    why="When Medicare or Medicaid pays for a health center visit, each pays under its own rules: Medicare’s start from a national base rate that CMS updates every year, and each state writes its own rules for Medicaid."
+    why={`In ${last.year}, Medicare’s national base rate for a visit to a federally qualified health center (FQHC) is $${last.rate}, under its prospective payment system (PPS). That is ${moved}, before the area factor and other adjustments on a claim. Each state writes its own rules for Medicaid.`}
     reader="Health center finance and billing staff, and anyone following how health centers are paid,"
-    use="use this page to see the rate each year in CMS’s own words, the area factors, and what each state’s Medicaid documents say."
+    use={`use this page to see the rate each year in CMS’s own words, and the area factors and Medicaid documents of ${factorStates === stateWords ? stateWords : 'the states read so far'}.`}
     updated={costDay}
     source={rateSource}
     lead={lead}

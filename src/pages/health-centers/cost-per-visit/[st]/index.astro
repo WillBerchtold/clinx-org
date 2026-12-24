@@ -66,9 +66,11 @@ const now = stateYear(here, to);
 const reports = stateReports(here, to).length;
 const rate = exact(largestRate(code, to));
 const CARE = 'The cost covers all patients, and one above the rate does not prove a loss or waste.';
+const middle = now && `In ${to}, the middle federally qualified health center (FQHC) report in ${name} put a visit at ${whole(now.middle)}, and half of the ${count(reports)} year-long reports were between ${whole(now.quarter)} and ${whole(now.threeQuarters)}.`;
+const few = `${reports === 0 ? 'No year-long report' : reports === 1 ? 'One year-long report' : `${count(reports)} year-long reports`} for ${to} gave a cost per visit at a federally qualified health center (FQHC) in ${name}, too few to describe as a group.`;
 const answer = now
-  ? `In ${to}, the middle report in ${name} put a visit at ${whole(now.middle)}, and half of the ${count(reports)} year-long reports were between ${whole(now.quarter)} and ${whole(now.threeQuarters)}. ${now.above === reports ? 'All' : `${count(now.above)} of ${count(reports)}`} were above Medicare’s rate. ${CARE}`
-  : `${reports === 0 ? 'No year-long report' : reports === 1 ? 'One year-long report' : `${count(reports)} year-long reports`} for ${to} gave a cost per visit in ${name}, too few to describe as a group. The list has each figure as filed. Medicare’s rate there in ${to} was up to ${rate}. ${CARE}`;
+  ? `${middle} ${now.above === reports ? 'All' : `${count(now.above)} of ${count(reports)}`} were above Medicare’s rate. ${CARE}`
+  : `${few} The list has each figure as filed. Medicare’s rate there in ${to} was up to ${rate}. ${CARE}`;
 
 const FEW = 'Too few';
 const yearRows = years.map((y) => {
@@ -104,8 +106,8 @@ const text = stateCsv(code);
 
 <KPage
   type="directory"
-  title={`What a visit costs health centers in ${name}`}
-  description={`The cost per visit each health center in ${name} filed in its Medicare cost reports, ${first} to ${last}, beside Medicare’s largest rate there.`}
+  title={`FQHC cost per visit in ${name}, ${shown[0]!} to ${last}`}
+  description={`${middle ?? few} See each health center’s figure as filed, ${shown[0]!} to ${last}.`}
 >
   <KHead
     slot="head"

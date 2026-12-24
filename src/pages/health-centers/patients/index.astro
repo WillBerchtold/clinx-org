@@ -195,19 +195,20 @@ if (changeNumber(allBefore) <= changeNumber(h.all) || changeNumber(yearBefore) <
 
 const MANUAL = 'https://www.reginfo.gov/public/do/DownloadDocument?objectID=159274201';
 const files = PATIENT_FILES.map((f) => ({ href: `${PATIENTS_DATA}${f.name}`, file: f.name, holds: f.what, date: day, size: sizeOf(patientFile(f.name)) }));
+const PAGE_TITLE = `FQHC patients in ${to}: more with insurance, fewer without it`;
 const TITLE = `Health centers reported more patients with insurance in ${to}, and fewer without it`;
 ---
 
 <KPage
   type="report"
-  title={TITLE}
-  description={`Which patients federally funded health centers reported more of and fewer of in ${to} than in ${from}: by age, insurance, income, race and ethnicity, and for agricultural workers, veterans and people without a home. The same health centers in both years, with state figures.`}
+  title={PAGE_TITLE}
+  description={`Federally qualified health centers (FQHCs) with a HRSA grant reported ${count(h.all.b)} patients in ${to}, ${size(pairChange(h.all))} more than in ${from}, at the ${count(h.all.centers)} that filed in both years. More had insurance, and fewer had none.`}
 >
   <KHead
     slot="head"
     title={TITLE}
     trail={[{ label: 'ClinX', href: '/' }, { label: HC_NAME, href: HC_HOME }, { label: PATIENTS_NAME }]}
-    why={`Every year, each federally funded health center tells HRSA, the agency that funds it, who its patients were. This page compares the same health centers in ${from} and ${to}, for ${LINES.length} groups of patients whose title on HRSA’s form kept its meaning. The reports are totals and follow no person. They do not say why a group grew or shrank, or whether anyone stopped getting care.`}
+    why={`HRSA prints how many patients had no insurance at ${count(cover.centers)} federally qualified health centers (FQHCs) with a HRSA grant in both ${from} and ${to}. There, patients with insurance rose from ${count(cover.a)} to ${count(cover.b)}, and those with none fell from ${count(cover.none.a)} to ${count(cover.none.b)}. The reports are totals and follow no person, so they do not say why a group grew or shrank, or whether anyone stopped getting care.`}
     reader="Health center leaders, primary care associations, state officials and reporters"
     use="use this page to see which groups grew and which shrank, and to set their own counts beside the country’s."
     updated={day}

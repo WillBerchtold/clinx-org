@@ -115,6 +115,7 @@ if (
   throw new Error(`A sentence on ${COST_PATH} no longer holds: read the new counts and rewrite it`);
 
 const TITLE = 'Most health centers that report a cost per visit put it above Medicare’s rate';
+const PAGE_TITLE = `FQHC cost per visit in ${to}: what Medicare cost reports show`;
 const lead = {
   main: {
     figure: percent(now.above, now.reports),
@@ -209,14 +210,14 @@ const california = areaFactor('CA', to);
 
 <KPage
   type="report"
-  title={TITLE}
-  description={`What a visit costs health centers by their own Medicare cost reports, ${from} to ${to}, beside Medicare’s rate: the middle and the spread for the country, by state and by size, and each health center’s figure as filed.`}
+  title={PAGE_TITLE}
+  description={`The middle Medicare cost report of a federally qualified health center (FQHC) put a visit at ${whole(now.middle)} for ${to}, and half were between ${whole(now.quarter)} and ${whole(now.threeQuarters)}. See it by state, by size and for each health center, next to Medicare’s base rate of ${exact(baseRate(to))}.`}
 >
   <KHead
     slot="head"
     title={TITLE}
     trail={[{ label: 'ClinX', href: '/' }, { label: HC_NAME, href: HC_HOME }, { label: COST_NAME }]}
-    why="The cost is each center’s own figure for all its patients, not only those with Medicare. A cost above the rate does not prove a loss, and it does not prove waste."
+    why={`The middle Medicare cost report of a federally qualified health center (FQHC) put a visit at ${whole(now.middle)} for ${to}, when Medicare’s base rate was ${exact(baseRate(to))}. The cost is each center’s own figure for all its patients, not only those with Medicare. A cost above the rate does not prove a loss, and it does not prove waste.`}
     reader="Health center finance staff, state primary care associations and reporters"
     use="use this page to see what a visit costs by the centers’ own reports, in a state or at one center, next to what Medicare pays."
     updated={day}

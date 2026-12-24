@@ -49,6 +49,7 @@ import {
   megabytes,
   nameSentence,
   placeInWords,
+  placeName,
   refreshDay,
   statePath,
   yearsMissing,
@@ -69,7 +70,13 @@ const { header, workbook } = view;
 const list = listRows();
 const at = list.findIndex((r) => r.key === centerKey);
 const here = list[at]!;
-const place = `${header.city}, ${header.state}`;
+const place = `${header.city}, ${placeName(header.state)}`;
+/** The total patients as HRSA prints them, or nothing where the cell holds a mark or the table has no row. */
+const totalCell = view.glance.find((g) => g.id === 'glance-patients')?.rows[0]?.cells.find((c) => c?.kind === 'value');
+const reportWords = `the Uniform Data System (UDS) report it filed with HRSA for ${year}`;
+const opening = totalCell
+  ? `This federally qualified health center (FQHC) in ${place}, reported ${totalCell.text} patients for ${year}. This is ${reportWords}, as HRSA published it.`
+  : `This federally qualified health center (FQHC) is in ${place}. This is ${reportWords}, as HRSA published it.`;
 const retrieved = formatDay(workbook.retrieved_utc.slice(0, 10));
 const refreshed = refreshDay(workbook.report_last_refreshed);
 const book = { href: workbook.url, label: `HRSA, Uniform Data System workbook for ${year}`, date: `retrieved ${retrieved}` };
@@ -185,20 +192,20 @@ const files = [
 
 <KPage
   type="report"
-  title={`${header.name}, ${year} report`}
+  title={`${header.name}: ${year} UDS report`}
   crumbs={[
     { name: HC_NAME, path: HC_HOME },
     { name: 'Health center records', path: RECORDS_PATH },
     { name: here.stateName, path: statePath(here.state) },
     { name: `${header.name}, ${year}`, path: Astro.url.pathname },
   ]}
-  description={`What ${header.name} (${place}) reported to HRSA for ${year} in the Uniform Data System, table by table in HRSA's words, with each value's address in HRSA's workbook, its sites and its source.`}
+  description={`${header.name}, a federally qualified health center (FQHC) in ${place}${totalCell ? `, reported ${totalCell.text} patients to HRSA for ${year}` : ''}. Its ${year} Uniform Data System (UDS) report, table by table in HRSA's words, with its sites and the address of each value in HRSA's workbook.`}
 >
   <KHead
     slot="head"
     title={header.name}
     trail={[{ label: 'ClinX', href: '/' }, { label: HC_NAME, href: HC_HOME }, { label: 'Records', href: RECORDS_PATH }, { label: here.stateName, href: statePath(here.state) }, { label: `${year} report` }]}
-    why={`${place}. The Uniform Data System report that this health center filed with HRSA for ${year}, as HRSA published it. Each value is in HRSA's words and has the address of its cell in HRSA's workbook.`}
+    why={`${opening} Each value is in HRSA's words and has the address of its cell in HRSA's workbook.`}
     reader="Health center finance, grants and operations staff"
     use="use this page to look up what the health center told HRSA about its patients, services, staff, costs and revenue."
     updated={retrieved}

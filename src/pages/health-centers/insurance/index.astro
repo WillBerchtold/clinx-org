@@ -88,6 +88,7 @@ const low = (l: ReturnType<typeof nationalLine>): number => Math.min(...l.years.
 if (!rising(h.privateAdults) || !rising(h.privateChildren) || low(privateLine) !== Number.parseFloat(shareIn(privateLine, AGE_FROM)) || shareIn(privateLine, from) !== shareIn(noneLine, from) || Math.abs(Number.parseFloat(sameChange(h.noneAdults).replace('−', '-'))) > 3)
   throw new Error('A sentence on /health-centers/insurance/ no longer holds: read the new counts and rewrite it');
 
+const PAGE_TITLE = `FQHC patients by insurance in ${to}: Medicaid, private, uninsured`;
 const TITLE = `In ${to}, health centers saw four patients with private insurance for every three with none`;
 const rest = h.same.centers - h.same.more.b;
 const lead = {
@@ -164,14 +165,14 @@ const files = INSURANCE_FILES.map((f) => ({ href: `${INSURANCE_DATA}${f.name}`, 
 
 <KPage
   type="report"
-  title={TITLE}
-  description={`The insurance of health center patients from ${from} to ${to}, adults and children apart: private insurance, Medicaid, Medicare, other public insurance and none. For the country, each state and every health center, from their own reports to HRSA.`}
+  title={PAGE_TITLE}
+  description={`In ${to}, ${shareIn(medicaidLine, to)} of patients at federally qualified health centers (FQHCs) with a HRSA grant had Medicaid, ${shareIn(privateLine, to)} had private insurance and ${shareIn(noneLine, to)} had none. From ${from} to ${to}, adults and children apart, for the country, each state and every health center.`}
 >
   <KHead
     slot="head"
     title={TITLE}
     trail={[{ label: 'ClinX', href: '/' }, { label: HC_NAME, href: HC_HOME }, { label: INSURANCE_NAME }]}
-    why={`In ${from} the two groups were the same size. The figures count patients seen, as reported to HRSA, the federal agency that funds health centers, and the reports do not say why that changed.`}
+    why={`In ${to}, ${shareIn(medicaidLine, to)} of patients at federally qualified health centers (FQHCs) with a HRSA grant had Medicaid, ${shareIn(privateLine, to)} had private insurance and ${shareIn(noneLine, to)} had none. In ${from} the last two groups were the same size. The figures count patients seen, as reported to HRSA, the federal agency that funds health centers, and the reports do not say why that changed.`}
     reader="Health center leaders, state primary care associations and reporters"
     use="use this page to set one health center’s five years beside its state’s and the country’s."
     updated={day}

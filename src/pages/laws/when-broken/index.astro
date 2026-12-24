@@ -47,7 +47,7 @@ const facts = FEDERAL.process.map((f) => ({
   at: { text: f.from[0]!.at, href: f.from[0]!.paper.href, label: `${f.from[0]!.at}, on "${f.ask}"`, ...(f.from.length > 1 ? { sub: f.from.slice(1).map((q) => q.at).join('; ') } : {}) },
 }));
 const readOn = formatDate(FACTS_READ_ON);
-const passages: Quoted[] = [...FEDERAL.process.flatMap((f) => f.from), FEDERAL.filing, ...FEDERAL.suing, ...FEDERAL.penalty.from, ...FEDERAL.payers];
+const passages: Quoted[] = [...FEDERAL.process.flatMap((f) => f.from), FEDERAL.filing, ...FEDERAL.start, ...FEDERAL.suing, ...FEDERAL.penalty.from, ...FEDERAL.payers];
 /** The passages of one paper stand together, with the places they come from. */
 const quotes = [...new Set(passages.map((q) => q.paper))].map((paper) => {
   const own = passages.filter((q) => q.paper === paper);
@@ -152,7 +152,7 @@ const parts = [
       source={{ href: FEDERAL.filing.paper.href, label: '42 CFR part 10, sections 10.20 to 10.24', date: readOn }}
     />
     <div class="k-prose">
-      <p><strong>Where to file.</strong> The rule sends a claim in writing to HRSA’s Office of Pharmacy Affairs, in the manner that office sets. See <a href={HRSA_PROCESS}>HRSA’s page on the process</a>.</p>
+      <p><strong>Where to file.</strong> Start with an email to HRSA’s Office of Pharmacy Affairs. It asks for your 340B ID, a contact’s name, email and phone number, the drug maker’s labeler code, and a sentence or two on why you are filing. The office then tells you how to upload the claim and your papers in its 340B system, OPAIS. The address to write to is on <a href={HRSA_PROCESS}>HRSA’s page on the process</a>, last reviewed in May 2025.</p>
       <p><strong>Contract pharmacies.</strong> The rule never uses these words. It does not say whether a limit on deliveries to one counts as a claim.</p>
       <p><strong>A lawsuit over the price.</strong> In 2011 the Supreme Court held that a clinic <a href={astra.paper.href}>cannot sue a drug maker itself</a> to enforce the 340B price. In March 2026 a federal appeals court let a covered entity’s suit <a href={adventist.paper.href}>on the government’s behalf</a> go on. It did not decide any price.</p>
       <p><strong>A fine on a drug maker.</strong> The Inspector General of the U.S. health department can fine a drug maker that knowingly and intentionally overcharges. The limit is <a href={amounts.paper.href}>${count(FEDERAL.penalty.most)}</a> for each order of one drug code.</p>

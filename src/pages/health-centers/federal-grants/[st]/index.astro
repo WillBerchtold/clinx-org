@@ -70,11 +70,12 @@ const showState = from.centers >= 2;
 
 // The opening answers for the state: its two totals and the change, the COVID-19 money, and the base grant,
 // whole and for each patient. It names no cause: in some states the base grant fell too.
-const who = centers.length === 1 ? `The one health center in ${name}` : from.centers === 1 ? `The one health center in ${name} that reported in both years` : `The ${count(from.centers)} health centers in ${name} that reported in both years`;
+const who = centers.length === 1 ? `The one federally qualified health center (FQHC) with a HRSA grant in ${name}` : from.centers === 1 ? `The one federally qualified health center (FQHC) with a HRSA grant in ${name} that reported in both years` : `The ${count(from.centers)} federally qualified health centers (FQHCs) with a HRSA grant in ${name} that reported in both years`;
 // One health center's empty line reads as its row does; in a state's total an empty line adds nothing.
 const leftEmpty = from.centers === 1 && inYear(here.pair.centers[0]!, latest)!.noEntry.includes('covid');
+const drew = `${who} drew ${bigDollars(to.all)} in health center grants in ${to.year}, ${changeFrom(from.all, to.all)} ${bigDollars(from.all)} in ${from.year}.`;
 const answer = [
-  `${who} drew ${bigDollars(to.all)} in health center grants in ${to.year}, ${changeFrom(from.all, to.all)} ${bigDollars(from.all)} in ${from.year}.`,
+  drew,
   `${COVID} grants ${leftEmpty ? 'had no entry' : `were ${bigDollars(to.covid)}`}, against ${bigDollars(from.covid)}.`,
   `The base grant was ${bigDollars(to.base)}, against ${bigDollars(from.base)}. For each patient it was ${perPatient(to.base, to.patients)}, against ${perPatient(from.base, from.patients)}.`,
 ].join(' ');
@@ -87,8 +88,8 @@ const filtered = centers.length >= 8;
 
 <KPage
   type="directory"
-  title={`Federal grants to health centers in ${name}`}
-  description={`Every health center in ${name} with the federal health center grants it reported drawing from ${firstYear} to ${latest}: base grant, COVID-19 money, all grants, patients and dollars for each patient.`}
+  title={`Federal grants to FQHCs in ${name}, ${firstYear} to ${latest}`}
+  description={`${drew} See each health center’s base grant, COVID-19 money and dollars for each patient.`}
 >
   <KHead
     slot="head"

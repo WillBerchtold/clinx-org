@@ -88,11 +88,12 @@ const said = ([['private', 'had private insurance'], ['none', 'had no insurance'
 });
 /** "24% had private insurance, 10% had no insurance and 55% had Medicaid". */
 const inWords = (parts: readonly string[]): string => (parts.length < 2 ? parts.join('') : `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`);
-const where = reports === 1 ? `at the one health center in ${name} that reported` : `at the ${count(reports)} health centers in ${name} that reported`;
+const where = reports === 1 ? `at the one federally qualified health center (FQHC) with a HRSA grant in ${name} that reported` : `at the ${count(reports)} federally qualified health centers (FQHCs) with a HRSA grant in ${name} that reported`;
+const nowInWords = `In ${latest}, ${inWords(said.map((s, i) => `${s.b} ${i === 0 ? 'of patients ' : ''}${s.words}`))} ${where}`;
 const answer =
   said.length === 0
-    ? `The health center patients of ${name} by kind of insurance, from ${first} to ${latest}. There are too few to give shares, so this page has the counts as HRSA published them.`
-    : `In ${latest}, ${inWords(said.map((s, i) => `${s.b} ${i === 0 ? 'of patients ' : ''}${s.words}`))} ${where}.${said.every((s) => s.a !== null) ? ` In ${first}, ${inWords(said.map((s) => `${s.a} ${s.words}`))}.` : ''}`;
+    ? `The patients of federally qualified health centers (FQHCs) with a HRSA grant in ${name} by kind of insurance, from ${first} to ${latest}. There are too few to give shares, so this page has the counts as HRSA published them.`
+    : `${nowInWords}.${said.every((s) => s.a !== null) ? ` In ${first}, ${inWords(said.map((s) => `${s.a} ${s.words}`))}.` : ''}`;
 
 const source = { href: `${INSURANCE_DATA}centers.csv`, label: 'Reports to HRSA, by health center (centers.csv)', date: `copied ${day}` };
 const stateSource = { href: `${INSURANCE_DATA}states.csv`, label: 'Reports to HRSA, by state (states.csv)', date: `copied ${day}` };
@@ -102,8 +103,8 @@ const filtered = centers.length >= 8;
 
 <KPage
   type="directory"
-  title={`Health center patients by insurance in ${name}`}
-  description={`Patients at health centers in ${name} by kind of insurance from ${first} to ${latest}, adults and children apart: no insurance, Medicaid, Medicare, other public and private. For the whole of ${name} and each health center.`}
+  title={`FQHC patients by insurance in ${name}, ${latest}`}
+  description={`${said.length === 0 ? answer.split('. ')[0]! : nowInWords}. See each health center’s figures from ${first} on, adults and children apart.`}
 >
   <KHead
     slot="head"

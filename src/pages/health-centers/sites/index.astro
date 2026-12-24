@@ -191,19 +191,20 @@ if (careSchools <= g.to.kinds.school.sites) stop();
 const same = sameForAll();
 const LAW = 'https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap6A-subchapII-partD-subparti-sec254b.htm';
 const files = SITE_FILES.map((f) => ({ href: `${SITES_DATA}${f.name}`, file: f.name, holds: f.what, date: f.name === 'years.csv' ? yearsDay() : day, size: sizeOf(siteFile(f.name)) }));
+const PAGE_TITLE = `FQHC sites and weekly hours, ${day.slice(-4)}: clinics, schools and vans`;
 const TITLE = sitesHeadline();
 ---
 
 <KPage
   type="report"
-  title={TITLE}
-  description={`The weekly hours that health centers list for ${count(now.all.sites)} sites: clinics, sites at schools, vans and seasonal sites, for the country and each state, and how the yearly lists of sites changed from ${from} to ${to}.`}
+  title={PAGE_TITLE}
+  description={`HRSA lists ${count(now.all.sites)} sites of federally qualified health centers (FQHCs) and look-alikes, and ${shareOf(over40(clinic), clinic)} of the ${count(clinic.sites)} clinics list more than 40 hours a week. See clinics, schools, vans and seasonal sites, for the country and each state.`}
 >
   <KHead
     slot="head"
     title={TITLE}
     trail={[{ label: 'ClinX', href: '/' }, { label: HC_NAME, href: HC_HOME }, { label: SITES_NAME }]}
-    why={`HRSA, the federal agency behind the health center program, keeps a list of the sites where health centers see patients. The list gives each site one number: its hours in a week. This page counts all ${count(now.all.sites)} sites on it. It is not a guide to when a site is open. A health center’s own website has today’s hours.`}
+    why={`HRSA, the federal agency behind the health center program, lists ${count(now.all.sites)} sites where federally qualified health centers (FQHCs) and look-alikes see patients, ${count(clinic.sites)} of them clinics and ${count(school.sites)} at schools. The list gives each site one number: its hours in a week. It is not a guide to when a site is open. A health center’s own website has today’s hours.`}
     reader="Health center operations leads and boards, state associations, reporters and patient advocates"
     use="use this page to compare the sites and hours they know with their state and the country."
     updated={day}

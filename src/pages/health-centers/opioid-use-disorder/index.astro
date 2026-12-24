@@ -110,19 +110,20 @@ const quotes = years.map(({ year }) => {
   return { year, words: [questions(year).providers, questions(year).patients], source: { href: book.url, label: `HRSA’s ${year} reports (Excel file)`, at: 'sheet “UIIDInfo”', date: `refreshed ${refreshDay(book.report_last_refreshed)}` } };
 });
 const files = OPIOID_FILES.map((f) => ({ href: `${OPIOID_DATA}${f.name}`, file: f.name, holds: f.what, date: day, size: sizeOf(opioidFile(f.name)) }));
+const PAGE_TITLE = `FQHCs with patients on medication for opioid use disorder, ${last.year}`;
 const TITLE = `About five in six health centers reported patients on medication for opioid use disorder in ${last.year}`;
 ---
 
 <KPage
   type="report"
-  title={TITLE}
-  description={`How many federally funded health centers reported patients on buprenorphine, methadone or naltrexone for opioid use disorder in ${last.year}, how many reported none, by setting, size and state, and why the years since ${first.year} cannot be compared fairly.`}
+  title={PAGE_TITLE}
+  description={`In ${last.year}, ${count(last.some)} of ${count(last.reports)} federally qualified health centers (FQHCs) with a HRSA grant reported patients on buprenorphine, methadone or naltrexone for opioid use disorder. See it by setting, size and state, and why the years since ${first.year} cannot be compared fairly.`}
 >
   <KHead
     slot="head"
     title={TITLE}
     trail={[{ label: 'ClinX', href: '/' }, { label: HC_NAME, href: HC_HOME }, { label: OPIOID_NAME }]}
-    why={`HRSA, the agency that funds health centers, asks each one how many patients got buprenorphine, methadone or naltrexone for opioid use disorder. New words changed which patients count in 2023, 2024 and 2025, and a federal law ended the waiver that prescribers of buprenorphine had needed. So the years cannot be compared fairly. This page starts with ${last.year} alone, then shows what holds under any of the wordings.`}
+    why={`In ${last.year}, ${count(last.some)} of ${count(last.reports)} federally qualified health centers (FQHCs) with a HRSA grant reported patients on buprenorphine, methadone or naltrexone for opioid use disorder. New words changed which patients count in 2023, 2024 and 2025, and a federal law ended the waiver that prescribers of buprenorphine had needed. So the years cannot be compared fairly. This page starts with ${last.year} alone, then shows what holds under any of the wordings.`}
     reader="Health center directors, state officials and reporters"
     use="use this page to see how many health centers reported this care, which kinds of center reported none, and how far the years can be compared."
     updated={day}

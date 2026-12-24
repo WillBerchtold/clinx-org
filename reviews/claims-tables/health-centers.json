@@ -10,7 +10,7 @@
     {
       "id": "C1",
       "page": "/health-centers/",
-      "text": "Public information about federally funded health centers, packaged from the files that federal agencies and states publish. Each part links to the files it came from.",
+      "text": "This section has those reports, what Medicare and Medicaid pay, the grants and the rules, and each part links to the files it came from.",
       "source": "src/pages/health-centers/** and each part's pages",
       "check": "The parts are built from HRSA, Grants.gov, Federal Register and CMS files and the RI and MA Medicaid documents (medicaid.csv source_url). Each part links its sources: center pages the HRSA workbook, funding pages Grants.gov or the Federal Register, shortage pages HRSA’s files, rate rows CMS or the Federal Register, Medicaid rows the state document, a tied center’s cost reports CMS’s file (MedicareCostReports.astro). Corrected 3 Dec 2026 from \"federal agencies ... Each page links to the file\" (attack: the Medicare cost-report section links no CMS file). The page’s description for search and sharing is this sentence, word for word."
     },
@@ -230,6 +230,13 @@
       "text": "Turn pay stubs into a percent of the federal poverty guideline and the discount class on your clinic’s own schedule.",
       "source": "src/pages/tools/sliding-fee/index.astro; src/scripts/sliding-fee/engine.ts",
       "check": "The tool's answer. The class shows only with the clinic's own file open; read in tests/browser/sliding-fee.mjs."
+    },
+    {
+      "id": "C67",
+      "page": "/health-centers/",
+      "text": "Federally qualified health centers (FQHCs) with a HRSA grant send the agency a report every year in the Uniform Data System (UDS). 1,356 did for 2025.",
+      "source": "src/data/health-centers/records/coverage.csv, through coverageRows() in src/lib/hc-records.ts; HRSA, Uniform Data System reporting (bphc.hrsa.gov/data-reporting)",
+      "check": "HRSA’s workbook for 2025 has 1,356 reports. The files hold health centers with a Health Center Program award, and no look-alikes. The sentence is about filing, not about a rule."
     }
   ]
 }

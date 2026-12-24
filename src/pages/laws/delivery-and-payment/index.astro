@@ -126,15 +126,15 @@ const parts = [
 
 <KPage
   type="report"
-  title="State 340B laws: which states have a delivery rule, a payment rule or both"
+  title={`340B contract pharmacy and PBM payment laws: ${both.length} states have both`}
   crumbs={[{ name: 'State laws', path: LAWS_HOME }, { name: 'Delivery and payment rules', path: PAIRS_PATH }]}
-  description={`${both.length} states have a law on drug makers' deliveries to 340B contract pharmacies and one on what insurers pay them. See which states have one, both or neither, since when, and which laws end.`}
+  description={`${both.length} states have laws on 340B deliveries to contract pharmacies and on what insurers pay.${orderedBoth === 0 ? '' : ` Courts have blocked ${numberWord(orderedBoth)} of the delivery rules for some drug makers.`}`}
 >
   <KHead
     slot="head"
     title="Which states have a 340B delivery rule, a payment rule or both"
     trail={[{ label: 'ClinX', href: '/' }, { label: 'State laws', href: LAWS_HOME }, { label: 'Delivery and payment rules' }]}
-    why="340B lets hospitals and clinics buy drugs at a discount. When an outside pharmacy fills the prescriptions, a drug maker may limit what it delivers there at the 340B price, or an insurer may pay that pharmacy less. Some states have a law on the first, some on the second, and some on both."
+    why={`In ${both.length} states, laws in our table set limits both on drug makers that hold back 340B drugs from contract pharmacies and on insurers or pharmacy benefit managers (PBMs) that pay a 340B clinic or pharmacy less. ${numberWordCap(payment.length)} states have only the second kind, and ${numberWord(delivery.length)} only the first.${ordered.length === 0 ? '' : ` Courts have blocked ${numberWord(ordered.length)} of the delivery rules for some drug makers.`} 340B lets hospitals and clinics buy drugs at a discount, and a contract pharmacy is an outside one that fills their prescriptions.`}
     reader="Pharmacy and 340B leads at clinics and hospitals, and people who work on these laws,"
     use="use this page to see which rules a state has, since when, and which of them end."
     updated={saved}

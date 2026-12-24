@@ -104,6 +104,7 @@ const now = patientDollar('published', to);
 const dip = sameLine('medicaid').years.find((y) => y.year === 2023)!;
 const off = (amount: number, d = now): number => amount / d.charged;
 
+const PAGE_TITLE = `What FQHCs collect from Medicaid, Medicare and patients, ${to}`;
 const TITLE = `In ${to}, the middle health center with published figures collected ${cents(at('medicaid').middle)} of each dollar it charged Medicaid, and ${centsIn(at('patients').middle)} of each it charged patients`;
 const lead = {
   main: {
@@ -221,14 +222,14 @@ const files = PAYERS_FILES.map((f) => ({ href: `${PAYERS_DATA}${f.name}`, file: 
 
 <KPage
   type="report"
-  title={TITLE}
-  description={`What health centers charged Medicaid, Medicare, private insurance and patients from ${SINCE} to ${to}, and what they collected, with sliding fee discounts and bad debt. For the health centers whose figures HRSA publishes.`}
+  title={PAGE_TITLE}
+  description={`In ${to}, the middle health center (FQHC) with a HRSA grant and published figures collected ${cents(at('medicaid').middle)} of each dollar it charged Medicaid, ${centsIn(at('medicare').middle)} from Medicare, ${centsIn(at('private').middle)} from private insurance and ${centsIn(at('patients').middle)} from patients. HRSA withholds the figures of ${count(latest.withheld)} of ${count(latest.reports)}.`}
 >
   <KHead
     slot="head"
     title={TITLE}
     trail={[{ label: 'ClinX', href: '/' }, { label: HC_NAME, href: HC_HOME }, { label: PAYERS_NAME }]}
-    why={`HRSA, the federal agency that funds health centers, withholds these figures for ${count(latest.withheld)} of the ${count(latest.reports)} that reported for ${to}. Those served ${percent(1 - latest.patients)} of all patients. This page is about the other ${count(latest.published)}, and has no total for the country.`}
+    why={`In ${to}, of each dollar it charged Medicare, the middle federally qualified health center (FQHC) with a HRSA grant and published figures collected ${cents(at('medicare').middle)}, and of each it charged private insurance, ${centsIn(at('private').middle)}. HRSA, the federal agency that funds health centers, withholds them for ${count(latest.withheld)} of the ${count(latest.reports)} that reported. Those served ${percent(1 - latest.patients)} of all patients. This page is about the other ${count(latest.published)}, and has no total for the country.`}
     reader="Health center finance leads, state primary care associations and reporters"
     use="use this page to set one health center’s payments beside the middle of those published."
     updated={day}

@@ -42,6 +42,7 @@ const source = recordsSource();
 const latest = source.latest_year;
 const span = `${source.years[0]} to ${latest}`;
 const one = rows.length === 1;
+const listed = one ? 'one federally qualified health center (FQHC) with a HRSA grant' : `${rows.length.toLocaleString('en-US')} federally qualified health centers (FQHCs) with a HRSA grant`;
 const book = source.workbooks[String(latest)]!;
 const dayOf = (year: number): string => formatDay(source.workbooks[String(year)]!.retrieved_utc.slice(0, 10));
 
@@ -66,19 +67,19 @@ const here = statePath(code);
 
 <KPage
   type="directory"
-  title={`${name} health center UDS reports, ${span}`}
+  title={`UDS reports of FQHCs in ${place}, ${span}`}
   crumbs={[
     { name: HC_NAME, path: HC_HOME },
     { name: 'Health center records', path: RECORDS_PATH },
     { name, path: here },
   ]}
-  description={`The ${centersWord(rows.length)} of ${place} in HRSA's Uniform Data System files, ${span}, A to Z by name, each with a link to every year's report.`}
+  description={`HRSA's Uniform Data System (UDS) files for ${span} list ${listed} in ${place}. ${one ? 'Open its reports' : "Open each one's reports"}: patients, services, staff, costs and revenue.`}
 >
   <KHead
     slot="head"
     title={`${name} health centers`}
     trail={[{ label: 'ClinX', href: '/' }, { label: HC_NAME, href: HC_HOME }, { label: 'Records', href: RECORDS_PATH }, { label: name }]}
-    why={`HRSA's Uniform Data System files for ${span} list ${centersWord(rows.length)} for ${place}. ${one ? 'Its reports are' : 'They are'} here, ${one ? 'one page for each year' : 'A to Z by name, with one page for each health center and year'}.`}
+    why={`HRSA's Uniform Data System (UDS) files for ${span} list ${listed} in ${place}. ${one ? 'Its reports are' : 'They are'} here, ${one ? 'one page for each year' : 'A to Z by name, with one page for each health center and year'}.`}
     reader="Health center finance, grants and operations staff, and the state associations that work with health centers,"
     use="use this page to open what a health center reported to HRSA: its patients, services, staff, costs and revenue."
     updated={dayOf(latest)}

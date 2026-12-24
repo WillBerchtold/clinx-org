@@ -11,8 +11,8 @@ import KSideNav from '../../../components/kit/KSideNav.astro';
 import LawsKind from '../../../components/LawsKind.astro';
 import LawsState from '../../../components/LawsState.astro';
 import { KIND_PAGES, LAWS_HOME, getLaws, kindCounts, kindOpening, kindPath, lawsOf, lawsPath, statesByLaws, type KindInfo } from '../../../lib/laws';
-import { billsAndLawsLinks, lawsSource } from '../../../lib/kit-laws';
-import { numberWord } from '../../../lib/site';
+import { billsAndLawsLinks, lawsInWords, lawsSource } from '../../../lib/kit-laws';
+import { listWords } from '../../../lib/hc-records';
 import { statePages } from '../../../lib/state-pages';
 import type { StateTile } from '../../../lib/states';
 
@@ -37,15 +37,20 @@ const stateView = (s: StateTile) => {
   const own = lawsOf(laws, s.code);
   const one = own.length === 1;
   const covers = laws.kinds.filter((k) => own.some((law) => law.kinds.includes(k.kind))).flatMap((k) => TITLE_WORDS[k.kind] ?? []);
-  const coverWords = covers.length > 1 ? `${covers.slice(0, -1).join(', ')} and ${covers[covers.length - 1]}` : (covers[0] ?? '');
+  const named = covers.length > 4 ? [...covers.slice(0, 4), 'more'] : covers;
+  const coverWords = named.length > 1 ? `${named.slice(0, -1).join(', ')} and ${named[named.length - 1]}` : (named[0] ?? '');
+  const withYears = laws.kinds.filter((k) => TITLE_WORDS[k.kind] !== undefined && own.some((law) => law.kinds.includes(k.kind))).map((k) => `${TITLE_WORDS[k.kind]!} (${[...new Set(own.filter((law) => law.kinds.includes(k.kind)).map((law) => law.sessionYear))].join(', ')})`);
   const pages = statePages(s.code);
+  const words = lawsInWords(laws, s.code);
+  const listed = `${words.count.replace(/\.$/, '')}${withYears.length > 0 ? `: ${listWords(withYears)}` : ''}.`;
   return {
     title: `${s.name} 340B laws${coverWords ? `: ${coverWords}` : ''}`,
     name: s.name,
     path: lawsPath(s.code),
-    description: `ClinX lists ${own.length} ${s.name} ${one ? 'law' : 'laws'} on the 340B program. See what ${one ? 'it' : 'each one'} does, who it applies to and where to read it.`,
+    // A court order, a ruling or an end date comes before the list of kinds where the two do not fit a search result.
+    description: words.brief === '' ? `${listed} See what ${one ? 'it does, who it applies' : 'each one does, who each applies'} to and the official text.` : `${`${listed} ${words.brief}`.length > 160 ? words.count : listed} ${words.brief}`,
     heading: `${s.name} 340B laws`,
-    why: `ClinX lists ${numberWord(own.length)} ${s.name} ${one ? 'law' : 'laws'} on the 340B program.`,
+    why: [words.count, words.laws, words.limits].filter(Boolean).join(' '),
     use: `use this page to see what ${one ? 'it' : 'each one'} does, who it applies to and where to read it.`,
     parts: [
       { href: '#laws', label: one ? 'The law' : 'The laws' },

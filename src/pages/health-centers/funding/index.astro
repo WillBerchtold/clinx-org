@@ -75,6 +75,8 @@ const lead = {
 };
 const nextDay = openDays[0];
 const soonest = nextDay ? `By HRSA’s file of ${day}, the next applications are due on ${dayText(nextDay)}.` : `HRSA’s file of ${day} has no open opportunity with a due date ahead.`;
+/** The opportunities that carry one of the two marks (flagLabels): the text names health centers, or it is listed under their program. */
+const marked = data.opportunities.filter((o) => o.namesHealthCenters || o.healthCenterProgram).length;
 
 const dayColumns: Column[] = [
   { key: 'day', label: 'Day', sort: true, dates: true },
@@ -117,15 +119,15 @@ const side = [
 
 <KPage
   type="directory"
-  title="Health center funding calendar: HRSA opportunities and Federal Register dates"
+  title="FQHC funding calendar: HRSA opportunities, due dates and notices"
   crumbs={[{ name: HC_NAME, path: HC_HOME }, { name: 'Funding and deadlines', path: FUNDING_HOME }]}
-  description={`The dates of ${data.opportunities.length} HRSA funding opportunities on Grants.gov and of ${data.register.length} Federal Register documents that name health centers, in one list in date order. Each estimated date is marked, and each date links to the agency's own page.`}
+  description={`${soonest} ${count(data.opportunities.length)} HRSA opportunities, open and forecast, with the ${count(marked)} that name health centers (FQHCs) or their program marked.`}
 >
   <KHead
     slot="head"
-    title="Funding and deadlines"
+    title="Health center funding and deadlines"
     trail={[{ label: 'ClinX', href: '/' }, { label: HC_NAME, href: HC_HOME }, { label: 'Funding' }]}
-    why={`${soonest} This calendar lists which opportunities are open and by when, which are still forecasts, and the Federal Register dates that name health centers.`}
+    why={`${soonest} This calendar has ${count(data.opportunities.length)} HRSA funding opportunities, open and forecast, and marks the ${count(marked)} that name federally qualified health centers (FQHCs) or the health center program. It also has the Federal Register documents that name them. Each estimated date is marked.`}
     reader="Health center grant and finance staff, and the state associations that work with them,"
     use="use this page to see what is open, plan for what is forecast, and go to the agency’s own notice."
     updated={day}

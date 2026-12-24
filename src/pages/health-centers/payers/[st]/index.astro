@@ -51,7 +51,7 @@ import {
   type StatePayers,
 } from '../../../../lib/hc-payers';
 import { centersWord, placeInWords, recordsSource, statePath } from '../../../../lib/hc-records';
-import { HC_HOME, HC_NAME } from '../../../../lib/site';
+import { HC_HOME, HC_NAME, fitTitle } from '../../../../lib/site';
 import { TERRITORIES } from '../../../../lib/state-map';
 
 export function getStaticPaths() {
@@ -110,12 +110,14 @@ function own(c: PayersCenter) {
 }
 
 const others = reports - published;
-const who =
+/** Whose table HRSA published for the latest year. The head says who HRSA is and what an FQHC is; the description is short. */
+const whose = (agency: string, center: string, table: string): string =>
   published === 0
-    ? `HRSA, the federal agency that funds health centers, withholds this table in ${reports === 1 ? `the one report from ${name} for ${latest}` : `all ${count(reports)} reports from ${name} for ${latest}`}. It published ${centers.length === 1 ? 'one health center’s' : `${count(centers.length)} health centers’`} in an earlier year.`
+    ? `${agency} withholds ${table} in ${reports === 1 ? `the one report of a ${center} (FQHC) with a HRSA grant in ${name} for ${latest}` : `all ${count(reports)} reports of ${center}s (FQHCs) with a HRSA grant in ${name} for ${latest}`}. It published ${centers.length === 1 ? 'one health center’s' : `${count(centers.length)} health centers’`} in an earlier year.`
     : others === 0
-      ? `HRSA, the federal agency that funds health centers, published this table for ${reports === 1 ? `the one health center in ${name}` : `all ${count(reports)} health centers in ${name}`} that reported for ${latest}.`
-      : `HRSA, the federal agency that funds health centers, published this table for ${count(published)} of the ${count(reports)} health centers in ${name} that reported for ${latest}, and withholds ${others === 1 ? 'the other one' : `the other ${count(others)}`}.`;
+      ? `${agency} published ${table} for ${reports === 1 ? `the one ${center} (FQHC) with a HRSA grant in ${name}` : `all ${count(reports)} ${center}s (FQHCs) with a HRSA grant in ${name}`} that reported for ${latest}.`
+      : `${agency} published ${table} for ${count(published)} of the ${count(reports)} ${center}s (FQHCs) with a HRSA grant in ${name} that reported for ${latest}, and withholds ${others === 1 ? 'the other one' : `the other ${count(others)}`}.`;
+const who = whose('HRSA, the federal agency that funds health centers,', 'federally qualified health center', 'what each payer was charged and paid (Table 9D)');
 const middle = (id: PayerId): string => forOne(middleIn(here.centers, latest, id)!.middle);
 const answer = showState ? `${who} The middle one of those published collected ${middle('medicaid')} for each $1 charged to Medicaid, and ${middle('patients')} for each $1 charged to patients.` : who;
 
@@ -127,8 +129,8 @@ const filtered = centers.length >= 8;
 
 <KPage
   type="directory"
-  title={`What health centers in ${name} charged and collected`}
-  description={`What health centers in ${name} collected for each dollar they charged Medicaid, Medicare, private insurance and patients, year by year to ${latest}, where HRSA publishes the figures.`}
+  title={fitTitle(`What FQHCs in ${name} charged and collected`, ', by payer')}
+  description={whose('HRSA', 'health center', 'what each payer was charged and paid')}
 >
   <KHead
     slot="head"

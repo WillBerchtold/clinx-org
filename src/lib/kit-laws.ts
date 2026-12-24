@@ -10,10 +10,12 @@ import { BILLS_HOME, CONGRESS, billsPath } from './bills';
 import { FAMILY_HOME } from './bill-family';
 import { formatDate } from './data';
 import type { Cell, Entry, LinkRow, Source } from './kit';
-import { PAIRS_PATH } from './law-pairs';
+import { listWords } from './hc-records';
+import { PAIRS_PATH, places } from './law-pairs';
 import { KIND_PAGES, LAWS_HOME, checkSentence, kindCounts, kindPath, lawName, lawsDay, ownerOf, type Law, type LawKind, type LawsData } from './laws';
+import { numberWord, numberWordCap } from './site';
 import { stateName } from './states';
-import { BROKEN_PATH, brokenId } from './when-broken';
+import { BROKEN_PATH, brokenId, whenBroken, type Broken } from './when-broken';
 
 const pdf = (form: string): string => (form.includes('pdf') ? ' (PDF)' : '');
 const plural = (n: number, one: string, many: string): string => `${n} ${n === 1 ? one : many}`;
@@ -21,6 +23,86 @@ const plural = (n: number, one: string, many: string): string => `${n} ${n === 1
 /** The laws table as a source, with the latest day any law in it was read. */
 export function lawsSource(data: LawsData): Source {
   return { href: '/data/#filings', label: 'The state laws table (state-laws.csv)', date: formatDate(lawsDay(data)) };
+}
+
+/**
+ * What a law of each kind does, in the words of the table's own list of kinds: in full the first time, then short.
+ * "One" is the verb for one law, "several" for more than one.
+ */
+interface KindWords { one: string; several: string; first: string; again: string }
+const DOES: Partial<Record<LawKind, KindWords>> = {
+  'contract-pharmacy': { one: 'limits', several: 'limit', first: 'what drug makers may do about 340B drugs for contract pharmacies', again: 'drug makers' },
+  'payer-nondiscrimination': { one: 'limits', several: 'limit', first: 'what insurers, pharmacy benefit managers (PBMs) or other payers may do to a 340B clinic, hospital or pharmacy', again: 'payers' },
+  reporting: { one: 'calls for', several: 'call for', first: '340B figures to be reported or published', again: '340B reports' },
+  medicaid: { one: 'sets', several: 'set', first: 'rules for 340B drugs in Medicaid', again: 'Medicaid rules' },
+  'use-of-savings': { one: 'says', several: 'say', first: 'how 340B savings are to be used', again: 'how savings are used' },
+  study: { one: 'orders', several: 'order', first: 'a study or a one-time report on 340B', again: 'a study' },
+};
+
+/** The name of an act that has one, for a sentence. A code citation or a public act's number is no name: it stands with the law below. */
+function actName(law: Law): string | undefined {
+  const name = lawName(law);
+  if (!/\bAct\b/.test(name) || /^(Public Act|Acts?)\b/.test(name) || /[,;]/.test(name)) return undefined;
+  return `The ${name}${name.includes(law.sessionYear) ? '' : ` (${law.sessionYear})`}`;
+}
+
+/** The laws on drug makers that a court has ruled against in an order that is reported to be on hold. The orders that stand come with `places`. */
+export const heldRulings = (data: LawsData): Broken[] => whenBroken(data).filter((b) => b.letter?.maker !== undefined && b.standing?.kind === 'hold');
+
+/**
+ * A state's laws in words, for the head of its page: how many this table has, then what each does, by name where it
+ * has one and else by its session. Laws of the same kinds share a sentence. The words are the kinds' own and no more:
+ * who a law reaches and what it leaves out stand with the law. Last comes a court order, a ruling or an end date that
+ * we know of for the law on contract pharmacies, so the head does not promise more than the law gives today. `brief`
+ * is that last part in a short line, for the page's description.
+ */
+export function lawsInWords(data: LawsData, code: string): { count: string; laws: string; limits: string; brief: string } {
+  const own = data.laws.filter((l) => l.state === code);
+  const groups = new Map<string, Law[]>();
+  for (const law of own) {
+    const key = (Object.keys(DOES) as LawKind[]).filter((k) => law.kinds.includes(k)).join(' ');
+    groups.set(key, [...(groups.get(key) ?? []), law]);
+  }
+  const said = new Set<LawKind>();
+  const years = new Set<string>();
+  const laws = [...groups.values()].map((group) => {
+    const several = group.length > 1;
+    const sessions = [...new Set(group.map((l) => l.sessionYear))];
+    const named = several ? undefined : actName(group[0]!);
+    const who = several
+      ? `${numberWordCap(group.length)} ${sessions.length === 1 ? `${sessions[0]!} laws` : `laws (${listWords(sessions)})`}`
+      : (named ?? `${years.has(sessions[0]!) ? 'Another' : 'A'} ${sessions[0]!} law`);
+    for (const y of sessions) years.add(y);
+    const kinds = (Object.keys(DOES) as LawKind[]).filter((kind) => group[0]!.kinds.includes(kind));
+    const again = kinds.length > 0 && said.has(kinds[0]!) ? 'also ' : '';
+    // Two limits in one law share the verb: "limits what drug makers may do ... and what insurers ... may do".
+    const byVerb = new Map<string, string[]>();
+    for (const kind of kinds) {
+      const words = DOES[kind]!;
+      const verb = several ? words.several : words.one;
+      byVerb.set(verb, [...(byVerb.get(verb) ?? []), said.has(kind) ? words.again : words.first]);
+      said.add(kind);
+    }
+    const does = [...byVerb].map(([verb, objects]) => `${verb} ${objects.join(' and ')}`);
+    if (does.length === 0) return `${who} ${several ? 'name' : 'names'} 340B for another purpose, set out below.`;
+    const [last, ...before] = [...does].reverse();
+    const comma = byVerb.size > 1 && [...byVerb.values()].some((objects) => objects.length > 1) ? ',' : '';
+    return `${who} ${again}${before.length === 0 ? last! : `${before.reverse().join(', ')}${comma} and ${last!}`}.`;
+  });
+  const delivery = places(data).find((p) => p.code === code)?.delivery;
+  const held = heldRulings(data).find((b) => b.law.state === code);
+  const ends = delivery?.ends ? [`Its contract pharmacy law ${delivery.over ? 'ended' : 'ends'} on ${formatDate(delivery.ends)}.`] : [];
+  const limits = [
+    ...(delivery?.court ? ['A federal court has told the state not to enforce its contract pharmacy law against some drug makers.'] : []),
+    ...(held ? [`A federal court ruled against its contract pharmacy law for some drug makers in ${formatDate(held.standing!.day).replace(/^\d+ /, '')}, and that order is reported to be on hold.`] : []),
+    ...ends,
+  ];
+  const brief = [
+    ...(delivery?.court ? ['A court has blocked its contract pharmacy law for some drug makers.'] : []),
+    ...(held ? ['A court blocked its contract pharmacy law for some drug makers, and that order is reported to be on hold.'] : []),
+    ...ends,
+  ];
+  return { count: `${stateName(code)} has ${numberWord(own.length)} 340B ${own.length === 1 ? 'law' : 'laws'} in this table.`, laws: laws.join(' '), limits: limits.join(' '), brief: brief.join(' ') };
 }
 
 /**

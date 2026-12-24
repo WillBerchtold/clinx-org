@@ -32,6 +32,10 @@ const national = index.national_counts;
 /** Said under the events, before the source line, so it ends with a space. */
 const sitesHeld = Object.entries(national.sites).map(([status, n]) => ` HRSA’s sites file holds ${num(n)} health center sites with the status ${status}.`).join('') + ' ';
 const source = hrsaSource(when);
+/** The designations in force on the day of the files, in every state and territory together. */
+/** Those with the status Designated. The ones marked Proposed For Withdrawal stay in force until HRSA withdraws them and are counted beside them. */
+const inForce = (series: (typeof SERIES)[number]): string => num(national.designations[series].Designated.designations);
+const marked = num(SERIES.reduce((sum, s) => sum + national.designations[s]['Proposed For Withdrawal'].designations, 0));
 
 // The changes of every state together: the administrative sites HRSA's file no longer lists and the service sites
 // before and after the latest copy. Then the designations HRSA's file gives no state, which are counted under no state.
@@ -79,15 +83,15 @@ const side = [
 
 <KPage
   type="hub"
-  title="Shortage areas and health center sites"
+  title="HPSA and MUA shortage areas and health center sites, by state"
   crumbs={[{ name: HC_NAME, path: HC_HOME }, { name: 'Shortage areas', path: AREAS_PATH }]}
-  description={`HRSA’s shortage area designations, underserved areas and health center sites by state, as of its files of ${when}, with the designations HRSA marks Proposed For Withdrawal and what its own dates say happened in the last 365 days.`}
+  description={`HRSA’s files of ${when} give the status Designated to ${inForce('hpsa-pc')} health professional shortage areas (HPSAs) for primary care, ${inForce('hpsa-dh')} for dental health and ${inForce('hpsa-mh')} for mental health, and ${inForce('mua')} medically underserved areas (MUAs) or populations. See each state’s.`}
 >
   <KHead
     slot="head"
     title="Shortage areas and health center sites"
     trail={[{ label: 'ClinX', href: '/' }, { label: HC_NAME, href: HC_HOME }, { label: 'Shortage areas' }]}
-    why="HRSA designates areas as short of primary care, dental health or mental health providers and areas and populations as medically underserved, and lists every health center service site."
+    why={`HRSA lists the places that are short of care. Its files of ${when} give the status Designated to ${inForce('hpsa-pc')} health professional shortage areas (HPSAs) for primary care, ${inForce('hpsa-dh')} for dental health and ${inForce('hpsa-mh')} for mental health, and to ${inForce('mua')} medically underserved areas (MUAs) or populations. Another ${marked} designations are marked Proposed For Withdrawal.`}
     reader="Health center planning, grant and recruitment staff, and state associations,"
     use="use this page to find a state and see what is designated there, what is marked Proposed For Withdrawal and what HRSA’s own dates say has happened."
     updated={when}

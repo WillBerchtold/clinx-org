@@ -17,9 +17,9 @@
     {
       "id": "C2",
       "page": "/health-centers/patients/",
-      "text": "Every year, each federally funded health center tells HRSA, the agency that funds it, who its patients were. This page compares the same health centers in 2024 and 2025, for 32 groups of patients whose title on HRSA’s form kept its meaning. The reports are totals and follow no person. They do not say why a group grew or shrank, or whether anyone stopped getting care.",
+      "text": "The reports are totals and follow no person, so they do not say why a group grew or shrank, or whether anyone stopped getting care.",
       "source": "src/lib/hc-patients.ts (LINES, checkTitles); src/data/health-centers/records/lines.csv; HRSA 2025 UDS Manual, as filed with OMB: https://www.reginfo.gov/public/do/DownloadDocument?objectID=159274201",
-      "check": "The yearly report is the Uniform Data System. LINES has 32 entries. checkTitles() compares HRSA’s title of every cell in each year with the one of 2025 and stops the build on a difference that is not written down. The tables hold counts for a year, with no person, no reason and no link from one year to the next."
+      "check": "The page compares 32 groups of patients (LINES). checkTitles() compares HRSA’s title of every cell in each year with the one of 2025 and stops the build on a difference that is not written down. The tables hold counts for a year, with no person, no reason and no link from one year to the next."
     },
     {
       "id": "C3",
@@ -398,6 +398,13 @@
       "text": "For every year since 2021, each state and each health center, see insurance by year",
       "source": "/health-centers/insurance/",
       "check": "The pages there start with the reports for 2021 and hold every state and health center in the copies."
+    },
+    {
+      "id": "C57",
+      "page": "/health-centers/patients/",
+      "text": "HRSA prints how many patients had no insurance at 1,276 federally qualified health centers (FQHCs) with a HRSA grant in both 2024 and 2025. There, patients with insurance rose from 26,129,223 to 26,707,265, and those with none fell from 5,817,611 to 5,600,510.",
+      "source": "src/lib/hc-patients.ts insured(), from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 4 line 7, columns a and b; Table 3B line 8 column d)",
+      "check": "The same four counts and the same 1,276 health centers as the row for the section on insurance. A center where HRSA withholds one of the counts is left out of both years. tests/hc-patients.test.ts counts them a second time from the center files."
     }
   ]
 }

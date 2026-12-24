@@ -23,6 +23,7 @@ import {
   byNextDue, closeCall, dueText, entryPath, lawLabel, namesNone, namesOne, reportingLaws, stateList, weekendNote, whenText,
   type Passed, type ReportingLaw, type Rule,
 } from '../../../lib/reporting-laws';
+import { listWords } from '../../../lib/hc-records';
 import { numberWord, numberWordCap } from '../../../lib/site';
 import { STATE_REGISTRY, stateName } from '../../../lib/states';
 
@@ -94,13 +95,13 @@ const live = Object.entries(STATE_REGISTRY)
   type="report"
   title="State 340B reporting laws: due dates, penalties and end dates"
   crumbs={[{ name: 'Scorecard', path: '/scorecard/' }, { name: 'Report due dates and penalties', path: REPORTING_LAWS_PATH }]}
-  description={`When each state's 340B report is due, what the law says if one is late or missing, and when the law ends: ${laws.length} laws in ${states.length} states, in the laws' own words.`}
+  description={`${states.length} states have 340B reporting laws: ${listWords(states.map(stateName))}. When each report is due, what the law says if one is late or missing, and when the law ends, in the laws' own words.`}
 >
   <KHead
     slot="head"
     title="When 340B reports are due, and what the law says if one is late"
     trail={[{ label: 'ClinX', href: '/' }, { label: '340B Scorecard', href: '/scorecard/' }, { label: 'Report due dates and penalties' }]}
-    why={`${states.length} states have laws that make hospitals or clinics report on 340B. This page gives the next day to file, where a law names one, and its own words on a report that comes late or not at all.`}
+    why={`${states.length} states have laws that make hospitals or clinics report on 340B: ${listWords(states.map(stateName))}. This page gives the next day to file, where a law names one, and its own words on a report that comes late or not at all.`}
     reader="340B managers and finance leads who have to file, and reporters who follow the filings,"
     use="use this page to find a date, a penalty and the section it stands in."
     updated={readOn}

@@ -19,14 +19,21 @@ import KDownloads from '../../components/kit/KDownloads.astro';
 import KSideNav from '../../components/kit/KSideNav.astro';
 import { count, type Download, type Finding } from '../../lib/kit';
 import { KIND_PAGES, LAWS_HOME, buildDay, checksSummary, getLaws, kindCounts, kindPath, lawsMapCards, lawsMapSvg, lawsOf, lawsPath, statesByLaws, type LawKind } from '../../lib/laws';
-import { billsAndLawsLinks, kindRows, lawsSource } from '../../lib/kit-laws';
+import { billsAndLawsLinks, heldRulings, kindRows, lawsSource } from '../../lib/kit-laws';
 import { listWords } from '../../lib/hc-records';
-import { PAIRS_PATH } from '../../lib/law-pairs';
+import { PAIRS_PATH, namesOf, places } from '../../lib/law-pairs';
+import { numberWord } from '../../lib/site';
 import { BROKEN_PATH } from '../../lib/when-broken';
 
 const laws = getLaws();
 const { withLaws, without } = statesByLaws(laws);
 const total = laws.laws.length;
+/** The states with a law on what drug makers may do about contract pharmacies, and how many of those laws a court has ruled against. */
+const delivery = places().filter((p) => p.delivery && !p.delivery.over);
+const deliveryNames = namesOf(delivery);
+const blocked = delivery.filter((p) => p.delivery!.court).length;
+/** The states whose law a court ruled against in an order that is reported to be on hold. */
+const held = listWords(heldRulings(laws).map((b) => b.name));
 const kinds = kindCounts(laws);
 const source = lawsSource(laws);
 const date = source.date!;
@@ -71,15 +78,15 @@ const parts = [
 
 <KPage
   type="directory"
-  title="State 340B laws: a map of contract pharmacy and other laws"
+  title={`340B contract pharmacy laws by state: ${delivery.length} states, and other 340B laws`}
   crumbs={[{ name: 'State laws', path: LAWS_HOME }]}
-  description={`${withLaws.length} states have a 340B law in this table, ${total} laws, including contract pharmacy access, payer and PBM, and reporting laws. Pick a state on the map to see what each law does, who it applies to and where to read it.`}
+  description={`${delivery.length} states have a law in this table that limits what drug makers may do about contract pharmacies.${blocked === 0 ? '' : ` Courts have blocked ${numberWord(blocked)} of them for some drug makers.`}`}
 >
   <KHead
     slot="head"
     title="State 340B laws"
     trail={[{ label: 'State laws' }]}
-    why="A state law can limit what a drug maker, an insurer or a pharmacy benefit manager may do about 340B drugs, and can require a hospital or a health center to report its 340B figures."
+    why={`${delivery.length} states have a law in this table that limits what drug makers may do about 340B drugs for contract pharmacies: ${deliveryNames}. ${blocked === 0 ? '' : `Courts have blocked ${numberWord(blocked)} of these laws for some drug makers. `}${held === '' ? '' : `A ruling against the law of ${held} is reported to be on hold. `}We do not track every case. Other laws here limit what insurers and pharmacy benefit managers (PBMs) may do, or have 340B figures reported.`}
     reader="Health center and hospital finance and policy staff, and state associations,"
     use="use this page to pick a state and see what its laws do."
     updated={date}

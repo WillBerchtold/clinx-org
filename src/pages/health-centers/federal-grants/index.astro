@@ -161,14 +161,14 @@ const files = GRANT_FILES.map((f) => ({ href: `${GRANTS_DATA}${f.name}`, file: f
 
 <KPage
   type="report"
-  title="Federal grants to health centers, year by year"
-  description={`What health centers reported drawing in federal health center grants from ${first.year} to ${last.year}: the base grant, the COVID-19 money that is running out, and dollars for each patient, for the country, each state and every health center.`}
+  title={`Federal grants to FQHCs, ${first.year} to ${last.year}: totals and each health center`}
+  description={`${count(same)} health centers (FQHCs) with a HRSA grant drew ${bigDollars(to.all)} in federal health center grants in ${to.year}, down from ${bigDollars(from.all)} in ${from.year}, as COVID-19 money runs out. See the base grant and dollars for each patient, by state and health center.`}
 >
   <KHead
     slot="head"
     title="Federal grants to health centers"
     trail={[{ label: 'ClinX', href: '/' }, { label: HC_NAME, href: HC_HOME }, { label: 'Federal grants' }]}
-    why={`HRSA’s grants to health centers have fallen since ${from.year} because one-time ${COVID} money is running out. The base grant, which includes the supplements HRSA adds to it, was about the same for each patient in ${to.year} as in ${from.year}, while consumer prices rose ${dearer}.`}
+    why={`The ${count(same)} federally qualified health centers (FQHCs) with a HRSA grant that filed for both ${from.year} and ${to.year} drew ${bigDollars(to.all)} in health center grants in ${to.year}, down from ${bigDollars(from.all)}, because one-time ${COVID} money is running out. The base grant, which includes the supplements HRSA adds to it, was about the same for each patient in ${to.year} as in ${from.year}, while consumer prices rose ${dearer}.`}
     reader="Health center managers and board members, and anyone who reports or works on their funding,"
     use="use this page to find a health center’s five years, see its state, and see what changed across the country, as reported to HRSA."
     updated={day}

@@ -52,7 +52,7 @@ import {
 import { labelHref } from '../../../lib/ai-labels';
 import { OWN_ID, notLookedAt, ownTakers } from '../../../lib/ai-systems';
 import { sizeOf } from '../../../lib/hc-hub';
-import { centersWord, recordsSource } from '../../../lib/hc-records';
+import { centersWord, listWords, recordsSource } from '../../../lib/hc-records';
 import { hcNeighbors } from '../../../lib/hc-neighbors';
 import { HC_HOME, HC_NAME } from '../../../lib/site';
 
@@ -73,6 +73,8 @@ const SAY: Record<(typeof LEADING)[number], (before: string, was: string, is: st
   athena: (before, was, is) => `named Athenahealth, against ${before}. Their share of patients: ${was}, then ${is}.`,
   nextgen: (before, was, is) => `named NextGen, against ${before}: ${lineCount('nextgendirect')} directly and ${lineCount('nextgenosis')} through OSIS. Their share of patients: ${was}, then ${is}.`,
 };
+/** "eClinicalWorks (438), Epic (321) and NextGen (209)", for the head. */
+const leading = listWords(LEADING.map((f) => `${familyLabel(f)} (${count(ofFamily(to, f).centers)})`));
 const findings: Finding[] = LEADING.map((f) => {
   const [a, b] = [ofFamily(from, f), ofFamily(to, f)];
   return { figure: count(b.centers), say: SAY[f](count(a.centers), ...shares(a, b)), source: yearsFile, calculated: true };
@@ -160,14 +162,14 @@ const files = SYSTEM_FILES.map((f) => ({ href: `${SYSTEMS_DATA}${f.name}`, file:
 
 <KPage
   type="report"
-  title="Electronic record systems at health centers, year by year"
-  description={`Which electronic health record system each federally funded health center told HRSA it uses, from ${from.year} to ${to.year}: Epic, eClinicalWorks, Athenahealth, NextGen and the rest, by state, and where the answers changed.`}
+  title={`EHR systems at FQHCs in ${to.year}: ${familyLabel(LEADING[0])}, ${familyLabel(LEADING[1])} and others`}
+  description={`The electronic health record (EHR) systems that the most health centers (FQHCs) with a HRSA grant named in their ${to.year} reports: ${leading}. See any health center or state from ${from.year} on, and what changed.`}
 >
   <KHead
     slot="head"
     title="Which record system each health center names"
     trail={[{ label: 'ClinX', href: '/' }, { label: HC_NAME, href: HC_HOME }, { label: SYSTEMS_NAME }]}
-    why="Every year, each federally funded health center tells HRSA which electronic record system it uses. This page puts five years of those answers in one place, so anyone can look up a health center, see its state and see what changed."
+    why={`The electronic health record (EHR) systems that the most federally qualified health centers (FQHCs) with a HRSA grant named in their ${to.year} reports were ${leading}. This page puts five years of those answers in one place, so anyone can look up a health center, see its state and see what changed.`}
     reader="Health center managers, their technology staff, and people who work with them or report on them"
     use="use this page to see which systems health centers name, as reported to HRSA."
     updated={day}

@@ -173,3 +173,8 @@ export const RENTING_ARTICLE_PUBLISHED = '2026-11-17';
 /** The analysis of who owns the 340B contract pharmacies, and the day it goes public (set on publishing). */
 export const WHOSE_ARTICLE_TITLE = 'Whose pharmacies?';
 export const WHOSE_ARTICLE_PUBLISHED = '2026-11-23';
+
+/** The longest title a page may have, before the site's name: a longer one is cut off in a list of search results. */
+export const TITLE_LIMIT = 75;
+/** A title with its last part, or without it where a long place name leaves no room. */
+export const fitTitle = (title: string, tail: string): string => (title.length + tail.length <= TITLE_LIMIT ? `${title}${tail}` : title);

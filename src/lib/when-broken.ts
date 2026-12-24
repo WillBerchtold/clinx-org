@@ -128,7 +128,7 @@ interface Raw {
   courts: string;
   papers: Record<string, Paper>;
   standings: { id: string; standing: string; day: string; cell: string; lead: string; say: string; papers: string[]; words: string; at: string; placed?: string; why?: string }[];
-  federal: { process: { ask: string; say: string; from: RawQuote[] }[]; filing: RawQuote; suing: RawQuote[]; penalty: { most: number; from: RawQuote[] }; payers: RawQuote[] };
+  federal: { process: { ask: string; say: string; from: RawQuote[] }[]; filing: RawQuote; start: RawQuote[]; suing: RawQuote[]; penalty: { most: number; from: RawQuote[] }; payers: RawQuote[] };
   open: { id: string; from: string; say: string; beside?: boolean }[];
   amountsBy: Record<string, string[]>;
   letters: { id: string; on?: 'medicaid' | 'network'; office?: string; choice?: string; maker?: RawRule; payer?: RawRule }[];
@@ -177,6 +177,7 @@ export const orderAgainst = (lawId: string): Order | undefined => standings.get(
 export const FEDERAL = {
   process: raw.federal.process.map((f): FederalFact => ({ ask: filled(f.ask, 'a federal fact'), say: filled(f.say, f.ask), from: f.from.map(quoted) })),
   filing: quoted(raw.federal.filing),
+  start: raw.federal.start.map(quoted),
   suing: raw.federal.suing.map(quoted),
   penalty: { most: raw.federal.penalty.most, from: raw.federal.penalty.from.map(quoted) },
   payers: raw.federal.payers.map(quoted),

@@ -47,7 +47,7 @@ import {
   workRuleFile,
 } from '../../../../lib/hc-work-rule';
 import { count, usd } from '../../../../lib/kit';
-import { HC_HOME, HC_NAME } from '../../../../lib/site';
+import { HC_HOME, HC_NAME, fitTitle } from '../../../../lib/site';
 import { statePages } from '../../../../lib/state-pages';
 
 export function getStaticPaths() {
@@ -96,6 +96,10 @@ const adults =
 // Where no adult Medicaid patient was reported, a large zero says nothing: every patient leads instead.
 const none = place.counted === 0 || place.medicaid === 0;
 const months = monthsFinding(s);
+/** A waiver state that uses the pause says so in its second sentence, which belongs with the first. */
+const paused = s.group === 'waiver' && s.pause_end !== undefined;
+/** The first sentence on where the state stands, without its full stop. The dots of "U.S." follow a capital and end nothing. */
+const answer = stateSentence(s).split(/(?<=[a-z0-9])\. (?=[A-Z])/).slice(0, paused ? 2 : 1).join('. ').replace(/\.$/, '');
 const lead = {
   main: none ? seen : adults,
   // The date, the months and the rule come first; the count comes last, and is the one left out of the printed sheet.
@@ -129,13 +133,13 @@ const others = statePages(code).filter((p) => p.href !== here);
 
 <KPage
   type="report"
-  title={`Medicaid’s work rule in ${where}: health centers and dates`}
+  title={fitTitle(`Medicaid work requirements in ${where}`, broad ? ': start date and FQHC patients' : reached ? ': who they reach, and FQHC patients' : ': whether they apply')}
   crumbs={[
     { name: HC_NAME, path: HC_HOME },
     { name: 'Work rule', path: WORK_RULE_PATH },
     { name: place.name, path: place.path },
   ]}
-  description={`Where Medicaid’s work rule stands in ${where}, checked ${checked}, and the adult Medicaid patients of ${one ? 'its one health center' : `each of its ${centersWord(rows.length)}`} in ${year}, as reported to HRSA.`}
+  description={`${answer}. See the adult Medicaid patients of ${one ? 'its one health center (FQHC)' : `each of its ${centersWord(rows.length)} (FQHCs)`} with a HRSA grant in ${year}.`}
 >
   <KHead
     slot="head"

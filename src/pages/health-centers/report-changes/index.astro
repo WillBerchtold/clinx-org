@@ -173,19 +173,20 @@ const noticeDay = formatDay(DOCUMENTS.proposal.day);
 const later = getFunding().register.find((d) => d.documentNumber === DOCUMENTS.next.number);
 
 const files = REPORT_CHANGE_FILES.map((f) => ({ href: `${REPORT_CHANGES_DATA}${f.name}`, file: f.name, holds: f.what, date: day, size: sizeOf(reportChangeFile(f.name)) }));
+const PAGE_TITLE = `UDS report changes, ${first} to ${last}: lines added, ended or reworded`;
 const TITLE = `Since ${first}, at least 1 in ${ONE_IN} lines of the health center report ended or changed what they count`;
 ---
 
 <KPage
   type="report"
-  title={TITLE}
-  description={`Which lines of the yearly report that federally funded health centers file with HRSA were added, dropped, reworded or moved from ${first} to ${last}, with the words before and after, and which lines cannot be compared across years.`}
+  title={PAGE_TITLE}
+  description={`Of the ${count(all.lines)} lines in the ${first} Uniform Data System (UDS) report, ${count(all.same)} kept their words to ${last}, ${count(reworded)} got new ones and ${count(all.ended)} ended. Every change, with the words before and after, and which lines cannot be compared across years.`}
 >
   <KHead
     slot="head"
     title={TITLE}
     trail={[{ label: 'ClinX', href: '/' }, { label: HC_NAME, href: HC_HOME }, { label: REPORT_CHANGES_NAME }]}
-    why={`Every federally funded health center files the same yearly report with HRSA, the agency that funds it. Its lines decide what anyone can know about health centers. This page sets HRSA’s own files for ${first} to ${last} side by side and says which lines can be compared across years. New words do not always mean a new count, so ClinX read every change and gives its reason.`}
+    why={`Federally qualified health centers (FQHCs) with a HRSA grant all file the same yearly report, in the Uniform Data System (UDS). From ${first} to ${last}, ${count(all.ended)} of its ${count(all.lines)} lines ended and ${count(reworded)} got new words. This page says which lines can be compared across years. New words do not always mean a new count, so ClinX read every change and gives its reason.`}
     reader="Health center staff who file the report, and researchers and reporters who compare years"
     use="use this page to check a line before setting one year beside another."
     updated={day}

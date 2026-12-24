@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { CHECK_DAYS, KIND_PAGES, LAW_KINDS, SUE_ANSWERS, buildDay, checkIsOld, checkLine, checkSentence, checksSummary, kindCounts, kindOpening, kindPath, lawName, lawsDay, lawsMapSvg, lawsOf, lawsOfKind, lawsPath, ownerOf, parseLaws, savedTextUrl, statesByLaws } from '../src/lib/laws';
-import { NOT_NOTED, billsAndLawsLinks, kindRows, lawCite, lawEntries, lawLinkLabel, lawsSource, limitRows } from '../src/lib/kit-laws';
+import { NOT_NOTED, billsAndLawsLinks, kindRows, lawCite, lawEntries, lawLinkLabel, lawsInWords, lawsSource, limitRows } from '../src/lib/kit-laws';
 import { formatDate } from '../src/lib/data';
 import { BUILD_DAY } from '../src/lib/freshness';
 import { KNOWN_LAW_KINDS, KNOWN_SUE_ANSWERS } from '../scripts/dataset-shape.mjs';
 import { STATES, STATE_REGISTRY } from '../src/lib/states';
-import { brokenId } from '../src/lib/when-broken';
+import { brokenId, whenBroken } from '../src/lib/when-broken';
+import { TITLE_LIMIT, fitTitle, numberWord, numberWordCap } from '../src/lib/site';
 
 /** The laws table of the copy of the dataset in this site. */
 function load() {
@@ -184,6 +185,50 @@ describe('state laws', () => {
     for (const r of kindRows(data, (k) => k === 'other')) expect(r.say).not.toMatch(/kinds above/);
     expect(billsAndLawsLinks('/laws/').filter((l) => l.current).map((l) => l.href)).toEqual(['/laws/']);
     expect(billsAndLawsLinks('/laws/ri/').some((l) => l.current)).toBe(false);
+  });
+
+  it('says at the head of a state page how many laws there are, and each law once with its session and its kinds', () => {
+    // One phrase for each kind, in full or short, that no other kind has.
+    const SAYS: Partial<Record<(typeof LAW_KINDS)[number], RegExp>> = {
+      'contract-pharmacy': /drug makers/,
+      'payer-nondiscrimination': /insurers, pharmacy benefit managers|\bpayers\b/,
+      reporting: /340B figures to be reported|340B reports/,
+      medicaid: /340B drugs in Medicaid|Medicaid rules/,
+      'use-of-savings': /savings are (to be )?used/,
+      study: /a study/,
+    };
+    const states = [...new Set(data.laws.map((l) => l.state))];
+    expect(states.length).toBeGreaterThan(30);
+    for (const code of states) {
+      const own = lawsOf(data, code);
+      const head = lawsInWords(data, code);
+      expect(head.count, code).toContain(` has ${numberWord(own.length)} 340B ${own.length === 1 ? 'law' : 'laws'} in this table.`);
+      const sentences = head.laws.split(/(?<=\.) (?=[A-Z])/);
+      // How many laws each sentence is about: the number it opens with, or one.
+      const numbers = sentences.map((s) => own.map((_, i) => i + 1).find((n) => n > 1 && s.startsWith(`${numberWordCap(n)} `)) ?? 1);
+      expect(numbers.reduce((a, b) => a + b, 0), `${code}: ${head.laws}`).toBe(own.length);
+      for (const law of own) expect(head.laws, code).toContain(law.sessionYear);
+      for (const [kind, says] of Object.entries(SAYS)) expect(says.test(head.laws), `${code} ${kind}: ${head.laws}`).toBe(own.some((l) => (l.kinds as string[]).includes(kind)));
+      expect(head.laws, code).not.toMatch(/undefined|\s{2}|\bno law\b/);
+    }
+  });
+
+  it('puts a court order, a ruling or an end date beside a state’s law on contract pharmacies', () => {
+    const limited = [...new Set(data.laws.map((l) => l.state))].filter((code) => lawsInWords(data, code).limits !== '');
+    expect(limited.sort()).toEqual(['MN', 'ND', 'OK', 'WV']);
+    for (const code of ['OK', 'WV']) expect(lawsInWords(data, code).limits).toBe('A federal court has told the state not to enforce its contract pharmacy law against some drug makers.');
+    // A ruling that is reported to be on hold is told with its month and its hold, and never as an order that stands.
+    expect(lawsInWords(data, 'ND').limits).toBe('A federal court ruled against its contract pharmacy law for some drug makers in April 2026, and that order is reported to be on hold.');
+    for (const code of limited) expect(lawsInWords(data, code).brief, code).not.toBe('');
+    expect(lawsInWords(data, 'ND').brief).toMatch(/reported to be on hold\.$/);
+    // Every law on drug makers with an order against it, or with a ruling on hold, is told at the head of its state's page.
+    for (const b of whenBroken(data)) if (b.letter?.maker && (b.standing?.kind === 'ordered' || b.standing?.kind === 'hold')) expect(limited, b.law.lawId).toContain(b.law.state);
+    expect(lawsInWords(data, 'MN').limits).toMatch(/^Its contract pharmacy law end(s|ed) on 1 July 2027\.$/);
+  });
+
+  it('drops the last part of a title that a long place name leaves no room for', () => {
+    expect(fitTitle('Medicaid work requirements in Georgia', ': whether they apply')).toBe('Medicaid work requirements in Georgia: whether they apply');
+    expect(fitTitle('x'.repeat(TITLE_LIMIT), ': more')).toBe('x'.repeat(TITLE_LIMIT));
   });
 
   it('gives every law in the list of one kind a link name of its own', () => {

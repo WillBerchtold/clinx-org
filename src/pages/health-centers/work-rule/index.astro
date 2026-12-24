@@ -136,15 +136,15 @@ const files = WORK_RULE_DOWNLOADS.map((d) => ({ href: `${WORK_RULE_DATA}${d.name
 
 <KPage
   type="report"
-  title="Medicaid’s work rule and health centers, state by state"
-  description={`When Medicaid’s work rule can cost someone their coverage in each state, and how many adult Medicaid patients each federally funded health center served in ${year}. With sources and files.`}
+  title="Medicaid work requirements by state: start dates and FQHC patients"
+  description={`Medicaid’s work requirements apply broadly in ${placesCount(broad.places)}. On ${checked}, ${placesCount(noPause.places)} were not using the federal pause, during which no one loses Medicaid over the rule. See each state’s date, and the adult Medicaid patients of each health center (FQHC) with a HRSA grant.`}
   crumbs={[{ name: HC_NAME, path: HC_HOME }, { name: 'Work rule', path: WORK_RULE_PATH }]}
 >
   <KHead
     slot="head"
     title="Medicaid’s work rule at health centers"
     trail={[{ label: 'ClinX', href: '/' }, { label: HC_NAME, href: HC_HOME }, { label: 'Work rule' }]}
-    why="Under a 2025 law, many adults have to show work, school or service to get Medicaid or keep it. When that can start to cost them their coverage depends on the state."
+    why={`Under a 2025 law, many adults have to show work, school or service to get Medicaid or keep it. These work requirements apply broadly in ${placesCount(broad.places).replace(' and the ', ' and in the ')}. A state may use a federal pause: while it lasts, no one there is turned down or loses Medicaid over the rule. On ${checked}, ${placesCount(noPause.places)} were not using it, so the first day someone can lose coverage depends on the state.`}
     reader="Health center managers, front desk staff, reporters and advocates"
     use="use this page to find a state’s date, then every health center there with its count of adult Medicaid patients."
     updated={`${checked} for the states, ${year} for the patients`}

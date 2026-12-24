@@ -16,6 +16,7 @@ import { medicareJson } from '../src/lib/hc-medicare';
 import { PICTURE_ANSWERS, pictureAnswers } from '../src/lib/clinic-picture-answers';
 import { tablesForScript } from '../src/lib/poverty-guidelines';
 import { BROKEN_ANSWERS, brokenAnswers } from '../src/lib/when-broken-answers';
+import { FAMILY_JSON, WORDING_JSON, familyText, wording, wordingCounts, wordingText } from '../src/lib/wording';
 
 /**
  * The door for assistants, checked against the files this site was built from (public/data and src/data/health-centers).
@@ -66,6 +67,8 @@ const tableText = (name: string): string | undefined => {
   if (`/data/${name}` === ASSISTANT_DATA.act) return once(name, actSections);
   if (`/data/${name}` === BROKEN_ANSWERS) return once(name, brokenAnswers);
   if (name === 'poverty-guidelines.json') return once(name, () => ({ page: '/tools/sliding-fee/', years: tablesForScript() }));
+  if (`/data/${name}` === WORDING_JSON) return wordingText();
+  if (`/data/${name}` === FAMILY_JSON) return familyText();
   const id = Object.keys(CUT.reports).find((k) => reportFile(k) === name);
   if (id !== undefined) return JSON.stringify(CUT.reports[id]);
   return TABLES[`../public/data/${name}`];
@@ -116,7 +119,7 @@ describe('the door for assistants: answers', () => {
   it('lists the tools and answers a question from the site\'s own files', async () => {
     const { env, asked } = makeEnv();
     const listed = (await (await handleAssistants(ask({ jsonrpc: '2.0', id: 1, method: 'tools/list' }), env)).json()) as Reply;
-    expect(listed.result.tools.map((t) => t.name)).toEqual(['find_bills', 'get_bill', 'find_laws', 'get_law', 'find_notices', 'get_notice', 'calendar', 'reporting_states', 'find_filings', 'get_filing', 'state_overview', 'when_a_law_is_broken', 'rebate_cash', 'find_health_centers', 'get_health_center_report', 'health_center_years', 'find_funding_opportunities', 'health_center_calendar', 'shortage_area_changes', 'health_center_picture', 'poverty_level', 'medicare_health_center_rate', 'get_health_center_cost_report', 'state_medicaid_health_center_payment', 'about_the_data']);
+    expect(listed.result.tools.map((t) => t.name)).toEqual(['find_bills', 'get_bill', 'find_laws', 'get_law', 'find_wording', 'find_notices', 'get_notice', 'calendar', 'reporting_states', 'find_filings', 'get_filing', 'state_overview', 'when_a_law_is_broken', 'rebate_cash', 'find_health_centers', 'get_health_center_report', 'health_center_years', 'find_funding_opportunities', 'health_center_calendar', 'shortage_area_changes', 'health_center_picture', 'poverty_level', 'medicare_health_center_rate', 'get_health_center_cost_report', 'state_medicaid_health_center_payment', 'about_the_data']);
     expect(asked).toEqual([]);
 
     const response = await handleAssistants(ask(call('about_the_data')), env);
@@ -129,14 +132,48 @@ describe('the door for assistants: answers', () => {
     const built = JSON.parse(tableText('340b-notices.json')!) as { notices: unknown[] };
     expect(about.counts.notices).toBe(built.notices.length);
     expect(about.counts.bills).toBeGreaterThan(200);
-    expect([...asked].sort()).toEqual(['/data/340b-bills.json', ASSISTANT_DATA.rules, '/data/340b-events.json', '/data/340b-filings-index.json', '/data/340b-notices.json', ASSISTANT_DATA.reach, '/data/340b-reporting-states.json', '/data/340b-state-laws.json', BROKEN_ANSWERS, '/data/health-centers/index.json', '/data/health-centers/medicare/cost-reports.json', '/data/health-centers/medicare/medicaid.json', '/data/health-centers/medicare/rate.json', ASSISTANT_DATA.act, '/data/poverty-guidelines.json']);
+    expect([...asked].sort()).toEqual([FAMILY_JSON, '/data/340b-bills.json', ASSISTANT_DATA.rules, '/data/340b-events.json', '/data/340b-filings-index.json', '/data/340b-notices.json', ASSISTANT_DATA.reach, '/data/340b-reporting-states.json', '/data/340b-state-laws.json', BROKEN_ANSWERS, WORDING_JSON, '/data/health-centers/index.json', '/data/health-centers/medicare/cost-reports.json', '/data/health-centers/medicare/medicaid.json', '/data/health-centers/medicare/rate.json', ASSISTANT_DATA.act, '/data/poverty-guidelines.json']);
     // Of the health center files, about_the_data reads the small page of facts about the three sets and the three Medicare files.
     expect(about.health_centers.records.health_centers).toBe(recordsIndex().health_centers.length);
     expect(about.health_centers.funding.read_on).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(about.health_centers.shortage_areas.read_on).toMatch(/^\d{4}-\d{2}-\d{2}$/);
 
     await handleAssistants(ask(call('find_bills', { state: 'RI' })), env);
-    expect(asked).toHaveLength(15);
+    expect(asked).toHaveLength(17);
+  });
+
+  it('searches the words of the laws and bills in the file the site serves, and sets two texts side by side', async () => {
+    const { env, asked } = makeEnv();
+    const answer = async (name: string, args: Record<string, unknown> = {}) => {
+      const reply = ((await (await handleAssistants(ask(call(name, args)), env)).json()) as Reply).result;
+      expect(reply.isError, name).toBe(false);
+      return read(reply);
+    };
+    const found = await answer('find_wording', { text: '"covered entity" "civil penalty"', limit: 50 });
+    expect(asked).toContain(WORDING_JSON);
+    expect(found.matched).toBeGreaterThan(5);
+    for (const row of found.results as { official_text: string; passage: string }[]) {
+      expect(row.official_text).toMatch(/^https?:\/\//);
+      expect(row.passage).toMatch(/civil\s+penalt/i);
+    }
+    // The closest texts come from the table behind /bills/family/, with that table's own counts.
+    const family = JSON.parse(familyText()) as { links: { a: string; b: string; shared_words: number }[] };
+    const law = await answer('get_law', { law_id: 'ar-2021-hb1881' });
+    expect(asked).toContain(FAMILY_JSON);
+    const near = law.shares_wording_with.closest[0] as { law_id?: string; bill_id?: string; shared_words: number };
+    const other = (near.law_id ?? near.bill_id)!;
+    expect(family.links.some((l) => l.shared_words === near.shared_words && [l.a, l.b].includes('ar-2021-hb1881') && [l.a, l.b].includes(other))).toBe(true);
+    const both = await answer('find_wording', { id: 'ar-2021-hb1881', compare_with: other });
+    expect(both.shared_words).toBeGreaterThan(0);
+    expect(both.shared_passages.length).toBeGreaterThan(0);
+
+    // Every law in the table has its text, and every bill has one or is listed with the reason.
+    const held = new Set([...wording().texts.flatMap((t) => [t.id, ...(t.same_text_as ?? []).map((twin) => twin.id)]), ...wording().not_held.map((n) => n.id)]);
+    const laws = (JSON.parse(tableText('340b-state-laws.json')!) as { laws: { law_id: string }[] }).laws;
+    expect(laws.filter((l) => !held.has(l.law_id))).toEqual([]);
+    expect(wordingCounts().laws).toBe(laws.length);
+    // Two bills with the very same words keep their own numbers and their own links.
+    for (const t of wording().texts) for (const twin of t.same_text_as ?? []) expect(twin.url, twin.id).toMatch(/^https?:\/\//);
   });
 
   it('answers the health center questions from the site\'s own files, each value as the file holds it', async () => {

@@ -598,9 +598,9 @@
     {
       "id": "C86",
       "page": "/data/",
-      "text": "holds the 151 dated events as all-day events",
+      "text": "holds the 134 dated events as all-day events",
       "source": "fileGroups() in src/lib/hc-hub.ts (funding note: getFunding().events)",
-      "check": "The count before it is the funding copy's dated events (151 at this head), the VEVENTs of /health-centers/funding.ics."
+      "check": "The count before it is the funding copy's dated events (134 at this head), the VEVENTs of /health-centers/funding.ics."
     },
     {
       "id": "C87",
@@ -1092,6 +1092,27 @@
       "text": "For each law in the table, who can act when it is broken: whether the clinic and the pharmacy may go to court, the agency and what it can do, the amounts, where a complaint goes, and the words of the law",
       "source": "src/data/dataset/state-laws-who-can-act.csv",
       "check": "78 rows, one for each law; the columns are those named."
+    },
+    {
+      "id": "C166",
+      "page": "/data/",
+      "text": "The text of 78 state laws, 142 sections of state codes those laws lean on, and 252 bills that name 340B or its section of federal law, each with its official link, and with its version and date where they are known. Of a long text on other subjects too, only the parts on 340B. 4 bills are listed without a text, each with the reason",
+      "source": "src/data/wording/340b-wording.json, counted by wordingCounts() in src/lib/wording.ts",
+      "check": "The counts are read from the file at build time. 78 is every law in the laws table and 252 + 4 is every bill in the bills table of 23 Dec 2026; scripts/check-data.mjs compares the ids. All 465 texts have a link; 66 have no date, and 34 say that their version is not known."
+    },
+    {
+      "id": "C167",
+      "page": "/data/",
+      "text": "The official texts. Rules for each state take out the menus, page numbers and line numbers of the saved pages, and the summary a legislature prints with a bill. Four Wisconsin bills keep theirs, because the page saved holds only the opening of each bill and names 340B nowhere else.",
+      "source": "clinx-mcp scripts/wording-text.mjs",
+      "check": "The rules there drop a page's own furniture and the summaries that eleven states print with a bill (California, Colorado, Hawaii, Iowa, Maine, New Hampshire, New Jersey, Oregon, Rhode Island, Vermont, West Virginia). The texts made before and after the summary rules were compared one by one on 24 Dec 2026: only the texts with a summary or a page's own line changed. The four Wisconsin bills carry only_in_summary in the file: ab62, ab173, sb50, sb203."
+    },
+    {
+      "id": "C168",
+      "page": "/data/",
+      "text": "The 72 contract pharmacy bills and laws compared at /bills/family/, and each pair that shares its wording: how many words, and the longest passage, up to 70 words of it",
+      "source": "src/data/bill-family/340b-bill-family.json",
+      "check": "The same file the page is built from, served as it stands; the count of texts is read from it."
     }
   ]
 }

@@ -30,9 +30,10 @@ export interface AssistantToolGroup {
 /** One line for a reader, by the lookup's name. */
 export const TOOL_LINES: Readonly<Record<string, string>> = {
   find_bills: 'Bills in Congress and the state legislatures that name 340B, by state, by how far they have gone, or by words in the title.',
-  get_bill: 'One bill: its sponsor, how far it has gone, each dated step and the passage that names 340B. For H.R. 2290, also what each part would do and when it starts.',
+  get_bill: 'One bill: its sponsor, each dated step, the passage that names 340B and, for most state contract pharmacy bills, the texts closest in wording. For H.R. 2290, also what each part would do, and when.',
   find_laws: 'State laws on the books that name 340B, by state or by what the law does, and which states have a rule on deliveries to contract pharmacies or on what a 340B pharmacy is paid.',
-  get_law: 'One law: who it binds, what it limits, how it is enforced, its dates and the link to the official text.',
+  get_law: 'One law: who it binds, what it limits, how it is enforced, its dates, the link to the official text and, for most contract pharmacy laws, the texts closest to it in wording.',
+  find_wording: 'Which 340B laws and bills hold certain words, each with the passage as printed, its date where one is known, and the official link. It also shows what two texts share, word for word.',
   find_notices: 'Federal rules, proposed rules and notices since January 2025 that name 340B, and which of them are open for comment.',
   get_notice: 'One rule or notice: the agency, what it does about 340B, the days it sets and its Federal Register page.',
   calendar: 'The dated steps of bills, the days a state report is due, hearings, session dates and federal dates, for a state or a stretch of days.',

@@ -38,6 +38,8 @@ export const ALLOW = [
   // A pharmacy's parent company, on the Whose pharmacies? page and its stylesheet.
   { path: 'src/pages/writing/whose-pharmacies/index.astro', term: 'site-owner', text: 'the owner names are in', why: "the pharmacies' parent companies" },
   { path: 'src/styles/whose-pharmacies.css', term: 'site-owner', text: 'the owner heads its names', why: "a pharmacy's parent company" },
+  // State codes on the owner of a seized article or of a licensed facility, as printed.
+  { path: 'src/data/wording/340b-wording.json', term: 'site-owner', text: 'The owner of the article or the owner\'s agent', why: 'the words of state laws and bills' },
   // Towns in Pennsylvania and Hawaii, in the Census Bureau's lists.
   { path: 'src/data/health-centers/picture/zip-areas.csv', term: 'model-name', text: ',Muse,Washington County,PA,', why: 'a town in Pennsylvania' },
   { path: 'src/data/health-centers/picture/towns.csv', term: 'model-name', text: 'Muse,-80', why: 'a town in Pennsylvania' },

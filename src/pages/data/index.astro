@@ -13,6 +13,8 @@ import { getNotices } from '../../lib/notices';
 import { REGISTRY_READ_ON, stateName, statesFileText } from '../../lib/states';
 import { brokenDay } from '../../lib/kit-when-broken';
 import { getLaws } from '../../lib/laws';
+import { FAMILY_JSON, WORDING_JSON, familyText, wording, wordingCounts, wordingText } from '../../lib/wording';
+import { getFamily } from '../../lib/bill-family';
 import { CITE_DATA, MAKER_NAME, PREVIEW, REPOSITORIES, SITE_URL, citeLine } from '../../lib/site';
 import { parseSections } from '../../lib/doc-blocks';
 import { formatDay } from '../../lib/hc-records';
@@ -113,6 +115,7 @@ const ohioFile = async (href: string, text: string, holds: string): Promise<Down
   href, file: href.replace('/data/', ''), holds, size: sizeOf(text), sha256: await sha256Hex(text),
   date: formatDate(data.filings.filter((f) => f.state === 'OH').map((f) => dayOf(f.retrievedAt)).sort().at(-1)!),
 });
+const wordCounts = wordingCounts();
 const filingGroups: DownloadGroup[] = [
   {
     title: '340B state filings',
@@ -192,6 +195,30 @@ const filingGroups: DownloadGroup[] = [
         date: actNow().checked,
         size: sizeOf(actCsv()),
         sha256: await sha256Hex(actCsv()),
+      },
+    ],
+  },
+  {
+    title: 'The words of the laws and bills',
+    id: 'wording',
+    href: '/data/assistants/',
+    note: 'The official texts. Rules for each state take out the menus, page numbers and line numbers of the saved pages, and the summary a legislature prints with a bill. Four Wisconsin bills keep theirs, because the page saved holds only the opening of each bill and names 340B nowhere else. An AI assistant can search them through the page the heading links to.',
+    files: [
+      {
+        href: WORDING_JSON,
+        file: WORDING_JSON.replace('/data/', ''),
+        holds: `The text of ${wordCounts.laws} state laws, ${wordCounts.sections} sections of state codes those laws lean on, and ${wordCounts.bills} bills that name 340B or its section of federal law, each with its official link, and with its version and date where they are known. Of a long text on other subjects too, only the parts on 340B. ${wording().not_held.length} bills are listed without a text, each with the reason`,
+        date: formatDate(wording().bills_retrieved),
+        size: sizeOf(wordingText()),
+        sha256: await sha256Hex(wordingText()),
+      },
+      {
+        href: FAMILY_JSON,
+        file: FAMILY_JSON.replace('/data/', ''),
+        holds: `The ${getFamily().members.size} contract pharmacy bills and laws compared at /bills/family/, and each pair that shares its wording: how many words, and the longest passage, up to 70 words of it`,
+        date: formatDate(getFamily().built),
+        size: sizeOf(familyText()),
+        sha256: await sha256Hex(familyText()),
       },
     ],
   },

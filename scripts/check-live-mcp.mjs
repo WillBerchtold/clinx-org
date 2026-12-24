@@ -3,7 +3,7 @@
 //
 // In plain words: the tests in tests/ prove the program on a developer's computer. This proves
 // the published one. It downloads the open tables as any reader can (the filed reports as their index, which is how the server reads them), asks clinx.org/mcp the
-// same things through each of its twenty-five tools, and fails if an answer and a table disagree. It
+// same things through each of its twenty-six tools, and fails if an answer and a table disagree. It
 // also sends a few mistaken and oversized requests and checks each is turned away politely.
 // The health center questions pass only once the health center files are published too.
 // It only reads, it sends about eighty requests, and it is run by hand after a publish.
@@ -28,7 +28,7 @@ const disc = await rpc('server/discover', {}, { 'MCP-Protocol-Version': '2026-07
 ok('server/discover (newer protocol)', disc.status === 200 && !!disc.body?.result, JSON.stringify(disc.body?.result ?? disc.body).slice(0, 110));
 const list = await rpc('tools/list', {});
 const names = list.body?.result?.tools?.map((t) => t.name) ?? [];
-ok('tools/list has twenty-five tools', names.length === 25, names.join(', '));
+ok('tools/list has twenty-six tools', names.length === 26, names.join(', '));
 
 const about = await answer('about_the_data');
 ok('about_the_data counts match the published files', about.counts.laws === laws.laws.length && about.counts.bills === bills.bills.length && about.counts.notices === notices.notices.length && about.counts.calendar_dates === events.events.length, JSON.stringify(about.counts));

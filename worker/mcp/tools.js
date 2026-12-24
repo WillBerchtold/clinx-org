@@ -8,11 +8,12 @@
 // answer in a few finished sentences in src/clinic-tools.js. All are listed with the rest below.
 
 import { filingPath, latestYears } from './pages.js';
-import { InputError, LIMIT, SITE, clip, countOf, dayOf, echo, fitRows, freeText, holds, idOf, leftOutForSize, oneOf, said, tally, text, wholeNumber, words, yearOf, yesNo } from './inputs.js';
+import { InputError, LIMIT, SITE, STAGES, clip, countOf, dayOf, echo, fitRows, freeText, holds, idOf, leftOutForSize, maybe, need, oneOf, said, stageGroup, tally, text, wholeNumber, words, yearOf, yesNo } from './inputs.js';
 import { HEALTH_CENTER_TOOLS, aboutHealthCenters } from './health-center-tools.js';
 import { rebateCash, whenALawIsBroken } from './clinic-tools.js';
 import { MEDICARE_TOOLS, aboutMedicare } from './medicare-tools.js';
-import { RULES, aboutPageTables, reachOf, rulesOf, sectionsOf, statesWithRule, withStanding } from './page-tables.js';
+import { aboutWording, findWording, sharesWordingWith } from './wording.js';
+import { PAGE_UNREAD, RULES, aboutPageTables, reachOf, rulesOf, sectionsOf, statesWithRule, withStanding } from './page-tables.js';
 
 // The helpers that check an input live in src/inputs.js; the class is passed on from here for the files that take it from this one.
 export { InputError };
@@ -127,16 +128,6 @@ const briefNotice = (notice, today) => said({
   clinx_page: noticePage(notice),
 });
 
-// The table names the chamber ("Passed the Senate", "Sent to the governor"); a search asks more loosely.
-// 'Did not pass' ends a bill without it becoming law (a session ended, or a vote went against it). It is finished, not waiting.
-const STAGES = ['Introduced', 'Reported by committee', 'Passed one chamber', 'Passed both chambers', 'Sent for signature', 'Vetoed', 'Became law', 'Did not pass'];
-function stageGroup(stage) {
-  if (/^Passed (the legislature|Congress|both)/.test(stage)) return 'Passed both chambers';
-  if (stage.startsWith('Passed ')) return 'Passed one chamber';
-  if (stage.startsWith('Sent to ')) return 'Sent for signature';
-  if (stage.startsWith('Did not pass')) return 'Did not pass';
-  return stage;
-}
 const ROLES = ['main', 'part', 'mention'];
 const KINDS = ['contract-pharmacy', 'payer-nondiscrimination', 'reporting', 'medicaid', 'use-of-savings', 'study', 'other'];
 const EVENT_KINDS = ['introduced', 'sent to committee', 'reported by committee', 'failed in committee', 'vote on passage', 'sent for signature', 'signed', 'vetoed', 'became law', 'hearing', 'report due', 'session starts', 'session ends', 'notice published', 'comments close', 'takes effect', 'date set by a notice'];
@@ -258,11 +249,103 @@ function reportingOf(t, state) {
   return { entry, group: group ?? { id: entry.group, label: entry.group, description: '' } };
 }
 
+// ---- Who can act on a law, as a filter ----------------------------------------------------------
+
+const SUIT_ANSWERS = ['yes', 'no', 'not settled', 'not said'];
+const suitAnswer = (law) => (law.who_can_act ? law.who_can_act.clinic_can_sue || 'not said' : undefined);
+const SUIT_MEANS = 'ClinX read each law for whether a clinic may go to court when it is broken. yes: the law lets it. no: the law says it gives no private suit; another claim, such as one on a contract, may remain. not settled: the words read leave it open. not said: the law does not say, and that is not a no: someone may still be able to act.';
+/** What a law can be without, by the cell that is empty then. A penalty is a sum, a formula or a class of offense; a license that can be taken is not one, so it is said beside it. */
+const LISTS_NO = {
+  agency: { cell: 'agency', means: 'For these laws ClinX found no state agency that can act on a breach, in the words it read. A law here may still name an agency that takes reports, approves contracts or writes rules. clinic_may_sue says whether a clinic can go to court.' },
+  penalty: { cell: 'penalty', means: 'For these laws ClinX found no fine, no other sum and no class of offense, for a breach of its 340B rule, in the words it read. The same act can set one for other rules. That is not proof that breaking one costs nothing: under some an agency can act in another way, such as on a license, and under some a clinic may sue. A law that sets a penalty without a dollar figure is not in this list; penalty_without_a_dollar_amount names it.' },
+};
+const STILL_OPEN = 'still_open says what is not settled or was left unread.';
+
+/** A law that only sets up a study has no rule that could be broken. */
+const onlyStudies = (law) => law.kinds.length > 0 && law.kinds.every((kind) => kind === 'study');
+
+/** For laws without a penalty: those where an agency can still act, those without either, and beside them the laws whose penalty is no dollar figure. */
+function penaltyGroups(laws) {
+  const ids = (test) => laws.filter((l) => l.who_can_act && test(l.who_can_act)).map((l) => l.law_id);
+  return {
+    no_penalty_but_an_agency_can_act: ids((who) => !who.penalty && who.agency),
+    no_penalty_and_no_agency: ids((who) => !who.penalty && !who.agency),
+    ...(laws.some(onlyStudies) ? { sets_no_duty: { laws: laws.filter(onlyStudies).map((l) => l.law_id), why: 'It only sets up a study, so there is nothing in it to break.' } } : {}),
+    penalty_without_a_dollar_amount: laws.filter((l) => l.who_can_act?.penalty && !l.who_can_act.penalty.includes('$')).map((l) => ({ law_id: l.law_id, penalty: l.who_can_act.penalty })),
+  };
+}
+
+/** Each agency with what it can do, from two cells that hold them in the same order. */
+function agencies(who) {
+  if (!who.agency) return 'none that can act on a breach, in the words read';
+  const can = String(who.agency_can ?? '').split(' | ');
+  return who.agency.split(' | ').map((name, i) => said({ name, can: can[i] }));
+}
+
+/** The laws of a set by the answer on suing: the ids, or for laws that do not say, how many. */
+function suitAnswers(laws) {
+  const by = (answer) => laws.filter((l) => suitAnswer(l) === answer).map((l) => l.law_id);
+  return { yes: by('yes'), no: by('no'), 'not settled': by('not settled'), 'not said': countOf(by('not said').length, 'law', 'laws') };
+}
+
+/** Passages in a cell that holds several, each with its place in the law. Pieces of one sentence that a page break split are joined with an ellipsis. */
+function passages(quotes, sections) {
+  const parts = (cell) => String(cell ?? '').split(' | ').map((one) => one.trim());
+  const at = parts(sections);
+  const joined = [];
+  parts(quotes).forEach((words, i) => {
+    if (!words) return;
+    const section = at[i] ?? at[0] ?? '';
+    const last = joined.at(-1);
+    if (last && last.section === section) last.words = `${last.words} … ${words}`;
+    else joined.push({ section, words });
+  });
+  return joined.map(said);
+}
+
+const courtsOn = (law, broken) => (broken.byId.get(law.law_id.toLowerCase())?.court ?? broken.no_ruling).says;
+
+/** One law with who can act on it and where the courts stand, for find_laws with clinic_may_sue or lists_no. */
+function whoCanAct(law, broken, { suit, listsNo }) {
+  const who = law.who_can_act;
+  const suing = passages(who.sue_quote, who.sue_section);
+  return said({
+    law_id: law.law_id,
+    state: law.state,
+    law: law.act || law.bill,
+    citation: law.citation,
+    title: law.title,
+    signed_date: law.signed_date,
+    effective_date: law.effective_date,
+    session_year: law.signed_date || law.effective_date ? undefined : law.session_year,
+    clinic_may_sue: suitAnswer(law),
+    ...(suit ? { pharmacy_may_sue: who.pharmacy_can_sue, passages: suing.length ? suing : undefined, sue_for: who.sue_for } : {}),
+    ...(listsNo ? { agencies: agencies(who), penalty: who.penalty || 'no fine, other sum or class of offense for a breach of the 340B rule, in the words read', enforcement: law.enforcement } : {}),
+    still_open: who.open_point,
+    where_the_courts_stand: courtsOn(law, broken),
+    official_page: law.source_url,
+    clinx_page: `${SITE}/laws/${law.state.toLowerCase()}/`,
+  });
+}
+
+// The words of a law that a search by text reads: what a list shows of it, then the longer cells.
+const shownWords = (law) => `${law.citation} ${law.title} ${law.summary} ${law.act} ${law.bill}`;
+const LONGER = ['enforcement', 'binds', 'limits', 'quote'];
+const lawWords = (law) => [shownWords(law), ...LONGER.map((name) => law[name]), law.who_can_act?.sue_quote, law.who_can_act?.penalty_quote].filter(Boolean).join(' ').replace(/ \| /g, ' ');
+/** For a law found by words its row does not show: the cell that holds them, and for how it is enforced where the courts stand. */
+function foundIn(law, needles, broken) {
+  if (needles.length === 0 || holds(text(shownWords(law)), needles)) return {};
+  const cell = LONGER.find((name) => holds(text(law[name]), needles));
+  if (!cell) return { found_in: 'the passages get_law gives' };
+  if (cell !== 'enforcement') return { found_in: { [cell]: law[cell] } };
+  return broken ? { found_in: { enforcement: law.enforcement }, where_the_courts_stand: courtsOn(law, broken) } : { found_in: 'how the law is enforced; get_law gives it' };
+}
+
 export const TOOLS = [
   {
     name: 'find_bills',
     title: 'Find 340B bills',
-    description: 'Search the bills in Congress and the state legislatures that name the federal 340B drug pricing program. Filter by state, stage, role (main: the bill is about 340B; part: a wider bill with a 340B provision; mention: names it in passing), kind, or words in the title, number or summary. Newest activity first.',
+    description: 'Search the bills in Congress and the state legislatures that name the federal 340B drug pricing program. Filter by state, stage, role (main: the bill is about 340B; part: a wider bill with a 340B provision; mention: names it in passing), kind, or words in the title, number or summary. Newest activity first. find_wording searches the words of the bills themselves.',
     inputSchema: {
       type: 'object',
       additionalProperties: false,
@@ -286,7 +369,7 @@ export const TOOLS = [
         .filter((b) => holds(text(`${b.bill} ${b.bill.replace(/\s+/g, '')} ${b.title} ${b.official_title} ${b.summary}`), needles))
         .sort((a, b) => (b.latest_action_date || '').localeCompare(a.latest_action_date || ''));
       const asked = clip(found, args.limit).map(briefBill);
-      return fitRows(asked, (bills) => ({ matched: found.length, bills, retrieved: t.billsRetrieved, note: noted(leftOutForSize(bills, asked, found.length, 'state, stage, role, kind or text'), CAUTION) }));
+      return fitRows(asked, (bills) => ({ matched: found.length, bills, ...(found.length === 0 && needles.length ? { nothing_listed: 'No bill in ClinX\'s table fits these words. text reads the number, title and summary only; find_wording searches the words of the bills themselves.' } : {}), retrieved: t.billsRetrieved, note: noted(leftOutForSize(bills, asked, found.length, 'state, stage, role, kind or text'), CAUTION) }));
     },
   },
   {
@@ -299,21 +382,23 @@ export const TOOLS = [
       const bill = t.bills.find((b) => b.bill_id === args.bill_id.toLowerCase());
       if (!bill) throw new InputError(`no bill with the id ${echo(args.bill_id)}; use find_bills to look one up`);
       const steps = t.events.filter((e) => e.bill_id === bill.bill_id).map(briefEvent);
-      return { bill: { ...bill, clinx_page: `${SITE}/bills/${place(bill.jurisdiction)}/` }, dated_steps: steps, ...await sectionsOf(t, bill.bill_id), retrieved: t.billsRetrieved, note: CAUTION };
+      return { bill: { ...bill, clinx_page: `${SITE}/bills/${place(bill.jurisdiction)}/` }, dated_steps: steps, ...await sharesWordingWith(t, bill.bill_id), ...await sectionsOf(t, bill.bill_id), retrieved: t.billsRetrieved, note: CAUTION };
     },
   },
   {
     name: 'find_laws',
     title: 'Find state 340B laws',
-    description: 'Search the state laws on the books that name the 340B program (not bills: laws already passed). Filter by state, kind, or words in the citation, title and summary. With rule it answers by state instead: which states have a rule on delivering 340B drugs to contract pharmacies, on what a 340B pharmacy is paid, both or neither, since when, which rules end and which are under a court order.',
+    description: 'Search the state laws on the books that name the 340B program (not bills: laws already passed). Filter by state, kind or words. With clinic_may_sue it says which laws let a clinic sue and which say they give no suit, with the sentence as printed; with lists_no, which name no state agency that can act, or no penalty. With rule it answers by state instead: which states have a rule on delivering 340B drugs to contract pharmacies, on what a 340B pharmacy is paid, both or neither, since when, which rules end and which are under a court order.',
     inputSchema: {
       type: 'object',
       additionalProperties: false,
       properties: {
         state: STATE,
         kind: { type: 'string', description: 'What the law does, for example contract-pharmacy, payer-nondiscrimination or reporting. about_the_data lists the kinds.' },
-        text: { type: 'string', description: 'Words to look for in the citation, title and summary.' },
-        rule: { type: 'string', enum: RULES, description: 'All states with a delivery rule, a payment rule, both or neither. Goes with state, not with kind, text or limit.' },
+        text: { type: 'string', description: 'Words to look for in the citation, title, summary, whom the law binds, its limits, how it is enforced and the passages quoted from it. For the whole text of the laws use find_wording.' },
+        rule: { type: 'string', enum: RULES, description: 'All states with a delivery rule, a payment rule, both or neither. Goes with state, not with the other filters.' },
+        clinic_may_sue: { type: 'string', enum: SUIT_ANSWERS, description: 'May a clinic go to court when the law is broken? yes: the law lets it. no: the law says it gives no private suit. not said is not a no.' },
+        lists_no: { type: 'string', enum: Object.keys(LISTS_NO), description: 'Laws in which ClinX found no state agency that can act on a breach, or no penalty for a breach of the 340B rule: no fine, other sum or class of offense.' },
         limit: LIMIT,
       },
     },
@@ -321,18 +406,46 @@ export const TOOLS = [
       const rule = oneOf(args, 'rule', RULES);
       const state = stateOf(args, { wider: rule !== undefined });
       if (rule) {
-        if (['kind', 'text', 'limit'].some((name) => args[name] !== undefined && args[name] !== '')) throw new InputError('rule answers by state: give it alone or with state, without kind, text or limit');
+        const given = (name) => args[name] !== undefined && args[name] !== '';
+        if (['kind', 'text', 'limit'].some(given)) throw new InputError('rule answers by state: give it alone or with state, without kind, text or limit');
+        if (['clinic_may_sue', 'lists_no'].some(given)) throw new InputError('rule answers by state: clinic_may_sue and lists_no answer law by law, so ask for them without rule');
         return { ...await statesWithRule(t, rule, state), note: CAUTION };
       }
       const kinds = t.lawKinds.map((k) => k.kind);
       const kind = oneOf(args, 'kind', kinds.length ? kinds : KINDS);
+      const suit = oneOf(args, 'clinic_may_sue', SUIT_ANSWERS);
+      const listsNo = oneOf(args, 'lists_no', Object.keys(LISTS_NO));
+      // An empty filter filters nothing. Say so, or the whole table reads like an answer.
+      const empty = ['clinic_may_sue', 'lists_no'].filter((name) => args[name] === '');
+      const ignored = empty.length ? { not_applied: `${empty.join(' and ')} came empty, so nothing was filtered by ${empty.length > 1 ? 'them' : 'it'}.` } : {};
       const needles = words(args);
-      const found = t.laws
-        .filter((l) => (!state || l.state === state) && (!kind || l.kinds.includes(kind)))
-        .filter((l) => holds(text(`${l.citation} ${l.title} ${l.summary} ${l.act} ${l.bill}`), needles))
+      const inScope = t.laws.filter((l) => (!state || l.state === state) && (!kind || l.kinds.includes(kind)) && holds(text(lawWords(l)), needles));
+      const found = inScope
+        .filter((l) => (!suit || suitAnswer(l) === suit) && (!listsNo || (l.who_can_act && !l.who_can_act[LISTS_NO[listsNo].cell])))
         .sort((a, b) => a.state.localeCompare(b.state) || (b.effective_date || '').localeCompare(a.effective_date || ''));
-      const asked = clip(found, args.limit).map(briefLaw);
-      return fitRows(asked, (laws) => ({ matched: found.length, laws, ...(found.length === 0 ? { nothing_listed: 'ClinX\'s laws table holds no law that fits. That is not proof that there is none.' } : {}), dataset_version: t.lawsVersion, note: noted(leftOutForSize(laws, asked, found.length, 'state, kind or text'), CAUTION) }));
+      const nothing = found.length === 0 ? { nothing_listed: 'ClinX\'s laws table holds no law that fits. That is not proof that there is none.' } : {};
+      if (suit || listsNo) {
+        // Who can act on a law is never given without where the courts stand on it.
+        const broken = await need(t.pages?.broken, PAGE_UNREAD.broken);
+        const asked = clip(found, args.limit).map((l) => whoCanAct(l, broken, { suit, listsNo }));
+        return fitRows(asked, (laws) => ({
+          matched: found.length,
+          ...ignored,
+          laws,
+          ...nothing,
+          ...(found.length > laws.length ? { not_shown: found.slice(laws.length).map((l) => l.law_id) } : {}),
+          ...(suit ? { laws_by_answer: suitAnswers(inScope) } : {}),
+          ...(listsNo === 'penalty' ? penaltyGroups(suit ? inScope.filter((l) => suitAnswer(l) === suit) : inScope) : {}),
+          ...(listsNo === 'agency' && found.some(onlyStudies) ? { sets_no_duty: { laws: found.filter(onlyStudies).map((l) => l.law_id), why: 'It only sets up a study, so there is nothing in it to break.' } } : {}),
+          what_this_means: [suit ? SUIT_MEANS : '', listsNo ? `${LISTS_NO[listsNo].means} ${STILL_OPEN}` : ''].filter(Boolean).join(' '),
+          laws_read_on: broken.laws_read_on,
+          dataset_version: t.lawsVersion,
+          note: noted(leftOutForSize(laws, asked, found.length, 'state, kind or text'), CAUTION),
+        }));
+      }
+      const broken = needles.length ? await maybe(t.pages?.broken) : null;
+      const asked = clip(found, args.limit).map((l) => ({ ...briefLaw(l), ...foundIn(l, needles, broken) }));
+      return fitRows(asked, (laws) => ({ matched: found.length, ...ignored, laws, ...nothing, dataset_version: t.lawsVersion, note: noted(leftOutForSize(laws, asked, found.length, 'state, kind or text'), CAUTION) }));
     },
   },
   {
@@ -345,9 +458,10 @@ export const TOOLS = [
       const law = t.laws.find((l) => text(l.law_id) === text(args.law_id));
       if (!law) throw new InputError(`no law with the id ${echo(args.law_id)}; use find_laws to look one up`);
       const { source_text: _a, more_text: _b, source_sha256: _c, more_sha256: _d, ...rest } = law;
-      return { law: { ...await withStanding(t, rest), clinx_page: `${SITE}/laws/${law.state.toLowerCase()}/` }, dataset_version: t.lawsVersion, note: CAUTION };
+      return { law: { ...await withStanding(t, rest), clinx_page: `${SITE}/laws/${law.state.toLowerCase()}/` }, ...await sharesWordingWith(t, law.law_id), dataset_version: t.lawsVersion, note: CAUTION };
     },
   },
+  { ...findWording, run: (t, args) => findWording.run(t, args, stateOf) },
   {
     name: 'find_notices',
     title: 'Find federal 340B rules and notices',
@@ -764,6 +878,7 @@ export const TOOLS = [
           }
           : { unavailable: REPORTING_UNREAD },
         ...await aboutPageTables(t),
+        ...await aboutWording(t),
         health_centers: await aboutHealthCenters(t),
         medicare_and_medicaid: await aboutMedicare(t),
         today: t.today,

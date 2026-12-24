@@ -94,14 +94,14 @@ The form sends through the host's mail service, which clinx.org is set up for. I
 
 ## The door for assistants
 
-`https://clinx.org/mcp` lets an AI assistant look things up in the open data: the 340B tables (filed reports, state laws, bills, federal notices and the calendar) and the health centers files (the records, figures by year, the funding calendar and the shortage areas). It also reads the small files behind six pages: the state rules on delivery and payment, where contract pharmacies are, H.R. 2290, who can act when a law is broken, the poverty guidelines and the clinic pictures. It speaks the Model Context Protocol (MCP), which is how assistants are given outside sources to read. It only reads.
+`https://clinx.org/mcp` lets an AI assistant look things up in the open data: the 340B tables (filed reports, state laws, bills, federal notices and the calendar) and the health centers files (the records, figures by year, the funding calendar and the shortage areas). It also reads the small files behind six pages: the state rules on delivery and payment, where contract pharmacies are, H.R. 2290, who can act when a law is broken, the poverty guidelines and the clinic pictures. For `find_wording` it reads two more: the words of the laws and bills, and the table of texts that share their wording ([below](#the-words-of-the-laws-and-bills)). It speaks the Model Context Protocol (MCP), which is how assistants are given outside sources to read. It only reads.
 
 `https://clinx.org/mcp/clinic` is the same program with five of its tools and a short introduction, for an assistant that has little room to read. Four of the five give a finished answer in a few sentences: the cash a 340B rebate ties up, an income as a percent of the poverty guideline, where a health center's patients live, and who can act when a state's 340B law is broken.
 
 What happens to a question:
 
 1. The assistant posts a small request to `/mcp`, for example "find the bills in Rhode Island".
-2. `worker/assistants.ts` hands it to the program in `worker/mcp/`, which reads the tables from the site's own files in `/data/`, the same ones anyone can download. Nothing is fetched from anywhere else. A health centers file, or a file behind one of the six pages, is read only when a question needs it; if one cannot be read, that question is answered with a plain sentence saying so and every other question is answered as usual.
+2. `worker/assistants.ts` hands it to the program in `worker/mcp/`, which reads the tables from the site's own files in `/data/`, the same ones anyone can download. Nothing is fetched from anywhere else. A health centers file, a file behind one of the six pages, or one of the two files on wording is read only when a question needs it; if one cannot be read, that question is answered with a plain sentence saying so and every other question is answered as usual.
 3. The rows go back to the assistant, each with its official link.
 
 What the program will not do:
@@ -124,6 +124,24 @@ deploy/node_modules/.bin/wrangler dev --config wrangler.jsonc --port 8799
 ```bash
 curl -s http://127.0.0.1:8799/mcp -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
 ```
+
+## The words of the laws and bills
+
+`/data/340b-wording.json` (`src/data/wording/`) holds the official text of every law in the laws table, of the bills in the bills table, and of the sections of state codes the laws lean on, with the menus, page numbers and line numbers of the saved pages, and the summary a legislature prints with a bill, taken out by a rule for each state. Four Wisconsin bills keep their summary, because the page saved holds only the opening of each bill and names 340B nowhere else. The search in `worker/mcp/wording.js` reads it. The table beside it, `/data/340b-bill-family.json`, is the one the page `/bills/family/` is built from.
+
+The daily refresh of the bills does not change this file, because it keeps no texts. `npm run check:data` says how far behind it is: how many bills have no words yet, and how many have a newer text than the one held. It can see a newer text only for a bill whose text has a date in the bills table. A law with no words, or a file made from another version of the laws, stops the check.
+
+To make it again, when the laws change or when the check names bills:
+
+1. Save the text of each bill it names, from the bill's official link, as `<bill_id>.txt`. For a bill in Congress, take the bulk file from govinfo.gov.
+2. In a copy of [clinx-mcp](https://github.com/WillBerchtold/clinx-mcp), run the script below. It says which bills it holds no text for, and why.
+3. Put the new file in `src/data/wording/` here, run `npm run check:data`, and publish as usual.
+
+```bash
+node scripts/make-wording.mjs --bills <site>/public/data/340b-bills.json --texts <folder of texts> --federal <folder of bulk files> --laws <site>/public/data/340b-state-laws.json --law-texts <folder of clinx-340b> --out <site>/src/data/wording/340b-wording.json
+```
+
+`node scripts/bill-family.mjs` makes the table of shared wording again; `scripts/README.md` says how.
 
 ## The counts for the door for assistants
 

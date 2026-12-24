@@ -217,6 +217,17 @@ function incomeOf(row, id) {
 const LINES = [1000n, 1380n, 2000n];
 const lineNames = (lines) => `${listed(lines.map((line) => String(line / 10n)))} percent`;
 
+/**
+ * What the federal rule for health center grants says of a discount at this income: 42 CFR 51c.303(f), as the
+ * Sliding Fee page quotes it. Between the two lines the rule names no amounts, so the clinic's schedule decides.
+ */
+function feeRule(over, under) {
+  const [full, , most] = LINES;
+  if (over.includes(most)) return 'For a federally funded health center, the federal rule gives no sliding fee discount over 200% of the guideline (42 CFR 51c.303(f)). Another clinic goes by its own policy.';
+  if (under.includes(full)) return 'For a federally funded health center, the federal rule gives a full discount at or under 100% of the guideline, though a nominal fee may be collected (42 CFR 51c.303(f)). Another clinic goes by its own policy.';
+  return 'The clinic decides the discount under its own policy.';
+}
+
 export const povertyLevel = {
   name: 'poverty_level',
   title: 'Income as a percent of the federal poverty guideline',
@@ -279,7 +290,7 @@ export const povertyLevel = {
       },
       page: FEE_PAGE,
       source: yearSay(choice, table, null)[0],
-      note: behind ? behind.say.replace('this page', 'ClinX') : 'The clinic decides the discount under its own policy.',
+      note: [behind ? behind.say.replace('this page', 'ClinX') : '', feeRule(over, under)].filter(Boolean).join(' '),
     });
   },
 };

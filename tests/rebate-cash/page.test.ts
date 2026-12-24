@@ -28,7 +28,7 @@ describe('where the pilot stands', () => {
 
   it('keeps its days in order, none after the day it was checked', () => {
     const { approved, checked, court } = PILOT_STATUS;
-    const inOrder = [approved, court.refused, court.asked, court.answered, checked];
+    const inOrder = [approved, court.refused, court.asked, court.answered, court.replied, checked];
     expect([...inOrder].sort()).toEqual(inOrder);
   });
 });

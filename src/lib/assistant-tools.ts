@@ -35,7 +35,7 @@ export const TOOL_LINES: Readonly<Record<string, string>> = {
   get_law: 'One law: who it binds, what it limits, how it is enforced, its dates, the link to the official text and, for most contract pharmacy laws, the texts closest to it in wording.',
   find_wording: 'Which 340B laws and bills hold certain words, each with the passage as printed, its date where one is known, and the official link. It also shows what two texts share, word for word.',
   find_notices: 'Federal rules, proposed rules and notices since January 2025 that name 340B, and which of them are open for comment.',
-  get_notice: 'One rule or notice: the agency, what it does about 340B, the days it sets and its Federal Register page.',
+  get_notice: 'One rule or notice: the agency, what it does about 340B, the days it sets and its official page. For the rebate pilot, also its drugs, the approved drug makers and the court case.',
   calendar: 'The dated steps of bills, the days a state report is due, hearings, session dates and federal dates, for a state or a stretch of days.',
   reporting_states: 'Eleven of the 13 states whose law requires 340B reports, grouped by what the public can see of them. California and Virginia are left out, because neither law has the reports posted.',
   find_filings: 'The reports that covered entities and states have filed, by state, year, name or 340B ID.',

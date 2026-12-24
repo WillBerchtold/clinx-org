@@ -18,13 +18,13 @@ const doc = actFile();
 // The tests of the two states give their own file and day, so none of them fails when the act becomes law or as time passes.
 const passed: ActFile = { ...doc, state: { ...doc.state, status: 'passed', law: null, became_law: null, checked: '2026-12-22' } };
 const law: ActFile = { ...doc, state: { ...doc.state, status: 'law', law: 'Public Law 119-999', became_law: '2026-12-29', checked: '2026-12-30' } };
-const words = (d: ActFile): string => [...Object.values(actNow(d, d.state.checked, null)), ...d.sections.flatMap((s) => [startOf(s, d).text, startOf(s, d).sub])].filter((v) => typeof v === 'string').join('\n');
+const words = (d: ActFile): string => [...Object.values(actNow(d, d.state.checked, null, null)), ...d.sections.flatMap((s) => [startOf(s, d).text, startOf(s, d).sub])].filter((v) => typeof v === 'string').join('\n');
 
 describe('the state of the act', () => {
   it('turns every sentence and start date from one field', () => {
-    expect(actNow(passed, '2026-12-22', null).stands).toBe('The House agreed to its text on 14 December 2026 and the Senate on 20 December 2026. It was not shown as law on 22 December 2026.');
-    expect(actNow(law, '2026-12-30', null).stands).toBe('The House agreed to its text on 14 December 2026 and the Senate on 20 December 2026. It became law on 29 December 2026, as Public Law 119-999.');
-    expect(actNow(passed, '2026-12-22', null).later).toContain('It showed no step after the Senate\'s vote, and a bill at that point can fail to become law.');
+    expect(actNow(passed, '2026-12-22', null, null).stands).toBe('The House agreed to its text on 14 December 2026 and the Senate on 20 December 2026. It was not shown as law on 22 December 2026.');
+    expect(actNow(law, '2026-12-30', null, null).stands).toBe('The House agreed to its text on 14 December 2026 and the Senate on 20 December 2026. It became law on 29 December 2026, as Public Law 119-999.');
+    expect(actNow(passed, '2026-12-22', null, null).later).toContain('It showed no step after the Senate\'s vote, and a bill at that point can fail to become law.');
     expect(words(passed)).not.toMatch(/became law|Public Law/);
     expect(words(law)).not.toMatch(/not shown as law|becomes law|not before/i);
   });
@@ -54,14 +54,29 @@ describe('the state of the act', () => {
   });
   it('says so when the check is old, and when the daily bills table is ahead of the file', () => {
     expect(CHECK_GOOD_FOR).toBe(7);
-    expect(actNow(passed, '2026-12-29', null).old).toBe('');
-    expect(actNow(passed, '2026-12-30', null).old).toContain('8 days before this page was built');
-    expect(actNow(passed, '2026-12-22', null).ahead).toBe('');
-    expect(actNow(passed, '2026-12-22', 'Public Law 119-999').ahead).toContain('has since shown the bill as law, Public Law 119-999.');
-    expect(actNow(passed, '2026-12-22', 'Public Law 119-999').stands).toMatch(/It was not shown as law on 22 December 2026\. This site's bills table has since shown it as law, Public Law 119-999\.$/);
-    expect(actNow(passed, '2026-12-22', '').stands).toMatch(/has since shown it as law\.$/);
-    expect(actNow(law, '2026-12-30', 'Public Law 119-999').ahead).toBe('');
-    expect(actNow(law, '2026-12-30', 'Public Law 119-999').stands).toBe(actNow(law, '2026-12-30', null).stands);
+    expect(actNow(passed, '2026-12-29', null, null).old).toBe('');
+    expect(actNow(passed, '2026-12-30', null, null).old).toContain('8 days before this page was built');
+    expect(actNow(passed, '2026-12-22', null, null).ahead).toBe('');
+    expect(actNow(passed, '2026-12-22', 'Public Law 119-999', null).ahead).toContain('has since shown the bill as law, Public Law 119-999.');
+    expect(actNow(passed, '2026-12-22', 'Public Law 119-999', null).stands).toMatch(/It was not shown as law on 22 December 2026\. This site's bills table has since shown it as law, Public Law 119-999\.$/);
+    expect(actNow(passed, '2026-12-22', '', null).stands).toMatch(/has since shown it as law\.$/);
+    expect(actNow(law, '2026-12-30', 'Public Law 119-999', null).ahead).toBe('');
+    expect(actNow(law, '2026-12-30', 'Public Law 119-999', null).stands).toBe(actNow(law, '2026-12-30', null, null).stands);
+  });
+  it('gives the step after both votes that the daily bills table shows, with the day the table was read', () => {
+    const sent = { stage: 'Sent to the President', date: '2026-12-22', read: '2026-12-24' } as const;
+    const said = actNow(passed, '2026-12-24', null, sent);
+    expect(said.stands).toMatch(/It was sent to the President on 22 December 2026\. It was not shown as law on 24 December 2026\.$/);
+    expect(said.short).toBe('Sent to the President on 22 December 2026; not shown as law on 24 December 2026');
+    expect(said.later).toContain('On 24 December 2026 it showed no step after that one, and a bill at that point can fail to become law.');
+    expect(said.later).not.toContain('Senate\'s vote');
+    expect(actNow(passed, '2027-01-02', null, { ...sent, read: '2027-01-01' }).old).toBe('');
+    expect(actNow(passed, '2027-01-04', null, sent).old).toContain('11 days before this page was built');
+    expect(actNow(passed, '2026-12-31', null, { ...sent, stage: 'Vetoed', date: '2026-12-30', read: '2026-12-31' }).stands).toContain('The President vetoed it on 30 December 2026.');
+    // Once the table or the file shows it as law, the step before that is no longer told.
+    expect(actNow(passed, '2026-12-31', 'Public Law 119-999', sent)).toEqual(actNow(passed, '2026-12-31', 'Public Law 119-999', null));
+    expect(actNow(law, '2026-12-31', null, sent)).toEqual(actNow(law, '2026-12-31', null, null));
+    expect(Object.values(said).join(' ')).not.toMatch(/\b(?:now|still|currently|today)\b|—/i);
   });
   it('is true whenever it is read', () => {
     for (const d of [passed, law, doc]) expect(words(d)).not.toMatch(/\b(?:now|still|currently|today)\b|—|\b(?:highest|lowest|worst|best)\b|\btop\s/i);

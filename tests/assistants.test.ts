@@ -7,7 +7,7 @@ import { DOORS } from '../worker/mcp/core.js';
 import { split } from '../worker/mcp/split.js';
 import { FILES, reportFile } from '../worker/mcp/tables.js';
 import { HC_FILES, areaFile, centerFile } from '../worker/mcp/health-centers.js';
-import { ASSISTANT_DATA, COUNTRY, actSections, countryYears, reachFile, reportChanges, rulesFile, stateYears, yearsFile, yearsStates, type Block } from '../src/lib/assistant-data';
+import { ASSISTANT_DATA, COUNTRY, actSections, pilotFacts, countryYears, reachFile, reportChanges, rulesFile, stateYears, yearsFile, yearsStates, type Block } from '../src/lib/assistant-data';
 import { ASSISTANT_FILES, linesIndex, recordsIndex, setsIndex } from '../src/lib/hc-assistant';
 import { rawFile as areasFile } from '../src/lib/hc-areas';
 import { fundingFile } from '../src/lib/hc-funding';
@@ -65,6 +65,7 @@ const tableText = (name: string): string | undefined => {
   if (`/data/${name}` === ASSISTANT_DATA.rules) return once(name, rulesFile);
   if (`/data/${name}` === ASSISTANT_DATA.reach) return once(name, reachFile);
   if (`/data/${name}` === ASSISTANT_DATA.act) return once(name, actSections);
+  if (`/data/${name}` === ASSISTANT_DATA.pilot) return once(name, pilotFacts);
   if (`/data/${name}` === BROKEN_ANSWERS) return once(name, brokenAnswers);
   if (name === 'poverty-guidelines.json') return once(name, () => ({ page: '/tools/sliding-fee/', years: tablesForScript() }));
   if (`/data/${name}` === WORDING_JSON) return wordingText();
@@ -132,14 +133,14 @@ describe('the door for assistants: answers', () => {
     const built = JSON.parse(tableText('340b-notices.json')!) as { notices: unknown[] };
     expect(about.counts.notices).toBe(built.notices.length);
     expect(about.counts.bills).toBeGreaterThan(200);
-    expect([...asked].sort()).toEqual([FAMILY_JSON, '/data/340b-bills.json', ASSISTANT_DATA.rules, '/data/340b-events.json', '/data/340b-filings-index.json', '/data/340b-notices.json', ASSISTANT_DATA.reach, '/data/340b-reporting-states.json', '/data/340b-state-laws.json', BROKEN_ANSWERS, WORDING_JSON, '/data/health-centers/index.json', '/data/health-centers/medicare/cost-reports.json', '/data/health-centers/medicare/medicaid.json', '/data/health-centers/medicare/rate.json', ASSISTANT_DATA.act, '/data/poverty-guidelines.json']);
+    expect([...asked].sort()).toEqual([FAMILY_JSON, '/data/340b-bills.json', ASSISTANT_DATA.rules, '/data/340b-events.json', '/data/340b-filings-index.json', '/data/340b-notices.json', ASSISTANT_DATA.reach, '/data/340b-reporting-states.json', '/data/340b-state-laws.json', BROKEN_ANSWERS, WORDING_JSON, '/data/health-centers/index.json', '/data/health-centers/medicare/cost-reports.json', '/data/health-centers/medicare/medicaid.json', '/data/health-centers/medicare/rate.json', ASSISTANT_DATA.act, '/data/poverty-guidelines.json', ASSISTANT_DATA.pilot].sort());
     // Of the health center files, about_the_data reads the small page of facts about the three sets and the three Medicare files.
     expect(about.health_centers.records.health_centers).toBe(recordsIndex().health_centers.length);
     expect(about.health_centers.funding.read_on).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(about.health_centers.shortage_areas.read_on).toMatch(/^\d{4}-\d{2}-\d{2}$/);
 
     await handleAssistants(ask(call('find_bills', { state: 'RI' })), env);
-    expect(asked).toHaveLength(17);
+    expect(asked).toHaveLength(18);
   });
 
   it('searches the words of the laws and bills in the file the site serves, and sets two texts side by side', async () => {

@@ -11,6 +11,7 @@
  */
 import { CONGRESS, isFinished, sessionsOf, stepOf, type Bill, type BillsData } from './bills';
 import { ABOUT_REBATES } from './congress-bills';
+import { formatDate } from './data';
 
 /** The address of the page. */
 export const PILOT_HOME = '/rebate-pilot/';
@@ -90,7 +91,7 @@ export const CLOCKS = {
  * give them, and the three agree.
  */
 export const PILOT_STATUS = {
-  checked: '2026-12-22',
+  checked: '2026-12-24',
   approved: '2026-10-01',
   /**
    * Each maker with an approved plan, and its drugs under the names SELECTED_DRUGS gives them. `including` is a
@@ -108,14 +109,20 @@ export const PILOT_STATUS = {
     { maker: 'Pfizer', drugs: ['Ibrance'] },
     { maker: 'Teva', drugs: ['Austedo, Austedo XR'] },
   ],
-  /** The hospitals' case against this pilot: the federal court in Maine refused, and in the appeals court the hospitals asked and the government answered. */
-  court: { refused: '2026-12-04', asked: '2026-12-18', answered: '2026-12-21' },
+  /** The hospitals' case against this pilot: the federal court in Maine refused, and in the appeals court the hospitals asked, the government answered and the hospitals replied. */
+  court: { refused: '2026-12-04', asked: '2026-12-18', answered: '2026-12-21', replied: '2026-12-23' },
   sources: {
     plans: { label: 'American Hospital Association, the ten makers', href: 'https://www.aha.org/news/headline/2026-10-01-hrsa-approves-10-drug-companies-participation-340b-rebate-model-pilot-program' },
     drugs: { label: 'National Association of Community Health Centers, the drugs', href: 'https://www.nachc.org/policy-advocacy/policy-priorities/340b-drug-pricing-program/340b-rebate-model-pilot-program/' },
     court: { label: 'Georgetown University, the court papers', href: 'https://litigationtracker.law.georgetown.edu/litigation/american-hospital-association-et-al-v-kennedy-et-al-aha-ii/' },
   },
 } as const;
+
+/** Where the court case stood on the day in `checked`, for the Rebate Cash page and the file assistants read. */
+export function pilotInCourt(): string {
+  const { refused, asked, answered, replied } = PILOT_STATUS.court;
+  return `The pilot is in court. Hospitals asked a federal court in Maine to block it, and the court declined on ${formatDate(refused)}. On ${formatDate(asked)} they asked the appeals court to halt it while their appeal is heard. The government filed its response on ${formatDate(answered)}, and the hospitals replied on ${formatDate(replied)}. The court had not ruled by the day we checked.`;
+}
 
 /** The claim fields a plan may ask a covered entity for, as the notice's table prints them. */
 export const CLAIM_FIELDS = {

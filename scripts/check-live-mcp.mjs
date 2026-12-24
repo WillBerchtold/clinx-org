@@ -139,6 +139,11 @@ ok('state_overview gives the state\'s rules and pharmacy counts as published', r
 const act = await answer('get_bill', { bill_id: actFile.bill_id });
 ok('get_bill gives H.R. 2290 part by part', act.section_by_section?.sections?.length === actFile.sections.length, `${actFile.sections.length} parts`);
 ok('get_bill says whether H.R. 2290 was law on the day of the check, and what to know before repeating a part', typeof actFile.is_law_when_checked === 'boolean' && act.section_by_section?.is_law_when_checked === actFile.is_law_when_checked && act.section_by_section?.read_with_care?.join() === actFile.limits.join());
+ok('get_bill gives where H.R. 2290 stands as published', act.section_by_section?.where_it_stands === actFile.stands);
+const pilotFile = await table('rebate-pilot.json');
+const pilot = (await answer('get_notice', { notice_id: pilotFile.notice_id })).rebate_pilot;
+ok('get_notice gives the rebate pilot\'s plans and court case as published', pilot?.in_court === pilotFile.in_court && JSON.stringify(pilot?.approved_plans) === JSON.stringify(pilotFile.approved_plans), `${pilotFile.approved_plans.makers} drug makers, checked ${pilotFile.checked}`);
+ok('reporting_states says a state outside its groups can still have the law', /has a law that requires 340B reports/.test((await answer('reporting_states', { state: 'CA' })).not_listed ?? ''));
 for (const topic of ['grants', 'insurance', 'care', 'opioid']) {
   const place = await table(`health-centers/years/${hcOne.state.toLowerCase()}.json`);
   const got = await answer('health_center_years', { topic, health_center: hcOne.key });

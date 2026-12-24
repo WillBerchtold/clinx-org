@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { ACT_CSV, actCsv, actFile } from '../src/lib/act-2290';
 import {
-  ASSISTANT_DATA, COURT_NOTES, TOPICS, actSections, countryYears, inClinxsName, jsonText, reachFile, reportChanges, rulesFile, schoolTitle, stateYears, topicWords, yearsFacts, yearsFile, yearsStates, type Block,
+  ASSISTANT_DATA, COURT_NOTES, TOPICS, actSections, pilotFacts, countryYears, inClinxsName, jsonText, reachFile, reportChanges, rulesFile, schoolTitle, stateYears, topicWords, yearsFacts, yearsFile, yearsStates, type Block,
 } from '../src/lib/assistant-data';
+import { CLOCKS, PILOT_STATUS, pilotInCourt } from '../src/lib/pilot';
 import { parseCsv } from '../src/lib/csv';
 import { ASSISTANT_FILES, recordsIndex, setsIndex } from '../src/lib/hc-assistant';
 import { careFile, careYears, schoolsFrom } from '../src/lib/hc-care';
@@ -328,11 +329,30 @@ describe('the lines of the yearly report', () => {
   });
 });
 
+describe('the rebate pilot', () => {
+  const pilot = pilotFacts();
+  it('gives the page\'s own days, drugs, plans and court case', () => {
+    expect(pilot.starts).toBe('2027-01-01');
+    expect(Object.values(pilot.calendar_days)).toEqual([CLOCKS.notice, CLOCKS.claim, CLOCKS.pay, CLOCKS.grace]);
+    expect(pilot.drug_list.list).toHaveLength(pilot.drug_list.drugs);
+    expect(pilot.approved_plans.plans).toHaveLength(pilot.approved_plans.makers);
+    // Each drug of a plan is on the pilot's list, and no drug is in two plans.
+    expect(pilot.drug_list.list.filter((d) => d.in_an_approved_plan)).toHaveLength(pilot.approved_plans.drugs);
+    expect(pilot.approved_plans.plans.flatMap((p) => p.drugs)).toHaveLength(pilot.approved_plans.drugs);
+    expect(pilot.in_court).toBe(pilotInCourt());
+    expect(pilot.checked).toBe(PILOT_STATUS.checked);
+  });
+  it('says the same of the court as the page of the tool, from one sentence', () => {
+    const tool = import.meta.glob('../src/pages/tools/rebate-cash/index.astro', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+    expect(Object.values(tool)[0]).toContain('{pilotInCourt()}');
+  });
+});
+
 describe('the files as they are served', () => {
   const routes = import.meta.glob('../src/pages/data/**/*.json.ts', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
 
   it('have an address each, the one the server asks for', () => {
-    const made: Record<string, string> = { [ASSISTANT_DATA.rules]: 'rulesFile()', [ASSISTANT_DATA.reach]: 'reachFile()', [ASSISTANT_DATA.act]: 'actSections()', [ASSISTANT_DATA.changes]: 'reportChanges()', '/data/health-centers/pictures.json': 'pictureAnswers()', '/data/340b-when-broken.json': 'brokenAnswers()', '/data/poverty-guidelines.json': 'tablesForScript()' };
+    const made: Record<string, string> = { [ASSISTANT_DATA.rules]: 'rulesFile()', [ASSISTANT_DATA.reach]: 'reachFile()', [ASSISTANT_DATA.act]: 'actSections()', [ASSISTANT_DATA.pilot]: 'pilotFacts()', [ASSISTANT_DATA.changes]: 'reportChanges()', '/data/health-centers/pictures.json': 'pictureAnswers()', '/data/340b-when-broken.json': 'brokenAnswers()', '/data/poverty-guidelines.json': 'tablesForScript()' };
     for (const [address, maker] of Object.entries(made)) expect(routes[`../src/pages${address}.ts`], address).toContain(maker);
     expect(routes['../src/pages/data/health-centers/years/[place].json.ts']).toContain('stateYears(');
     expect(yearsFile('RI')).toBe('/data/health-centers/years/ri.json');
@@ -341,7 +361,7 @@ describe('the files as they are served', () => {
   });
 
   it('carry the page, the day and the limits, in the site\'s own plain words', () => {
-    const own = [rulesFile(), reachFile(), actSections(), ...TOPICS.map((t) => topicWords()[t])];
+    const own = [rulesFile(), reachFile(), actSections(), pilotFacts(), ...TOPICS.map((t) => topicWords()[t])];
     for (const file of own) {
       expect(file.page).toMatch(/^\/[a-z0-9/-]+\/$/);
       expect(file.limits.length).toBeGreaterThan(2);

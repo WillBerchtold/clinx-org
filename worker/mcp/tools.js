@@ -13,7 +13,7 @@ import { HEALTH_CENTER_TOOLS, aboutHealthCenters } from './health-center-tools.j
 import { rebateCash, whenALawIsBroken } from './clinic-tools.js';
 import { MEDICARE_TOOLS, aboutMedicare } from './medicare-tools.js';
 import { aboutWording, findWording, sharesWordingWith } from './wording.js';
-import { PAGE_UNREAD, RULES, aboutPageTables, reachOf, rulesOf, sectionsOf, statesWithRule, withStanding } from './page-tables.js';
+import { PAGE_UNREAD, PILOT_NOTICE, RULES, aboutPageTables, pilotOf, reachOf, rulesOf, sectionsOf, statesWithRule, withStanding } from './page-tables.js';
 
 // The helpers that check an input live in src/inputs.js; the class is passed on from here for the files that take it from this one.
 export { InputError };
@@ -22,8 +22,6 @@ const STATE = { type: 'string', description: 'Two-letter state code such as RI o
 // Federal agencies write rules and notices, not bills: they are a place on the calendar, with the code FED.
 const AGENCIES = 'FED';
 const PLACE = { type: 'string', description: 'Two-letter state code such as RI or TX, US for Congress, or FED for federal agencies (rules and notices in the Federal Register).', pattern: '^[A-Za-z]{2,3}$' };
-// The notice that opened the rebate pilot of 2027 has a page of its own on the site.
-const PILOT_NOTICE = 'fr-2026-15633';
 // What every tool says about itself to a client: it only reads, it changes and removes nothing, asking
 // twice gives the same answer, and it reaches nothing beyond ClinX's own files. `destructiveHint` is
 // said out loud because the protocol takes a hint that is left out to mean "may remove things".
@@ -61,6 +59,14 @@ function stateOf(args, { agencies = false, wider = false } = {}) {
 }
 
 const healthCentersIn = (state) => `For health centers in ${state} use find_health_centers, health_center_years and shortage_area_changes with state ${state}. They are separate sets, read from HRSA's files.`;
+
+/**
+ * A bill whose session was over when the table was read, and that the table does not show as law. It says only that:
+ * a bill both chambers passed can still be signed for a while after the last day.
+ */
+const sessionOver = (t, bill) => (bill.session_end && bill.session_end < t.billsRetrieved && !bill.law && !['Became law', 'Did not pass'].includes(stageGroup(bill.stage))
+  ? { session_over: `This session ended on ${bill.session_end}, and on ${t.billsRetrieved} the table did not show this bill as law.` }
+  : {});
 
 // Each session numbers its bills from 1 again, so a bill's number is said with its session.
 const briefBill = (bill) => said({
@@ -178,6 +184,14 @@ const BASIS_WHAT = {
 };
 
 const PAGE_LINE_COLUMNS = ['schedule', 'line', 'row_kind', 'label_as_filed', 'name_as_filed', 'description_as_filed', 'ndc_as_filed', 'normalized_vendor', 'category', 'amount_as_filed', 'amount', 'unit', 'claims_as_filed', 'claims', 'claims_withheld', 'answer_as_filed', 'page', 'source_cell', 'verification', 'note'];
+
+/** What to say of a state that is in none of the groups of reporting_states: it may still have a law that requires reports. */
+function notGrouped(t, state) {
+  const laws = t.laws.filter((l) => l.state === state && l.kinds.includes('reporting')).map((l) => l.law_id);
+  return laws.length > 0
+    ? `${state} has a law that requires 340B reports (${laws.join(', ')}), but it is not in these groups, which cover the states whose reports the public can see or is due to see. get_law gives what the law asks for.`
+    : `ClinX's laws table holds no law of ${state} that requires 340B reports. That is not proof that there is none.`;
+}
 
 /** A state's two letters for the filings tools: a state, never US or FED. */
 function filingState(args) {
@@ -368,7 +382,7 @@ export const TOOLS = [
         .filter((b) => (!state || b.jurisdiction === state) && (!stage || stageGroup(b.stage) === stage) && (!role || b.role === role) && (!kind || b.kinds.includes(kind)))
         .filter((b) => holds(text(`${b.bill} ${b.bill.replace(/\s+/g, '')} ${b.title} ${b.official_title} ${b.summary}`), needles))
         .sort((a, b) => (b.latest_action_date || '').localeCompare(a.latest_action_date || ''));
-      const asked = clip(found, args.limit).map(briefBill);
+      const asked = clip(found, args.limit).map((b) => ({ ...briefBill(b), ...sessionOver(t, b) }));
       return fitRows(asked, (bills) => ({ matched: found.length, bills, ...(found.length === 0 && needles.length ? { nothing_listed: 'No bill in ClinX\'s table fits these words. text reads the number, title and summary only; find_wording searches the words of the bills themselves.' } : {}), retrieved: t.billsRetrieved, note: noted(leftOutForSize(bills, asked, found.length, 'state, stage, role, kind or text'), CAUTION) }));
     },
   },
@@ -382,7 +396,7 @@ export const TOOLS = [
       const bill = t.bills.find((b) => b.bill_id === args.bill_id.toLowerCase());
       if (!bill) throw new InputError(`no bill with the id ${echo(args.bill_id)}; use find_bills to look one up`);
       const steps = t.events.filter((e) => e.bill_id === bill.bill_id).map(briefEvent);
-      return { bill: { ...bill, clinx_page: `${SITE}/bills/${place(bill.jurisdiction)}/` }, dated_steps: steps, ...await sharesWordingWith(t, bill.bill_id), ...await sectionsOf(t, bill.bill_id), retrieved: t.billsRetrieved, note: CAUTION };
+      return { bill: { ...bill, ...sessionOver(t, bill), clinx_page: `${SITE}/bills/${place(bill.jurisdiction)}/` }, dated_steps: steps, ...await sharesWordingWith(t, bill.bill_id), ...await sectionsOf(t, bill.bill_id), retrieved: t.billsRetrieved, note: CAUTION };
     },
   },
   {
@@ -492,15 +506,15 @@ export const TOOLS = [
         .filter((n) => holds(text(`${n.citation} ${n.document_number} ${n.notice_id} ${n.title} ${n.action} ${n.agencies.join(' ')} ${n.docket} ${n.summary}`), needles))
         .sort((a, b) => b.published.localeCompare(a.published) || b.notice_id.localeCompare(a.notice_id));
       const asked = clip(found, args.limit).map((n) => briefNotice(n, t.today));
-      return fitRows(asked, (notices) => ({ matched: found.length, notices, retrieved: t.noticesRetrieved, note: noted(leftOutForSize(notices, asked, found.length, 'type, role, open_for_comment, from, to or text'), NOTICE_CAUTION) }));
+      return fitRows(asked, (notices) => ({ matched: found.length, notices, ...(found.length === 0 && needles.length ? { nothing_listed: 'No document in ClinX\'s table fits these words. text reads the title, citation, number, agency, docket and ClinX\'s one-sentence summary only, not the whole document. That is not proof that no rule or notice says it.' } : {}), retrieved: t.noticesRetrieved, note: noted(leftOutForSize(notices, asked, found.length, 'type, role, open_for_comment, from, to or text'), NOTICE_CAUTION) }));
     },
   },
   {
     name: 'get_notice',
     title: 'One federal rule or notice in full',
-    description: 'Everything the table holds about one federal rule or notice, by its notice_id from find_notices (its Federal Register citation, such as 91 FR 48883, also works): the kind of document, the agency that wrote it, what it does about 340B in a sentence, the Federal Register\'s own words about its dates, the days it sets, the passage that names 340B, and links to the official page and the printed PDF.',
+    description: 'Everything the table holds about one federal rule or notice, by its notice_id from find_notices (its Federal Register citation, such as 91 FR 48883, also works): the kind of document, the agency that wrote it, what it does about 340B in a sentence, the Federal Register\'s own words about its dates, the days it sets, the passage that names 340B, and links to the official page and the printed PDF. For the 340B rebate pilot (fr-2026-15633) also its days, its drugs, the drug makers with an approved plan and where the court case stands.',
     inputSchema: { type: 'object', additionalProperties: false, required: ['notice_id'], properties: { notice_id: { type: 'string', description: 'For example fr-2026-15633.' } } },
-    run(t, args) {
+    async run(t, args) {
       if (typeof args.notice_id !== 'string' || !args.notice_id.trim()) throw new InputError('notice_id is required; find_notices returns it');
       const asked = text(args.notice_id).trim().replace(/\s+/g, ' ');
       const notice = t.notices.find((n) => n.notice_id === asked || text(n.document_number) === asked || text(n.citation) === asked);
@@ -516,6 +530,7 @@ export const TOOLS = [
           ...(notice.summary === '' ? { not_yet_read: 'Nobody at ClinX has read this document yet, so it has no summary. The facts given are the Federal Register\'s own.' } : {}),
         },
         dated_days: days,
+        ...await pilotOf(t, notice.notice_id),
         retrieved: t.noticesRetrieved,
         note: NOTICE_CAUTION,
       };
@@ -592,11 +607,11 @@ export const TOOLS = [
       return {
         matched: wanted.length,
         groups: out,
-        ...(wanted.length === 0 && state ? { not_listed: `${state} is not on ClinX's list of states with a law that requires 340B reports.` } : {}),
+        ...(wanted.length === 0 && state ? { not_listed: notGrouped(t, state) } : {}),
         ...(t.filings ? {} : { filings_held_unknown: FILINGS_UNREAD }),
         about: reporting.about,
         updated: reporting.updated,
-        note: 'A state is listed here when its law requires 340B reports. on_clinx says whether the Scorecard holds figures for the state. The official sources govern. Not legal advice.',
+        note: 'A state is listed here when its law requires 340B reports and the public can see them, or is due to. For every law that requires reports use find_laws with kind reporting. on_clinx says whether the Scorecard holds figures for the state. The official sources govern. Not legal advice.',
       };
     },
   },
@@ -800,7 +815,7 @@ export const TOOLS = [
           reporting: reportingHere === undefined
             ? { unavailable: REPORTING_UNREAD }
             : reportingHere === null
-              ? { listed: false, note: `${state} is not on ClinX's list of states with a law that requires 340B reports.` }
+              ? { listed: false, note: notGrouped(t, state) }
               : {
                 listed: true,
                 group: reportingHere.group.id,
@@ -883,6 +898,7 @@ export const TOOLS = [
         medicare_and_medicaid: await aboutMedicare(t),
         today: t.today,
         sources: 'Laws: each state\'s own code or session laws. Bills in Congress: the Government Publishing Office\'s bulk files. State bills: each legislature\'s record as gathered by Open States, with the text read on the legislature\'s own site. Federal rules and notices: the Federal Register\'s own data service. Filed reports: each state\'s own report files; every report names its official file, with the file\'s size and SHA-256. The list of reporting states: each state\'s law and the agency\'s own pages. Every row links to its official page.',
+        not_held: `ClinX has no lookup for these, so go to the official source: the 340B program's own federal rules (who may take part, registration, who counts as a patient, audits), the rules of the Health Center Program and its compliance manual, malpractice coverage under the Federal Tort Claims Act, Medicare's rules on telehealth and payment beyond the per-visit rate, and who is eligible for Medicaid. The Medicaid work requirement is on a page and not in a lookup: ${SITE}/health-centers/work-rule/.`,
         places: 'A two-letter code for a state, US for Congress, FED for federal agencies.',
         law_kinds: t.lawKinds,
         bill_kinds: t.billKinds,

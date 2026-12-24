@@ -147,23 +147,34 @@ export interface ActNow {
   ahead: string;
 }
 
+/** A step after the Senate's vote that the daily bills table shows, and the day the table was read. */
+export interface TableStep {
+  stage: 'Sent to the President' | 'Vetoed';
+  date: string;
+  read: string;
+}
+
 /** What the page says of the act's state. `today` is the day the site is built unless a test gives another. */
-export function actNow(doc: ActFile = actFile(), today: string = BUILD_DAY, tableLaw: string | null = lawInTable(doc)): ActNow {
+export function actNow(doc: ActFile = actFile(), today: string = BUILD_DAY, tableLaw: string | null = lawInTable(doc), step: TableStep | null = stepInTable(doc)): ActNow {
   const { state, bill } = checked(doc);
   const on = formatDay(state.checked);
   const votes = `The House agreed to its text on ${formatDay(bill.house)} and the Senate on ${formatDay(bill.senate)}.`;
   if (state.status === 'law') {
     return { law: true, checked: on, stands: `${votes} It became law on ${formatDay(state.became_law!)}, as ${state.law}.`, short: `${state.law}, ${formatDay(state.became_law!)}`, after: 'after the act became law', counted: 'The start dates are counted from the day the act became law.', later: '', old: '', ahead: '' };
   }
-  const age = daysBetween(state.checked, today);
+  // With a step from the daily table, the day that counts is the day the table was read.
+  const after = tableLaw === null ? step : null;
+  const seen = after && after.read > state.checked ? after.read : state.checked;
+  const age = daysBetween(seen, today);
+  const stepWords = after === null ? '' : after.stage === 'Vetoed' ? `The President vetoed it on ${formatDay(after.date)}.` : `It was sent to the President on ${formatDay(after.date)}.`;
   return {
     law: false,
     checked: on,
-    stands: `${votes} It was not shown as law on ${on}.${tableLaw === null ? '' : ` This site's bills table has since shown it as law${tableLaw ? `, ${tableLaw}` : ''}.`}`,
-    short: `Not shown as law on ${on}`,
+    stands: after ? `${votes} ${stepWords} It was not shown as law on ${formatDay(seen)}.` : `${votes} It was not shown as law on ${on}.${tableLaw === null ? '' : ` This site's bills table has since shown it as law${tableLaw ? `, ${tableLaw}` : ''}.`}`,
+    short: after ? `${after.stage} on ${formatDay(after.date)}; not shown as law on ${formatDay(seen)}` : `Not shown as law on ${on}`,
     after: 'after the act becomes law',
     counted: 'The earliest dates are counted from the Senate vote, because no bill becomes law before both chambers pass it.',
-    later: `ClinX read the bill's record on ${on}. It showed no step after the Senate's vote, and a bill at that point can fail to become law. A later step shows on the bill's page at Congress.gov and in its status file at govinfo.`,
+    later: `${after ? `ClinX's bills table is refreshed daily. On ${formatDay(seen)} it showed no step after that one` : `ClinX read the bill's record on ${on}. It showed no step after the Senate's vote`}, and a bill at that point can fail to become law. A later step shows on the bill's page at Congress.gov and in its status file at govinfo.`,
     old: age > CHECK_GOOD_FOR ? `That was ${age} days before this page was built, so open one of them first.` : '',
     ahead: tableLaw === null ? '' : `The daily bills table has since shown the bill as law${tableLaw ? `, ${tableLaw}` : ''}. The start dates on this page are not yet counted from the day it became law.`,
   };
@@ -173,6 +184,13 @@ export function actNow(doc: ActFile = actFile(), today: string = BUILD_DAY, tabl
 function lawInTable(doc: ActFile): string | null {
   const row = getBills().bills.find((b) => b.billId === doc.bill.id);
   return row && (row.law || row.stage === 'Became law') ? row.law : null;
+}
+
+/** The step after both votes that the bills table gives the bill, or null when it gives none. */
+function stepInTable(doc: ActFile): TableStep | null {
+  const { bills, retrieved } = getBills();
+  const row = bills.find((b) => b.billId === doc.bill.id);
+  return row && (row.stage === 'Sent to the President' || row.stage === 'Vetoed') && row.stageDate >= doc.bill.senate ? { stage: row.stage, date: row.stageDate, read: retrieved } : null;
 }
 
 /** How long after the act becomes law the 340B ceiling starts, in months. */

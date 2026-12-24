@@ -152,6 +152,8 @@ export interface TableStep {
   stage: 'Sent to the President' | 'Vetoed';
   date: string;
   read: string;
+  /** The day of a later step the table shows, or an empty text. */
+  since: string;
 }
 
 /** What the page says of the act's state. `today` is the day the site is built unless a test gives another. */
@@ -174,7 +176,7 @@ export function actNow(doc: ActFile = actFile(), today: string = BUILD_DAY, tabl
     short: after ? `${after.stage} on ${formatDay(after.date)}; not shown as law on ${formatDay(seen)}` : `Not shown as law on ${on}`,
     after: 'after the act becomes law',
     counted: 'The earliest dates are counted from the Senate vote, because no bill becomes law before both chambers pass it.',
-    later: `${after ? `ClinX's bills table is refreshed daily. On ${formatDay(seen)} it showed no step after that one` : `ClinX read the bill's record on ${on}. It showed no step after the Senate's vote`}, and a bill at that point can fail to become law. A later step shows on the bill's page at Congress.gov and in its status file at govinfo.`,
+    later: `${!after ? `ClinX read the bill's record on ${on}. It showed no step after the Senate's vote` : after.since ? `On ${formatDay(after.read)} ClinX's bills table showed a later step, of ${formatDay(after.since)}` : `On ${formatDay(after.read)} ClinX's bills table showed no step after that one`}, and a bill at that point can fail to become law. ${after?.since ? 'Each step shows' : 'A later step shows'} on the bill's page at Congress.gov and in its status file at govinfo.`,
     old: age > CHECK_GOOD_FOR ? `That was ${age} days before this page was built, so open one of them first.` : '',
     ahead: tableLaw === null ? '' : `The daily bills table has since shown the bill as law${tableLaw ? `, ${tableLaw}` : ''}. The start dates on this page are not yet counted from the day it became law.`,
   };
@@ -187,10 +189,9 @@ function lawInTable(doc: ActFile): string | null {
 }
 
 /** The step after both votes that the bills table gives the bill, or null when it gives none. */
-function stepInTable(doc: ActFile): TableStep | null {
-  const { bills, retrieved } = getBills();
+export function stepInTable(doc: ActFile, { bills, retrieved }: Pick<ReturnType<typeof getBills>, 'bills' | 'retrieved'> = getBills()): TableStep | null {
   const row = bills.find((b) => b.billId === doc.bill.id);
-  return row && (row.stage === 'Sent to the President' || row.stage === 'Vetoed') && row.stageDate >= doc.bill.senate ? { stage: row.stage, date: row.stageDate, read: retrieved } : null;
+  return row && (row.stage === 'Sent to the President' || row.stage === 'Vetoed') && row.stageDate >= doc.bill.senate ? { stage: row.stage, date: row.stageDate, read: retrieved, since: row.latestActionDate > row.stageDate ? row.latestActionDate : '' } : null;
 }
 
 /** How long after the act becomes law the 340B ceiling starts, in months. */

@@ -61,11 +61,12 @@ function stateOf(args, { agencies = false, wider = false } = {}) {
 const healthCentersIn = (state) => `For health centers in ${state} use find_health_centers, health_center_years and shortage_area_changes with state ${state}. They are separate sets, read from HRSA's files.`;
 
 /**
- * A bill whose session was over when the table was read, and that the table does not show as law. It says only that:
- * a bill both chambers passed can still be signed for a while after the last day.
+ * A bill whose session's last day, as the table gives it, was past when the table was read, and that is not shown as law.
+ * It says only that: a bill both chambers passed can still be signed for a while. A bill with a step after that day
+ * gets no such line, because its chamber went on working on it.
  */
-const sessionOver = (t, bill) => (bill.session_end && bill.session_end < t.billsRetrieved && !bill.law && !['Became law', 'Did not pass'].includes(stageGroup(bill.stage))
-  ? { session_over: `This session ended on ${bill.session_end}, and on ${t.billsRetrieved} the table did not show this bill as law.` }
+const sessionOver = (t, bill) => (bill.session_end && bill.session_end < t.billsRetrieved && !((bill.latest_action_date || '') > bill.session_end) && !bill.law && !['Became law', 'Did not pass'].includes(stageGroup(bill.stage))
+  ? { session_over: `The table gives ${bill.session_end} as this session's last day, and on ${t.billsRetrieved} it did not show this bill as law.` }
   : {});
 
 // Each session numbers its bills from 1 again, so a bill's number is said with its session.
@@ -189,7 +190,7 @@ const PAGE_LINE_COLUMNS = ['schedule', 'line', 'row_kind', 'label_as_filed', 'na
 function notGrouped(t, state) {
   const laws = t.laws.filter((l) => l.state === state && l.kinds.includes('reporting')).map((l) => l.law_id);
   return laws.length > 0
-    ? `${state} has a law that requires 340B reports (${laws.join(', ')}), but it is not in these groups, which cover the states whose reports the public can see or is due to see. get_law gives what the law asks for.`
+    ? `${state} has a law that requires 340B reports (${laws.join(', ')}), but it is in none of the groups of reporting_states, whose about line says which states are left out and why. get_law gives what the law asks for.`
     : `ClinX's laws table holds no law of ${state} that requires 340B reports. That is not proof that there is none.`;
 }
 
@@ -506,7 +507,7 @@ export const TOOLS = [
         .filter((n) => holds(text(`${n.citation} ${n.document_number} ${n.notice_id} ${n.title} ${n.action} ${n.agencies.join(' ')} ${n.docket} ${n.summary}`), needles))
         .sort((a, b) => b.published.localeCompare(a.published) || b.notice_id.localeCompare(a.notice_id));
       const asked = clip(found, args.limit).map((n) => briefNotice(n, t.today));
-      return fitRows(asked, (notices) => ({ matched: found.length, notices, ...(found.length === 0 && needles.length ? { nothing_listed: 'No document in ClinX\'s table fits these words. text reads the title, citation, number, agency, docket and ClinX\'s one-sentence summary only, not the whole document. That is not proof that no rule or notice says it.' } : {}), retrieved: t.noticesRetrieved, note: noted(leftOutForSize(notices, asked, found.length, 'type, role, open_for_comment, from, to or text'), NOTICE_CAUTION) }));
+      return fitRows(asked, (notices) => ({ matched: found.length, notices, ...(found.length === 0 && needles.length ? { nothing_listed: 'No document in ClinX\'s table fits these words and filters together. text reads the title, citation, number, agency, docket and ClinX\'s one-sentence summary only, not the whole document. That is not proof that no rule or notice says it.' } : {}), retrieved: t.noticesRetrieved, note: noted(leftOutForSize(notices, asked, found.length, 'type, role, open_for_comment, from, to or text'), NOTICE_CAUTION) }));
     },
   },
   {
@@ -590,6 +591,8 @@ export const TOOLS = [
       if (group !== undefined && !groupIds.some((id) => id.toLowerCase() === group)) throw new InputError(`group must be one of: ${groupIds.join(', ')}`);
       const held = t.filings ? tally(t.filings.filings, (f) => f.state) : undefined;
       const wanted = reporting.states.filter((s) => (!state || s.state === state) && (!group || String(s.group).toLowerCase() === group));
+      // A state asked for with a group it is not in.
+      const elsewhere = reporting.states.find((s) => s.state === state);
       const groups = [...reporting.groups];
       for (const s of wanted) if (!groups.some((g) => g.id === s.group)) groups.push({ id: s.group, label: s.group, description: '' });
       const out = groups
@@ -607,11 +610,11 @@ export const TOOLS = [
       return {
         matched: wanted.length,
         groups: out,
-        ...(wanted.length === 0 && state ? { not_listed: notGrouped(t, state) } : {}),
+        ...(wanted.length === 0 && state ? { not_listed: elsewhere ? `${state} is in the group ${elsewhere.group}, not ${group}.` : notGrouped(t, state) } : {}),
         ...(t.filings ? {} : { filings_held_unknown: FILINGS_UNREAD }),
         about: reporting.about,
         updated: reporting.updated,
-        note: 'A state is listed here when its law requires 340B reports and the public can see them, or is due to. For every law that requires reports use find_laws with kind reporting. on_clinx says whether the Scorecard holds figures for the state. The official sources govern. Not legal advice.',
+        note: 'Not every state with a law that requires 340B reports is listed: about says which are left out and why. For every such law use find_laws with kind reporting. on_clinx says whether the Scorecard holds figures for the state. The official sources govern. Not legal advice.',
       };
     },
   },
@@ -898,7 +901,7 @@ export const TOOLS = [
         medicare_and_medicaid: await aboutMedicare(t),
         today: t.today,
         sources: 'Laws: each state\'s own code or session laws. Bills in Congress: the Government Publishing Office\'s bulk files. State bills: each legislature\'s record as gathered by Open States, with the text read on the legislature\'s own site. Federal rules and notices: the Federal Register\'s own data service. Filed reports: each state\'s own report files; every report names its official file, with the file\'s size and SHA-256. The list of reporting states: each state\'s law and the agency\'s own pages. Every row links to its official page.',
-        not_held: `ClinX has no lookup for these, so go to the official source: the 340B program's own federal rules (who may take part, registration, who counts as a patient, audits), the rules of the Health Center Program and its compliance manual, malpractice coverage under the Federal Tort Claims Act, Medicare's rules on telehealth and payment beyond the per-visit rate, and who is eligible for Medicaid. The Medicaid work requirement is on a page and not in a lookup: ${SITE}/health-centers/work-rule/.`,
+        not_held: `ClinX has no lookup for these, so go to the official source: the 340B program's standing federal rules (who may take part, registration, who counts as a patient, audits), the rules of the Health Center Program and its compliance manual, malpractice coverage under the Federal Tort Claims Act, Medicare's rules on telehealth and payment beyond the per-visit rate, and who is eligible for Medicaid. The Medicaid work requirement is on a page and not in a lookup: ${SITE}/health-centers/work-rule/.`,
         places: 'A two-letter code for a state, US for Congress, FED for federal agencies.',
         law_kinds: t.lawKinds,
         bill_kinds: t.billKinds,

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { ACT_CSV, CHECK_GOOD_FOR, CSV_COLUMNS, actCsv, actFile, actNow, ceilingMonths, checked, monthsAfter, quarterFrom, section, startOf, sum, when, type ActFile } from '../src/lib/act-2290';
+import { ACT_CSV, CHECK_GOOD_FOR, CSV_COLUMNS, actCsv, actFile, actNow, ceilingMonths, checked, monthsAfter, quarterFrom, section, startOf, stepInTable, sum, when, type ActFile } from '../src/lib/act-2290';
 import { getBills } from '../src/lib/bills';
 import { lawFile } from '../src/lib/hc-grants-law';
 
@@ -64,11 +64,11 @@ describe('the state of the act', () => {
     expect(actNow(law, '2026-12-30', 'Public Law 119-999', null).stands).toBe(actNow(law, '2026-12-30', null, null).stands);
   });
   it('gives the step after both votes that the daily bills table shows, with the day the table was read', () => {
-    const sent = { stage: 'Sent to the President', date: '2026-12-22', read: '2026-12-24' } as const;
+    const sent = { stage: 'Sent to the President', date: '2026-12-22', read: '2026-12-24', since: '' } as const;
     const said = actNow(passed, '2026-12-24', null, sent);
     expect(said.stands).toMatch(/It was sent to the President on 22 December 2026\. It was not shown as law on 24 December 2026\.$/);
     expect(said.short).toBe('Sent to the President on 22 December 2026; not shown as law on 24 December 2026');
-    expect(said.later).toContain('On 24 December 2026 it showed no step after that one, and a bill at that point can fail to become law.');
+    expect(said.later).toContain("On 24 December 2026 ClinX's bills table showed no step after that one, and a bill at that point can fail to become law.");
     expect(said.later).not.toContain('Senate\'s vote');
     expect(actNow(passed, '2027-01-02', null, { ...sent, read: '2027-01-01' }).old).toBe('');
     expect(actNow(passed, '2027-01-04', null, sent).old).toContain('11 days before this page was built');
@@ -77,6 +77,18 @@ describe('the state of the act', () => {
     expect(actNow(passed, '2026-12-31', 'Public Law 119-999', sent)).toEqual(actNow(passed, '2026-12-31', 'Public Law 119-999', null));
     expect(actNow(law, '2026-12-31', null, sent)).toEqual(actNow(law, '2026-12-31', null, null));
     expect(Object.values(said).join(' ')).not.toMatch(/\b(?:now|still|currently|today)\b|—/i);
+  });
+  it('reads that step from the table, with any later one, and none from before both votes', () => {
+    const row = getBills().bills.find((b) => b.billId === doc.bill.id)!;
+    const table = (change: Partial<typeof row>) => ({ bills: [{ ...row, ...change }], retrieved: '2027-01-02' });
+    const sent = { stage: 'Sent to the President', stageDate: '2026-12-22', latestActionDate: '2026-12-22' } as const;
+    expect(stepInTable(doc, table(sent))).toEqual({ stage: 'Sent to the President', date: '2026-12-22', read: '2027-01-02', since: '' });
+    const vetoed = stepInTable(doc, table({ stage: 'Vetoed', stageDate: '2026-12-30', latestActionDate: '2027-01-02' }));
+    expect(vetoed).toEqual({ stage: 'Vetoed', date: '2026-12-30', read: '2027-01-02', since: '2027-01-02' });
+    expect(actNow(passed, '2027-01-02', null, vetoed).later).toMatch(/^On 2 January 2027 ClinX's bills table showed a later step, of 2 January 2027, and a bill at that point can fail to become law\. Each step shows on /);
+    expect(stepInTable(doc, table({ stage: 'Passed both chambers', stageDate: '2026-12-20' }))).toBeNull();
+    expect(stepInTable(doc, table({ ...sent, stageDate: '2026-12-01' }))).toBeNull();
+    expect(stepInTable(doc, { bills: [], retrieved: '2027-01-02' })).toBeNull();
   });
   it('is true whenever it is read', () => {
     for (const d of [passed, law, doc]) expect(words(d)).not.toMatch(/\b(?:now|still|currently|today)\b|—|\b(?:highest|lowest|worst|best)\b|\btop\s/i);

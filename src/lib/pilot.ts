@@ -120,8 +120,8 @@ export const PILOT_STATUS = {
 
 /** Where the court case stood on the day in `checked`, for the Rebate Cash page and the file assistants read. */
 export function pilotInCourt(): string {
-  const { refused, asked, answered, replied } = PILOT_STATUS.court;
-  return `The pilot is in court. Hospitals asked a federal court in Maine to block it, and the court declined on ${formatDate(refused)}. On ${formatDate(asked)} they asked the appeals court to halt it while their appeal is heard. The government filed its response on ${formatDate(answered)}, and the hospitals replied on ${formatDate(replied)}. The court had not ruled by the day we checked.`;
+  const { checked, court: { refused, asked, answered, replied } } = PILOT_STATUS;
+  return `The pilot is in court. Hospitals asked a federal court in Maine to block it, and the court declined on ${formatDate(refused)}. On ${formatDate(asked)} they asked the appeals court to halt it while their appeal is heard. The government filed its response on ${formatDate(answered)}, and the hospitals replied on ${formatDate(replied)}. The court had not ruled by ${formatDate(checked)}, the day we checked.`;
 }
 
 /** The claim fields a plan may ask a covered entity for, as the notice's table prints them. */

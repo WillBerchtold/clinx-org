@@ -223,8 +223,8 @@ const lineNames = (lines) => `${listed(lines.map((line) => String(line / 10n)))}
  */
 function feeRule(over, under) {
   const [full, , most] = LINES;
-  if (over.includes(most)) return 'For a federally funded health center, the federal rule gives no sliding fee discount over 200% of the guideline (42 CFR 51c.303(f)). Another clinic goes by its own policy.';
-  if (under.includes(full)) return 'For a federally funded health center, the federal rule gives a full discount at or under 100% of the guideline, though a nominal fee may be collected (42 CFR 51c.303(f)). Another clinic goes by its own policy.';
+  if (over.includes(most)) return 'For a federally funded health center, the federal rule gives no sliding fee discount over 200% of the guideline (42 CFR 51c.303(f)). Other clinics may follow other rules.';
+  if (under.includes(full)) return 'For a federally funded health center, the federal rule gives a full discount at or under 100% of the guideline, though a nominal fee may be collected (42 CFR 51c.303(f)). Other clinics may follow other rules.';
   return 'The clinic decides the discount under its own policy.';
 }
 

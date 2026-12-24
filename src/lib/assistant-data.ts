@@ -4,6 +4,7 @@
  *   /data/340b-delivery-and-payment-rules.json   /laws/delivery-and-payment/
  *   /data/340b-pharmacy-reach.json               /registry/reach/
  *   /data/hr-2290-sections.json                  /bills/119-hr-2290/
+ *   /data/rebate-pilot.json                      /rebate-pilot/ and /tools/rebate-cash/
  *   /data/health-centers/years/<state>.json      the grants, insurance, care and opioid pages, one file a state
  *   /data/health-centers/years/us.json           the same four pages for the country
  *   /data/health-centers/report/changes.json     /health-centers/report-changes/
@@ -22,6 +23,8 @@ import { AGE_FROM, INSURANCE_PATH, insuranceFile, insuranceStatePath, insuranceS
 import { OPIOID_PATH, WHOSE, opioidFile, questions } from './hc-opioid';
 import { recordsSource } from './hc-records';
 import { READINGS, REPORT_CHANGES_DATA, REPORT_CHANGES_PATH, ageDay, betweenWords, changeRows, endedLines, hiddenBreaks, otherCounts, reportYears, searchText, tableName, tally, whereWords, type Hidden } from './hc-report-changes';
+import { PILOT_NOTICE, getNotices, pilotStart } from './notices';
+import { CLOCKS, DRUG_LIST, HRSA_340B, PILOT_HOME, PILOT_STATUS, SELECTED_DRUGS, pilotInCourt } from './pilot';
 import { BASIS_SAYS, COURTS_READ_ON, PAIRS_CSV, PAIRS_PATH, READ_ON, STANDINGS, neitherSays, places, type PairLaw, type Place, type StateRule } from './law-pairs';
 import { FEW, KINDS, LAWS_READ_ON, REACH_CSV, REACH_DAY, REACH_PATH, SAYS_LABEL, allSites, byKind, nation, reachStates, type Reach, type Sites } from './reach';
 
@@ -30,6 +33,7 @@ export const ASSISTANT_DATA = {
   rules: '/data/340b-delivery-and-payment-rules.json',
   reach: '/data/340b-pharmacy-reach.json',
   act: '/data/hr-2290-sections.json',
+  pilot: '/data/rebate-pilot.json',
   years: '/data/health-centers/years/',
   changes: `${REPORT_CHANGES_DATA}changes.json`,
 } as const;
@@ -249,6 +253,43 @@ export function actSections() {
         words: s.quote,
       };
     }),
+  };
+}
+
+// ---------------------------------------------------------------------------------------------
+// The 340B rebate pilot
+
+/** /data/rebate-pilot.json: what /rebate-pilot/ and the pilot part of /tools/rebate-cash/ say, for one notice. */
+export function pilotFacts() {
+  const starts = pilotStart(getNotices());
+  if (starts === '') throw new Error('The rebate pilot notice has no effective date in the notices table');
+  const plans = PILOT_STATUS.plans.map((p) => ({ maker: p.maker, drugs: p.drugs.map((name) => ('including' in p && p.including.drug === name ? `${name}, including ${p.including.form}` : name)) }));
+  const planned = new Set<string>(PILOT_STATUS.plans.flatMap((p) => [...p.drugs]));
+  const drugs = SELECTED_DRUGS.flatMap((g) => g.drugs.map((d) => ({ name: d.name, ingredient: d.ingredient, selected_for: g.year, in_an_approved_plan: planned.has(d.name) })));
+  return {
+    about: 'What the federal notice of the 340B rebate pilot asks of a clinic and of a drug maker, which makers have an approved plan, and where the court case stood on the day in `checked`.',
+    notice_id: PILOT_NOTICE,
+    checked: PILOT_STATUS.checked,
+    page: PILOT_HOME,
+    cash_page: '/tools/rebate-cash/',
+    starts,
+    what_changes: 'For a drug in the pilot, a covered entity orders at the maker’s list price, the wholesale acquisition cost (WAC). After the drug is dispensed it sends claim data to the maker’s platform, and the maker pays back the difference between WAC and the 340B ceiling price on the day of dispense. A maker may do this only once its plan is approved, and only for the drugs on the pilot’s list.',
+    calendar_days: {
+      notice_before_a_plan_starts: CLOCKS.notice,
+      least_time_to_send_claim_data_after_dispensing: CLOCKS.claim,
+      maker_pays_or_denies_after_complete_data: CLOCKS.pay,
+      grace_before_the_start_day: CLOCKS.grace,
+    },
+    approved_plans: { announced: PILOT_STATUS.approved, makers: plans.length, drugs: planned.size, plans, source: PILOT_STATUS.sources.plans.href, drugs_source: PILOT_STATUS.sources.drugs.href },
+    drug_list: { drugs: drugs.length, version: DRUG_LIST.version, source: DRUG_LIST.program, list: drugs },
+    in_court: pilotInCourt(),
+    court_papers: PILOT_STATUS.sources.court.href,
+    limits: [
+      `The makers and the court case are as ClinX found them on ${formatDate(PILOT_STATUS.checked)}. A federal court paused the first version of this pilot three days before its start, so look at HRSA’s own page before you move money: ${HRSA_340B}`,
+      'We could not open HRSA’s own list of approved plans. The makers are as the American Hospital Association names them; it is suing to stop the pilot. The drugs are as the National Association of Community Health Centers gives them.',
+      'A drug is in the pilot only while its negotiated Medicare price is in effect, only for the package codes on the list, and only where its maker has an approved plan.',
+      'The notice governs. This is not legal or financial advice.',
+    ],
   };
 }
 

@@ -24,7 +24,7 @@ import KLinks from '../../../components/kit/KLinks.astro';
 import '../../../styles/rebate-cash.css';
 import { formatDate } from '../../../lib/data';
 import { PILOT_NOTICE, getNotices } from '../../../lib/notices';
-import { CLOCKS, HRSA_340B, PILOT_HOME, PILOT_STATUS, SELECTED_DRUGS } from '../../../lib/pilot';
+import { CLOCKS, HRSA_340B, PILOT_HOME, PILOT_STATUS, SELECTED_DRUGS, pilotInCourt } from '../../../lib/pilot';
 import { REBATE_CASH, numberWordCap } from '../../../lib/site';
 import { MONTH, answer, read } from '../../../scripts/rebate-cash/engine';
 import { usd } from '../../../scripts/rebate-cash/words';
@@ -237,7 +237,7 @@ const worked = answer(plan);
         { label: 'Drugs covered', value: `${planned.length} of the ${listed.length} on the pilot’s list`, href: PILOT_STATUS.sources.drugs.href },
       ]}
     />
-    <p>The pilot is in court. Hospitals asked a federal court in Maine to block it, and the court declined on {formatDate(PILOT_STATUS.court.refused)}. On {formatDate(PILOT_STATUS.court.asked)} they asked the appeals court to halt it while their appeal is heard. The government filed its response on {formatDate(PILOT_STATUS.court.answered)}. The court had not ruled by the day we checked. Georgetown University keeps <a href={PILOT_STATUS.sources.court.href}>the court papers</a>.</p>
+    <p>{pilotInCourt()} Georgetown University keeps <a href={PILOT_STATUS.sources.court.href}>the court papers</a>.</p>
     <KMore title="The drugs, by maker" meta={`${planned.length} drugs`}>
       <KFacts rows={PILOT_STATUS.plans.map((p) => ({ label: p.maker, value: p.drugs.map((name) => ('including' in p && p.including.drug === name ? `${name}, including ${p.including.form}` : name)).join('; ') }))} />
       <p>We could not open HRSA’s own list. The makers are as the American Hospital Association names them; it is suing to stop the pilot. The drugs are as the National Association of Community Health Centers gives them.</p>

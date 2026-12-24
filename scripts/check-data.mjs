@@ -62,6 +62,19 @@ const nadacDir = join(root, 'src', 'data', 'nadac');
 const nadac = JSON.parse(readFileSync(join(nadacDir, 'about.json'), 'utf8'));
 if (sha256(join(nadacDir, nadac.copy.file)) !== nadac.copy.sha256) problems.push(`src/data/nadac/${nadac.copy.file}: hash differs from src/data/nadac/about.json`);
 
+// The words of the laws and bills (src/data/wording/): written in clinx-mcp from the same two tables. Every law must be
+// there, at the dataset's version. The bills table is refreshed each day by a job that has no saved texts, so a bill
+// that is newer than the words is said here and does not stop a publish; docs/publishing.md says how to catch up.
+const words = JSON.parse(readFileSync(join(root, 'src', 'data', 'wording', '340b-wording.json'), 'utf8'));
+const heldTexts = words.texts.flatMap((t) => [t, ...(t.same_text_as ?? [])]);
+const heldIds = new Set([...heldTexts.map((t) => t.id), ...words.not_held.map((n) => n.id)]);
+const lawRows = JSON.parse(readFileSync(join(dir, '340b-state-laws.json'), 'utf8')).laws;
+for (const law of lawRows) if (!heldIds.has(law.law_id)) problems.push(`src/data/wording/340b-wording.json: no text for ${law.law_id}. Make the file again (docs/publishing.md)`);
+if (words.laws_version !== record.dataset_version) problems.push(`src/data/wording/340b-wording.json was made from laws ${words.laws_version}; the dataset here is ${record.dataset_version}. Make the file again (docs/publishing.md)`);
+const billRows = JSON.parse(readFileSync(join(billsDir, '340b-bills.json'), 'utf8')).bills;
+const wordless = billRows.filter((b) => !heldIds.has(b.bill_id)).map((b) => b.bill_id);
+const newerText = billRows.filter((b) => heldTexts.some((t) => t.id === b.bill_id && t.version_day && b.text_date && b.text_date > t.version_day)).map((b) => b.bill_id);
+
 // Downloads must be byte for byte the same files.
 for (const name of existsSync(publicDir) ? readdirSync(publicDir) : []) {
   if (BILL_FILES.includes(name)) continue;
@@ -129,5 +142,6 @@ if (problems.length > 0) {
 console.log(`check-data: the server for assistants matches its record (version ${mcpRecord.server_version}, ${String(mcpRecord.source_commit).slice(0, 7)}).`);
 console.log(`check-data: ${Object.keys(record.files).length} files match SOURCE.json (dataset version ${record.dataset_version}).`);
 console.log(`check-data: the bills table matches its record (${billsRecord.bills} bills, retrieved ${billsRecord.retrieved}).`);
+console.log(`check-data: the words of the laws and bills hold all ${lawRows.length} laws; bills as of ${words.bills_retrieved}, ${wordless.length} newer bills without words${wordless.length ? ` (${wordless.slice(0, 5).join(', ')})` : ''}, ${newerText.length} with a newer text${newerText.length ? ` (${newerText.slice(0, 5).join(', ')})` : ''}.`);
 for (const line of healthCenterLines) console.log(line);
 console.log(`check-data: ${Object.keys(costReports).length - 1} files in ${COST_DIR} match their record (CMS’s file of ${JSON.parse(costReports['SOURCE.json']).changed_at_cms}).`);

@@ -24,9 +24,9 @@
     {
       "id": "C3",
       "page": "/data/assistants/",
-      "text": "340B: filings, state laws with their rules on delivery and payment, bills, federal notices, the calendar, and a count of contract pharmacy arrangements by state. Health centers: the records, some figures by year, funding opportunities and their dates, shortage areas and sites, Medicare's rate and cost reports, and the Medicaid fields confirmed so far",
-      "source": "worker/mcp/tools.js, page-tables.js, health-center-tools.js, year-tools.js, medicare-tools.js",
-      "check": "Each part named has a lookup in the server's definitions: the rules and the pharmacy counts are in state_overview and find_laws, the figures by year in health_center_years; the Medicaid lookup gives only confirmed fields."
+      "text": "340B: filings, state laws with their rules on delivery and payment, bills, the words of those laws and bills, federal notices, the calendar, and a count of contract pharmacy arrangements by state. Health centers: the records, some figures by year, funding opportunities and their dates, shortage areas and sites, Medicare's rate and cost reports, and the Medicaid fields confirmed so far",
+      "source": "worker/mcp/tools.js, page-tables.js, wording.js, health-center-tools.js, year-tools.js, medicare-tools.js",
+      "check": "Each part named has a lookup in the server's definitions: the rules and the pharmacy counts are in state_overview and find_laws, the figures by year in health_center_years; the Medicaid lookup gives only confirmed fields. The words of the laws and bills are read by find_wording."
     },
     {
       "id": "C4",
@@ -80,9 +80,9 @@
     {
       "id": "C11",
       "page": "/data/assistants/",
-      "text": "The assistant has 25 lookups to choose from.",
-      "source": "worker/mcp/tools.js, health-center-tools.js, year-tools.js, medicare-tools.js (read by assistantToolGroups)",
-      "check": "The page counts the lookups from the server's own definitions at build time: 25."
+      "text": "The assistant has 26 lookups to choose from.",
+      "source": "worker/mcp/tools.js, wording.js, health-center-tools.js, year-tools.js, medicare-tools.js (read by assistantToolGroups)",
+      "check": "The page counts the lookups from the server's own definitions at build time: 26."
     },
     {
       "id": "C12",
@@ -395,7 +395,7 @@
     {
       "id": "C58",
       "page": "/data/assistants/",
-      "text": "For H.R. 2290, also what each part would do and when it starts.",
+      "text": "For H.R. 2290, also what each part would do, and when.",
       "source": "src/lib/assistant-data.ts actSections(); worker/mcp/page-tables.js",
       "check": "get_bill for us-119-hr2290 adds the sections of /bills/119-hr-2290/ with their starts; no other bill has them."
     },
@@ -440,6 +440,41 @@
       "text": "It has five lookups: the cash a 340B rebate ties up, a family’s percent of the poverty guidelines, a health center’s patients by ZIP code, who can act when a state’s 340B law is broken, and Medicare’s rate per visit.",
       "source": "the list of lookups at https://clinx.org/mcp/clinic",
       "check": "rebate_cash, poverty_level, health_center_picture, when_a_law_is_broken and medicare_health_center_rate."
+    },
+    {
+      "id": "C65",
+      "page": "/data/assistants/",
+      "text": "Which 340B laws and bills hold certain words, each with the passage as printed, its date where one is known, and the official link. It also shows what two texts share, word for word.",
+      "source": "worker/mcp/wording.js; src/data/wording/340b-wording.json",
+      "check": "Asked through the server in tests/assistants.test.ts: each result carries its passage and its official link; 66 of the 465 texts have no date the table knows, and their rows carry none. With a second id it lists the shared passages."
+    },
+    {
+      "id": "C66",
+      "page": "/data/assistants/",
+      "text": "Which state laws and bills mention a civil penalty near \"covered entity\", and what are the words?",
+      "source": "src/data/wording/340b-wording.json",
+      "check": "Asked on 24 Dec 2026: 19 texts, 1 law and 18 bills, 6 of the bills now law, each with its passage; one bill with the very same words as another is named in that one's row. The assistant searches only the texts held, and says how many."
+    },
+    {
+      "id": "C67",
+      "page": "/data/assistants/",
+      "text": "Which texts are closest in wording to the Arkansas contract pharmacy law, and which passages do they share?",
+      "source": "src/data/bill-family/340b-bill-family.json; src/data/wording/340b-wording.json",
+      "check": "get_law for ar-2021-hb1881 names the closest texts from the table behind /bills/family/; find_wording with a second id lists the passages."
+    },
+    {
+      "id": "C68",
+      "page": "/data/assistants/",
+      "text": "One bill: its sponsor, each dated step, the passage that names 340B and, for most state contract pharmacy bills, the texts closest in wording.",
+      "source": "src/lib/assistant-tools.ts; worker/mcp/tools.js get_bill; src/data/bill-family/340b-bill-family.json",
+      "check": "get_bill returns those parts; shares_wording_with is there only for the bills compared at /bills/family/."
+    },
+    {
+      "id": "C69",
+      "page": "/data/assistants/",
+      "text": "One law: who it binds, what it limits, how it is enforced, its dates, the link to the official text and, for most contract pharmacy laws, the texts closest to it in wording.",
+      "source": "src/lib/assistant-tools.ts; worker/mcp/tools.js get_law; src/data/bill-family/340b-bill-family.json",
+      "check": "get_law returns those parts; shares_wording_with is there only for the laws compared at /bills/family/."
     }
   ]
 }

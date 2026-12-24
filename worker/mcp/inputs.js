@@ -172,3 +172,16 @@ export function wholeNumber(args, name, low, high, fallback) {
 }
 
 export const tally = (rows, key) => rows.reduce((all, row) => { const k = key(row); if (k !== undefined && k !== '') all[k] = (all[k] ?? 0) + 1; return all; }, {});
+
+// ---- How far a bill has gone ---------------------------------------------------------------------
+
+// The table names the chamber ("Passed the Senate", "Sent to the governor"); a search asks more loosely.
+// 'Did not pass' ends a bill without it becoming law (a session ended, or a vote went against it). It is finished, not waiting.
+export const STAGES = ['Introduced', 'Reported by committee', 'Passed one chamber', 'Passed both chambers', 'Sent for signature', 'Vetoed', 'Became law', 'Did not pass'];
+export function stageGroup(stage) {
+  if (/^Passed (the legislature|Congress|both)/.test(stage)) return 'Passed both chambers';
+  if (stage.startsWith('Passed ')) return 'Passed one chamber';
+  if (stage.startsWith('Sent to ')) return 'Sent for signature';
+  if (stage.startsWith('Did not pass')) return 'Did not pass';
+  return stage;
+}

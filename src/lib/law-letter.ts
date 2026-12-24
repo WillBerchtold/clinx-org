@@ -10,14 +10,16 @@
 import { readZip, storeZip } from '../scripts/cleaner-copy/engine/zip.js';
 import { writeDocx, type Block, type Doc } from '../scripts/clinic-picture/draft/docx';
 import { formatDate } from './data';
-import { canDo, shortName } from './kit-when-broken';
+import { NO_ENFORCER, canDo, shortName } from './kit-when-broken';
 import { lawsPath } from './laws';
 import { SITE_URL, numberWord } from './site';
-import { FACTS_READ_ON, type Broken, type Rule } from './when-broken';
+import { FACTS_READ_ON, hasLetter, type Broken, type Rule } from './when-broken';
 
 const gap = (text: string): string => `[Your clinic: ${text}]`;
 /** A passage inside quotation marks, marks of its own turned into single ones, and the section it stands in. */
 const quote = ({ words, at }: Rule): string => `“${words.replace(/["“”]/g, "'")}” (${at})${words.endsWith('.') ? '' : '.'}`;
+
+const lowerFirst = (text: string): string => text.charAt(0).toLowerCase() + text.slice(1);
 
 type Row = readonly [string, string];
 const MAKER: readonly Row[] = [
@@ -63,7 +65,7 @@ export function letterTo(b: Broken): string {
 
 export function lawLetter(b: Broken): Doc {
   const { law, letter, standing } = b;
-  if (!letter) throw new Error(`${law.lawId} takes no letter`);
+  if (!letter || !hasLetter(b)) throw new Error(`${law.lawId} takes no letter`);
   const { complaint, agencies } = law.whoCanAct;
   const both = Boolean(letter.maker && letter.payer);
   const about = both
@@ -92,10 +94,11 @@ export function lawLetter(b: Broken): Doc {
   if (standing?.kind === 'ordered' || standing?.kind === 'hold') fill(`read this first, then delete it. ${standing.lead} ${standing.say}`);
   if (to) say(`To: ${to}`);
   else {
-    const names = letter.choice ?? (agencies.length === 0 ? 'The words of the law that we read name none.' : b.part ? `The words of the law that we read do not say who enforces it. ${powers}` : `The law names ${numberWord(agencies.length)}: ${agencies.map((a) => a.name).join('; ')}.`);
+    const names = letter.choice ?? (agencies.length === 0 ? 'The law names none.' : b.part ? `${NO_ENFORCER} ${powers}` : `The law names ${numberWord(agencies.length)}: ${agencies.map((a) => a.name).join('; ')}.`);
     fill(`the office you write to, and its address. ${names}`);
   }
   if (complaint) fill(`${to ? 'its' : `the ${complaint.to}’s`} page for complaints is ${complaint.url}${complaint.note ? `. ${complaint.note.replace(/\.$/, '')}` : ''}. Delete this line.`);
+  if (letter.suit) fill(`${lowerFirst(letter.suit)} Delete this line.`);
   fill('your name and address, your 340B ID, and the day you write');
   say(`About: ${law_}`);
   say(`We are a covered entity in the federal 340B drug pricing program. We write about ${about}. The facts we have are set out below.`);
@@ -117,7 +120,8 @@ export function lawLetter(b: Broken): Doc {
   blocks.push({ kind: 'heading', text: 'What we ask' });
   say('Please look at these facts under the law quoted above, and tell us in writing whether what happened is allowed.');
   const power = !to || b.part ? undefined : letter.office ? agencies.find((a) => a.name === letter.office) : agencies.length === 1 ? agencies[0] : undefined;
-  if (power && canDo(power.can)) say(`As we read the law, the ${power.name} ${canDo(power.can)}`);
+  // A power that a court describes is not our reading of the law: the sentence names the court itself.
+  if (power && canDo(power.can)) say(`${/^[^;]*\bas a (?:federal|state)\b/.test(power.can) ? 'The' : 'As we read the law, the'} ${power.name} ${canDo(power.can)}${letter.court ? ` ${letter.court}` : ''}`);
   say('If you need more from us, or if another office handles this, please let us know.');
   fill(`the papers you add, such as ${letter.on === 'network' ? 'the request to join, the plan’s terms and its refusal' : 'the company’s letter, the order, the invoice or the remittance'}. Take out patient names.`);
   fill('your name, role, telephone number and signature');

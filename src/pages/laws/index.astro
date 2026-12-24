@@ -23,6 +23,7 @@ import { billsAndLawsLinks, heldRulings, kindRows, lawsSource } from '../../lib/
 import { listWords } from '../../lib/hc-records';
 import { PAIRS_PATH, namesOf, places } from '../../lib/law-pairs';
 import { numberWord } from '../../lib/site';
+import { brokenDay } from '../../lib/kit-when-broken';
 import { BROKEN_PATH } from '../../lib/when-broken';
 
 const laws = getLaws();
@@ -60,10 +61,10 @@ const stateRows = withLaws.map((state) => {
 
 const downloads: Download[] = [
   { href: '/data/state-laws.csv', file: 'state-laws.csv', holds: 'one row per law: what it does, who it applies to, its dates, the passage that names the program and its official link', date, size: `${count(total)} rows` },
-  { href: '/data/state-laws-who-can-act.csv', file: 'state-laws-who-can-act.csv', holds: 'who can act when each law is broken: the clinic, the pharmacy, the agency, the amounts and where a complaint goes', date, size: `${count(total)} rows` },
+  { href: '/data/state-laws-who-can-act.csv', file: 'state-laws-who-can-act.csv', holds: 'who can act when each law is broken: the clinic, the pharmacy, the agency, the amounts and where a complaint goes', date: brokenDay(laws), size: `${count(total)} rows` },
   { href: '/data/state-laws-not-listed.csv', file: 'state-laws-not-listed.csv', holds: 'laws that came up and are left out of the table, each with the reason', date, size: `${count(laws.notListed.length)} rows` },
   { href: '/data/state-laws-checked.csv', file: 'state-laws-checked.csv', holds: 'the day each law’s text was last compared with its official page and found the same, and whether the monthly check or a person compared it', date, size: `${count(total)} rows` },
-  { href: '/data/340b-state-laws.json', file: '340b-state-laws.json', holds: 'the laws, who can act and the laws left out in one document, with the kinds and who publishes each official site', date },
+  { href: '/data/340b-state-laws.json', file: '340b-state-laws.json', holds: 'the laws, who can act and the laws left out in one document, with the kinds and who publishes each official site', date: brokenDay(laws) },
 ];
 
 const parts = [

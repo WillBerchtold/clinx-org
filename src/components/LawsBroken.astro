@@ -13,9 +13,9 @@ import KSection from './kit/KSection.astro';
 import KSplit from './kit/KSplit.astro';
 import KTable from './kit/KTable.astro';
 import { formatDate } from '../lib/data';
-import { aboutOf, brokenSource, lawRows, noLetter, openInFold, pagePassages, shortName } from '../lib/kit-when-broken';
+import { aboutOf, brokenSource, lawRows, noLetter, openInAnswer, openInFold, pagePassages, shortName } from '../lib/kit-when-broken';
 import { getLaws, savedTextUrl } from '../lib/laws';
-import { BROKEN_PART, BROKEN_PATH, COURTS_READ_ON, brokenId, letterPath, type Broken } from '../lib/when-broken';
+import { BROKEN_PART, BROKEN_PATH, COURTS_READ_ON, brokenId, hasLetter, letterPath, type Broken } from '../lib/when-broken';
 
 interface Props {
   laws: readonly Broken[];
@@ -33,9 +33,11 @@ const parts = laws.map((b, i) => {
   const open = openInFold(b);
   // Two acts on one section can leave the same thing open: it is said once.
   const same = open === '' ? undefined : laws.slice(0, i).find((x) => openInFold(x) === open);
+  const first = openInAnswer(b) ? laws.slice(0, i).find((x) => openInAnswer(x) && x.open === b.open) : undefined;
   // One ruling can be about two laws of the state: its papers are linked once.
   const ruled = b.standing && laws.slice(0, i).find((x) => x.standing?.papers.some((p) => p.href === b.standing!.papers[0]!.href));
-  return { b, open, same, ruled, ...words[i]!, name: shortName(b.law) };
+  const told = b.rewrittenBy !== null && laws.slice(0, i).some((x) => x.rewrittenBy === b.rewrittenBy);
+  return { b, open, same, first, ruled, unsent: noLetter(b, told), ...words[i]!, name: shortName(b.law) };
 });
 ---
 
@@ -46,7 +48,7 @@ const parts = laws.map((b, i) => {
   <div class="k-noted">
     <div class="k-section">
       {
-        parts.map(({ b, open, same, ruled, quotes, again, name }) => (
+        parts.map(({ b, open, same, first, ruled, unsent, quotes, again, name }) => (
           <KSplit id={brokenId(b.law.lawId)} level={3} label={aboutOf(b, data.kinds)} title={name}>
             <Fragment slot="say">
               {b.standing && (
@@ -57,9 +59,9 @@ const parts = laws.map((b, i) => {
                     : <>Read {b.standing.papers.map((p, i, all) => <>{i > 0 && (i === all.length - 1 ? ' and ' : ', ')}<a href={p.href}>{p.what}</a></>)}.</>}
                 </p>
               )}
-              {b.letter
+              {hasLetter(b)
                 ? <KActions label={`A letter on ${name}`} actions={[{ href: letterPath(b.law.lawId), label: 'Letter to start from (Word)', kind: 'ghost', download: true }]} />
-                : <p>{noLetter(b.law)}</p>}
+                : <p>{unsent}</p>}
             </Fragment>
             <KTable
               id={`${brokenId(b.law.lawId)}-who`}
@@ -69,7 +71,7 @@ const parts = laws.map((b, i) => {
                 { key: 'who', label: 'Who or what', room: 'short' },
                 { key: 'says', label: 'What the law says', kind: 'words', room: 'sentence' },
               ]}
-              rows={lawRows(b)}
+              rows={lawRows(b, first)}
               source={source}
               sourceAt={SOURCE_ID}
             />

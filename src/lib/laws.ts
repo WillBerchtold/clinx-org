@@ -47,7 +47,7 @@ export interface WhoCanAct {
   penalties: readonly (LawPassage & { what: string })[];
   /** Where a complaint goes, if a page of the agency was read. */
   complaint: { to: string; url: string; note: string } | null;
-  /** What the text leaves open, or a section that was not read. */
+  /** What the text leaves open, or what a court has said about it. */
   openPoint: string;
   readOn: string;
 }

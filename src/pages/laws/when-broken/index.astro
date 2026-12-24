@@ -21,7 +21,7 @@ import KSideNav from '../../../components/kit/KSideNav.astro';
 import { formatDate } from '../../../lib/data';
 import { count, type Download } from '../../../lib/kit';
 import { billsAndLawsLinks } from '../../../lib/kit-laws';
-import { ANSWERS, NONE_READ, REACH_KEY, brokenCards, brokenMapSvg, brokenPlaces, brokenSource, brokenTable, placesWith, shortName } from '../../../lib/kit-when-broken';
+import { ANSWERS, NO_RULING, REACH_KEY, brokenCards, brokenMapSvg, brokenPlaces, brokenSource, brokenTable, placesWith, shortName } from '../../../lib/kit-when-broken';
 import { LAWS_HOME, SUE_ANSWERS, getLaws, lawsPath } from '../../../lib/laws';
 import { BROKEN_PATH, COURTS_READ_ON, FACTS_READ_ON, FEDERAL, HRSA_PROCESS, brokenId, whenBroken, type Quoted } from '../../../lib/when-broken';
 
@@ -35,7 +35,12 @@ const date = source.date!;
 
 /** How many laws give the clinic an answer. */
 const clinicCount = (a: (typeof SUE_ANSWERS)[number]): string => count(all.filter((b) => b.law.whoCanAct.clinic === a).length);
-const unread = all.filter((b) => /not read/.test(b.law.whoCanAct.openPoint));
+/** The first line of the page says "most" twice: of the laws an agency can act under, and of those silent on a lawsuit. */
+for (const [what, n] of [['an agency can act', all.filter((b) => b.law.whoCanAct.agencies.length > 0 && !b.part).length], ['the law does not say whether the clinic may go to court', all.filter((b) => b.law.whoCanAct.clinic === 'not said').length]] as const) {
+  if (n * 2 <= total) throw new Error(`When a law is broken: the first line says that under most laws ${what}, and it is ${n} of ${total}`);
+}
+/** The laws whose answer on going to court is not settled. */
+const unsettled = all.filter((b) => [b.law.whoCanAct.clinic, b.law.whoCanAct.pharmacy].includes('not settled'));
 /** A way to a state by its name, for a reader who does not want the map: the same places, A to Z. */
 const byName = places.map((p) => ({ href: p.href, title: p.name, meta: p.laws.length === 0 ? 'No law in our table' : `${count(p.laws.length)} ${p.laws.length === 1 ? 'law' : 'laws'}` }));
 const noPaper = all.filter((b) => !b.standing).length;
@@ -80,7 +85,7 @@ const parts = [
     slot="head"
     title="When a 340B law is broken"
     trail={[{ label: 'State laws', href: LAWS_HOME }, { label: 'When a law is broken' }]}
-    why="A drug maker or an insurer can break a state’s 340B law, and many of these laws do not say who can act. That does not mean that nobody can."
+    why="A drug maker or an insurer can break a state’s 340B law. Under most of these laws an agency can act. Most do not say whether the clinic may go to court, and that does not mean that it cannot."
     reader="340B staff at health centers and hospitals, and state associations,"
     use="use this page to find who can act in their state, where a complaint goes, and a letter to start from."
     updated={date}
@@ -89,7 +94,7 @@ const parts = [
 
   <KSplit id="map" label="Pick a state" title="Who can act where you are">
     <Fragment slot="say">
-      <p>A state opens at its own laws: the clinic, the pharmacy, the agency, the amounts, the place for a complaint, and a Word letter for each law on drug makers or payers.</p>
+      <p>A state opens at its own laws: the clinic, the pharmacy, the agency, the amounts, the place for a complaint, and a Word letter for each law on drug makers or payers, unless a later act rewrote it.</p>
       <p>No law is in our table for {placesWith(places, 'none')}. A clinic there still has <a href="#federal">the federal dispute process</a>.</p>
       <KMore title="Every state by name" meta={`${count(byName.length)} places`}>
         <KLinks rows={byName} label="States, A to Z" />
@@ -134,7 +139,7 @@ const parts = [
       facets={facets}
       source={source}
     >
-      <Fragment slot="note">“Not said”: the words we read are silent. “{NONE_READ}”: we have read no court paper on the law, and there may be a case. </Fragment>
+      <Fragment slot="note">“Not said”: the law neither gives a lawsuit nor rules one out. “{NO_RULING}”: we searched and found no court ruling on the law. A case may be open. </Fragment>
     </KTable>
   </KSection>
 
@@ -165,21 +170,21 @@ const parts = [
 
   <KSection id="how" title="How we read them">
     <div class="k-prose">
-      <p>Of {count(total)} laws, {clinicCount('yes')} let the clinic go to court. Another {clinicCount('no')} say that they give it no right to sue. In {clinicCount('not settled')} the answer is not settled, and {clinicCount('not said')} do not say. A “yes” or a “no” rests on words that name a lawsuit. “Not settled” means that the words can be read two ways, or point to a law we did not read.</p>
+      <p>Of {count(total)} laws, {clinicCount('yes')} let the clinic go to court. Another {clinicCount('no')} say that they give it no right to sue. In {clinicCount('not settled')} the answer is not settled, and {clinicCount('not said')} do not say. A “yes” or a “no” rests on words that name a lawsuit. “Not settled” means that the words can be read two ways, or that a general law of the state may give a suit.</p>
       <p><strong>Silence is not a “no”.</strong> A law that does not name a lawsuit or an agency may still be enforced under another law of the state.</p>
-      <p><strong>The courts.</strong> We looked for rulings on {formatDate(COURTS_READ_ON)} and print only those we read. We do not track every case. For {count(noPaper)} of the laws we have read none.</p>
+      <p><strong>The courts.</strong> We searched for rulings on each law on {formatDate(COURTS_READ_ON)}. For {count(noPaper)} of the laws we found none. A case can change after that day.</p>
       <p><strong>The letters.</strong> Each one quotes the law and leaves gaps for your facts. An act that its state prints in capitals is quoted in ordinary case. A letter is a draft, and nothing here is legal advice.</p>
     </div>
-    <KMore title="The sections we did not read" meta={`${count(unread.length)} laws`}>
+    <KMore title="Why an answer is not settled, by law" meta={`${count(unsettled.length)} laws`}>
       <KTable
-        id="not-read"
-        title="What was not read, or is left open, by law"
+        id="still-open"
+        title="Why an answer is not settled, by law"
         quiet
         columns={[
           { key: 'law', label: 'State and law', room: 'short' },
-          { key: 'open', label: 'What was not read, or is left open', kind: 'words', room: 'sentence' },
+          { key: 'open', label: 'Why it is not settled', kind: 'words', room: 'sentence' },
         ]}
-        rows={unread.map((b) => ({ law: { text: b.name, href: `${lawsPath(b.law.state)}#${brokenId(b.law.lawId)}`, label: `${b.name}, ${shortName(b.law)}, its own part`, sub: shortName(b.law) }, open: b.law.whoCanAct.openPoint }))}
+        rows={unsettled.map((b) => ({ law: { text: b.name, href: `${lawsPath(b.law.state)}#${brokenId(b.law.lawId)}`, label: `${b.name}, ${shortName(b.law)}, its own part`, sub: shortName(b.law) }, open: b.open }))}
         source={source}
       />
     </KMore>

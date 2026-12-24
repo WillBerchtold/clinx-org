@@ -11,6 +11,7 @@ import { buildStateDrugViews, dayOf, formatDate, getDataset, stateDrugCsv } from
 import { getBillsRecord } from '../../lib/bills';
 import { getNotices } from '../../lib/notices';
 import { REGISTRY_READ_ON, stateName, statesFileText } from '../../lib/states';
+import { brokenDay } from '../../lib/kit-when-broken';
 import { getLaws } from '../../lib/laws';
 import { CITE_DATA, MAKER_NAME, PREVIEW, REPOSITORIES, SITE_URL, citeLine } from '../../lib/site';
 import { parseSections } from '../../lib/doc-blocks';
@@ -100,6 +101,8 @@ const filingDays = data.filings.map((f) => dayOf(f.retrievedAt)).sort();
 // The laws files hold laws, not filings: they are dated by the latest day any law in the table was read.
 const lawsDay = formatDate(getLaws().laws.map((l) => l.retrieved).sort().at(-1)!);
 const isLawsFile = (name: string): boolean => name.includes('state-laws');
+/** The table of who can act was read on days of its own, which its read_on column gives. */
+const dayOfFile = (name: string): string => (name === 'state-laws-who-can-act.csv' || name === '340b-state-laws.json' ? brokenDay() : isLawsFile(name) ? lawsDay : dataDay);
 const dataSpan = filingDays[0] === filingDays.at(-1)
   ? `Filings retrieved on ${dataDay}. The state laws files are dated by the latest day any law in the table was read.`
   : `Filings retrieved from ${formatDate(filingDays[0]!)} to ${dataDay}; each file is dated by the last of those days, except the state laws files, dated by the latest day any law in the table was read.`;
@@ -116,7 +119,7 @@ const filingGroups: DownloadGroup[] = [
     id: 'filings',
     href: '/scorecard/',
     note: dataSpan,
-    files: data.downloads.map((name): Download => ({ href: `/data/${name}`, file: name, holds: describe[name] ?? '', date: isLawsFile(name) ? lawsDay : dataDay, size: sizeOfBytes(data.sizes[name]!), sha256: data.hashes[name]! })),
+    files: data.downloads.map((name): Download => ({ href: `/data/${name}`, file: name, holds: describe[name] ?? '', date: dayOfFile(name), size: sizeOfBytes(data.sizes[name]!), sha256: data.hashes[name]! })),
   },
   {
     title: "Ohio's filers read together",

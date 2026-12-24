@@ -12,11 +12,10 @@ import type { MapCard } from './state-map';
 import { STATES } from './states';
 import { BROKEN_PART, brokenId, whenBroken, type Broken } from './when-broken';
 
-/** The table every answer comes from, with the latest day a law was read for it. */
-export function brokenSource(data: LawsData = getLaws()): Source {
-  const day = data.laws.map((l) => l.whoCanAct.readOn).sort().at(-1)!;
-  return { href: '/data/#filings', label: 'The table of who can act (state-laws-who-can-act.csv)', date: formatDate(day) };
-}
+/** The day of the table of who can act: the latest day a law was read for it. */
+export const brokenDay = (data: LawsData = getLaws()): string => formatDate(data.laws.map((l) => l.whoCanAct.readOn).sort().at(-1)!);
+/** The table every answer comes from. */
+export const brokenSource = (data: LawsData = getLaws()): Source => ({ href: '/data/#filings', label: 'The table of who can act (state-laws-who-can-act.csv)', date: brokenDay(data) });
 
 /** A law by its bill, else its act, with the year: "HB 712 (2025)". A second bill, or a note in brackets, is left out. */
 export function shortName(law: Law): string {
@@ -24,8 +23,15 @@ export function shortName(law: Law): string {
   return new RegExp(`\\b${law.sessionYear}\\b`).test(name) ? name : `${name} (${law.sessionYear})`;
 }
 
-/** Why a law has no letter: it is about reports alone, or it binds someone else than a drug maker or a payer. */
-export function noLetter(law: Law): string {
+/**
+ * Why a law has no letter: a later act wrote its words again, it is about reports alone, or it binds someone else than a
+ * drug maker or a payer. `again` is for the second law on a page that the same act rewrote.
+ */
+export function noLetter({ law, rewrittenBy }: Pick<Broken, 'law' | 'rewrittenBy'>, again = false): string {
+  if (rewrittenBy) {
+    const act = shortName(rewrittenBy);
+    return again ? `No letter. ${act} rewrote these words too: use its letter.` : `No letter, because a later act rewrote these words. Use the letter for ${act}.`;
+  }
   const reports = law.kinds.includes('reporting') && law.kinds.every((k) => k === 'reporting' || k === 'study');
   return `No letter, because this law ${reports ? 'is about reporting' : `binds ${law.binds.charAt(0).toLowerCase()}${law.binds.slice(1)}`}.`;
 }
@@ -45,11 +51,11 @@ export const COURT_SAYS: Record<SueAnswer, { one: string; both: string }> = {
   'not settled': { one: 'Not settled.', both: 'Not settled.' },
   'not said': { one: 'This law does not say.', both: 'This law does not say whether either may go to court.' },
 };
-export const NO_AGENCY = 'This law names none in the words we read.';
+export const NO_AGENCY = 'This law names none.';
 /** Under the name of an office that has a part in the law, where the law does not say who enforces it. */
-export const NO_ENFORCER = 'The words we read do not say who enforces it.';
+export const NO_ENFORCER = 'The law does not say who enforces it.';
 export const NO_COMPLAINT = 'We found no page for a complaint about this law.';
-const AMOUNTS = ['The amount', 'A second amount', 'A third amount', 'A fourth amount'];
+const AMOUNTS = ['The amount', 'A second amount', 'A third amount', 'A fourth amount', 'A fifth amount'];
 /** How the line on who sets an amount opens where the law names a crime. It is a row of its own, not an amount. */
 const CRIME = 'A crime.';
 
@@ -68,22 +74,34 @@ const canSay = (can: string): string => (canDo(can) ? `C${canDo(can).slice(1)}` 
 /** The office that may look into a complaint, for a law whose complaint page was not found. */
 export const looksInto = (b: Broken): string => (b.law.whoCanAct.complaint ? '' : b.law.whoCanAct.agencies.find((a) => /^(?:Look into|Take) .*complaint/.test(a.can))?.name ?? '');
 
-/** The rows of one law, in the order a reader needs them: the clinic, the pharmacy, who else can act, the amounts, where to complain. */
-export function lawRows(b: Broken): { who: Cell; says: Cell }[] {
+/** What stands under the answer on going to court. A state's page says it once: a later law with the same words points to the `first`. */
+const notSettled = (b: Broken, first?: Broken): string => (first ? `The same as for ${shortName(first.law)}, above.` : b.open);
+/** Whether what a law leaves open stands under its answer on going to court, and not in the fold. */
+export const openInAnswer = (b: Broken): boolean => b.beside || [b.law.whoCanAct.clinic, b.law.whoCanAct.pharmacy].includes('not settled');
+
+/**
+ * The rows of one law, in the order a reader needs them: the clinic, the pharmacy, who else can act, the amounts, where to
+ * complain. `first` is an earlier law of the same page that leaves the same thing open, in the same words.
+ */
+export function lawRows(b: Broken, first?: Broken): { who: Cell; says: Cell }[] {
   const w = b.law.whoCanAct;
-  const why = (a: SueAnswer): string => (a === 'yes' ? w.sueFor : a === 'not settled' || (a === 'no' && b.beside) ? b.open : '');
+  const why = (a: SueAnswer): string => (a === 'yes' ? w.sueFor : a === 'not settled' || (a === 'no' && b.beside) ? notSettled(b, first) : '');
   const says = (a: SueAnswer, of: 'one' | 'both'): Cell => (why(a) ? { text: COURT_SAYS[a][of], sub: why(a) } : COURT_SAYS[a][of]);
   const rows: { who: Cell; says: Cell }[] =
     w.clinic === w.pharmacy
       ? [{ who: 'The clinic and the pharmacy', says: says(w.clinic, 'both') }]
       : [{ who: 'The clinic', says: says(w.clinic, 'one') }, { who: 'The pharmacy', says: says(w.pharmacy, 'one') }];
   if (w.agencies.length === 0) rows.push({ who: 'A state agency', says: NO_AGENCY });
-  for (const a of w.agencies) rows.push({ who: a.name, says: b.part ? { text: canSay(a.can), sub: NO_ENFORCER } : canSay(a.can) });
+  w.agencies.forEach((a, i) => {
+    const sub = b.part ? NO_ENFORCER : b.agencyBy[i];
+    rows.push({ who: a.name, says: sub ? { text: canSay(a.can), sub } : canSay(a.can) });
+  });
   const [crimes, amounts] = [b.penalties.filter((p) => p.by.startsWith(CRIME)), b.penalties.filter((p) => !p.by.startsWith(CRIME))];
   amounts.forEach((p, i) => rows.push({ who: AMOUNTS[i]!, says: p.by ? { text: p.what, sub: p.by } : p.what }));
   if (crimes.length > 0) {
     const more = crimes[0]!.by.slice(CRIME.length).trim();
-    const text = crimes.map((p, i) => (i === 0 ? p.what : lower(p.what))).join('; ');
+    // A crime whose own words hold a stop is a sentence of its own.
+    const text = crimes.some((p) => /[;:]/.test(p.what)) ? crimes.map((p) => p.what).join('. ') : crimes.map((p, i) => (i === 0 ? p.what : lower(p.what))).join('; ');
     rows.push({ who: crimes.length === 1 ? 'A crime' : 'Crimes', says: more ? { text, sub: more } : text });
   }
   const asks = looksInto(b);
@@ -109,8 +127,8 @@ export interface QuotedText {
   /** The sections as the source line prints them: the code's name once in a law, then "section" and the number. */
   at: string;
 }
-/** A section without the name of its code: "E2SSB 5981, section 5(4)" and "HRS 481N-4" each give the part before the number. */
-const codeOf = (section: string): string => (/^(.*\bsection )\d/.exec(section) ?? /^(\D*)\d/.exec(section))?.[1] ?? '';
+/** A section without the name of its code: "E2SSB 5981, section 5(4)", "HRS 481N-4" and "NMSA 1978, 26-1-27" each give the part before the number. */
+const codeOf = (section: string): string => (/^(.*\bsection )\d/.exec(section) ?? /^(NMSA 1978, |\D*)\d/.exec(section))?.[1] ?? '';
 /**
  * The passages of some laws of one page, by saved text. One that an earlier law shows is not shown again, and `again` is
  * that law; but a law whose every passage was shown shows them once more, so that no law stands there with a pointer alone.
@@ -146,14 +164,14 @@ export function pagePassages(laws: readonly Broken[]): { quotes: QuotedText[]; a
   });
 }
 /** What is left open, for the fold: nothing where the answer above already carries it. */
-export const openInFold = (b: Broken): string => (b.beside || [b.law.whoCanAct.clinic, b.law.whoCanAct.pharmacy].includes('not settled') ? '' : b.open);
+export const openInFold = (b: Broken): string => (openInAnswer(b) ? '' : b.open);
 
 // ---------- Every law, in one table ----------
 
 export const ANSWERS: Record<SueAnswer, string> = { yes: 'Yes', no: 'No', 'not settled': 'Not settled', 'not said': 'Not said' };
 export const ORDER_TAG = 'Court order';
 export const NONE_NAMED = 'None named';
-export const NONE_READ = 'No ruling read';
+export const NO_RULING = 'No ruling found';
 
 export function brokenTable(data: LawsData = getLaws()): { rows: Record<string, Cell>[]; facets: Facets[] } {
   const all = whenBroken(data);
@@ -166,7 +184,7 @@ export function brokenTable(data: LawsData = getLaws()): { rows: Record<string, 
         about: aboutOf(b, data.kinds),
         clinic: ANSWERS[b.law.whoCanAct.clinic],
         agency: b.part ? { text: agencies, sub: NO_ENFORCER } : agencies || NONE_NAMED,
-        courts: s ? { text: s.cell, sub: formatDate(s.day), ...(s.kind === 'ordered' ? { tag: { label: ORDER_TAG, tone: 'warn' as const } } : {}) } : NONE_READ,
+        courts: s ? { text: s.cell, sub: formatDate(s.day), ...(s.kind === 'ordered' ? { tag: { label: ORDER_TAG, tone: 'warn' as const } } : {}) } : NO_RULING,
       };
     }),
     facets: all.map((b) => ({ clinic: b.law.whoCanAct.clinic.replace(' ', '-'), about: b.letter ? facetValues(...(b.letter.maker ? ['maker'] : []), ...(b.letter.payer ? ['payer'] : [])) : 'other' })),
@@ -179,7 +197,7 @@ export type Reach = 'clinic' | 'agency' | 'neither' | 'none';
 const TONES: Record<Reach, Pick<MapTile, 'tone' | 'shade'>> = { clinic: { tone: 'has' }, agency: { tone: 'has', shade: 'lines' }, neither: { tone: 'has', shade: 'dots' }, none: { tone: 'none' } };
 export const REACH_SAYS: Record<Reach, string> = {
   clinic: 'A law lets the clinic go to court',
-  agency: 'A law names an agency to enforce it',
+  agency: 'An agency can act under a law',
   neither: 'A law that does not say who enforces it',
   none: 'No law in our table: the federal part',
 };
@@ -192,7 +210,7 @@ export interface BrokenPlace {
   laws: readonly Broken[];
   href: string;
 }
-/** The offices a law names to enforce it. An office that only has a part in it is not one. */
+/** The offices that can act on a breach. An office that only has a part in the law is not one. */
 const enforcers = (b: Broken): string[] => (b.part ? [] : b.law.whoCanAct.agencies.map((a) => a.name));
 /** The 50 states and the District of Columbia, A to Z by name, each with the most a law of it offers a clinic. */
 export function brokenPlaces(data: LawsData = getLaws()): BrokenPlace[] {
@@ -222,12 +240,12 @@ export const brokenCards = (all: readonly BrokenPlace[]): MapCard[] =>
   all.map((p) => {
     if (p.reach === 'none') return { code: p.code, name: p.name, note: 'No 340B law in our table. The federal dispute process is open to a clinic here.' };
     const agencies = [...new Set(p.laws.flatMap(enforcers))];
-    const parts = p.laws.map((b) => b.part).filter(Boolean);
+    const parts = p.laws.filter((b) => b.part);
     const offices = agencies.length > 0 ? [] : [...new Set(p.laws.flatMap((b) => b.law.whoCanAct.complaint?.to ?? []))];
     const kinds = p.laws.map((b) => b.standing?.kind);
     const note = [
       p.reach === 'clinic' ? 'A law lets the clinic go to court.' : '',
-      agencies.length > 0 ? `Named to act: ${listWords(agencies)}.` : parts.length > 0 ? `${parts.join(' ')} ${NO_ENFORCER}` : 'No agency is named.',
+      agencies.length > 0 ? `Can act: ${agencies.join('; ')}.` : parts.length > 0 ? [...parts.map((b) => b.part), NO_ENFORCER].join(' ') : 'No agency is named.',
       offices.length > 0 ? `Complaints go to: ${listWords(offices)}.` : '',
       kinds.includes('ordered') || kinds.includes('hold') ? 'A court has ruled against a law here.' : '',
       kinds.includes('hold') ? 'The order is reported to be on hold.' : '',

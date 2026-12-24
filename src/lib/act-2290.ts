@@ -213,7 +213,8 @@ export const CSV_COLUMNS: ReadonlyArray<{ key: string; holds: string; value: (s:
   { key: 'first_day', holds: 'That day. For a rule counted from the day the act becomes law, the earliest it can be while the bill is not law. Blank where no day can be given.', value: (s, doc) => startOf(s, doc).day },
   { key: 'dollars', holds: 'The amounts of the section added together. Blank where it gives none.', value: (s) => (s.money ? String(sum(s.money)) : '') },
   { key: 'words', holds: 'Words of the section, exactly.', value: (s) => s.quote },
-  { key: 'state', holds: 'Where the bill stood on the day it was checked.', value: (_, doc) => actNow(doc, doc.state.checked, null).short },
+  // The file's own check, not the daily table's: the pages print that day beside the download.
+  { key: 'state', holds: 'Where the bill stood on the day it was checked.', value: (_, doc) => actNow(doc, doc.state.checked, null, null).short },
   { key: 'text_url', holds: 'The official text that was read.', value: (_, doc) => doc.text.url },
 ];
 export const actCsv = (doc: ActFile = actFile()): string => toCsv(CSV_COLUMNS.map((c) => c.key), doc.sections.map((s) => CSV_COLUMNS.map((c) => c.value(s, doc))));

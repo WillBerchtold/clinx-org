@@ -90,6 +90,11 @@ describe('the state of the act', () => {
     expect(stepInTable(doc, table({ ...sent, stageDate: '2026-12-01' }))).toBeNull();
     expect(stepInTable(doc, { bills: [], retrieved: '2027-01-02' })).toBeNull();
   });
+  it('gives the file to download the day of its own check, which the pages print beside it', () => {
+    const state = CSV_COLUMNS.find((c) => c.key === 'state')!;
+    expect(state.value(passed.sections[0]!, passed)).toBe('Not shown as law on 22 December 2026');
+    expect(actCsv(passed)).not.toContain('Sent to the President');
+  });
   it('is true whenever it is read', () => {
     for (const d of [passed, law, doc]) expect(words(d)).not.toMatch(/\b(?:now|still|currently|today)\b|—|\b(?:highest|lowest|worst|best)\b|\btop\s/i);
   });

@@ -5,8 +5,8 @@
  * In plain words: whether a clinic or its pharmacy may go to court, which agency can act, the amounts and the page for a
  * complaint all come from the dataset (laws.ts, `whoCanAct`). What the dataset does not hold was read by hand and stands
  * in src/data/when-broken/when-broken.json: the court papers, the federal rule, one plain line on what a law leaves open
- * where the dataset's own is long, the passage each law's letter quotes and the section it stands in, and the laws that
- * give an office a part without saying who enforces them. Every paper carries its address, the day it was read and the
+ * where the dataset's own is long, the passage each law's letter quotes and the section it stands in, the laws that give
+ * an office a part without saying who enforces them, and an amount that only a court has stated. Every paper carries its address, the day it was read and the
  * SHA-256 of the copy it was read in, where one was saved.
  *
  * It stops the build when the two disagree: when a law's own line on what it leaves open has changed since the short one
@@ -15,6 +15,7 @@
 import { createHash } from 'node:crypto';
 import file from '../data/when-broken/when-broken.json';
 import { getLaws, type Law, type LawPassage, type LawsData } from './laws';
+import { rewriteProblems } from './rewritten-laws';
 import { STATES } from './states';
 
 export const BROKEN_PATH = '/laws/when-broken/';
@@ -29,6 +30,7 @@ export const STANDINGS = {
   part: 'A ruling on other parts of the act',
   upheld: 'Upheld, or judgment for the state',
   dismissed: 'Challenges dismissed',
+  reported: 'Reported upheld, opinion not seen',
   open: 'Not blocked, case open',
   again: 'Case open',
   suit: 'Case open',
@@ -84,8 +86,12 @@ export interface LetterRules {
   on?: 'medicaid' | 'network';
   /** The one office the letter goes to, where the law names others that act on something else. */
   office?: string;
-  /** What to know before choosing the office, where the law names more than one that fits. */
+  /** What to know before choosing the office, where the law names more than one that fits, or none itself. */
   choice?: string;
+  /** Whom the clinic may sue, where the law gives a suit against some of those it binds and not against others. */
+  suit?: string;
+  /** What a court said, where the office's power over a breach of this rule rests on that and not on the law's own words. */
+  court?: string;
 }
 export interface FederalFact {
   ask: string;
@@ -98,18 +104,32 @@ export interface Broken {
   /** The state's name. */
   name: string;
   standing: Standing | null;
-  /** What the law leaves open, or what was not read, in one line. Empty where there is nothing to say. */
+  /** What the law leaves open, in a line or two. Empty where there is nothing to say. */
   open: string;
   /** True where that line limits a "no", and so stands beside the answer. */
   beside: boolean;
   /** The words on going to court. The parts of one sentence stand together. */
   sue: readonly LawPassage[];
+  /** Under each office, what a court has said against its power. Empty where there is nothing to say. */
+  agencyBy: readonly string[];
   /** What the named office does, for a law that gives it a part and does not say who enforces the law. Empty elsewhere. */
   part: string;
   /** The amounts, each with a line on who sets it. The line is empty where the amount's own words say it. */
   penalties: readonly (LawPassage & { what: string; by: string })[];
-  /** The rules its letter quotes. Null where the law binds neither a drug maker nor a payer. */
+  /** The rules on drug makers and payers that a letter quotes. Null where the law binds neither. */
   letter: LetterRules | null;
+  /** The later act that wrote the quoted words again. No letter is made then: the later act's own letter quotes today's words. */
+  rewrittenBy: Law | null;
+}
+
+/** An amount that a court has stated and no section the dataset holds prints. The line says whose words it is: "A federal court said …". */
+export interface CourtAmount {
+  say: string;
+  /** True for a crime, which is a row of its own and not an amount. */
+  crime?: boolean;
+  paper: string;
+  at: string;
+  words: string;
 }
 
 interface RawQuote {
@@ -131,7 +151,9 @@ interface Raw {
   federal: { process: { ask: string; say: string; from: RawQuote[] }[]; filing: RawQuote; start: RawQuote[]; suing: RawQuote[]; penalty: { most: number; from: RawQuote[] }; payers: RawQuote[] };
   open: { id: string; from: string; say: string; beside?: boolean }[];
   amountsBy: Record<string, string[]>;
-  letters: { id: string; on?: 'medicaid' | 'network'; office?: string; choice?: string; maker?: RawRule; payer?: RawRule }[];
+  agencyBy: Record<string, string[]>;
+  courtAmounts: Record<string, CourtAmount[]>;
+  letters: { id: string; on?: 'medicaid' | 'network'; office?: string; choice?: string; suit?: string; court?: string; maker?: RawRule; payer?: RawRule; rewrittenBy?: string; stands?: { after: string; file: string; sha256: string }[] }[];
   whole: { id: string; words: string }[];
   notEnforcing: { id: string; card: string }[];
 }
@@ -185,9 +207,21 @@ export const FEDERAL = {
 /** HRSA's own page on the dispute process. */
 export const HRSA_PROCESS = 'https://www.hrsa.gov/opa/340b-administrative-dispute-resolution';
 
+/** How a line opens that rests on a court's words: it says whose they are. */
+const COURT_SAID = /^A (?:federal|state)(?: appeals)? court said /;
+/** An amount from a court paper, as a line beside the table's own. The paper has to be one the page links beside the law. */
+export function courtAmount(id: string, a: CourtAmount, linked: readonly Paper[]): Broken['penalties'][number] {
+  if (!COURT_SAID.test(a.say)) stop(`an amount of ${id} from a court paper does not say that a court said it`);
+  if (!linked.includes(paperOf(a.paper))) stop(`an amount of ${id} rests on a court paper that its page does not link`);
+  for (const part of [a.say, a.at, a.words]) filled(part, `an amount of ${id} from a court paper`);
+  return { what: a.say, section: '', quote: '', text: '', by: a.crime ? 'A crime.' : '' };
+}
+
 /** A letter is made for a law with a rule on delivery to a contract pharmacy or on payment, where it binds a drug maker or a payer. */
 export const takesLetter = (law: Law): boolean =>
   law.kinds.some((k) => k === 'contract-pharmacy' || k === 'payer-nondiscrimination') && /manufactur|insurer|carrier|benefits? manager|payer|plan|issuer/i.test(law.binds);
+/** True where the law's page holds a letter. */
+export const hasLetter = (b: Broken): boolean => b.letter !== null && b.rewrittenBy === null;
 export const letterPath = (lawId: string): string => `/laws/letters/${lawId}.docx`;
 
 /** The longest line of the dataset on what a law leaves open that a page prints as it stands. */
@@ -212,8 +246,10 @@ export function whenBroken(data: LawsData = getLaws()): readonly Broken[] {
     const law = known(r.id);
     if (!takesLetter(law)) stop(`${r.id} takes no letter, and has a passage for one`);
     if (!r.maker && !r.payer) stop(`the letter of ${r.id} quotes nothing`);
+    if (r.suit && law.whoCanAct.clinic !== 'yes') stop(`the letter of ${r.id} speaks of a suit that the law does not give`);
+    if (r.court && !COURT_SAID.test(r.court)) stop(`the letter of ${r.id} does not say that a court said it`);
     if (r.office && !law.whoCanAct.agencies.some((a) => a.name === r.office)) stop(`the letter of ${r.id} goes to an office that the law does not name`);
-    const rules: LetterRules = { ...(r.on ? { on: r.on } : {}), ...(r.office ? { office: r.office } : {}), ...(r.choice ? { choice: filled(r.choice, `the choice in the letter of ${r.id}`) } : {}) };
+    const rules: LetterRules = { ...(r.on ? { on: r.on } : {}), ...(r.office ? { office: r.office } : {}), ...(r.choice ? { choice: filled(r.choice, `the choice in the letter of ${r.id}`) } : {}), ...(r.suit ? { suit: filled(r.suit, `the line on a suit in the letter of ${r.id}`) } : {}), ...(r.court ? { court: filled(r.court, `the court's words in the letter of ${r.id}`) } : {}) };
     for (const key of ['maker', 'payer'] as const) {
       const rule = r[key];
       if (!rule) continue;
@@ -222,6 +258,8 @@ export function whenBroken(data: LawsData = getLaws()): readonly Broken[] {
     }
     return [r.id, rules] as const;
   }));
+  const rewritten = new Map(raw.letters.flatMap((r) => (r.rewrittenBy ? [[r.id, known(r.rewrittenBy)] as const] : [])));
+  for (const problem of rewriteProblems(raw.letters, data.laws)) stop(problem);
   if (open.size !== raw.open.length || letters.size !== raw.letters.length) stop('a law has two lines, or two letters');
   // One sentence that the table holds in parts, printed whole: every part has to stand in it.
   const whole = new Map(raw.whole.map((w) => {
@@ -237,21 +275,25 @@ export function whenBroken(data: LawsData = getLaws()): readonly Broken[] {
     const { openPoint, penalties } = law.whoCanAct;
     if (openPoint.length > LONG && !open.has(law.lawId)) stop(`${law.lawId} needs a short line on what it leaves open`);
     if (takesLetter(law) && !letters.has(law.lawId)) stop(`${law.lawId} has no passage for its letter`);
-    const by = raw.amountsBy[law.lawId] ?? [];
+    const by = raw.amountsBy[law.lawId] ?? [], agencyBy = raw.agencyBy[law.lawId] ?? [];
+    if (agencyBy.length > 0 && agencyBy.length !== law.whoCanAct.agencies.length) stop(`${law.lawId} has ${law.whoCanAct.agencies.length} offices, and the file has a line for ${agencyBy.length}`);
+    const standing = standings.get(law.lawId)?.standing ?? null;
     if (by.length !== penalties.length) stop(`${law.lawId} has ${penalties.length} amounts, and the file says who sets ${by.length}`);
     return {
       law,
       name: nameOf.get(law.state)!,
-      standing: standings.get(law.lawId)?.standing ?? null,
+      standing,
       open: open.get(law.lawId)?.say ?? openPoint,
       beside: open.get(law.lawId)?.beside ?? false,
       sue: whole.get(law.lawId) ?? law.whoCanAct.sue,
+      agencyBy,
       part: parts.get(law.lawId) ?? '',
-      penalties: penalties.map((p, i) => ({ ...p, by: by[i]! })),
+      penalties: [...penalties.map((p, i) => ({ ...p, by: by[i]! })), ...(raw.courtAmounts[law.lawId] ?? []).map((a) => courtAmount(law.lawId, a, standing?.papers ?? []))],
       letter: letters.get(law.lawId) ?? null,
+      rewrittenBy: rewritten.get(law.lawId) ?? null,
     };
   });
-  for (const id of Object.keys(raw.amountsBy)) known(id);
+  for (const id of [raw.amountsBy, raw.agencyBy, raw.courtAmounts].flatMap(Object.keys)) known(id);
   const placed = rows.map((row, i) => ({ row, i })).sort((a, b) => a.row.name.localeCompare(b.row.name, 'en') || a.i - b.i).map(({ row }) => row);
   made = { of: data, rows: placed };
   return placed;
@@ -262,6 +304,9 @@ const group = (b: Broken): number => (b.letter?.maker ? 0 : b.letter?.payer ? 1 
 /** The laws of one state in the order its page shows them: by group, and the newest first inside each. */
 export const brokenIn = (code: string, data: LawsData = getLaws()): readonly Broken[] =>
   whenBroken(data).filter((b) => b.law.state === code).sort((a, b) => group(a) - group(b) || Number(b.law.sessionYear) - Number(a.law.sessionYear));
-/** The passages of the letters with the saved text each was taken from, for the test that compares the fingerprints. */
+/** The passages of the letters with the saved text each was taken from, for the test that compares the fingerprints. A passage that still stands after a later act is named with that act's text too. */
 export const letterSources = (): readonly { id: string; file: string; sha256: string }[] =>
-  raw.letters.flatMap((r) => [r.maker, r.payer].filter((x): x is RawRule => x !== undefined).map((x) => ({ id: r.id, file: x.file, sha256: x.sha256 })));
+  raw.letters.flatMap((r) => [
+    ...[r.maker, r.payer].filter((x): x is RawRule => x !== undefined).map((x) => ({ id: r.id, file: x.file, sha256: x.sha256 })),
+    ...(r.stands ?? []).map((s) => ({ id: s.after, file: s.file, sha256: s.sha256 })),
+  ]);

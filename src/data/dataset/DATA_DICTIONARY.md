@@ -324,19 +324,19 @@ Who can act when a law is broken: one row for each row of `state-laws.csv`, in t
 | Column | Meaning |
 |---|---|
 | `law_id` | The law, as in `state-laws.csv` |
-| `clinic_can_sue` | Whether a covered entity can sue over a breach: `yes`, `no`, `not said` or `not settled`. `not said` means the texts that were read give no right to sue and bar none; it does not mean no. `not settled` means a section was not read or its words do not decide it |
+| `clinic_can_sue` | Whether a covered entity can sue over a breach: `yes`, `no`, `not said` or `not settled`. `no` means that the law itself says that a breach gives no private suit. `not said` means that neither the law nor the laws it sends a breach to give or bar a suit; it does not mean no. `not settled` means that the words can be read two ways, or that a general law of the state may give a suit |
 | `pharmacy_can_sue` | The same for the covered entity's contract pharmacy |
 | `sue_for` | What a court may give. Blank unless one of the two answers is `yes` |
 | `sue_section` | The section the answer rests on. Blank where both answers are `not said`. For `not settled`, the words that leave the question open |
 | `sue_quote` | The section's words, exactly as in the saved text |
 | `sue_text` | The saved file in this repository the words stand in |
-| `agency` | Who can act on a breach. Blank where the texts that were read name none. An agency that only approves contracts, or only writes rules other than rules that must set penalties, is not listed |
-| `agency_can` | What each agency can do, with the section that gives the power in parentheses. `not read` in the cell means that section was not read, or not whole |
+| `agency` | Who can act on a breach. Blank where neither the law nor the sections it leads to name one. An agency that only approves contracts, or only writes rules other than rules that must set penalties, is not listed |
+| `agency_can` | What each agency can do, with the section that gives the power in parentheses. Where a court ruling says what an agency can do, the cell names the court, the case, the docket and the date |
 | `penalty` | Each amount or class of offense, what it is counted by, and any condition the section puts on it. Amounts for breaking an order already made are not listed |
 | `penalty_section`, `penalty_quote`, `penalty_text` | For each penalty: its section, its words and the saved file |
 | `complaint_to`, `complaint_url` | The office whose page takes complaints of this kind, and the page. Blank where no such page was read |
 | `complaint_note` | Who may use the page and what it asks for |
-| `open_point` | What is not settled, or which section was not read. Blank where there is nothing to say |
+| `open_point` | What the law's words leave open, or what a court has said about it. Blank where there is nothing to say |
 | `read_on` | The day the sections were read, `YYYY-MM-DD` |
 
 ## state-laws-not-listed.csv
@@ -364,7 +364,7 @@ These are not part of the published data, but they are in the repository.
 - `reference/hrsa-oh-extract.csv` and `.source.toml`: what HRSA's list holds for each Ohio ID, with the day of the list and the size and SHA-256 of the export it was made from.
 - `verification/<state>/<year>/<filing_id>.image-read.csv`: `page`, `schedule`, `line`, `amount`, `claims`, `answer`, and the same last column `claims_withheld` when a row is left out. On such a row `claims` is empty.
 - `verification/<state>/<year>/claim-sums.csv`: `filing_id`, `schedule`, and `claim_sum`, the sum of the claim counts of the schedule's rows, not counting the printed total. It has a row for each filing and schedule that has a left-out count.
-- `laws/laws.csv`, `laws/who-can-act.csv`, `laws/not-listed.csv`: the three published laws tables, as kept by hand. `laws/kinds.csv`: `kind`, `label`, `description`. `laws/hosts.csv`: `host`, `state`, `owner`, one row for each official site a law, a code section or a complaint page links to. `laws/code-sections.csv`: `state`, `section`, `url`, `text`, `sha256`, `read_on`.
+- `laws/laws.csv`, `laws/who-can-act.csv`, `laws/not-listed.csv`: the three published laws tables, as kept by hand. `laws/kinds.csv`: `kind`, `label`, `description`. `laws/hosts.csv`: `host`, `state`, `owner`, one row for each official site a law, a code section or a complaint page links to. `laws/code-sections.csv`: `state`, `section`, `url`, `text`, `sha256`, `read_on`; `url` is the page the section was read on or, for sections of the Arkansas and Tennessee codes, the state's page that links to the code.
 - `sources/laws/<state>/<law_id>.txt` and `<law_id>.more.txt`: the saved text of a law's official page and of its second page. `sources/laws/<state>/code/<section>.txt`: a section of the state code that a row of `who-can-act.csv` quotes or names.
 - `private/small-counts.csv` (never committed): `filing_id`, `schedule`, `line`, `claims_as_filed` (the count as transcribed) and `image_read_claims` (the count the second reader wrote).
 

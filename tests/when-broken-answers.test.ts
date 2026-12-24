@@ -52,7 +52,7 @@ describe('who can act when a law is broken, for assistants', () => {
         if (says === 'no') expect(l.sue, l.law_id).toMatch(/no right to sue|neither/);
         if (says === 'not settled') expect(l.sue, l.law_id).toContain('is not settled');
       }
-      if (l.agencies.length === 0) expect(l.no_enforcer, l.law_id).toBe('This law names no state agency in the words we read.');
+      if (l.agencies.length === 0) expect(l.no_enforcer, l.law_id).toBe('This law names no state agency.');
       else expect(['', NO_ENFORCER], l.law_id).toContain(l.no_enforcer);
       expect(l.complaint || NO_COMPLAINT, l.law_id).not.toBe('');
     }
@@ -63,7 +63,7 @@ describe('who can act when a law is broken, for assistants', () => {
       const s = all.get(l.law_id)!.standing;
       expect(l.court, l.law_id).toEqual(s ? { lead: s.lead, says: `${s.lead} ${s.say}` } : null);
     }
-    expect(file.no_ruling.says).toContain('there may be a case');
+    expect(file.no_ruling.says).toContain('A case may be open');
     // The hold on North Dakota's order is a report, and is told as one.
     for (const l of file.laws.filter((x) => x.state === 'ND' && x.court)) expect(l.court!.says, l.law_id).toMatch(/reported to be on hold/);
     expect(law('nd-2025-hb1473').court).not.toBeNull();

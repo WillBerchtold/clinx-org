@@ -7,7 +7,7 @@
  * clinic must do. The numbers of code sections are left out of the sentences: the pages have them, and an answer is
  * read out.
  */
-import { NONE_READ, NO_COMPLAINT, NO_ENFORCER, aboutOf, brokenPlaces, canDo, looksInto, shortName } from './kit-when-broken';
+import { NO_RULING, NO_COMPLAINT, NO_ENFORCER, aboutOf, brokenPlaces, canDo, looksInto, shortName } from './kit-when-broken';
 import { getLaws, lawsPath, type Law, type SueAnswer } from './laws';
 import { BROKEN_PART, BROKEN_PATH, COURTS_READ_ON, FACTS_READ_ON, brokenId, brokenIn, type Broken } from './when-broken';
 
@@ -38,7 +38,7 @@ export interface BrokenAnswer {
   complaint: string;
   complaint_note: string;
   complaint_page: string | null;
-  /** Where the courts stand: the page's first line, and all it says. Null where no court paper has been read. */
+  /** Where the courts stand: the page's first line, and all it says. Null where no ruling was found. */
   court: { lead: string; says: string } | null;
 }
 
@@ -58,8 +58,8 @@ const ONE: Record<SueAnswer, (who: string) => string> = {
 };
 const sueOf = (clinic: SueAnswer, pharmacy: SueAnswer): string => (clinic === pharmacy ? BOTH[clinic] : `${ONE[clinic]('clinic')} ${ONE[pharmacy]('pharmacy')}`);
 
-/** The page says "This law names none in the words we read" beside the words "A state agency". */
-const NAMES_NONE = 'This law names no state agency in the words we read.';
+/** The page says "This law names none" beside the words "A state agency". */
+const NAMES_NONE = 'This law names no state agency.';
 
 const stop = (text: string): string => (/[.!?]$/.test(text) ? text : `${text}.`);
 /** A line without the places in the code that stand in brackets: "(HRS 481N-4)", "(45.027, subd. 5a)", "(C.R.S. 10-3-1108(1))". */
@@ -86,9 +86,9 @@ export function brokenAnswer(b: Broken, about: string): BrokenAnswer {
     pharmacy_may_sue: w.pharmacy,
     sue: sueOf(w.clinic, w.pharmacy),
     sue_more: says ? stop(w.clinic === 'yes' || w.pharmacy === 'yes' ? `What it gives: ${says.charAt(0).toLowerCase()}${says.slice(1)}` : says) : '',
-    agencies: w.agencies.map((a) => {
+    agencies: w.agencies.map((a, i) => {
       const can = withoutSections(canDo(a.can));
-      return { name: a.name, says: stop(can ? `${a.name === 'District attorney' ? 'A district attorney' : `The ${a.name}`} ${can}` : `${a.name}: ${a.can}`) };
+      return { name: a.name, says: stop(can ? `${/^(?:District|State's) attorney$/.test(a.name) ? `A ${a.name.charAt(0).toLowerCase()}${a.name.slice(1)}` : `The ${a.name}`} ${can}` : `${a.name}: ${a.can}`) + (b.agencyBy[i] ? ` ${b.agencyBy[i]}` : '') };
     }),
     no_enforcer: w.agencies.length === 0 ? NAMES_NONE : b.part ? NO_ENFORCER : '',
     amounts: b.penalties.map((p) => {
@@ -111,7 +111,7 @@ export function brokenAnswers() {
     laws_read_on: FACTS_READ_ON,
     court_rulings_looked_for_on: COURTS_READ_ON,
     // Said of a law whose `court` is null, and of a law that does not say who may act.
-    no_ruling: { lead: `${NONE_READ}.`, says: `${NONE_READ}: we have read no court paper on the law, and there may be a case.` },
+    no_ruling: { lead: `${NO_RULING}.`, says: `${NO_RULING}: we searched on ${COURTS_READ_ON} and found no court ruling on the law. A case may be open.` },
     not_said: 'Where a law does not say, someone may still be able to act.',
     page: BROKEN_PATH,
     federal: {

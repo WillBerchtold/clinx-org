@@ -10,9 +10,9 @@
     {
       "id": "C1",
       "page": "/laws/when-broken/",
-      "text": "A drug maker or an insurer can break a state’s 340B law, and many of these laws do not say who can act. That does not mean that nobody can.",
-      "source": "src/data/dataset/state-laws-who-can-act.csv, columns clinic_can_sue and agency; src/data/dataset/METHODS.md, section 10: \"another law can still give one\"",
-      "check": "56 of 78 laws do not say whether a clinic may go to court, and 26 name no office. Silence is never shown as a no."
+      "text": "A drug maker or an insurer can break a state’s 340B law. Under most of these laws an agency can act. Most do not say whether the clinic may go to court, and that does not mean that it cannot.",
+      "source": "src/data/dataset/state-laws-who-can-act.csv, columns clinic_can_sue and agency; src/data/dataset/METHODS.md, section 10",
+      "check": "The table names an agency for 71 of 78 laws, and 69 of those agencies can act on a breach of the rule itself; 50 do not say whether a clinic may go to court. The build stops when either is no longer most of them. Silence is never shown as a no."
     },
     {
       "id": "C2",
@@ -31,9 +31,9 @@
     {
       "id": "C4",
       "page": "/laws/when-broken/",
-      "text": "A state opens at its own laws: the clinic, the pharmacy, the agency, the amounts, the place for a complaint, and a Word letter for each law on drug makers or payers.",
-      "source": "src/components/LawsBroken.astro; src/lib/when-broken.ts takesLetter",
-      "check": "The rows of a law are written from the table, and the test 'makes one for every law with a rule on delivery or on payment' counts the letters."
+      "text": "A state opens at its own laws: the clinic, the pharmacy, the agency, the amounts, the place for a complaint, and a Word letter for each law on drug makers or payers, unless a later act rewrote it.",
+      "source": "src/components/LawsBroken.astro; src/lib/when-broken.ts takesLetter and hasLetter; src/lib/rewritten-laws.ts",
+      "check": "The rows of a law are written from the table, and the test 'makes one for every law with a rule on delivery or on payment, unless a later act rewrote it, and for no other' holds the letters to that. The test 'quotes no section that a later listed act set in other words' finds the five that were rewritten."
     },
     {
       "id": "C5",
@@ -52,9 +52,9 @@
     {
       "id": "C7",
       "page": "/laws/when-broken/",
-      "text": "“Not said”: the words we read are silent. “No ruling read”: we have read no court paper on the law, and there may be a case.",
+      "text": "“Not said”: the law neither gives a lawsuit nor rules one out. “No ruling found”: we searched and found no court ruling on the law. A case may be open.",
       "source": "src/data/dataset/METHODS.md, section 10; src/data/when-broken/when-broken.json",
-      "check": "The four answers are the dataset's own. 58 laws have no entry under standings."
+      "check": "The four answers are the dataset's own. 52 laws have no entry under standings."
     },
     {
       "id": "C8",
@@ -171,14 +171,14 @@
     {
       "id": "C24",
       "page": "/laws/when-broken/",
-      "text": "Of 78 laws, 10 let the clinic go to court. Another 5 say that they give it no right to sue. In 7 the answer is not settled, and 56 do not say.",
+      "text": "Of 78 laws, 12 let the clinic go to court. Another 4 say that they give it no right to sue. In 11 the answer is not settled, and 51 do not say.",
       "source": "src/data/dataset/state-laws-who-can-act.csv, column clinic_can_sue",
-      "check": "Counted from the file as text: {'yes': 10, 'no': 5, 'not settled': 7, 'not said': 56}. They add up to 78."
+      "check": "Counted from the file as text: {'yes': 12, 'no': 4, 'not settled': 11, 'not said': 51}. They add up to 78."
     },
     {
       "id": "C25",
       "page": "/laws/when-broken/",
-      "text": "A “yes” or a “no” rests on words that name a lawsuit. “Not settled” means that the words can be read two ways, or point to a law we did not read.",
+      "text": "A “yes” or a “no” rests on words that name a lawsuit. “Not settled” means that the words can be read two ways, or that a general law of the state may give a suit.",
       "source": "src/data/dataset/METHODS.md, section 10, Who can act when a law is broken",
       "check": "The dataset's own definitions, in short."
     },
@@ -186,15 +186,15 @@
       "id": "C26",
       "page": "/laws/when-broken/",
       "text": "A law that does not name a lawsuit or an agency may still be enforced under another law of the state.",
-      "source": "src/data/dataset/METHODS.md, section 10: \"another law can still give one\"",
+      "source": "src/data/dataset/METHODS.md, section 10: \"a general law of the state may give a suit\"",
       "check": "Silence is never shown as a no."
     },
     {
       "id": "C27",
       "page": "/laws/when-broken/",
-      "text": "We looked for rulings on 23 December 2026 and print only those we read. We do not track every case. For 58 of the laws we have read none.",
+      "text": "We searched for rulings on each law on 23 December 2026. For 52 of the laws we found none. A case can change after that day.",
       "source": "src/data/when-broken/when-broken.json, courts and standings",
-      "check": "20 of 78 laws have an entry."
+      "check": "26 of 78 laws have an entry."
     },
     {
       "id": "C28",
@@ -220,37 +220,37 @@
     {
       "id": "C31",
       "page": "/laws/when-broken/",
-      "text": "The words we read do not say who enforces it.",
+      "text": "The law does not say who enforces it.",
       "source": "src/data/when-broken/when-broken.json, notEnforcing; src/data/dataset/state-laws-who-can-act.csv, columns agency and agency_can",
-      "check": "Three laws name an office that writes rules or decides which requirements count: ar-2021-hb1881, ky-2020-sb50 and tn-2025-sb1414. tests/when-broken.test.ts names the three, and the build stops when one of them names no office any more."
+      "check": "2 laws name an office that writes rules, or can act on something else than a breach of the rule: az-2016-hb2704, ky-2020-sb50. tests/when-broken.test.ts holds the list."
     },
     {
       "id": "C32",
       "page": "/laws/when-broken/",
-      "text": "The Insurance Commissioner writes the rules.",
-      "source": "src/data/dataset/state-laws-who-can-act.csv, ar-2021-hb1881, column agency_can",
-      "check": "Ark. Code Ann. 23-92-606."
+      "text": "An agency can act under a law",
+      "source": "src/data/dataset/state-laws-who-can-act.csv, columns agency and agency_can",
+      "check": "The key of the map: a state where the clinic may not go to court under any law in the table, and an agency can act under at least one."
     },
     {
       "id": "C33",
       "page": "/laws/when-broken/",
-      "text": "The Department for Medicaid Services may write rules that set fines.",
-      "source": "src/data/dataset/state-laws-who-can-act.csv, ky-2020-sb50, column agency_can",
-      "check": "KRS 205.647(5)."
+      "text": "The Department for Medicaid Services may write rules that set fines, but does not have to, and its rules 907 KAR 23:001, 23:010 and 23:020 set none for a breach of this one.",
+      "source": "src/data/dataset/state-laws-who-can-act.csv, ky-2020-sb50, column open_point",
+      "check": "KRS 205.647(5) for the power to write rules. The three rules were read in full on 23 December 2026: none sets a fine or a penalty for a breach of KRS 205.647."
     },
     {
       "id": "C34",
       "page": "/laws/when-broken/",
-      "text": "The Attorney General decides which other requirements count as interfering.",
-      "source": "src/data/dataset/state-laws-who-can-act.csv, tn-2025-sb1414, column agency_can",
-      "check": "Tenn. Code Ann. 47-18-136(a)(6)."
+      "text": "A law lets the clinic go to court. Can act: Commissioner of Commerce and Insurance; Attorney general and reporter.",
+      "source": "src/data/dataset/state-laws-who-can-act.csv, tn-2021-hb1398 and tn-2025-sb1414, column agency",
+      "check": "Tennessee, where the law of 2025 gives the suit (column clinic_can_sue). The column agency_can names the sections that give each power."
     },
     {
       "id": "C35",
       "page": "/laws/when-broken/",
-      "text": "Complaints go to: Ohio Department of Insurance.",
-      "source": "src/data/dataset/state-laws-who-can-act.csv, oh-2020-sb263, columns complaint_office and complaint_url",
-      "check": "The same line stands for Arkansas, New Mexico and Utah, whose laws name no office that enforces them and whose complaint page the table gives."
+      "text": "Kentucky No agency is named.",
+      "source": "src/data/dataset/state-laws-who-can-act.csv, ky-2020-sb50, column agency (empty)",
+      "check": "Kentucky alone: it is the only state here where no row of the table names an agency."
     },
     {
       "id": "C36",
@@ -258,6 +258,13 @@
       "text": "A court has ruled against a law here. The order is reported to be on hold.",
       "source": "src/data/when-broken/when-broken.json, standings, nd-2025-hb1473",
       "check": "North Dakota alone. The hold of 17 August 2026 is known from a drug maker's filing, and the state's own part says so."
+    },
+    {
+      "id": "C38",
+      "page": "/laws/when-broken/",
+      "text": "Can act: Attorney General.",
+      "source": "src/data/dataset/state-laws-who-can-act.csv, column agency",
+      "check": "States whose laws name this office alone: Louisiana and Mississippi; the cards of Hawaii and South Dakota add that a law lets the clinic go to court."
     }
   ]
 }

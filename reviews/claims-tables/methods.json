@@ -661,7 +661,7 @@
     {
       "id": "C93",
       "page": "/methods/",
-      "text": "The dataset follows semantic versioning. A correction to a published figure is a patch release and is listed in the changelog with the filing, schedule and line. A new state or year is a minor release (0.2.0 added Vermont, 0.3.0 added Minnesota, 0.5.0 added Idaho, 0.7.0 added Maine and Minnesota's earlier year, 0.8.0 added Ohio, 0.10.0 added Indiana), and so is a new table (0.6.0 added the state laws, 0.11.0 added who can act when a state law is broken). A change to a column's meaning is a major release.",
+      "text": "The dataset follows semantic versioning. A correction to a published figure is a patch release and is listed in the changelog with the filing, schedule and line. A new state or year is a minor release (0.2.0 added Vermont, 0.3.0 added Minnesota, 0.5.0 added Idaho, 0.7.0 added Maine and Minnesota's earlier year, 0.8.0 added Ohio, 0.10.0 added Indiana), and so is a new table (0.6.0 added the state laws, 0.11.0 added who can act when a state law is broken), and so is a release that changes answers in a table and adds the sections behind them (0.12.0). A change to a column's meaning is a major release.",
       "source": "src/data/dataset/METHODS.md, section 8. Versions (drawn from the file by KDoc when the site is built)",
       "check": "Words as in the dataset's METHODS.md; any count or figure matches the dataset's data/ files of this version."
     },
@@ -885,14 +885,14 @@
     {
       "id": "C125",
       "page": "/methods/",
-      "text": "The words in a row. summary , binds , limits and enforcement were written with Claude, Anthropic's AI model, from the saved texts, in plain words. Each row's quote is one passage of the row's saved text that names the program. It is not all that those words rest on: they can rest on other passages, on the row's second saved page, on a section of the state code the text names ( enforcement ; see below), or, where they name another law in the table, on that law's saved text. They describe what the text says. They do not say whether a law is in force today, how a court has read it, or what anyone should do about it. source_note is kept apart from them: it is about the saved pages, not the law, and says what a page does not print or how it was read.",
+      "text": "The words in a row. summary , binds , limits and enforcement were written with Claude, Anthropic's AI model, from the saved texts, in plain words. Each row's quote is one passage of the row's saved text that names the program. It is not all that those words rest on: they can rest on other passages, on the row's second saved page, on a section of the state code the text names ( enforcement ; see below), or, where they name another law in the table, on that law's saved text. They describe what the text says. They do not say whether a law is in force today or what anyone should do about it, and they say how a court has read it only where they name the case. source_note is kept apart from them: it is about the saved pages, not the law, and says what a page does not print or how it was read.",
       "source": "src/data/dataset/METHODS.md, section 10. State laws (drawn from the file by KDoc when the site is built)",
       "check": "Words as in the dataset's METHODS.md; any count or figure matches the dataset's data/ files of this version."
     },
     {
       "id": "C126",
       "page": "/methods/",
-      "text": "What the table does not cover. Court cases about these laws; bills that did not pass; federal law and guidance; rules made by agencies under these laws. An act amended later is described as enacted, with a note in limits where a saved page shows the later change.",
+      "text": "What the table does not cover. Court cases about these laws, apart from the rulings listed above; whether a court has stopped a law, apart from what is said for North Dakota and Oklahoma; bills that did not pass; federal law and guidance; rules made by agencies under these laws, apart from the three saved among the code sections (Arkansas's Rule 123, section 114-99-8 of West Virginia's rules and section 2.6 of Rhode Island's 130-RICR-00-00-2). An act amended later is described as enacted, with a note in limits where a saved page shows the later change.",
       "source": "src/data/dataset/METHODS.md, section 10. State laws (drawn from the file by KDoc when the site is built)",
       "check": "Words as in the dataset's METHODS.md; any count or figure matches the dataset's data/ files of this version."
     },
@@ -1718,14 +1718,14 @@
     {
       "id": "C250",
       "page": "/methods/",
-      "text": "Who can act when a law is broken. From version 0.11.0 a second table, kept by hand in laws/who-can-act.csv and published as data/state-laws-who-can-act.csv , has one row for each law. It says whether a clinic (a covered entity) and its contract pharmacy can sue, which agency can act, what a breach costs, and which office's page takes a complaint. The answers come from the law's own text and from the sections of the state code that the text names or stands beside, read on the state's own site on the day in read_on . The plain words were written the same way as those of the laws table.",
+      "text": "Who can act when a law is broken. From version 0.11.0 a second table, kept by hand in laws/who-can-act.csv and published as data/state-laws-who-can-act.csv , has one row for each law. It says whether a clinic (a covered entity) and its contract pharmacy can sue, which agency can act, what a breach costs, and which office's page takes a complaint. The answers come from the law's own text and from the sections of the state code that the text names or stands beside, read on the state's own site, or on the free public copy of its code that is hosted for it, on the day in read_on . The plain words were written the same way as those of the laws table.",
       "source": "src/data/dataset/METHODS.md, section 10. State laws (drawn from the file by KDoc when the site is built)",
       "check": "Words as in the dataset's METHODS.md; any count or figure matches the dataset's data/ files of this version."
     },
     {
       "id": "C251",
       "page": "/methods/",
-      "text": "A right to sue has one of four answers. yes is given only where a sentence of the text gives a suit to a covered entity or a pharmacy, or to a class that plainly holds one (\"any person injured\"). no is given only where a sentence in force bars the suit for a breach of this very law; a sentence that limits what some other article creates is not enough. not said means that what was read gives no such right and bars none; another law can still give one. not settled means that a section the answer hangs on was not read, or that its words do not decide it, and open_point names the section.",
+      "text": "A right to sue has one of four answers. yes is given only where a sentence of the text gives a suit to a covered entity or a pharmacy, or to a class that plainly holds one (\"any person injured\"). no is given only where a sentence in force, about a breach of this very law, says that it gives no private suit; a sentence that limits what some other article creates is not enough. In Louisiana and Maryland that sentence names the suit of the state's consumer law, and open_point says that it does not speak of other claims, such as one on a contract. not said means that neither the law nor the laws it sends a breach to give or bar a suit. not settled means that the words can be read two ways, or that a general law of the state may give a suit: some states have a law that lets a person injured by the violation of any statute sue, and where a 340B law neither gives nor bars a suit, that general law is named in open_point and the answer is not settled . Virginia has such a law, Va. Code 8.01-221, but its Supreme Court has said that it creates no new right to sue, so the answer there is not said . The general laws were looked for with web searches that covered several states at a time, and the ones used here were then read on an official page. That is less than a reading of each state's code, so one can have been missed. Idaho was searched for by name, and the headings of its code's general provisions (title 73, chapter 1), of its two titles on civil actions (titles 5 and 6) and of the general chapter of its insurance code (title 41, chapter 1) show no such law.",
       "source": "src/data/dataset/METHODS.md, section 10. State laws (drawn from the file by KDoc when the site is built)",
       "check": "Words as in the dataset's METHODS.md; any count or figure matches the dataset's data/ files of this version."
     },
@@ -1739,14 +1739,14 @@
     {
       "id": "C253",
       "page": "/methods/",
-      "text": "An agency is named where it can act on a breach. One that only approves contracts, or only writes rules other than rules that must set penalties, is not. agency_can names the section each power stands in. That section is saved, in the act or among the code sections, or the cell says \"not read\".",
+      "text": "An agency is named where it can act on a breach. One that only approves contracts, or only writes rules other than rules that must set penalties, is not. agency_can names the section each power stands in. That section is saved, in the act or among the code sections, or the cell names the court ruling that describes the power. An act that sends a breach to a law with its own enforcement sections has those sections' powers. The Minnesota section on contract pharmacies, 62J.96, names no one who enforces it, and its two agencies come from an opinion of the state's Court of Appeals.",
       "source": "src/data/dataset/METHODS.md, section 10. State laws (drawn from the file by KDoc when the site is built)",
       "check": "Words as in the dataset's METHODS.md; any count or figure matches the dataset's data/ files of this version."
     },
     {
       "id": "C254",
       "page": "/methods/",
-      "text": "An amount is given only where its words are in a saved text, with the conditions the section puts on it: who can be fined, whether intent must be shown, and what counts as a separate violation. Amounts for breaking an order that has already been made are left out, and so is an amount whose section was not read, or was read only as an older bill printed it. The open_point of the row says which section it stands in.",
+      "text": "An amount is given only where its words are in a saved text, with the conditions the section puts on it: who can be fined, whether intent must be shown, and what counts as a separate violation. Amounts for breaking an order that has already been made are left out. Where an amount or an answer rests on an older print of a section, open_point gives the date of that print and says that a later change would not show: Alabama (2025), Georgia (2017 and 2023), Mississippi (2023), New Mexico (2019), Ohio (1998, and a bill of the 2025-2026 session) and Washington (July 2024). An amount that a general section sets, such as the penalty section of an insurance code, is given with that section's name; where the section does not say whether it covers the 340B rule, open_point says so.",
       "source": "src/data/dataset/METHODS.md, section 10. State laws (drawn from the file by KDoc when the site is built)",
       "check": "Words as in the dataset's METHODS.md; any count or figure matches the dataset's data/ files of this version."
     },
@@ -1760,21 +1760,119 @@
     {
       "id": "C256",
       "page": "/methods/",
-      "text": "The code sections. A quote from a law's own act stands in that law's saved text. A quote from another section stands in sources/laws/<state>/code/ , and laws/code-sections.csv lists those 58 files with their addresses, the day they were read and their fingerprints. Each file opens with two lines marked [ClinX] that say what it is. The section is kept whole, with the site's menus, history lines and notes taken off. One is not: the saved page of C.R.S. 6-1-112 breaks off inside its subsection (3), so its file holds subsections (1) and (2), and its name says so. A section that was not read, or was read only in part, is not saved, and the cell that needs it says \"not read\" or \"not read whole\".",
+      "text": "The code sections. A quote from a law's own act stands in that law's saved text. A quote from another section stands in sources/laws/<state>/code/ , and laws/code-sections.csv lists those 147 files with their addresses, the day they were read and their fingerprints. Each file opens with two lines marked [ClinX] that say what it is. The section is kept whole, or with the subsections its name lists, and the site's menus, history lines and notes are taken off. Most stand as the state's own code site prints them. The second line of the file says where one was taken from something else: an act that prints the words it struck beside the words it added (Ala. Code 27-45A-5 and O.C.G.A. 33-64-2), an act that amended the section and prints it as amended (NMSA 1978, 59A-61-3, and R.C. 3901.04 and 3901.16), a bill that prints the section as it stood, with or without a change of its own (Miss. Code 75-24-9 and 75-24-19, and R.C. 3901.011 and 3901.99), or an edition of the code from an earlier year (O.C.G.A. 9-2-8 and 51-1-6, and RCW 19.86.140). A later change to one of those would not show in the file. Every section that a row rests on has been read, 27 of them by hand: those on the code sites of Arkansas, New Mexico, Ohio and Tennessee stand on pages that automated readers may not open. A person opened those pages by hand on 23 December 2026, and the files were made from the pages as the browser saved them. The second line of each says so, and these files keep the section's history line. The eleven Arkansas and Tennessee sections were read in the free public copies of the two codes that LexisNexis hosts for the states. The address given for each is the state's own page that links to that copy, the Arkansas Insurance Department's or the Tennessee courts', and the section is found there by its number. Of R.C. 5167.01 only the three definitions the rule uses are kept, and of NMSA 1978, 26-1-2 only the meaning of \"board\". A section that a row names only as another section or a ruling cites it is not saved.",
       "source": "src/data/dataset/METHODS.md, section 10. State laws (drawn from the file by KDoc when the site is built)",
       "check": "Words as in the dataset's METHODS.md; any count or figure matches the dataset's data/ files of this version."
     },
     {
       "id": "C257",
       "page": "/methods/",
-      "text": "src/filings340b/who_can_act.py stops the build unless every law is there once and in order; every answer is one of the four; every yes and no has its quote, every yes says what a court may give and every not settled says why; every quote is in its file word for word, and so are words in quotation marks in any other cell; every amount has its section, quote and file; every power of an agency names its section or says \"not read\"; every link is on a listed site; and every code file matches its fingerprint and is quoted or named by a row of its state.",
+      "text": "src/filings340b/who_can_act.py stops the build unless every law is there once and in order; every answer is one of the four; every yes and no has its quote, every yes says what a court may give and every not settled says why; every quote is in its file word for word, and so are words in quotation marks in any other cell; every amount has its section, quote and file; every power of an agency names a section or a docket; every link is on a listed site; and every code file matches its fingerprint and is quoted or named by a row of its state.",
       "source": "src/data/dataset/METHODS.md, section 10. State laws (drawn from the file by KDoc when the site is built)",
       "check": "Words as in the dataset's METHODS.md; any count or figure matches the dataset's data/ files of this version."
     },
     {
       "id": "C258",
       "page": "/methods/",
-      "text": "Rereading them. The monthly check described below reads only each law's first page. The code sections and the complaint pages are reread by hand once a year, in December. A person opens each address in laws/code-sections.csv , compares the words with the saved file, replaces the file and its fingerprint where the section has changed, and corrects the rows that quote or name it; opens each complaint_url ; tries again each section an open_point names; and sets read_on to that day.",
+      "text": "Rereading them. The monthly check described below reads only each law's first page. The code sections and the complaint pages are reread by hand once a year, in December. A person opens each address in laws/code-sections.csv , follows it to the section where it is a page that links to the code, compares the words with the saved file, replaces the file and its fingerprint where the section has changed, and corrects the rows that quote or name it; opens each complaint_url ; and sets read_on to that day.",
+      "source": "src/data/dataset/METHODS.md, section 10. State laws (drawn from the file by KDoc when the site is built)",
+      "check": "Words as in the dataset's METHODS.md; any count or figure matches the dataset's data/ files of this version."
+    },
+    {
+      "id": "C259",
+      "page": "/methods/",
+      "text": "A court ruling is used where it says who enforces a law, what a breach costs, or what a general law on suits means. The cell gives the ruling's point in our words, not as a quote, and names the court, the case, the docket and the date. A ruling does not change an answer by itself, except where a state's supreme court says what its general law does. The rulings are not saved in this dataset. They are listed under \"The court rulings\" below.",
+      "source": "src/data/dataset/METHODS.md, section 10. State laws (drawn from the file by KDoc when the site is built)",
+      "check": "Words as in the dataset's METHODS.md; any count or figure matches the dataset's data/ files of this version."
+    },
+    {
+      "id": "C260",
+      "page": "/methods/",
+      "text": "The court rulings. These are the rulings the table names, by state. They were found while looking for challenges to these laws and for the meaning of the general laws on suits; it is not a list of every ruling about a law in the table.",
+      "source": "src/data/dataset/METHODS.md, section 10. State laws (drawn from the file by KDoc when the site is built)",
+      "check": "Words as in the dataset's METHODS.md; any count or figure matches the dataset's data/ files of this version."
+    },
+    {
+      "id": "C261",
+      "page": "/methods/",
+      "text": "Arkansas: PhRMA v. McClain , No. 22-3675 (8th Cir., March 12, 2024).",
+      "source": "src/data/dataset/METHODS.md, section 10. State laws (drawn from the file by KDoc when the site is built)",
+      "check": "Words as in the dataset's METHODS.md; any count or figure matches the dataset's data/ files of this version."
+    },
+    {
+      "id": "C262",
+      "page": "/methods/",
+      "text": "Kentucky: Christian County Clerk v. Mortgage Electronic Registration Systems , No. 12-5237 (6th Cir., February 15, 2013, unpublished), which quotes the Supreme Court of Kentucky in Hargis v. Baize, 168 S.W.3d 36 (2005).",
+      "source": "src/data/dataset/METHODS.md, section 10. State laws (drawn from the file by KDoc when the site is built)",
+      "check": "Words as in the dataset's METHODS.md; any count or figure matches the dataset's data/ files of this version."
+    },
+    {
+      "id": "C263",
+      "page": "/methods/",
+      "text": "Minnesota: PhRMA v. Ellison , No. A25-0805 (Minn. Ct. App., February 17, 2026, nonprecedential), read in the American Hospital Association's copy. AbbVie v. Ellison, 777 F. Supp. 3d 971 (D. Minn. 2025), is given as that opinion describes it.",
+      "source": "src/data/dataset/METHODS.md, section 10. State laws (drawn from the file by KDoc when the site is built)",
+      "check": "Words as in the dataset's METHODS.md; any count or figure matches the dataset's data/ files of this version."
+    },
+    {
+      "id": "C264",
+      "page": "/methods/",
+      "text": "Mississippi: AbbVie v. Fitch , No. 24-60375 (5th Cir., September 12, 2025).",
+      "source": "src/data/dataset/METHODS.md, section 10. State laws (drawn from the file by KDoc when the site is built)",
+      "check": "Words as in the dataset's METHODS.md; any count or figure matches the dataset's data/ files of this version."
+    },
+    {
+      "id": "C265",
+      "page": "/methods/",
+      "text": "New Mexico: PhRMA v. Torrez , No. 1:25-cv-01225 (D.N.M., May 26, 2026), read in the American Hospital Association's copy.",
+      "source": "src/data/dataset/METHODS.md, section 10. State laws (drawn from the file by KDoc when the site is built)",
+      "check": "Words as in the dataset's METHODS.md; any count or figure matches the dataset's data/ files of this version."
+    },
+    {
+      "id": "C266",
+      "page": "/methods/",
+      "text": "North Dakota: AbbVie v. Wrigley , No. 1:25-cv-00081 (D.N.D., April 27, 2026). That its order is on hold comes from a petition to the U.S. Supreme Court in another case, No. 26-717; the appeals court's own order was not found.",
+      "source": "src/data/dataset/METHODS.md, section 10. State laws (drawn from the file by KDoc when the site is built)",
+      "check": "Words as in the dataset's METHODS.md; any count or figure matches the dataset's data/ files of this version."
+    },
+    {
+      "id": "C267",
+      "page": "/methods/",
+      "text": "Oklahoma: AbbVie v. Drummond , No. CIV-25-726 (W.D. Okla., October 31, 2025).",
+      "source": "src/data/dataset/METHODS.md, section 10. State laws (drawn from the file by KDoc when the site is built)",
+      "check": "Words as in the dataset's METHODS.md; any count or figure matches the dataset's data/ files of this version."
+    },
+    {
+      "id": "C268",
+      "page": "/methods/",
+      "text": "Tennessee: PhRMA v. Skrmetti , No. 3:25-cv-00582 (M.D. Tenn., March 23, 2026); AbbVie v. Skrmetti , No. 3:25-cv-00519 (M.D. Tenn., June 30, 2025); and McKee Foods v. BFP , No. 25-5416 (6th Cir., April 7, 2026).",
+      "source": "src/data/dataset/METHODS.md, section 10. State laws (drawn from the file by KDoc when the site is built)",
+      "check": "Words as in the dataset's METHODS.md; any count or figure matches the dataset's data/ files of this version."
+    },
+    {
+      "id": "C269",
+      "page": "/methods/",
+      "text": "Utah: AbbVie v. Brown, No. 2:25-cv-00271 (D. Utah), rulings of November 19, 2025 and November 30, 2026.",
+      "source": "src/data/dataset/METHODS.md, section 10. State laws (drawn from the file by KDoc when the site is built)",
+      "check": "Words as in the dataset's METHODS.md; any count or figure matches the dataset's data/ files of this version."
+    },
+    {
+      "id": "C270",
+      "page": "/methods/",
+      "text": "Vermont: PhRMA v. Arel , No. 2:25-cv-00600 (D. Vt., September 30, 2026), a scan.",
+      "source": "src/data/dataset/METHODS.md, section 10. State laws (drawn from the file by KDoc when the site is built)",
+      "check": "Words as in the dataset's METHODS.md; any count or figure matches the dataset's data/ files of this version."
+    },
+    {
+      "id": "C271",
+      "page": "/methods/",
+      "text": "Virginia: Parker v. Carilion Clinic , No. 170132 (Va., November 1, 2018).",
+      "source": "src/data/dataset/METHODS.md, section 10. State laws (drawn from the file by KDoc when the site is built)",
+      "check": "Words as in the dataset's METHODS.md; any count or figure matches the dataset's data/ files of this version."
+    },
+    {
+      "id": "C272",
+      "page": "/methods/",
+      "text": "West Virginia: Arbaugh v. Board of Education , No. 31346 (W. Va., December 3, 2003).",
       "source": "src/data/dataset/METHODS.md, section 10. State laws (drawn from the file by KDoc when the site is built)",
       "check": "Words as in the dataset's METHODS.md; any count or figure matches the dataset's data/ files of this version."
     }

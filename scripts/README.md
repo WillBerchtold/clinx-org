@@ -10,6 +10,7 @@ None of these ship to a reader's browser. They run when the site is built, check
 | `sync-bills.mjs` | `npm run sync:bills` | Copies the bills table and the calendar table in from the `clinx-340b-bills` folder and records a fingerprint of each file |
 | `bills-shape.mjs` | Used by `sync-bills.mjs` and `check-data.mjs` | The columns, roles, steps and links the site expects of the bills table, and the columns, kinds and links it expects of the calendar table |
 | `bill-family.mjs` | `node scripts/bill-family.mjs <bills folder> <laws folder>` | Compares the saved texts of the state contract pharmacy bills and laws and writes the bill family tree (`src/data/bill-family/340b-bill-family.json`) |
+| `saved-text.mjs` | used by `bill-family.mjs` | Leaves a saved page's menus, headers, footers and margin numbers out of a bill's or a law's text before its words are counted |
 | `save-congress.mjs` | By hand | Saves the bills table's rows of the 119th Congress to `src/data/congress-119/bills.json`, which `/bills/congress-119/` uses if the table ever stops holding them |
 | `sync-mcp.mjs` | `npm run sync:mcp` | Copies the program that answers AI assistants in from the `clinx-mcp` folder and records a fingerprint of each file. Refuses a file a web host could not run |
 | `make-mcp-engines.mjs` | By hand, with the `clinx-mcp` folder, after a change to the arithmetic of Rebate Cash or Sliding Fee | Writes the pages' arithmetic as plain JavaScript for the program that answers AI assistants, so there is one arithmetic and not two |

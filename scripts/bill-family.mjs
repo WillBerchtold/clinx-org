@@ -9,6 +9,7 @@
 // the evidence: how many words they share, the longest shared passage in the bill's own words, and
 // the facts from the tables that tie them (the same number, the same sponsor, the law a bill became).
 // It never says which text came first or who wrote it: only that the words are the same.
+// A saved page's menus, page headers and margin numbers are left out before the count (scripts/saved-text.mjs).
 //
 // Output: src/data/bill-family/340b-bill-family.json. The page is built from it, and the site serves
 // its links as /data/340b-bill-links.csv (src/pages/data/340b-bill-links.csv.ts).
@@ -18,6 +19,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseCsv } from './hc/records.mjs';
+import { clean } from './saved-text.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const billsDir = resolve(process.argv[2] ?? join(root, '..', 'clinx-340b-bills'));
@@ -265,25 +267,11 @@ for (const law of cpLaws) {
   });
 }
 
-/**
- * The bill's own text. Some legislatures publish a text saved from a word processor, and the saved copy
- * then opens with the file's document properties (file and template names, the people who edited it,
- * timestamps, language codes such as "EN-US X-NONE"). They are not part of the bill: cut everything up
- * to the last language code near the top.
- */
-export function bodyOf(text) {
-  const head = text.slice(0, 4000);
-  const re = /\bX-NONE\b/g;
-  let end = -1;
-  for (let m; (m = re.exec(head)); ) end = m.index + m[0].length;
-  return end < 0 ? text : text.slice(end);
-}
-
 const texts = new Map();
 const notCompared = [];
 for (const m of members) {
   if (m.textFile && existsSync(m.textFile)) {
-    texts.set(m.id, wordsOf(bodyOf(readFileSync(m.textFile, 'utf8'))));
+    texts.set(m.id, wordsOf(clean(readFileSync(m.textFile, 'utf8'), m.state)));
   } else {
     notCompared.push(m.id);
   }

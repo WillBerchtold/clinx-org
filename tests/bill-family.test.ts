@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { LINK_COLUMNS, chainOf, travellingPassage, getFamily, linksCsv, parentLink, parseFamily } from '../src/lib/bill-family';
 import { familyMap, familyTreeSvg, markPassage, monthsBetween } from '../src/lib/bill-family-pictures';
+import { clean } from '../scripts/saved-text.mjs';
 import { layFamily } from '../src/lib/family-layout';
 import { getBills } from '../src/lib/bills';
 
@@ -32,6 +33,34 @@ describe('bill family tree', () => {
     for (const l of data.links) {
       expect(l.longestPassage).not.toMatch(/X-NONE|EN-US|\d{4}-\d\d-\d\dT\d\d:\d\d/);
     }
+  });
+
+  it('leaves a page\'s menus, footers and margin numbers out, and not one word of the text', () => {
+    // A sentence that runs over the foot of a page is whole again.
+    const ms = 'a pharmacy H. B. No. 728 *HR43/R1147* ~ OFFICIAL ~ 24/HR43/R1147 PAGE 2 (RKM\\KW) that is under contract';
+    expect(clean(ms, 'MS')).toBe('a pharmacy that is under contract');
+    const il = 'Illinois General Assembly Synopsis As Introduced Creates the Act. AN ACT concerning regulation. No person shall SB2385 - 2 - LRB104 09642 BAB 19708 b deny a covered entity. Footer Disclaimer This site';
+    expect(clean(il, 'IL')).toBe('AN ACT concerning regulation. No person shall deny a covered entity.');
+    expect(clean('SECTION 1. A manufacturer 1 2 3 4 5 6 7 8 9 10 11 12 shall not deny 340B pricing.', 'OK')).toBe('SECTION 1. A manufacturer shall not deny 340B pricing.');
+    // The header Arkansas prints on every page, the note New York prints at the foot of its first, and a site's menu.
+    expect(clean('pharmacies to participate in networks; and 04-15-2021 11:26:49 ANS395 As Engrossed: H4/15/21 HB1881 (E) Charging more', 'AR')).toBe('pharmacies to participate in networks; and (E) Charging more');
+    expect(clean('STATE OF NEW YORK such limi- EXPLANATION--Matter in italics (underscored) is new; matter in brackets [ ] is old law to be omitted. LBD03887-02-5 A. 6222 2 tations', 'NY')).toBe('STATE OF NEW YORK such limi- tations');
+    expect(clean('West Virginia Code | §60A-8-6a Menu CHAPTER 1. THE STATE. ARTICLE 8. WHOLESALE DRUG DISTRIBUTION. §60A-8-6a. Distribution of drugs. (a) Definitions. Previous§60A-8-6. Other. Search in Chapter 1', 'WV')).toBe('§60A-8-6a. Distribution of drugs. (a) Definitions.');
+    // A summary the legislature prints with a bill is not the bill.
+    expect(clean('THE SENATE S.B. NO. 1280 This Act shall take effect upon its approval. Report Title: Consumer Protection Description: Prohibits limits.', 'HI')).toBe('THE SENATE S.B. NO. 1280 This Act shall take effect upon its approval.');
+    // Numbers that belong to a sentence stay.
+    // The summary a legislature prints with a bill, by its own heading; the same heading in another state takes nothing with it.
+    expect(clean('a 340B drug to a pharmacy. EXPLANATION The inclusion of this explanation does not constitute agreement with the explanation’s substance. This bill relates to drugs.', 'IA')).toBe('a 340B drug to a pharmacy.');
+    expect(clean('(Presession filed.) SUMMARY The following summary is not prepared by the sponsors of the measure. Tells makers. A BILL FOR AN ACT Relating to drugs', 'OR')).toBe('(Presession filed.) A BILL FOR AN ACT Relating to drugs');
+    expect(clean('shall take effect upon passage. EXPLANATION BY THE LEGISLATIVE COUNCIL OF AN ACT RELATING TO BUSINESSES This act would prohibit limits.', 'RI')).toBe('shall take effect upon passage.');
+    expect(clean('a pharmacy. SUMMARY This bill prohibits limits.', 'OH')).toBe('a pharmacy. SUMMARY This bill prohibits limits.');
+    expect(clean('under 42 U.S.C. 256b, 30 days after the notice', 'LA')).toBe('under 42 U.S.C. 256b, 30 days after the notice');
+  });
+
+  it('counts the words Louisiana and Mississippi share across a page of Mississippi\'s act', () => {
+    const link = data.links.find((l) => l.a === 'la-2023-hb548' && l.b === 'ms-2024-hb728');
+    expect(link?.longestWords).toBe(107);
+    for (const l of data.links) expect(l.longestPassage).not.toMatch(/~ OFFICIAL ~|CODING: Words|LRB\d{3} \d{5}|\bReq\. No\. \d+ Page|\bLBD\d+|ANS395|Report Title|Search in Chapter/);
   });
 
   it('draws only links the rules allow: enough shared words and one long run, or the same bill listed twice', () => {

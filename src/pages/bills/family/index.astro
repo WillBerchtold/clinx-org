@@ -211,6 +211,8 @@ const aloneRows = data.alone.map((id) => {
 
 // ---------- The frame ----------
 const compared = formatDate(data.built);
+// The day of the bill texts themselves: a recount of the same texts does not make them newer.
+const textsOf = formatDate(data.billsRetrieved);
 const texts = { href: '#how', label: 'Official bill and law texts', date: `compared ${compared}` };
 const csv = { href: '/data/340b-bill-links.csv', label: 'The links table', date: `compared ${compared}` };
 const findings = [
@@ -258,8 +260,8 @@ const side = {
     why={`Many state bills on 340B contract pharmacies share whole passages, word for word. Compared side by side, ${fmt(big.members.length)} bills and laws form one family, with ${rootName} at the root of its tree: the earliest text in the family, not the first bill filed, as the record holds bills only from the ${firstBillYear} sessions on, and earlier years only as laws that passed. A shared passage does not show who wrote a text or who copied whom: two texts can both draw on a draft from outside this record.`}
     reader="People who read, draft or testify on a state contract pharmacy bill"
     use="use this page to see which other states hold the same passages, and which of those texts became law."
-    updated={compared}
-    source={{ href: BILLS_HOME, label: 'the official texts, as saved by the ClinX bills and laws tables', date: `retrieved ${formatDate(data.billsRetrieved)}` }}
+    updated={textsOf}
+    source={{ href: BILLS_HOME, label: 'the official texts, as saved by the ClinX bills and laws tables', date: `retrieved ${textsOf}` }}
   />
   <KFindings slot="findings" items={findings} label="What the comparison found" />
 
@@ -316,12 +318,12 @@ const side = {
       </ol>
       <p>What this does not show:</p>
       <ul>
-        <li>A clean text in every case. The saved texts are as the legislatures publish them: some Illinois bills open with the drafting office's synopsis, some law texts are the code section the laws table saved rather than the whole act, and some pages keep line numbers or site headers. A bill that amends a law reprints the section it changes, so the words it shares may be the existing law, or words it strikes, rather than new wording. Where a law's text is the saved code page, it is the section as it reads today, which may hold later amendments. A shared passage that holds a subject word counts wherever it falls.</li>
+        <li>A clean text in every case. The saved texts are as the legislatures publish them. Site menus, page headers and footers, line numbers and the summaries some legislatures print with a bill are taken out by rule before the count. Some law texts are the code section the laws table saved rather than the whole act. A bill that amends a law reprints the section it changes, so the words it shares may be the existing law, or words it strikes, rather than new wording. Where a law's text is the saved code page, it is the section as it reads today, which may hold later amendments. A shared passage that holds a subject word counts wherever it falls.</li>
         <li>How much rests on one passage. On {fmt(onePassage)} of the {fmt(acrossPairs)} pairs of texts in different states, a single passage holds more than half the words they share; such a passage can be a clause that many texts carry for other reasons.</li>
         <li>How firm each place is. Where a text's closest wording is a near tie, or two texts share a date, the place it takes depends on the rules above; the links table gives every pair so a reader can see the alternatives.</li>
         <li>Which words came first. Except for a law's code page, the dates above are never earlier than the compared words existed, and can be weeks or months later. So a text placed under another may have been filed before it, with an earlier draft of the same words: {fmt(filedFirst)} texts here were filed before the text they sit under.</li>
         <li>Where each bill stands. A bill's step is the furthest the bills table records; a bill shown as passing one chamber may since have died.</li>
-        {newer.length > 0 && <li>{words(newer.length, 'bill', 'bills')} on contract pharmacies joined the bills table after the texts were compared on {compared}, and are not in the tree yet: {newer.map((b) => `${stateName(b.place)} ${b.bill}`).join(', ')}.</li>}
+        {newer.length > 0 && <li>The newest bills. The bills table marked {words(newer.length, 'more bill', 'more bills')} as about contract pharmacies after {textsOf}, the day these texts are from, so they are not in the tree yet: {newer.map((b) => `${stateName(b.place)} ${b.bill}`).join(', ')}.</li>}
       </ul>
     </div>
   </KSection>

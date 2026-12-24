@@ -81,5 +81,7 @@ if (box && panel && list && say) {
     if (e.key === 'Escape') { box.focus(); open(false); }
   });
   document.addEventListener('pointerdown', (e) => { if (!(e.target as Element).closest('.cp-find')) open(false); });
-  box.closest('.cp-find')!.addEventListener('focusout', (e) => { const to = (e as FocusEvent).relatedTarget as Element | null; if (to && !to.closest('.cp-find')) open(false); });
+  // The keyboard went on to something else. A press on a link in Safari hands focus to the page around the box, which is not leaving it.
+  const finder = box.closest<HTMLElement>('.cp-find')!;
+  finder.addEventListener('focusout', (e) => { const to = e.relatedTarget; if (to instanceof Node && !finder.contains(to) && !to.contains(finder)) open(false); });
 }

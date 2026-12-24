@@ -60,6 +60,12 @@ jobs:
           echo "commit=$commit" >> "$GITHUB_OUTPUT"
       - name: Changed words and numbers have a review record; no claims row is owed (reviews/README.md)
         run: npm run check:changes -- --old "$RUNNER_TEMP/published/dist" --published "${{ steps.published.outputs.commit }}" --list "$RUNNER_TEMP/text-changes.txt"
+      - name: Date the pages in the site map whose words changed (never stops a publish; without it the maps have no dates)
+        continue-on-error: true
+        timeout-minutes: 10
+        run: |
+          node scripts/sitemap.mjs "$RUNNER_TEMP/published/dist"
+          node scripts/sitemap-dates.mjs --old "$RUNNER_TEMP/published/dist"
       - name: Keep the full list of changed sentences
         if: ${{ always() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

@@ -46,12 +46,12 @@ One setting decides whether the site is a private preview or public: `PREVIEW` i
 |---|---|---|
 | `robots.txt` | turns every crawler away | opens the pages (not `/api/` or `/mcp`) |
 | Each page | asks search engines not to list it | may be listed |
-| `sitemap.xml` | not written | written from the pages that were built |
+| `sitemap.xml` and its two maps | not written | written from the pages that were built |
 | Wording that waits for approval | carries a "Draft wording" tag | no tags |
 
 "Page not found" and the contact form's two answer pages stay unlisted either way.
 
-Because one setting drives all four, they cannot drift apart. `npm run check:dist` still checks: it fails if `robots.txt`, the pages and the sitemap disagree, or if a Draft tag is on a public build.
+Because one setting drives all four, they cannot drift apart. `npm run check:dist` still checks: it fails if `robots.txt`, the pages and the site map disagree, or if a Draft tag is on a public build.
 
 ## Link previews
 

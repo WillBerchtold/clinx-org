@@ -15,7 +15,9 @@ None of these ship to a reader's browser. They run when the site is built, check
 | `make-mcp-engines.mjs` | By hand, with the `clinx-mcp` folder, after a change to the arithmetic of Rebate Cash or Sliding Fee | Writes the pages' arithmetic as plain JavaScript for the program that answers AI assistants, so there is one arithmetic and not two |
 | `usage/mcp-usage.mjs` | `npm run usage:mcp` | Prints how the door for assistants is being used: counts by kind, read from the host with a read-only token. No words typed and no addresses are in them |
 | `check-live-mcp.mjs` | `npm run check:live`, by hand after a publish | Asks the published door for assistants real questions through each of its tools and fails if an answer disagrees with the published tables or health centers files |
-| `sitemap.mjs` | After every build | Writes the list of pages search engines may read. Writes none while the site is a private preview |
+| `sitemap.mjs` | After every build | Writes the list of pages search engines may read: an index and its two maps. Writes none while the site is a private preview |
+| `sitemap-dates.mjs` | In the jobs that publish, after the checks | Puts into the two maps the day each page's own words last changed, from the live maps and the site as last published. A page with no known day has none (`docs/being-found.md`) |
+| `sitemap-files.mjs` | Used by `sitemap.mjs`, `sitemap-dates.mjs`, `indexnow.mjs` and `check-dist.mjs` | How the site map's files are named, written and read, and which pages are single records |
 | `indexnow.mjs` | Around every publish (`deploy/publish.sh`), or by hand | Tells Bing and the other IndexNow engines about new pages, with the public key in `public/<key>.txt`. `send --all` sends every page once |
 | `standalone.mjs` | After every build, and `npm run standalone` | Writes the standalone copy of Schedule Designer (one HTML file with its styles, script and fonts inside it) and its checksum file |
 | `check-dist.mjs` | `npm run check:dist` | Reads the built site and fails if a page breaks one of the site's promises |

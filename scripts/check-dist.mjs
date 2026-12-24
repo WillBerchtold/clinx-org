@@ -7,6 +7,7 @@ import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { printedHcWords, withoutPrintedHcWords } from './hc/printed-words.mjs';
 import { SECURITY_TXT_PATH, securityTxtProblems, securityTxtSiteLinks } from './security-txt.mjs';
+import { RECORDS, entriesOf, isRecord, mapsNamed } from './sitemap-files.mjs';
 import { AHEAD, RULES_FILE, aheadProblems, budgetFor, cachingProblems, fetchedAhead, linkTo, pageRequests, speculationProblems } from './speed-rules.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -551,7 +552,7 @@ checkStandalone();
 
 // Search engines. robots.txt, the pages' own "do not list" tags and sitemap.xml must tell one story:
 // either the private preview (every crawler turned away, every page unlisted, no sitemap), or the
-// public site (crawlers let in, only the pages in ALWAYS_UNLISTED unlisted, the sitemap naming every other page).
+// public site (crawlers let in, only the pages in ALWAYS_UNLISTED unlisted, the maps that sitemap.xml names listing every other page).
 // The reference pages of the design standard (STANDARD.md) are for builders and reviewers, never listed.
 const STANDARD_PAGES = ['', 'report/', 'record/', 'record/2026/', 'record/2025/', 'record/2024/', 'directory/', 'story/', 'tool/'].map((p) => `${SITE}/preview/standard/${p}`);
 const ALWAYS_UNLISTED = ['/404.html', `${SITE}/contact/sent/`, `${SITE}/contact/problem/`, ...STANDARD_PAGES];
@@ -575,9 +576,20 @@ else {
     for (const p of ALWAYS_UNLISTED) if (!unlistedPages.includes(p)) fail(p, 'must ask search engines not to list it');
     if (!existsSync(sitemapPath)) fail('sitemap.xml', 'missing from the build');
     else {
-      const named = [...readFileSync(sitemapPath, 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]).sort();
-      const wanted = [...listedPages].sort();
-      if (named.join('\n') !== wanted.join('\n')) fail('sitemap.xml', `names ${named.length} page(s) but ${wanted.length} may be listed`);
+      // An index that names the maps in the build, each page once in the map of its kind.
+      const maps = mapsNamed(readFileSync(sitemapPath, 'utf8')) ?? [];
+      const inBuild = readdirSync(dist).filter((n) => /^sitemap-.*\.xml$/.test(n)).sort();
+      if (inBuild.length === 0 || [...maps].sort().join() !== inBuild.join()) fail('sitemap.xml', `names ${maps.join(', ') || 'no map'}, but the build has ${inBuild.join(', ') || 'none'}`);
+      const named = [];
+      for (const name of inBuild) {
+        for (const { address, date, mark } of entriesOf(readFileSync(join(dist, name), 'utf8'))) {
+          named.push(address);
+          if ((name === RECORDS) !== isRecord(address)) fail(name, `lists ${address}, which belongs in the other map`);
+          if (!mark) fail(name, `${address} has no mark of its words`);
+          if (date !== undefined && !/^\d{4}-\d\d-\d\d$/.test(date)) fail(name, `${address} has a date that is not a day: ${date}`);
+        }
+      }
+      if (named.sort().join('\n') !== [...listedPages].sort().join('\n')) fail('sitemap.xml', `its maps name ${named.length} page(s) but ${listedPages.length} may be listed`);
     }
     if (htmlFiles.some((f) => /Draft wording/.test(readFileSync(f, 'utf8')))) fail('pages', 'a "Draft wording" tag is on a public build');
   }

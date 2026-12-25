@@ -130,8 +130,8 @@ describe('a 340B report and a report to HRSA', () => {
   const said = (key: string) => moreOf(key, 2025).filter((r) => r.label === '340B report');
 
   it('link to each other where they share one grant number, and nowhere else', () => {
-    // 41 report from Ohio, and one from West Virginia.
-    expect(pairs).toHaveLength(42);
+    // 43 report from Ohio, and one from West Virginia.
+    expect(pairs).toHaveLength(44);
     expect(pairs.filter(([, key]) => headers.find((h) => h['health_center'] === key)!['state'] !== 'OH')).toEqual([['oh-2025-chc0823800', '0321030']]);
     for (const [filing, key] of pairs) {
       expect(reportFor(filing)?.key, filing).toBe(key);

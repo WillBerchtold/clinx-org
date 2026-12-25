@@ -39,22 +39,22 @@ const notMore = again.filter((r) => r.left <= r.all);
 
 describe('the joining', () => {
   it('uses each grant number once, and only an exact one', () => {
-    expect(list).toHaveLength(51);
-    expect(new Set(list.map((r) => r['filing_id'])).size).toBe(51);
+    expect(list).toHaveLength(53);
+    expect(new Set(list.map((r) => r['filing_id'])).size).toBe(53);
     const grants = list.map((r) => r['grant_number']!).filter((g) => g !== '');
     expect(new Set(grants).size).toBe(grants.length);
     for (const g of grants) expect(g).toMatch(/^[A-Z0-9]{10}$/);
   });
 
-  it('joins 41 workbooks and gives a reason for each of the other 10', () => {
-    expect([centers.length, again.length]).toEqual([41, 41]);
+  it('joins 43 workbooks and gives a reason for each of the other 10', () => {
+    expect([centers.length, again.length]).toEqual([43, 43]);
     expect(centers.map((c) => `${c.filer.id} ${c.grant}`).sort()).toEqual(again.map((r) => `${r.id} ${r.grant}`).sort());
     expect(notJoined.map((n) => `${n.id}: ${n.why}`).sort()).toEqual([
       'CH05166: not in list', 'CH053086: not in list', 'CHC08238-00: another state',
       ...['369', '396', '415', '438', '452', '467', '470'].map((n) => `FQHCLA${n}: look-alike`),
     ].sort());
     const joined = new Set(again.map((r) => r.grant));
-    expect(noWorkbook).toHaveLength(10);
+    expect(noWorkbook).toHaveLength(8);
     expect(noWorkbook.map((h) => h.grant).sort()).toEqual(ohio.map((h) => h['grant_number']!).filter((g) => !joined.has(g)).sort());
   });
 
@@ -75,44 +75,44 @@ describe('the joining', () => {
 
 describe('the headline figures', () => {
   it('counts the centers with more than their grants, twice', () => {
-    expect([moreThanGrants(centers).length, more.length]).toEqual([20, 20]);
+    expect([moreThanGrants(centers).length, more.length]).toEqual([21, 21]);
     expect([centers.filter((c) => c.after > c.grants).length, again.filter((r) => r.after > r.all).length]).toEqual([16, 16]);
-    // The largest center is in the group with more, so without it the count is 19 of 40.
+    // The largest center is in the group with more, so without it the count is 20 of 42.
     expect(more.some((r) => r.id === SIGNATURE)).toBe(true);
-    expect(COMPARED.map((k) => centers.filter((c) => c.compared === k.id).length)).toEqual([16, 4, 21]);
+    expect(COMPARED.map((k) => centers.filter((c) => c.compared === k.id).length)).toEqual([16, 5, 22]);
   });
 
   it('adds the amounts, twice, with and without the largest center', () => {
     const all = totals(centers);
-    expect([all.left, all.costs, all.grants].map(dollars)).toEqual(['$278,364,712.63', '$99,956,342.49', '$138,671,495']);
-    expect(add(again.map((r) => r.left))).toBeCloseTo(278364712.63, 1);
-    expect(add(again.map((r) => r.left - r.after))).toBeCloseTo(99956342.49, 1);
-    expect(add(again.map((r) => r.all))).toBe(138671495);
+    expect([all.left, all.costs, all.grants].map(dollars)).toEqual(['$281,143,414.98', '$101,250,120.46', '$142,997,799']);
+    expect(add(again.map((r) => r.left))).toBeCloseTo(281143414.98, 1);
+    expect(add(again.map((r) => r.left - r.after))).toBeCloseTo(101250120.46, 1);
+    expect(add(again.map((r) => r.all))).toBe(142997799);
     const rest = again.filter((r) => r.id !== SIGNATURE);
     expect(largest().filer.id).toBe(SIGNATURE);
     expect(largest().filer.name.toUpperCase()).toContain(LARGEST_NAME.toUpperCase());
     expect(Math.max(...again.map((r) => r.left))).toBe(again.find((r) => r.id === SIGNATURE)!.left);
-    expect([add(rest.map((r) => r.left)) / 1e6, add(rest.map((r) => r.all)) / 1e6].map((v) => v.toFixed(1))).toEqual(['242.4', '136.3']);
+    expect([add(rest.map((r) => r.left)) / 1e6, add(rest.map((r) => r.all)) / 1e6].map((v) => v.toFixed(1))).toEqual(['245.2', '140.6']);
   });
 
   it('puts every center in one band, counted twice', () => {
     const steps: ((a: number, g: number) => boolean)[] = [(a) => a <= 0, (a, g) => a > 0 && a / g < 0.5, (a, g) => a / g >= 0.5 && a <= g, (a, g) => a > g && a / g < 2, (a, g) => a / g >= 2];
-    expect(BANDS.map((b) => centers.filter((c) => b.holds(c.left, c.grants)).length)).toEqual([3, 14, 4, 2, 18]);
-    expect(steps.map((s) => again.filter((r) => s(r.left, r.all)).length)).toEqual([3, 14, 4, 2, 18]);
-    expect(BANDS.map((b) => centers.filter((c) => b.holds(c.after, c.grants)).length)).toEqual([8, 14, 3, 5, 11]);
-    expect(steps.map((s) => again.filter((r) => s(r.after, r.all)).length)).toEqual([8, 14, 3, 5, 11]);
+    expect(BANDS.map((b) => centers.filter((c) => b.holds(c.left, c.grants)).length)).toEqual([3, 15, 4, 3, 18]);
+    expect(steps.map((s) => again.filter((r) => s(r.left, r.all)).length)).toEqual([3, 15, 4, 3, 18]);
+    expect(BANDS.map((b) => centers.filter((c) => b.holds(c.after, c.grants)).length)).toEqual([8, 15, 4, 5, 11]);
+    expect(steps.map((s) => again.filter((r) => s(r.after, r.all)).length)).toEqual([8, 15, 4, 5, 11]);
   });
 
   it('gives the middle center and the own pharmacy share of each group from the saved cells', () => {
-    expect([more, notMore].map((g) => middle(g.map((r) => r.left)).toFixed(2))).toEqual(['11742455.25', '742096.48']);
-    expect([more, notMore].map((g) => middle(g.map((r) => r.all)))).toEqual([3171580.5, 2638654]);
+    expect([more, notMore].map((g) => middle(g.map((r) => r.left)).toFixed(2))).toEqual(['11205755.00', '843010.06']);
+    expect([more, notMore].map((g) => middle(g.map((r) => r.all)))).toEqual([3099408, 2703173]);
     const own = (g: typeof again): string => ((100 * add(g.map((r) => r.own))) / add(g.map((r) => r.left))).toFixed(1);
-    expect([more, more.filter((r) => r.id !== SIGNATURE), notMore].map(own)).toEqual(['75.2', '71.6', '53.1']);
+    expect([more, more.filter((r) => r.id !== SIGNATURE), notMore].map(own)).toEqual(['75.2', '71.7', '52.9']);
   });
 
   it('gives the program grant alone, as Methods prints it', () => {
-    expect(add(again.map((r) => r.program))).toBe(133157273);
-    expect([again.filter((r) => r.left > r.program).length, again.filter((r) => r.after > r.program).length]).toEqual([20, 17]);
+    expect(add(again.map((r) => r.program))).toBe(137483577);
+    expect([again.filter((r) => r.left > r.program).length, again.filter((r) => r.after > r.program).length]).toEqual([21, 17]);
   });
 });
 
@@ -140,10 +140,10 @@ describe('the download', () => {
   it('has a row for each health center workbook and a described column for each field', () => {
     const file = parseCsv(healthCentersCsv());
     expect(HEALTH_CENTERS_CSV).toBe('/data/ohio-340b-health-center-grants-2025.csv');
-    expect(file).toHaveLength(51);
+    expect(file).toHaveLength(53);
     expect(Object.keys(file[0]!)).toEqual(GRANT_COLUMNS.map((c) => c.key));
-    expect(file.filter((r) => r['joined'] === 'yes')).toHaveLength(41);
+    expect(file.filter((r) => r['joined'] === 'yes')).toHaveLength(43);
     expect(file.filter((r) => r['joined'] === 'no').every((r) => r['note'] !== '' && r['health_center_grants'] === '')).toBe(true);
-    expect(add(file.filter((r) => r['joined'] === 'yes').map((r) => Number(r['payments_less_drug_cost'])))).toBeCloseTo(278364712.63, 1);
+    expect(add(file.filter((r) => r['joined'] === 'yes').map((r) => Number(r['payments_less_drug_cost'])))).toBeCloseTo(281143414.98, 1);
   });
 });

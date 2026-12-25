@@ -748,6 +748,7 @@ const OH_KINDS: WorkbookKinds = {
   RW: 'Ryan White HIV/AIDS program grantee',
   RWI: 'Ryan White HIV/AIDS program grantee',
   RWII: 'Ryan White HIV/AIDS program grantee',
+  RWIID: 'Ryan White HIV/AIDS program grantee',
   RW4: 'Ryan White HIV/AIDS program grantee',
 };
 

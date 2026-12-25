@@ -20,15 +20,15 @@ describe('payments less drug cost, by filer', () => {
       expect(Math.abs(b.site - b.again.left), b.id).toBeLessThan(0.005);
       expect(b.counted, b.id).toBe(b.again.counted);
     }
-    expect(both).toHaveLength(239);
+    expect(both).toHaveLength(242);
   });
 
-  it('counts 184 filers, who were left $7,029,851,171.26', () => {
-    const counted184 = both.filter((b) => b.again.counted).map((b) => ({ id: b.id, left: b.again.left }));
-    expect(counted184).toHaveLength(184);
-    expect(counted184.filter((b) => b.left < 0)).toHaveLength(17);
-    expect(counted184.reduce((a, b) => a + b.left, 0)).toBeCloseTo(7029851171.26, 0);
-    expect(counted184.filter((b) => b.id !== 'oh-2025-rrc360180').reduce((a, b) => a + b.left, 0)).toBeCloseTo(4193747508.59, 0);
+  it('counts 186 filers, who were left $7,032,629,873.61', () => {
+    const counted186 = both.filter((b) => b.again.counted).map((b) => ({ id: b.id, left: b.again.left }));
+    expect(counted186).toHaveLength(186);
+    expect(counted186.filter((b) => b.left < 0)).toHaveLength(17);
+    expect(counted186.reduce((a, b) => a + b.left, 0)).toBeCloseTo(7032629873.61, 0);
+    expect(counted186.filter((b) => b.id !== 'oh-2025-rrc360180').reduce((a, b) => a + b.left, 0)).toBeCloseTo(4196526210.94, 0);
   });
 
   it('counts a table only when it has both a cost and payments', () => {

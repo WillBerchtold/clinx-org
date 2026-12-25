@@ -12,7 +12,7 @@ import { buildWorkbookViews, formatDate, getDataset, kindOfId, type WorkbookView
 import { toCsv } from './drug-groups';
 import { moneyOf, tableTotal, totalsReplaced, type FilerMoney } from './ohio-money';
 import type { Source } from './kit';
-import { retrievalDays } from './retrieval-days';
+import { asList, retrievalDays } from './retrieval-days';
 import { SITE_URL } from './site';
 import { STATE_REGISTRY } from './states';
 import { filledUses, formatDollars, roundDecimal, textOf } from './workbook';
@@ -133,7 +133,7 @@ export function workbooksSource(list: readonly Filer[] = filers()): Source & { d
   const collection = STATE_REGISTRY['OH']?.sources?.find((s) => /collection/i.test(s.label));
   if (!collection) throw new Error('Ohio: the registry names no collection of the workbooks');
   const days = retrievalDays(list.map((f) => f.view.filing.retrievedAt)).map((d) => formatDate(d.day));
-  return { href: collection.href, label: "The Ohio Department of Health's collection of the workbooks", date: `retrieved ${days.join(' and ')}` };
+  return { href: collection.href, label: "The Ohio Department of Health's collection of the workbooks", date: `retrieved ${asList(days)}` };
 }
 
 export const sum = (values: readonly bigint[]): bigint => values.reduce((a, b) => a + b, 0n);

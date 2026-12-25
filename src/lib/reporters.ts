@@ -61,7 +61,7 @@ function moneyFact(): Finding {
   const largest = percent(Number(ways.total - rest.total) / Number(ways.total));
   return {
     figure: ways.by.administered.shown,
-    say: `of the ${billions(ways.total)} left from 340B payments after drug costs came in on drugs given in a clinic or infusion room, at ${counted.length} of the ${all.length} hospitals and clinics that filed a 340B report with Ohio for 2025. Cleveland Clinic Hospital holds ${largest} of that money; without it the share is ${rest.by.administered.shown}. The filers estimated ${guess} of the payments for those drugs. What is left still has to cover staff, fees and care, so it is not profit.`,
+    say: `of the ${billions(ways.total)} left from 340B payments after drug costs came in on drugs given in a clinic or infusion room, at ${counted.length} of the ${all.length} hospitals, clinics and state agencies that filed a 340B report with Ohio for 2025. Cleveland Clinic Hospital holds ${largest} of that money; without it the share is ${rest.by.administered.shown}. The filers estimated ${guess} of the payments for those drugs. What is left still has to cover staff, fees and care, so it is not profit.`,
     source: { href: MONEY_PATH, label: 'Where does the money come in?', date: `Ohio Department of Health workbooks, ${workbooksSource().date}` },
     calculated: true,
   };

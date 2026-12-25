@@ -98,7 +98,7 @@ describe('kinds of reporting', () => {
 
   it('says what is public today for every state, and never claims a report that is not there', () => {
     for (const e of Object.values(STATE_REGISTRY)) expect(e.publicNow).toMatch(/\.$/);
-    expect(STATE_REGISTRY['OH']!.publicNow).toContain('241 Excel workbooks');
+    expect(STATE_REGISTRY['OH']!.publicNow).toContain('244 Excel workbooks');
     // 22 M.R.S. 1728 sub-2 and sub-2-A: "shall post the report"; sub-3: a summary report as well.
     expect(STATE_REGISTRY['ME']!.stands).toContain("post each hospital's report");
     expect(STATE_REGISTRY['ME']!.stands).toContain('summarizes what the hospitals sent');

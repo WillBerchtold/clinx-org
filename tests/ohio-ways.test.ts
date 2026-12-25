@@ -52,6 +52,10 @@ describe('which way the money came in', () => {
       expect(shares(inAgain.filter(b)), name).toEqual(want);
     }
     expect(dollars(waysOf(counted).total)).toBe('$7,032,629,873.61');
+    // The amounts beside the shares, as the page rounds them.
+    const left = (list: readonly Again[]): number => add(list.flatMap((r) => IDS.map((w) => r.ways[w].left)));
+    expect([left(inAgain.filter((r) => r.id !== LARGEST)), left(inAgain.filter((r) => !r.system))].map((v) => (v / 1e9).toFixed(2))).toEqual(['4.20', '3.45']);
+    expect((left(inAgain.filter((r) => r.group === 'health-center')) / 1e6).toFixed(1)).toBe('327.1');
     expect(add(inAgain.flatMap((r) => IDS.map((w) => r.ways[w].left)))).toBeCloseTo(7032629873.61, 0);
   });
 
@@ -177,6 +181,28 @@ describe('what contract pharmacies and administrators were paid', () => {
     const enough = rows.map((r) => ({ ...r, count: count(r.r.id) })).filter((r) => r.count >= 100);
     expect(enough).toHaveLength(92);
     expect([median(enough.map((r) => r.left / r.count)), median(enough.map((r) => r.pharmacies / r.count)), median(enough.filter((r) => r.administrators > 0).map((r) => r.administrators / r.count))].map((v) => v.toFixed(2))).toEqual(shown);
+  });
+
+  it('gives every cell of the two tables: what was left, the middles and the middle half, counted twice', () => {
+    /** A quarter of the way through a list: between two neighbors, in proportion. */
+    const at = (list: readonly number[], part: number): number => { const l = [...list].sort((a, b) => a - b); const k = (l.length - 1) * part; const i = Math.floor(k); return l[i]! + (k - i) * ((l[i + 1] ?? l[i]!) - l[i]!); };
+    const half = (list: readonly number[], show: (v: number) => string): string => (list.length < 5 ? 'few' : `${show(median(list))}, ${show(at(list, 0.25))} to ${show(at(list, 0.75))}`);
+    const cents = (v: number): string => v.toFixed(2);
+    const want: Record<string, (string | number)[]> = {
+      all: [107, '612339099.99', '28.3%, 16.3% to 44.9%', '11.7%, 3.2% to 26.8%', 92, '331.89, 149.36 to 774.65', '71.87, 35.19 to 169.92', '32.22, 8.88 to 61.62'],
+      hospital: [57, '481902291.84', '31.7%, 15.8% to 51.8%', '7.0%, 1.2% to 31.8%', 46, '366.68, 102.65 to 1274.44', '95.21, 27.01 to 303.11', '23.70, 6.45 to 49.36'],
+      'health-center': [38, '88156775.05', '25.6%, 16.6% to 39.4%', '16.9%, 8.0% to 26.5%', 37, '264.94, 146.57 to 475.68', '64.37, 41.98 to 98.06', '34.58, 19.66 to 69.39'],
+      other: [12, '42280033.10', '25.5%, 16.8% to 39.9%', 'few', 9, '818.82, 691.33 to 1495.72', '207.81, 127.94 to 358.92', 'few'],
+    };
+    for (const [group, cells] of Object.entries(want)) {
+      const mine = rows.filter((r) => group === 'all' || r.r.group === group);
+      const each = mine.map((r) => ({ ...r, count: count(r.r.id) })).filter((r) => r.count >= 100);
+      expect([
+        mine.length, cents(add(mine.map((r) => r.left))),
+        half(mine.map((r) => (100 * r.pharmacies) / r.left), one), half(mine.filter((r) => r.administrators > 0).map((r) => (100 * r.administrators) / r.left), one),
+        each.length, half(each.map((r) => r.left / r.count), cents), half(each.map((r) => r.pharmacies / r.count), cents), half(each.filter((r) => r.administrators > 0).map((r) => r.administrators / r.count), cents),
+      ], group).toEqual(cells);
+    }
   });
 
   it('sorts the filers by the price of the drugs: the fee rises and the share does not, counted twice', () => {

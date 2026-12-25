@@ -243,7 +243,7 @@ export const STATE_REGISTRY: Readonly<Record<string, StateEntry>> = {
   OH: {
     status: 'live',
     reportPosted: true,
-    readOn: FIRST_ROUND,
+    readOn: '2026-12-25',
     mapNote: "Each covered entity's report for calendar year 2025, posted as a workbook.",
     group: 'own-reports',
     href: '/scorecard/oh/',

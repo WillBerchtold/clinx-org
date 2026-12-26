@@ -10,3 +10,6 @@ export function retrievalDays(retrievedAt: readonly string[]): { day: string; co
   for (const at of retrievedAt) counts.set(dayOf(at), (counts.get(dayOf(at)) ?? 0) + 1);
   return [...counts.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([day, count]) => ({ day, count }));
 }
+
+/** Days or their counts in a sentence: "A", "A and B", "A, B and C". */
+export const asList = (parts: readonly string[]): string => (parts.length < 3 ? parts.join(' and ') : `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}`);

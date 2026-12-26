@@ -24,7 +24,7 @@ import { ACCOUNTING_PATH, MONEY_PATH, OHIO_PAGES } from '../lib/ohio-pages';
 import { payerTotals, sameCostTwice } from '../lib/ohio-ways';
 import { OTHER_SHEETS } from '../lib/workbook-sheets';
 import { CHANNELS, PAYERS, SUM_SCALE, blocksOf, countedWorkbooks, lineAnswers, payerCellsAgree, readCell, repeatedFilers, sumCells, type SumResult } from '../lib/workbook-totals';
-import { retrievalDays } from '../lib/retrieval-days';
+import { asList, retrievalDays } from '../lib/retrieval-days';
 
 /**
  * A state whose covered entities each send an Excel workbook (Ohio): what the filers' own figures add
@@ -48,11 +48,11 @@ const { counted, leftOut, rule } = countedWorkbooks(views);
 // The day each workbook was retrieved, oldest first, with how many on each day. A workbook the agency replaced is retrieved again.
 const days = retrievalDays(views.map((v) => v.filing.retrievedAt));
 const noun = (n: number): string => (n === 1 ? spec.noun : spec.nounPlural);
-const retrieved = days.length === 1 ? formatDate(days[0]!.day) : days.map((d) => `${formatDate(d.day)} (${d.count} ${noun(d.count)})`).join(' and ');
+const retrieved = days.length === 1 ? formatDate(days[0]!.day) : asList(days.map((d) => `${formatDate(d.day)} (${d.count} ${noun(d.count)})`));
 const lastDay = formatDate(days.at(-1)!.day);
 const collection = entry?.sources?.find((s) => /collection/i.test(s.label));
 if (!collection) throw new Error(`${name}: the registry names no collection of the ${spec.nounPlural}`);
-const source = { href: collection.href, label: `The ${spec.agency}'s collection of the ${spec.nounPlural}`, date: `retrieved ${days.map((d) => formatDate(d.day)).join(' and ')}` };
+const source = { href: collection.href, label: `The ${spec.agency}'s collection of the ${spec.nounPlural}`, date: `retrieved ${asList(days.map((d) => formatDate(d.day)))}` };
 
 // ---- Sums: exact, from the filers' own cells ----
 const UNIT = 10n ** BigInt(SUM_SCALE);

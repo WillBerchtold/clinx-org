@@ -62,7 +62,7 @@ describe('the fact of each beat, counted a second time', () => {
     expect(money!.figure).toBe(share(counted));
     const [left, filers] = [add(counted.map((r) => r.left)), parseCsv(answersCsv).length];
     expect(money!.say).toContain(`of the $${(left / 1e9).toFixed(2)} billion left from 340B payments after drug costs`);
-    expect(money!.say).toContain(`at ${counted.length} of the ${filers} hospitals and clinics that filed a 340B report with Ohio for 2025.`);
+    expect(money!.say).toContain(`at ${counted.length} of the ${filers} hospitals, clinics and state agencies that filed a 340B report with Ohio for 2025.`);
     const largest = (100 * counted.find((r) => r.id === LARGEST)!.left) / left;
     expect(money!.say).toContain(`Cleveland Clinic Hospital holds ${largest.toFixed(1)}% of that money; without it the share is ${share(counted.filter((r) => r.id !== LARGEST))}.`);
     expect(money!.say).toContain(`The filers estimated ${guess.toFixed(1)}% of the payments for those drugs.`);

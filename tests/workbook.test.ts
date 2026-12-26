@@ -32,7 +32,7 @@ const row = (over: Partial<LineItem>): LineItem => ({
 describe('the Ohio workbook form', () => {
   it('is the only form of its layout, and the pages choose it by the form', () => {
     expect(Object.values(FORMS).filter((f) => f.layout === 'workbook').map((f) => f.id)).toEqual(['oh-odh-340b-report']);
-    expect(books).toHaveLength(241);
+    expect(books).toHaveLength(244);
     for (const b of books) expect(b.filing.form).toBe(spec.id);
   });
 
@@ -344,7 +344,7 @@ describe('the totals of a state of workbooks', () => {
   });
 
   it('adds what filers paid contract pharmacies and administrators, and counts how each answered', () => {
-    const want = { contract_pharmacies: ['$99,641,915.44', 195, 113, 82, 44], third_party_administrators: ['$39,144,093.01', 189, 116, 73, 50] } as const;
+    const want = { contract_pharmacies: ['$99,842,895.69', 197, 115, 82, 45], third_party_administrators: ['$39,302,504.59', 191, 118, 73, 51] } as const;
     for (const line of ['contract_pharmacies', 'third_party_administrators'] as const) {
       const got = lineAnswers(pageCounted, 'costs', line);
       const again = expected([['costs', line]]);
@@ -429,7 +429,7 @@ describe('what a workbook\'s own cells say', () => {
     const sums = { ped363300: '$201,131,389.08', dsh360051: '$121,422,758', dsh360008: '$18,604,434.56', chc2268110: '$12,274,069.73', sch36019700: '$2,569,152', chc11332: '$22,567' };
     for (const [stem, sum] of Object.entries(sums)) expect(administeredAdded(book(stem)), stem).toBe(sum);
     const differ = data.discrepancies.filter((d) => d.rule === 'administered_payments_total.total=actual+estimated');
-    expect(differ).toHaveLength(36);
+    expect(differ).toHaveLength(37);
     // One of them left the cell for actual payments empty, which adds nothing.
     expect(administeredAdded(book('rrc36047'))).toBe('$8,978,753');
     for (const d of differ) expect(administeredAdded(books.find((b) => b.filing.filingId === d.filingId)!), d.filingId).toMatch(/^\$[\d,]+(\.\d\d)?$/);
@@ -517,11 +517,12 @@ describe('the days the workbooks were retrieved', () => {
     ]);
   });
 
-  it('gives Ohio the East Coast days of its 2025 workbooks: 238 on 16 November 2026 and 3 replaced ones on 12 December 2026', () => {
+  it('gives Ohio the East Coast days of its 2025 workbooks: 238 on 16 November 2026, 3 replaced ones on 12 December 2026 and 3 new ones on 25 December 2026', () => {
     const ohio = books.filter((b) => b.filing.state === 'OH');
     expect(retrievalDays(ohio.map((b) => b.filing.retrievedAt))).toEqual([
       { day: '2026-11-16', count: 238 },
       { day: '2026-12-12', count: 3 },
+      { day: '2026-12-25', count: 3 },
     ]);
   });
 });

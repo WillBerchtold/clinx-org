@@ -65,6 +65,7 @@ const sourceRows = sources.map((s) => ({ what: { text: s.title, href: s.url }, b
         <input id="cp-find" type="search" autocomplete="off" spellcheck="false" data-year={year} />
         <div class="cp-found" hidden><p role="status" aria-live="polite"></p><ul></ul></div>
       </div>
+      <p class="cp-seen-say">Each ZIP code’s patient total is the one HRSA published for that health center. <a href="#hrsa">How this differs from HRSA’s own map</a></p>
     </div>
     <div class="cp-front-seen">
       <a class="cp cp-thumb" href={picturePath(shown.key)}>
@@ -135,6 +136,19 @@ const sourceRows = sources.map((s) => ({ what: { text: s.title, href: s.url }, b
     />
   </KSection>
 
+  <KSection id="hrsa" title="How this differs from HRSA’s GeoCare Navigator" point="The Navigator is HRSA’s own mapping tool. In a Service Area Competition application, Attachment 1, the service area map, must be made there.">
+    <KFacts
+      rows={[
+        { label: 'Whose counts', value: 'HRSA’s. ClinX does not round, estimate or change a ZIP code’s patient total. In the insurance list it hides some counts HRSA prints, so that a withheld one cannot be worked out. Each health center’s record has them all as HRSA printed them.' },
+        { label: 'Who is named', value: `For each ZIP code the health center listed in ${year}, the table names every other health center with a federal grant that listed it too, even where the count is withheld. The map shows how many did in each year from ${from}.` },
+        { label: 'What is missing', value: 'It says so. A patient total marked withheld is from 1 to 15. Not listed can mean 10 or fewer patients, or none. A year with no report says that.' },
+        { label: 'How it was checked', value: 'In December 2026 all 379,770 patient totals printed in the ZIP code tables of these pictures were compared with HRSA’s own files. Each one matched.' },
+        { label: 'Why two numbers can differ', value: 'Patient counts here are by ZIP code, as reported. HRSA’s tool counts by Census ZIP area (ZCTA), and the two are not the same. Name the source beside each figure, and do not mix them in one table.' },
+      ]}
+    />
+    <p class="k-actions"><a class="btn ghost" href="https://geocarenavigator.hrsa.gov/">Open HRSA’s GeoCare Navigator</a></p>
+  </KSection>
+
   <KSection id="limits" title="What it cannot show">
     <div class="k-prose">
       <ul>
@@ -175,6 +189,7 @@ const sourceRows = sources.map((s) => ({ what: { text: s.title, href: s.url }, b
           { href: '#find', label: 'Find a health center' },
           { href: '#list', label: 'The whole list' },
           { href: '#holds', label: 'What a picture holds' },
+          { href: '#hrsa', label: 'How it differs from HRSA’s tool' },
           { href: '#limits', label: 'What it cannot show' },
           { href: '#sources', label: 'Where the figures come from' },
         ],

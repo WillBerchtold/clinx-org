@@ -113,7 +113,7 @@ const share = (who: { shares: Record<string, readonly [number | null, number | n
         <p id="cp-draft-say" role="status" aria-live="polite">Five to eight pages with the map: each figure with its source, and marked gaps for what only you know.</p>
         <p class="cp-since"><label for="cp-since">Changes since</label> <select id="cp-since">{PICTURE_YEARS.slice(0, NOW).map((y, i) => <option value={i} selected={i === from}>{y}</option>)}</select> <a href="#draft-holds">What it holds</a></p>
       </div>
-      <p class="cp-attach">Attachment 1, the service area map, must be made with HRSA’s own <a href={GEOCARE}>GeoCare Navigator</a>. This picture is for the narrative, a board paper or a local needs assessment.</p>
+      <p class="cp-attach">Attachment 1, the service area map, must be made with HRSA’s own <a href={GEOCARE}>GeoCare Navigator</a>. This picture is for the narrative, a board paper or a local needs assessment. Its patient counts are by ZIP code. HRSA’s tool uses Census ZIP areas (ZCTAs), so the two can differ. <a href={`${PICTURE_PATH}#hrsa`}>How they differ</a></p>
     </div>
   </div>
 
@@ -143,7 +143,7 @@ const share = (who: { shares: Record<string, readonly [number | null, number | n
     </KMore></div>
   </KSection>
 
-  <KSection id="zips" title="Every ZIP code, year by year" point={`Each count is as ${name} reported it. Withheld is a count from 1 to 15 that HRSA does not print. In the insurance list beside the map a few larger counts are withheld too, so that a small one cannot be worked out. Not listed is not a zero: a ZIP code with 10 or fewer patients goes into a row with no ZIP code.`}>
+  <KSection id="zips" title="Every ZIP code, year by year" point={`Each count is as ${name} reported it. Withheld is a count from 1 to 15 that HRSA does not print. In the insurance list beside the map some other counts are withheld too, so that a small one cannot be worked out. Not listed is not a zero: a ZIP code with 10 or fewer patients goes into a row with no ZIP code.`}>
     <div class="cp-fold"><KMore title="The table" meta={`${zipRows.length} ZIP code${zipRows.length === 1 ? '' : 's'}`} open>
       <KTable
         id="zips-table"

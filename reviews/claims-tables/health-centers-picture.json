@@ -104,6 +104,55 @@
       "text": "Health centers without a picture, and why",
       "source": "src/lib/clinic-picture-cut.ts",
       "check": "27 rows, each with one of three reasons the program gives: no report for the latest year, no ZIP code with a printed count, or no Census area for any of them."
+    },
+    {
+      "id": "C15",
+      "page": "/health-centers/picture/",
+      "text": "Each ZIP code’s patient total is the one HRSA published for that health center.",
+      "source": "HRSA, Health Center Program Uniform Data System, files H80-2021.xlsx to H80-2025.xlsx, sheet HealthCenterZipCodes (src/data/health-centers/records/SOURCE.json)",
+      "check": "The table of every picture was read from the built pages and compared, cell by cell, with the five files."
+    },
+    {
+      "id": "C16",
+      "page": "/health-centers/picture/",
+      "text": "In a Service Area Competition application, Attachment 1, the service area map, must be made there.",
+      "source": "HRSA-27-006, page 39",
+      "check": "The notice asks for the map and table to be made with the Health Center Program GeoCare Navigator."
+    },
+    {
+      "id": "C17",
+      "page": "/health-centers/picture/",
+      "text": "ClinX does not round, estimate or change a ZIP code’s patient total.",
+      "source": "src/lib/hc-zips.ts; src/lib/clinic-picture-cut.ts",
+      "check": "A count is copied as printed or keeps the mark for withheld."
+    },
+    {
+      "id": "C18",
+      "page": "/health-centers/picture/",
+      "text": "In December 2026 all 379,770 patient totals printed in the ZIP code tables of these pictures were compared with HRSA’s own files. Each one matched.",
+      "source": "HRSA, Health Center Program Uniform Data System, files H80-2021.xlsx to H80-2025.xlsx, sheet HealthCenterZipCodes (src/data/health-centers/records/SOURCE.json)",
+      "check": "28 December 2026: a program that shares no code with the site read the five workbooks and the 1,350 built pages. 379,770 printed totals, 90,390 marked withheld and no difference; no row of HRSA’s for these health centers is missing from its page. To be done again, with the date, when a new year joins."
+    },
+    {
+      "id": "C19",
+      "page": "/health-centers/picture/",
+      "text": "HRSA’s tool counts by Census ZIP area (ZCTA), and the two are not the same.",
+      "source": "HRSA, “Health Center Program GeoCare Navigator: Live Training”, https://www.youtube.com/watch?v=g3vsY2D_LI8, 48:01 to 49:39; HRSA-27-006, page 39; Census Bureau, https://www.census.gov/programs-surveys/geography/guidance/geo-areas/zctas.html",
+      "check": "The training reads patients for each ZIP Code Tabulation Area, and the notice names the table by the same areas."
+    },
+    {
+      "id": "C20",
+      "page": "/health-centers/picture/",
+      "text": "the table names every other health center with a federal grant that listed it too, even where the count is withheld.",
+      "source": "src/lib/clinic-picture.ts (otherCenters); src/lib/clinic-picture-cut.ts",
+      "check": "The table takes every health center with a row for the ZIP code in the latest year, a withheld row included. Look-alikes are not in the files."
+    },
+    {
+      "id": "C21",
+      "page": "/health-centers/picture/",
+      "text": "In the insurance list it hides some counts HRSA prints, so that a withheld one cannot be worked out. Each health center’s record has them all as HRSA printed them.",
+      "source": "src/lib/hc-zips.ts (hideKinds); src/pages/methods/index.astro, ZIP codes",
+      "check": "Counted a second time from the workbooks for 2025: about one in seven of the insurance counts HRSA prints for these health centers is hidden in the list. The record pages print the rows as HRSA published them."
     }
   ]
 }

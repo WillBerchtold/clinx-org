@@ -174,7 +174,7 @@ export function notesFor(f: Facts, input: DraftInput, gaps: number, uninsuredZip
     ...workRule(site),
     ...letters(f),
     heading('The notice'),
-    text(`The headings and their order follow the Need list on pages 28 and 29 of HRSA’s notice HRSA-27-006, posted November 30, 2026. If yours is another notice, its list may differ. HRSA wants Attachment 1, the service area map and table, made in its GeoCare Navigator (page 39).${input.map ? ' The map in this draft does not replace it, and it counts toward the page limit.' : ''}`),
+    text(`The headings and their order follow the Need list on pages 28 and 29 of HRSA’s notice HRSA-27-006, posted November 30, 2026. If yours is another notice, its list may differ. HRSA wants Attachment 1, the service area map and table, made in its GeoCare Navigator (page 39). That tool counts by Census ZIP area, and this draft’s patient counts are by ZIP code, so the two can differ. Name the source beside each.${input.map ? ' The map in this draft does not replace it, and it counts toward the page limit.' : ''}`),
     ...sources(f, input),
   ];
 }

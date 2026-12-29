@@ -120,16 +120,36 @@ export const PILOT_STATUS = {
   },
 } as const;
 
-/** One drug of the list as the pilot's plans have it: its maker, where our sources name one, whether a plan covers it, and a form of it that the plan names. */
+/**
+ * The makers with no approved plan found, and their drugs under the names SELECTED_DRUGS gives them. Each is the
+ * "Participating Drug Company" of its row in the CMS fact sheet of its year, by its short name: Novartis Pharms Corp,
+ * Janssen Pharms and Janssen Biotech, Inc., Novo Nordisk Inc, Salix Pharmaceuticals Inc.
+ */
+export const OTHER_MAKERS = {
+  makers: [
+    { maker: 'Janssen', drugs: ['Stelara', 'Xarelto'] },
+    { maker: 'Novartis', drugs: ['Entresto'] },
+    { maker: 'Novo Nordisk', drugs: ['NovoLog, NovoLog FlexPen, NovoLog PenFill, Fiasp, Fiasp FlexTouch, Fiasp PenFill', 'Ozempic, Rybelsus, Wegovy'] },
+    { maker: 'Salix', drugs: ['Xifaxan'] },
+  ],
+  sources: {
+    2026: 'https://www.cms.gov/files/document/fact-sheet-negotiated-prices-initial-price-applicability-year-2026.pdf',
+    2027: 'https://www.cms.gov/files/document/fact-sheet-negotiated-prices-ipay-2027.pdf',
+  },
+} as const;
+
+/** One drug of the list as the pilot's plans have it: its maker, whether a plan covers it, and a form of it that the plan names. */
 export interface DrugPlan {
-  maker: string | null;
+  maker: string;
   approved: boolean;
   including?: string;
 }
 export function drugPlan(name: string): DrugPlan {
   const plan = PILOT_STATUS.plans.find((p) => (p.drugs as readonly string[]).includes(name));
   if (plan) return { maker: plan.maker, approved: true, ...('including' in plan && plan.including.drug === name ? { including: plan.including.form } : {}) };
-  return { maker: PILOT_STATUS.leftOut.find((d) => d.drug === name)?.maker ?? null, approved: false };
+  const maker = PILOT_STATUS.leftOut.find((d) => d.drug === name)?.maker ?? OTHER_MAKERS.makers.find((m) => (m.drugs as readonly string[]).includes(name))?.maker;
+  if (!maker) throw new Error(`No maker is written down for ${name}`);
+  return { maker, approved: false };
 }
 
 /** Where the court case stood on the day in `checked`, for the Rebate Cash page and the file assistants read. */

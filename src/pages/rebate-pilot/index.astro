@@ -24,7 +24,7 @@ import { CONGRESS, billHref, billsPath, getBills, stepOf, type Bill } from '../.
 import { byMonth, calendarFilePath, calendarPath, eventsOf, getCalendar } from '../../lib/calendar';
 import { datedEvents } from '../../lib/kit-calendar';
 import { AGENCIES, NOTICES_HOME, PILOT_NOTICE, getNotices, noticeHref, typeLabel } from '../../lib/notices';
-import { CLAIM_FIELDS, CLOCKS, DRUG_LIST, HRSA_340B, PILOT_HOME, PILOT_STATUS, SELECTED_DRUGS, drugPlan, rebateBills } from '../../lib/pilot';
+import { CLAIM_FIELDS, CLOCKS, DRUG_LIST, HRSA_340B, OTHER_MAKERS, PILOT_HOME, PILOT_STATUS, SELECTED_DRUGS, drugPlan, rebateBills } from '../../lib/pilot';
 import { REBATE_CASH, numberWord, numberWordCap } from '../../lib/site';
 
 const notices = getNotices();
@@ -126,12 +126,12 @@ const drugSource = { href: DRUG_LIST.url, label: `CMS, ${DRUG_LIST.name}`, date:
       ]}
       rows={SELECTED_DRUGS.flatMap((group) => group.drugs.map((drug) => {
         const { maker, approved, including } = drugPlan(drug.name);
-        return { name: drug.name, maker: maker ?? 'Not named', plan: approved ? (including ? { text: 'Yes', sub: `Including ${including}` } : 'Yes') : 'None found', ingredient: drug.ingredient, year: String(group.year) };
+        return { name: drug.name, maker, plan: approved ? (including ? { text: 'Yes', sub: `Including ${including}` } : 'Yes') : 'None found', ingredient: drug.ingredient, year: String(group.year) };
       }))}
       source={drugSource}
     />
     <p class="k-note">
-      We could not open HRSA’s own list of approved plans. The makers are as <a href={PILOT_STATUS.sources.plans.href}>the American Hospital Association</a> names them, and the drugs in each plan are as <a href={PILOT_STATUS.sources.drugs.href}>the National Association of Community Health Centers</a> gives them. “Not named” means that neither names the drug’s maker.
+      We could not open HRSA’s own list of approved plans. The makers with a plan are as <a href={PILOT_STATUS.sources.plans.href}>the American Hospital Association</a> names them, and the drugs in each plan are as <a href={PILOT_STATUS.sources.drugs.href}>the National Association of Community Health Centers</a> gives them. The makers with no plan found are as CMS’s fact sheets for <a href={OTHER_MAKERS.sources[2026]}>2026</a> and <a href={OTHER_MAKERS.sources[2027]}>2027</a> name them.
     </p>
     <p class="k-note">
       CMS’s list also gives every NDC-11. CMS updates the list, so check <a href={DRUG_LIST.program}>its page on the negotiation program</a> for the current one.

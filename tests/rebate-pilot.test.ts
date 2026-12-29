@@ -1,6 +1,6 @@
 // The makers and approved plans in the rebate pilot page's table of drugs, against the table Rebate Cash reads.
 import { describe, expect, it } from 'vitest';
-import { PILOT_STATUS, SELECTED_DRUGS, drugPlan } from '../src/lib/pilot';
+import { OTHER_MAKERS, PILOT_STATUS, SELECTED_DRUGS, drugPlan } from '../src/lib/pilot';
 
 const names = SELECTED_DRUGS.flatMap((g) => g.drugs.map((d) => d.name));
 
@@ -12,10 +12,16 @@ describe('the maker and plan beside each drug', () => {
     expect(drugPlan('Otezla')).toEqual({ maker: 'Amgen', approved: true, including: 'Otezla XR' });
   });
 
-  it('names no maker it has no source for, and says no plan for the other seven', () => {
+  it('names the maker of each of the other seven, and says no plan was found', () => {
     const none = names.filter((name) => !drugPlan(name).approved);
     expect(none).toHaveLength(7);
-    expect(none.filter((name) => drugPlan(name).maker !== null)).toEqual(['Calquence']);
+    expect(none.map((name) => [name.split(',')[0], drugPlan(name).maker])).toEqual([
+      ['Entresto', 'Novartis'], ['NovoLog', 'Novo Nordisk'], ['Stelara', 'Janssen'], ['Xarelto', 'Janssen'],
+      ['Calquence', 'AstraZeneca'], ['Ozempic', 'Novo Nordisk'], ['Xifaxan', 'Salix'],
+    ]);
+    // Rebate Cash counts makers from the plans alone, so none of these may stand there.
+    expect(PILOT_STATUS.plans).toHaveLength(10);
+    for (const { maker } of OTHER_MAKERS.makers) expect(PILOT_STATUS.plans.some((p) => (p.maker as string) === maker), maker).toBe(false);
     for (const { drug } of PILOT_STATUS.leftOut) expect(names).toContain(drug);
   });
 });

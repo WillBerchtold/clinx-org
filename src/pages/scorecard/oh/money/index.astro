@@ -20,7 +20,7 @@ import { GROUPS, PRISONS, billions, dollars, estimated, estimates, millions, sha
 import type { MoneyChannel, Way } from '../../../../lib/ohio-money';
 import { MONEY_PATH } from '../../../../lib/ohio-pages';
 import {
-  FEW, MONEY_COLUMNS, MONEY_CSV, WAYS, besideCommercial, feeCell, feeLists, feeShare, feeSummary, feesByDrugCost, filerWays, halfEstimates, inGroup, inLargestSystem, isLargest, mainWay, partWay, payerTotals, sameCostTwice, sameInBoth, shareOf, tablesThat, waysOf, withEstimate,
+  FEW, MONEY_COLUMNS, MONEY_CSV, WAYS, besideCommercial, feeCell, feeLists, feeShare, feeSummary, feesByDrugCost, filerWays, halfEstimates, inGroup, inLargestSystem, isLargest, knox, mainWay, partWay, payerTotals, sameCostTwice, sameInBoth, shareOf, tablesThat, waysOf, withEstimate,
   type FilerWays, type Spread,
 } from '../../../../lib/ohio-ways';
 import { textOf } from '../../../../lib/workbook';
@@ -47,6 +47,8 @@ const number = (value: bigint): number => Number(scaledToText(value));
 
 // ---- The three ways ----
 const largest = counted.find(isLargest)!;
+/** A clinic payments total, inside the sums below, that also adds in drug cost. */
+const knoxTotal = knox();
 const rest = counted.filter((r) => !isLargest(r));
 const system = counted.filter(inLargestSystem);
 const noSystem = counted.filter((r) => !inLargestSystem(r));
@@ -247,7 +249,7 @@ const parts = [
       source={source}
     >
       <Fragment slot="note">
-        Payments less drug cost is not profit and not the 340B discount. Wages, fees and care are still to be paid from it. The sister hospitals are the {system.length - 1} that filed the same written answer as Cleveland Clinic Hospital. Other grantees are clinics funded for HIV care, family planning, tuberculosis, sexually transmitted disease or hemophilia.{' '}
+        Payments less drug cost is not profit and not the 340B discount. Wages, fees and care are still to be paid from it. <a href={knoxTotal.filer.view.path}>Knox Community Hospital</a>'s clinic payments total, added here as filed, also adds in {dollars(knoxTotal.cost)} of drug cost. The sister hospitals are the {system.length - 1} that filed the same written answer as Cleveland Clinic Hospital. Other grantees are clinics funded for HIV care, family planning, tuberculosis, sexually transmitted disease or hemophilia.{' '}
       </Fragment>
     </KTable>
     <KNoted>

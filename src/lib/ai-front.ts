@@ -11,8 +11,10 @@ import { COURT_PAPERS } from './ai-who-pays';
 /** The contract quotations on the label pages. */
 const QUOTED = LABELS.reduce((n, l) => n + l.contract.groups.reduce((m, g) => m + g.rows.length, 0), 0);
 
-/** The day every document below was read. */
+/** The day every document below was read, but for the one report posted after it. */
 export const READ = '2026-12-17';
+/** Washington's report was posted after that day. It was read by this one. */
+export const READ_LATER = '2026-12-29';
 
 export const SOURCES = {
   utah: { name: 'Utah Code 13-77-103, enacted by SB 226 (2025)', short: 'Utah Code 13-77-103', href: 'https://le.utah.gov/xcode/Title13/Chapter77/13-77-S103.html' },
@@ -29,6 +31,7 @@ export const SOURCES = {
   congress: { name: 'GovInfo, files of every bill in the 119th Congress', short: 'GovInfo bill files, 14 November 2026', href: 'https://www.govinfo.gov/bulkdata/BILLSTATUS/119' },
   budget: { name: 'Public Law 119-21, the 2025 budget law', short: 'Public Law 119-21', href: 'https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm' },
   washington: { name: 'Revised Code of Washington 48.43.0161', short: 'RCW 48.43.0161', href: 'https://app.leg.wa.gov/RCW/default.aspx?cite=48.43.0161' },
+  denials: { name: 'Washington State Office of the Insurance Commissioner, 2026 Health plan prior authorization data report, dated 1 January 2027', short: 'Washington’s 2026 report', href: 'https://www.insurance.wa.gov/sites/default/files/2026-12/2026-prior-authorization-report.pdf' },
   fairness: { name: '45 CFR 92.210', short: '45 CFR 92.210', href: 'https://www.ecfr.gov/current/title-45/section-92.210' },
   nabla: { name: 'Nabla Terms of Service, 22 June 2026', short: 'Nabla’s terms', href: MAKERS.Nabla },
   freed: { name: 'Freed Platform Terms of Use', short: 'Freed’s terms', href: MAKERS.Freed },
@@ -49,7 +52,7 @@ export interface Fact {
   read: string;
 }
 const all = <K extends string>(facts: Record<K, Omit<Fact, 'id' | 'read'>>): Record<K, Fact> =>
-  Object.fromEntries(Object.entries<Omit<Fact, 'id' | 'read'>>(facts).map(([id, f]) => [id, { id, ...f, read: READ }])) as Record<K, Fact>;
+  Object.fromEntries(Object.entries<Omit<Fact, 'id' | 'read'>>(facts).map(([id, f]) => [id, { id, ...f, read: f.source === 'denials' ? READ_LATER : READ }])) as Record<K, Fact>;
 
 export const FACTS = all({
   V1: { about: 'A licensed professional must disclose generative AI in a high-risk interaction, such as one that collects health data or gives medical advice; out loud at the start of a spoken one, in writing before a written one', source: 'utah', at: '13-77-103(2) and (3), with the definition in 13-77-101(5)' },
@@ -74,6 +77,7 @@ export const FACTS = all({
   Q15: { about: 'Shares of an estimated $600 million of 2025 U.S. ambient-scribe revenue: Microsoft 33%, Abridge 30%, Ambience 13%, Suki 10%, Nabla 4%, Freed 4%, others 7%; figures are rounded, and Heidi is not shown', source: 'menlo', at: 'Chart of ambient scribe market leaders' },
   Q16: { about: 'Of 1,356 health centers, records systems used by at least 2%, grouped by parent company: eClinicalWorks 438, Epic 321, athenahealth 239, NextGen 209, Greenway 40', source: 'uds', at: 'Sheet HITInformation, vendor fields' },
   Q14: { about: 'The state’s insurance commissioner puts out a combined report by 1 January every year; the items it must hold do not name the AI percentage', source: 'washington', at: 'Subsection (2)' },
+  Q17: { about: 'For plan year 2025, insurers with at least 1% of the state’s fully insured market reported 63,961 prior authorization denials and their benefit managers 70,304, together 134,265; denials aided by AI are printed as 0 and 0.00 percent. The state counts AI that denies a request on medical necessity without a licensed clinician’s review, or AI used in any way that results in a denial. The report does not say that the state checked the 0', source: 'denials', at: 'Pages 3, 4 and 8' },
 });
 export type FactId = keyof typeof FACTS;
 export const sourceOf = (id: FactId): (typeof SOURCES)[SourceKey] => SOURCES[FACTS[id].source];
@@ -141,9 +145,9 @@ export const QUESTIONS: readonly Question[] = [
   },
   {
     id: 'denials', ask: 'Is AI behind a denial?', short: 'Is AI behind denials?',
-    answer: 'No public source we checked counts how often AI denies care.',
-    say: 'Medicare Advantage insurers must post yearly figures on the care they approve and refuse in advance. That rule does not ask about AI. Washington had large insurers report the share of denials AI helped make, for the first time in 2026. As of 17 December 2026, the newest report on the insurance commissioner’s reports page is dated 1 January 2026, before insurers first filed those figures.',
-    facts: ['Q5', 'Q13'], gap: 'We have not read a state law on AI in billing yet.',
+    answer: 'In Washington State, insurers reported that AI aided none of their prior authorization denials. The report does not say that anyone checked.',
+    say: 'Washington had large insurers, those with at least 1% of the state’s fully insured market, report the share of prior authorization denials AI helped make, for the first time in 2026. For plan year 2025 they reported 63,961 of those denials, and their benefit managers 70,304. The state’s report prints 0 of these 134,265 as aided by AI. It counts AI that denies a request on medical necessity without a licensed clinician’s review, or AI used in any way that results in a denial. This is what they reported. It does not show that AI played no part. Medicare Advantage insurers must post yearly figures on the care they approve and refuse in advance, but that rule does not ask about AI.',
+    facts: ['Q17', 'Q13', 'Q5'], gap: 'We have not checked other states for such a count. We have not read a state law on AI in billing yet.',
     more: { label: 'See state rules for insurers', href: '#uses' }, exhibit: 'form',
   },
   {
@@ -214,7 +218,7 @@ export const ROADMAP: readonly { id: 'launch' | 'now' | 'later'; title: string; 
     id: 'later', title: 'After that', say: 'Planned, in this order.',
     pieces: [
       { ask: 'What about the tool we use?', say: 'Labels for about 25 tools a clinic can buy.' },
-      { ask: 'What does AI add to the bill, and what does it take away?', say: 'AI on both sides of an insurance claim.', outside: [{ say: 'Washington’s next report is due 1 January 2027', fact: 'Q14' }, { say: 'Insurers’ next figures are due 31 March 2027', fact: 'Q5' }] },
+      { ask: 'What does AI add to the bill, and what does it take away?', say: 'AI on both sides of an insurance claim.', outside: [{ say: 'Insurers’ next figures are due 31 March 2027', fact: 'Q5' }, { say: 'Washington’s next report is due 1 January 2028', fact: 'Q14' }] },
       { ask: '“HIPAA compliant”, says who?', say: 'Each tool’s badge beside its terms.' },
       { ask: 'How much time does AI really save?', say: 'The trials read together, whoever they favor.' },
       { ask: 'What should a clinic ask for?', say: 'Contract terms and questions, each tied to a finding.' },

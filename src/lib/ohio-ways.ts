@@ -83,6 +83,31 @@ export function sameCostTwice(f: Filer, payer = 'uninsured'): bigint | null {
   return own === given && own !== 0n ? own! : null;
 }
 
+const byFiling = (id: string): Filer => {
+  const found = filers().find((f) => f.id === id);
+  if (!found) throw new Error(`Ohio: no workbook ${id}`);
+  return found;
+};
+/** Two workbooks of one health district that give the same payments for drugs administered. The Ohio page adds both. */
+export const CLARK_COUNTY = ['oh-2025-fp45503', 'oh-2025-tb45503'] as const;
+export function clarkCounty(): { filers: Filer[]; paid: bigint } {
+  const both = CLARK_COUNTY.map(byFiling);
+  const [one, other] = both.map((f) => figure(f, 'administered_payments_total', 'total'));
+  if (one === null || !one || one !== other) throw new Error('Ohio: the two Clark County workbooks no longer give the same payments for drugs administered');
+  return { filers: both, paid: one };
+}
+/** A hospital whose Total for payments on drugs administered also adds in the drug cost of every payer but the uninsured. */
+export const KNOX = 'oh-2025-sch36004000';
+export function knox(): { filer: Filer; cost: bigint } {
+  const filer = byFiling(KNOX);
+  const cell = (schedule: string, line: string): bigint => figure(filer, schedule, line) ?? 0n;
+  const over = cell('administered_payments_total', 'total') - cell('administered_payments_actual', 'total') - cell('administered_payments_estimated', 'total');
+  const cost = sum(['commercial', 'medicare', 'medicaid', 'other_third_party'].map((p) => cell('administered_acquisition_cost', p)));
+  const gap = over > cost ? over - cost : cost - over;
+  if (cost === 0n || gap >= UNIT / 100n) throw new Error('Ohio: Knox Community Hospital’s payments total no longer adds in its drug cost');
+  return { filer, cost };
+}
+
 // ---- Middles ----
 const number = (value: bigint): number => Number(scaledToText(value));
 /** The value a given part of the way through a list in order, between two neighbors when it falls between them. */

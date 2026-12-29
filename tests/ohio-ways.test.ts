@@ -3,7 +3,7 @@ import answersCsv from '../src/data/ohio-accounting/answers.csv?raw';
 import { parseCsv } from '../src/lib/csv';
 import { LARGEST, PRISONS, dollars, estimated, estimates, filers, share } from '../src/lib/ohio-accounting';
 import {
-  MONEY_COLUMNS, MONEY_CSV, besideCommercial, feeLists, feeShare, feeSummary, feesByDrugCost, filerWays, halfEstimates, inGroup, inLargestSystem, isLargest, mainWay, moneyCsv, partWay, payerTotals, sameCostTwice, sameInBoth, tablesThat, waysOf, withEstimate,
+  MONEY_COLUMNS, MONEY_CSV, besideCommercial, clarkCounty, feeLists, feeShare, feeSummary, feesByDrugCost, filerWays, halfEstimates, inGroup, inLargestSystem, isLargest, knox, mainWay, moneyCsv, partWay, payerTotals, sameCostTwice, sameInBoth, tablesThat, waysOf, withEstimate,
   type FilerWays,
 } from '../src/lib/ohio-ways';
 import { PAYERS, WAY_IDS as IDS, indeterminate, n, num, recount, table, type Way } from './ohio-recount';
@@ -279,6 +279,22 @@ describe('the uninsured column beside the commercial one', () => {
     expect(sameCostTwice(filers().find((f) => f.id === LARGEST)!)).toBeNull();
     const site1 = payerTotals('uninsured', filers().filter((f) => f.id === PRISONS));
     expect([dollars(site1.cost), site1.paid, share(site1.cost, payerTotals('uninsured').cost).shown]).toEqual(['$28,127,964.68', 0n, '34.1%']);
+  });
+});
+
+describe('two amounts inside the totals', () => {
+  it('finds one amount of payments in both Clark County workbooks, and only one of them in the amounts left', () => {
+    expect(['fp45503', 'tb45503'].map((id) => n(`oh-2025-${id}`, 'administered_payments_total', 'total'))).toEqual([125875.83, 125875.83]);
+    expect(dollars(clarkCounty().paid)).toBe('$125,875.83');
+    expect(clarkCounty().filers.map((f) => f.money.ways.administered.state)).toEqual(['counted', 'payments only']);
+  });
+  it('finds the drug cost of four payers inside Knox Community Hospital’s payments total', () => {
+    const id = 'oh-2025-sch36004000';
+    const total = (t: string): number => n(id, `administered_payments_${t}`, 'total');
+    const cost = add(PAYERS.slice(0, 4).map((p) => n(id, 'administered_acquisition_cost', p)));
+    expect([(total('total') - total('actual') - total('estimated')).toFixed(2), cost.toFixed(2)]).toEqual(['7325144.86', '7325144.86']);
+    expect(dollars(knox().cost)).toBe('$7,325,144.86');
+    expect(knox().filer.money.counted).toBe(true);
   });
 });
 

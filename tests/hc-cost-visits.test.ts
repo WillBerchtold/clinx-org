@@ -22,6 +22,7 @@ import {
   nationalYear,
   ordinary,
   point,
+  repeatedReports,
   sameFilers,
   stateCsv,
   stateMoves,
@@ -80,6 +81,12 @@ describe('the national figures, counted a second time', () => {
     expect([y.reports, y.above, Math.round(y.quarter), Math.round(y.middle), Math.round(y.threeQuarters)]).toEqual([1790, 1507, 233, 297, 410]);
     expect(lastWhole()).toBe(2024);
     expect(aboveWithExtra(2024)).toBe(year(2024).filter((r) => cents(r) > Math.round((Math.round((RATE[Number(r[3]!.slice(0, 4))]! * factor.get(`${r[3]!.slice(0, 4)} ${state.get(r[1]!)}`)!) / 1000) * 13416) / 10000)).length);
+  });
+  it('count the reports that share their visits and cost with a report under another Medicare number', () => {
+    const mine = year(2024).filter((r) => /^[1-9]\d*$/.test(r[7]!) && Number(r[8]) > 0);
+    const twins = mine.filter((r) => mine.some((o) => o[1] !== r[1] && o[7] === r[7] && o[8] === r[8]));
+    expect([twins.length, new Set(twins.map((r) => `${r[7]} ${r[8]}`)).size]).toEqual([32, 12]);
+    expect(repeatedReports(2024)).toBe(twins.length);
   });
   it('give the same middle payment and count of costs above it', () => {
     const both = year(lastWhole()).filter((r) => /^\d+$/.test(r[10]!) && Number(r[10]) > 0 && Number(r[11]) > 0);

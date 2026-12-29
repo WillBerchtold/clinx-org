@@ -51,6 +51,7 @@ import {
   nationalYear,
   oddReports,
   percent,
+  repeatedReports,
   sameFilers,
   stateMoves,
   standing,
@@ -338,7 +339,7 @@ const california = areaFactor('CA', to);
       <ul>
         <li>The file held {count(types.reports)} reports for {to}, from {count(types.medicare_numbers)} Medicare numbers. {count(types.F)} were full reports. {count(now.reports)} of those cover {YEAR_LONG[0]} to {YEAR_LONG[1]} days and give a cost per visit, and only they are in the figures for the country, a state or a group.</li>
         <li>ClinX uses the middle report and the quarter points, never an average. A few figures are hard to believe: {count(oddReports(to))} of the reports for {to} put a visit under {whole(HARD_TO_BELIEVE[0])} or over {whole(HARD_TO_BELIEVE[1])}. They stay as filed, and they cannot pull a middle far.</li>
-        <li>These are reports, not organizations. Some organizations file one for all their clinics, and some file several.</li>
+        <li>These are reports, not organizations. Some organizations file one for all their clinics, and some file several. Some reports give the same total visits and cost as a report under another Medicare number: {count(repeatedReports(to))} of the {count(now.reports)} do.</li>
         <li>For the rise since {from}, ClinX follows only Medicare numbers with a year-long report in all {years.length === 6 ? 'six' : count(years.length)} years.</li>
         <li>Counts of 1 to 10 visits are not shown, here or in the files, and neither is any figure that would give one away.</li>
         <li>CMS replaces its file every quarter. Reports for {to} can still be added or changed.</li>

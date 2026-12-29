@@ -1,8 +1,8 @@
 ---
 /**
- * Where the money goes: one health center's Medicare cost reports, as filed, newest fiscal year first.
+ * Where the money goes: one health center's Medicare cost reports, newest fiscal year first.
  * Two short tables, one of money and one of visits, with a line for every report; then each report in full.
- * Each figure is printed as filed and keeps its worksheet, line and column. No figure is added to another and
+ * Each figure is as printed in CMS’s file, where CMS’s contractor enters some cells, and keeps its worksheet, line and column. No figure is added to another and
  * no change is calculated. No health center is ranked.
  */
 import KSection from '../kit/KSection.astro';
@@ -75,7 +75,7 @@ const statusOf = (r: CostReport): string => (r.status === '' ? 'Not stated' : r.
                 columns={[
                   { key: 'line', label: 'Line, in the form’s words' },
                   { key: 'part', label: 'Part of the form', kind: 'words' },
-                  { key: 'filed', label: 'As filed' },
+                  { key: 'filed', label: 'In CMS’s file' },
                 ]}
                 rows={GROUPS.flatMap((g) => all.filter((m) => m.group === g.id)).map((m) => ({
                   line: m.label,
@@ -110,7 +110,7 @@ const statusOf = (r: CostReport): string => (r.status === '' ? 'Not stated' : r.
         <div class="k-prose">
           <ul>
             <li>A cost report covers the health center’s own fiscal year, which is often July to June. The HRSA report above covers a calendar year. They are not the same year. The two also have different rules, so their costs and visits can differ.</li>
-            <li>Each figure is as filed. A center can change how it fills in a line from one year to the next, so a jump between years can come from the form, not the money.</li>
+            <li>Each figure is as printed in CMS’s file. A center can change how it fills in a line from one year to the next, so a jump between years can come from the form, not the money.</li>
             <li>No figure here is added to another, across lines or across reports.</li>
           </ul>
         </div>

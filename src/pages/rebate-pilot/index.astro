@@ -3,8 +3,9 @@
  * The 340B Rebate Model Pilot Program, on one page: what changes on its start day, which drugs,
  * what a covered entity does and by when, the limits on a drug maker, and the dates.
  *
- * In plain words: one federal notice (91 FR 48883) opened the pilot. Every statement on this page
- * is taken from that notice; nothing here is advice or prediction. The dates, the other federal
+ * In plain words: one federal notice (91 FR 48883) opened the pilot. What this page says of the
+ * pilot's rules is taken from that notice; nothing here is advice or prediction. The court case and the count of
+ * approved plans in its first lines are PILOT_STATUS in src/lib/pilot.ts, with the day they were checked. The dates, the other federal
  * changes that start the same day and the bills in Congress come from the site's own tables, so they
  * stay current. The drug list and the claim fields are copied by hand in src/lib/pilot.ts.
  */
@@ -57,6 +58,8 @@ const lawSince = (bill: Bill): string => (stepOf(bill) === 5 ? `, law since ${fo
 /** What stands between an item and the one before it in a list in a sentence. */
 const before = (i: number, all: readonly unknown[], comma: string): string => (i === 0 ? '' : i === all.length - 1 ? `${comma === ';' ? ';' : ''} and ` : `${comma} `);
 const drugCount = SELECTED_DRUGS.reduce((n, group) => n + group.drugs.length, 0);
+/** The drugs in an approved plan. */
+const planned = new Set<string>(PILOT_STATUS.plans.flatMap((p) => [...p.drugs])).size;
 const clock = [
   { days: CLOCKS.notice, what: 'Notice a drug maker’s plan must give covered entities before it starts, with instructions for registering on its data platform.' },
   { days: CLOCKS.claim, what: 'The least time a covered entity has, from the day a drug is dispensed, to send the claim data.' },
@@ -77,7 +80,7 @@ const drugSource = { href: DRUG_LIST.url, label: `CMS, ${DRUG_LIST.name}`, date:
     slot="head"
     title="The 340B rebate pilot"
     trail={[{ label: 'ClinX', href: '/' }, { label: 'Federal notices', href: NOTICES_HOME }, { label: 'Rebate pilot' }]}
-    why={`From ${start}, a drug maker with an approved plan may give the 340B price on ${drugCount} selected drugs as a rebate after the sale, where today it is a discount at the time of purchase. Hospitals are in court against it: a federal court declined to block it on ${formatDate(PILOT_STATUS.court.refused)}, and their appeal was open when ClinX last checked, on ${formatDate(PILOT_STATUS.checked)}. This page sets out what the federal notice says: which drugs, what a covered entity does and by when, and the limits on a drug maker.`}
+    why={`From ${start}, a drug maker with an approved plan may give the 340B price on ${drugCount} selected drugs as a rebate after the sale, instead of a discount at the time of purchase. Hospitals are in court against the pilot: a federal court declined to block it on ${formatDate(PILOT_STATUS.court.refused)}, and an appeals court declined to halt it on ${formatDate(PILOT_STATUS.court.denied)}. When ClinX last checked, on ${formatDate(PILOT_STATUS.checked)}, their appeal was still open and ${numberWord(PILOT_STATUS.plans.length)} makers had an approved plan, for ${planned} of the ${drugCount} drugs. This page sets out what the federal notice says: which drugs, what a covered entity does and by when, and the limits on a drug maker.`}
     reader="Covered entities and the staff who run their 340B programs,"
     use="use this page to see what the pilot asks of them, for which drugs, and by when."
     updated={formatDate(notices.retrieved)}
@@ -86,7 +89,7 @@ const drugSource = { href: DRUG_LIST.url, label: `CMS, ${DRUG_LIST.name}`, date:
 
   <KSection id="change" title="What changes">
     <div class="k-prose">
-      <h3>Today: a discount up front</h3>
+      <h3>Outside the pilot: a discount up front</h3>
       <p>A covered entity buys a 340B drug at the 340B price.</p>
       <h3>Under the pilot: a rebate after the sale</h3>
       <p>For a drug in the pilot, the covered entity orders at the maker’s list price, the wholesale acquisition cost (WAC). After the drug is dispensed it sends claim data to the maker’s platform, and the maker pays back the difference between WAC and the 340B ceiling price on the day of dispense.</p>
@@ -112,7 +115,7 @@ const drugSource = { href: DRUG_LIST.url, label: `CMS, ${DRUG_LIST.name}`, date:
   >
     <KTable
       id="drug-list"
-      title={`The ${drugCount} drugs in the pilot`}
+      title={`The ${drugCount} drugs on the pilot’s list`}
       columns={[
         { key: 'name', label: 'Drug', kind: 'words' },
         { key: 'ingredient', label: 'Ingredient', kind: 'words' },

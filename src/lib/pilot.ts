@@ -91,7 +91,7 @@ export const CLOCKS = {
  * give them, and the three agree.
  */
 export const PILOT_STATUS = {
-  checked: '2026-12-24',
+  checked: '2026-12-29',
   approved: '2026-10-01',
   /**
    * Each maker with an approved plan, and its drugs under the names SELECTED_DRUGS gives them. `including` is a
@@ -109,8 +109,8 @@ export const PILOT_STATUS = {
     { maker: 'Pfizer', drugs: ['Ibrance'] },
     { maker: 'Teva', drugs: ['Austedo, Austedo XR'] },
   ],
-  /** The hospitals' case against this pilot: the federal court in Maine refused, and in the appeals court the hospitals asked, the government answered and the hospitals replied. */
-  court: { refused: '2026-12-04', asked: '2026-12-18', answered: '2026-12-21', replied: '2026-12-23' },
+  /** The hospitals' case against this pilot: the federal court in Maine refused to block it, and the appeals court refused to halt it while the appeal is heard. */
+  court: { refused: '2026-12-04', asked: '2026-12-18', denied: '2026-12-28' },
   sources: {
     plans: { label: 'American Hospital Association, the ten makers', href: 'https://www.aha.org/news/headline/2026-10-01-hrsa-approves-10-drug-companies-participation-340b-rebate-model-pilot-program' },
     drugs: { label: 'National Association of Community Health Centers, the drugs', href: 'https://www.nachc.org/policy-advocacy/policy-priorities/340b-drug-pricing-program/340b-rebate-model-pilot-program/' },
@@ -120,8 +120,8 @@ export const PILOT_STATUS = {
 
 /** Where the court case stood on the day in `checked`, for the Rebate Cash page and the file assistants read. */
 export function pilotInCourt(): string {
-  const { checked, court: { refused, asked, answered, replied } } = PILOT_STATUS;
-  return `The pilot is in court. Hospitals asked a federal court in Maine to block it, and the court declined on ${formatDate(refused)}. On ${formatDate(asked)} they asked the appeals court to halt it while their appeal is heard. The government filed its response on ${formatDate(answered)}, and the hospitals replied on ${formatDate(replied)}. The court had not ruled by ${formatDate(checked)}, the day we checked.`;
+  const { checked, court: { refused, asked, denied } } = PILOT_STATUS;
+  return `The pilot is in court. Hospitals asked a federal court in Maine to block it, and the court declined on ${formatDate(refused)}. On ${formatDate(asked)} they asked the appeals court to halt it while their appeal is heard. That court declined on ${formatDate(denied)}. The appeal itself was still open on ${formatDate(checked)}, the day we checked.`;
 }
 
 /** The claim fields a plan may ask a covered entity for, as the notice's table prints them. */

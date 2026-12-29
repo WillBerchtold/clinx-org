@@ -45,7 +45,7 @@
     stroke-opacity: 0.18;
   }
 }
-/* The inks: solid for a state the section shows, lines and dots for a lighter kind of the same, a dashed edge for the next. */
+/* The inks: solid for a state the section shows, lines and dots for a lighter kind of the same, broad stripes for one with a warning, a dashed edge for the next. */
 .atlas-map .ink-ground {
   fill: var(--bg);
 }
@@ -53,7 +53,7 @@
   stroke: var(--ink);
   stroke-width: 2.2;
 }
-.atlas-map .ink-dot {
+.atlas-map :is(.ink-dot, .ink-band) {
   fill: var(--ink);
 }
 .atlas-map .shade {
@@ -69,7 +69,7 @@
   fill: var(--bg);
   font-weight: 700;
 }
-.atlas-map .has:is(.shade-lines, .shade-dots) .code,
+.atlas-map .has:is(.shade-lines, .shade-dots, .shade-stripes) .code,
 .atlas-map .next .code {
   fill: var(--ink);
   font-weight: 700;
@@ -297,6 +297,10 @@
 }
 .k-map i.is-dots {
   background: radial-gradient(var(--ink) 1px, var(--bg) 1.2px) 0 0 / 4px 4px;
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+.k-map i.is-stripes {
+  background: repeating-linear-gradient(-45deg, var(--ink) 0 3px, var(--bg) 3px 5px);
   box-shadow: inset 0 0 0 1px var(--ink);
 }
 .k-map i.is-next {

@@ -23,12 +23,12 @@ const STATES: readonly StateTile[] = [...GRID_STATES].sort((a, b) => a.code.loca
 /** The size of a territory's square in the row under the map, in the picture's units. */
 const TILE = { size: 64, gap: 10, radius: 6 } as const;
 
-/** How a filled state is inked: solid (the default), ruled with lines, or dotted. */
-export type MapShade = 'lines' | 'dots';
+/** How a filled state is inked: solid (the default), ruled with fine lines, dotted, or crossed by broad stripes. */
+export type MapShade = 'lines' | 'dots' | 'stripes';
 
 /** How one state is drawn. The same as a square of the grid, with a second and third kind of "has". */
 export interface MapTile extends GridTile {
-  /** For a filled state: 'lines' or 'dots' draws it lighter than solid. */
+  /** For a filled state: 'lines' or 'dots' draws it lighter than solid, and 'stripes' marks one that is not like the others of its kind. */
   shade?: MapShade;
 }
 
@@ -307,7 +307,10 @@ export function atlasMapSvg(options: AtlasMapOptions): string {
     `<title id="${id}-t">${esc(title)}</title>`,
     `<desc id="${id}-d">${esc(desc)}</desc>`,
     `<defs><pattern id="${id}-lines" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect class="ink-ground" width="5" height="5"/><line class="ink-line" x1="0" y1="0" x2="0" y2="5"/></pattern>` +
-      `<pattern id="${id}-dots" width="6" height="6" patternUnits="userSpaceOnUse"><rect class="ink-ground" width="6" height="6"/><circle class="ink-dot" cx="1.5" cy="1.5" r="1.15"/><circle class="ink-dot" cx="4.5" cy="4.5" r="1.15"/></pattern></defs>`,
+      `<pattern id="${id}-dots" width="6" height="6" patternUnits="userSpaceOnUse"><rect class="ink-ground" width="6" height="6"/><circle class="ink-dot" cx="1.5" cy="1.5" r="1.15"/><circle class="ink-dot" cx="4.5" cy="4.5" r="1.15"/></pattern>` +
+      // Few maps have stripes, so only they carry the pattern.
+      (STATES.some((place) => tile(place).shade === 'stripes') ? `<pattern id="${id}-stripes" width="13" height="13" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect class="ink-ground" width="13" height="13"/><rect class="ink-band" width="8" height="13"/></pattern>` : '') +
+      '</defs>',
   ];
   const wrap = (place: StateTile, t: MapTile, names: string, inside: string): string => {
     if (!t.href) return `<g class="${names}">${inside}</g>`;

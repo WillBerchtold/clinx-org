@@ -23,8 +23,8 @@ import { sizeOf } from '../../../lib/hc-hub';
 import { count, type Cell, type Lead, type TagMeaning } from '../../../lib/kit';
 import { billsAndLawsLinks } from '../../../lib/kit-laws';
 import {
-  COURTS_READ_ON, COURT_TAG, CSV_COLUMNS, MAP_KEY, PAIRS_CSV, PAIRS_PATH, READ_ON, RULES, STANDINGS,
-  byContract, byYear, billLabel, endDateBills, endingLaws, entryPath, hardLaws, namesOf, neitherSays, pairCards, pairLaws, pairMapSvg, pairsCsv, places, standingOf,
+  COURTS_READ_ON, COURT_TAG, CSV_COLUMNS, PAIRS_CSV, PAIRS_PATH, READ_ON, RULES, STANDINGS,
+  byContract, byYear, billLabel, endDateBills, endingLaws, entryPath, hardLaws, mapKey, namesOf, neitherSays, pairCards, pairLaws, pairMapSvg, pairsCsv, places, standingOf,
   type PairLaw, type Place, type Standing, type StateRule,
 } from '../../../lib/law-pairs';
 import { LAWS_HOME, getLaws, kindPath, lawsDay } from '../../../lib/laws';
@@ -134,20 +134,20 @@ const parts = [
     slot="head"
     title="Which states have a 340B delivery rule, a payment rule or both"
     trail={[{ label: 'ClinX', href: '/' }, { label: 'State laws', href: LAWS_HOME }, { label: 'Delivery and payment rules' }]}
-    why={`In ${both.length} states, laws in our table set limits both on drug makers that hold back 340B drugs from contract pharmacies and on insurers or pharmacy benefit managers (PBMs) that pay a 340B clinic or pharmacy less. ${numberWordCap(payment.length)} states have only the second kind, and ${numberWord(delivery.length)} only the first.${ordered.length === 0 ? '' : ` Courts have blocked ${numberWord(ordered.length)} of the delivery rules for some drug makers.`} 340B lets hospitals and clinics buy drugs at a discount, and a contract pharmacy is an outside one that fills their prescriptions.`}
+    why={`In ${both.length} states, laws in our table set limits both on drug makers that hold back 340B drugs from contract pharmacies and on insurers or pharmacy benefit managers (PBMs) that pay a 340B clinic or pharmacy less. ${numberWordCap(payment.length)} states have only the second kind, and ${numberWord(delivery.length)} only the first.${ordered.length === 0 ? '' : ` Courts have blocked the delivery ${ordered.length === 1 ? 'rule' : 'rules'} of ${namesOf(ordered)} for some drug makers.`} 340B lets hospitals and clinics buy drugs at a discount, and a contract pharmacy is an outside one that fills their prescriptions.`}
     reader="Pharmacy and 340B leads at clinics and hospitals, and people who work on these laws,"
     use="use this page to see which rules a state has, since when, and which of them end."
     updated={saved}
     lead={lead}
   >
-    <KActions slot="next" label="Next steps" actions={[{ href: '#states', label: 'Find your state', kind: 'ghost' }, { href: '#ends', label: 'See which laws end', kind: 'ghost' }]} />
+    <KActions slot="next" label="Next steps" actions={[{ href: '#states', label: 'Find your state', kind: 'ghost' }, { href: '#ends', label: 'See which laws end', kind: 'ghost' }, { href: `${BROKEN_PATH}#laws`, label: 'What courts have ruled on each law', kind: 'ghost' }]} />
   </KHead>
 
   <KSection id="states" title="Find your state" point={'A "delivery rule" says that a drug maker may not deny or restrict 340B drugs going to a pharmacy under contract with a hospital or clinic. A "payment rule" says that an insurer, a pharmacy benefit manager (PBM) or both may not pay a pharmacy less or treat it differently because of 340B. In some states it binds only the PBM.'}>
     <KNoted>
       <KAtlasMap
         svg={pairMapSvg(all, 'law-pairs-map')}
-        legend={MAP_KEY}
+        legend={mapKey(all)}
         rest="Select a state to open its laws."
         cards={pairCards(all)}
       />

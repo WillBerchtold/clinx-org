@@ -15,7 +15,7 @@ import Exhibit from '../../components/ai/Exhibit.astro';
 import Roadmap from '../../components/ai/Roadmap.astro';
 import UseGrid from '../../components/ai/UseGrid.astro';
 import Visit from '../../components/ai/Visit.astro';
-import { FACTS, QUESTIONS, READ, SOURCES, sourceOf, type SourceKey } from '../../lib/ai-front';
+import { FACTS, QUESTIONS, READ, READ_LATER, SOURCES, sourceOf, type SourceKey } from '../../lib/ai-front';
 import { LAWS, dayOf } from '../../lib/ai-samples';
 import { LABELS, labelHref } from '../../lib/ai-labels';
 import { OTHERS } from '../../lib/ai-section';
@@ -139,7 +139,7 @@ const documents = (Object.keys(SOURCES) as SourceKey[]).map((key) => ({
           quiet
           columns={[{ key: 'name', label: 'Document', kind: 'words' }, { key: 'took', label: 'What we took from it', kind: 'words' }]}
           rows={documents}
-          source={{ href: '#documents', label: 'each document, linked from its name', date: `read ${day}` }}
+          source={{ href: '#documents', label: 'each document, linked from its name', date: `read ${day}, and Washington’s report by ${dayOf(READ_LATER)}` }}
         >
           <Fragment slot="note">The answer on who pays rests on the documents listed with <a href="/ai/who-pays/#sources">the investigation</a>. </Fragment>
         </KTable>

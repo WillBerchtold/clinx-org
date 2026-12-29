@@ -53,6 +53,7 @@ must(!(found && led), `${Astro.url.pathname}: the head's lead is the page's find
 // The sections are drawn once, here, and read for their headings; a second drawing would lose a part's script.
 const main = Astro.slots.has('default') ? await Astro.slots.render('default') : '';
 const parts = given ?? pageParts(aside, main);
+for (const p of given ?? []) must(main.includes(`id="${p.id}"`), `${Astro.url.pathname}: the bar names a part "${p.id}" that the page does not draw`);
 const nav = parts.length >= PARTS_MIN;
 ---
 

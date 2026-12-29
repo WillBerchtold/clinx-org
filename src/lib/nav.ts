@@ -56,8 +56,8 @@ export const NAV: readonly (NavLink | NavGroup)[] = [
         items: [
           { href: '/scorecard/', label: 'Scorecard', note: 'The 340B figures each state publishes' },
           { href: '/scorecard/reporting-laws/', label: 'Report due dates', note: 'When reports are due, and what each law says if one is late' },
-          { href: '/scorecard/oh/money/', label: 'Where does the money come in?', note: "Ohio's 340B payments, by pharmacy and clinic" },
-          { href: '/scorecard/oh/accounting/', label: 'Where did the money go?', note: "What Ohio's 340B filers gave as an accounting" },
+          { href: '/scorecard/oh/money/', label: 'Ohio: where does the money come in?', note: "Ohio's 340B payments, by pharmacy and clinic" },
+          { href: '/scorecard/oh/accounting/', label: 'Ohio: where did the money go?', note: "What Ohio's 340B filers gave as an accounting" },
           { href: '/scorecard/in/', label: "Indiana's first report", note: 'What the state adds up, and what it leaves out' },
         ],
       },

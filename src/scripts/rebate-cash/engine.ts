@@ -172,7 +172,7 @@ export function read(boxes: Boxes): Reading {
   const drugs: DrugLine[] = [];
   const over = 'The full price is below the price you pay now. Check the two boxes.';
   if (boxes.way === 'total') {
-    const a = take('total-now', boxes.totalNow, readAmount, 'What these drugs cost in a month at the 340B price');
+    const a = take('total-now', boxes.totalNow, readAmount, 'What you pay for these drugs in a month now');
     const b = take('total-full', boxes.totalFull, readAmount, 'What the same packages cost at full price');
     if (a !== null && b !== null) {
       if (a > b) wrong.push({ box: 'total-full', say: over });

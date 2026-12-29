@@ -1,6 +1,7 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { buildSearchIndex, searchIndexModule, assertLocal } from '../src/lib/search-index';
-import { fold, inPageTarget, placeCodes, prepare, search, SEARCH_GROUPS, SEARCH_SCHEMA, type SearchIndex } from '../src/lib/search-match';
+import { fold, inPageTarget, LEADS, LOOSE, nearest, placeCodes, prepare, realWords, search, SEARCH_GROUPS, SEARCH_SCHEMA, type SearchIndex } from '../src/lib/search-match';
 
 // The index as the browser gets it: the module's text, read back.
 const text = searchIndexModule();
@@ -135,6 +136,68 @@ describe('the query fixtures', () => {
 
   it('folds accents, case and marks', () => {
     expect(fold('São  Tomé—Clínica, Inc.')).toBe('sao tome clinica inc');
+  });
+});
+
+describe('plain questions', () => {
+  /** The addresses of the first group, in order: what a reader sees first. */
+  const first = (q: string) => find(q)[0]?.hits.map((h) => h.item.row[2]) ?? [];
+
+  it('leads with the page on AI for a denied claim, however it is said', () => {
+    for (const q of ['AI denied my claim', 'denial', 'denied', 'denials', 'my insurance claim was denied']) expect([q, first(q)[0]]).toEqual([q, '/ai/']);
+    expect(first('how do I appeal a denial')).toContain('/ai/');
+  });
+
+  it('leads with the Scorecard for what hospitals make', () => {
+    for (const q of ['how much do hospitals make from 340B', 'hospital profit', 'hospital net revenue']) expect([q, first(q)[0]]).toEqual([q, '/scorecard/']);
+  });
+
+  it('leads with a state named in the question, and its report', () => {
+    const top = find('how much did Minnesota hospitals net from 340B')[0]!.hits[0]!;
+    expect(top.item.row[1]).toBe('Minnesota');
+    expect(top.item.row[8]!.map((l) => l[1])).toContain('/scorecard/mn/');
+    expect(find('does Oklahoma protect our contract pharmacies')[0]!.hits[0]!.item.row[1]).toBe('Oklahoma');
+  });
+
+  it('leads with the law pages for contract pharmacy', () => {
+    for (const q of ['contract pharmacy', 'contract pharmacies', 'contract pharmacy laws in my state']) expect([q, first(q).slice(0, 3)]).toEqual([q, ['/laws/contract-pharmacy/', '/laws/delivery-and-payment/', '/laws/when-broken/']]);
+  });
+
+  it('puts rows with more of the words first, and all of them below a full match', () => {
+    for (const q of ['how much did Minnesota hospitals net from 340B', 'hospital profit', 'when is our state report due']) {
+      for (const g of find(q)) expect(g.hits.map((h) => h.tier)).toEqual(g.hits.map((h) => h.tier).sort((a, b) => a - b));
+    }
+    const bills = find('hospital profit').find((g) => g.group === group('Bills'))!.hits.map((h) => h.tier);
+    expect(bills[0]).toBeLessThan(LOOSE);
+    expect(bills.at(-1)).toBeGreaterThanOrEqual(LOOSE);
+  });
+
+  it('names pages that the index has, and no page twice for one search', () => {
+    const all = new Set(index.rows.map((r) => r[2]));
+    const asks = LEADS.flatMap((l) => l.asks);
+    for (const { opens } of LEADS) for (const href of opens) expect([href, all.has(href)]).toEqual([href, true]);
+    expect(new Set(asks.map((a) => realWords(a).sort().join(' '))).size).toBe(asks.length);
+    for (const { asks: some, opens } of LEADS) for (const ask of some) expect([ask, find(ask)[0]!.hits[0]!.item.row[2]]).toEqual([ask, opens[0]]);
+  });
+
+  it('adds nothing to a name, a bill number, a section or an ID', () => {
+    for (const q of ['RI', 'Rhode Island', '011990', 'CAH361326-00', 'HB5634', 'HB 5634', '5-19.3-1', 'Blackstone', 'defending affordable', 'Rebate pilot', 'Sliding Fee', ...index.rows.filter((_, i) => i % 11 === 0).map((r) => r[1])]) {
+      for (const g of find(q)) for (const h of g.hits) expect([q, h.tier >= 0 && h.tier < LOOSE]).toEqual([q, true]);
+    }
+    // A bill that is not there does not bring every other bill.
+    expect(find('HB 99999')).toEqual([]);
+  });
+
+  it('offers the nearest places and pages when nothing matches', () => {
+    expect(find('Minesota')).toEqual([]);
+    expect(nearest(items, 'Minesota')[0]!.row[1]).toBe('Minnesota');
+    expect(nearest(items, 'zzqxvj')).toEqual([]);
+  });
+
+  it('works on what is typed in the page alone', () => {
+    const [match, script] = ['src/lib/search-match.ts', 'src/scripts/search.ts'].map((file) => readFileSync(file, 'utf8')) as [string, string];
+    expect(match).not.toMatch(/^import /m);
+    for (const way of ['fetch(', 'XMLHttpRequest', 'sendBeacon', 'WebSocket', 'EventSource', 'localStorage', 'sessionStorage', 'indexedDB', 'document.cookie', 'pushState', 'replaceState']) expect([way, match.includes(way) || script.includes(way)]).toEqual([way, false]);
   });
 });
 

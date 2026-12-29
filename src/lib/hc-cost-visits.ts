@@ -322,6 +322,15 @@ export function standing(table: number): { reports: number; unaudited: number; a
 export const HARD_TO_BELIEVE = [25, 5000] as const;
 export const oddReports = (table: number): number => counted(allReports(), table).filter((r) => r.perVisit! < HARD_TO_BELIEVE[0] || r.perVisit! > HARD_TO_BELIEVE[1]).length;
 
+/** Year-long reports of a table that give the same total visits and the same cost of those visits as a report under another Medicare number. */
+export function repeatedReports(table: number): number {
+  const numbers = new Map<string, Set<string>>();
+  const known = counted(allReports(), table).filter((r) => typeof r.visits === 'number' && r.cost !== null && r.cost > 0);
+  const key = (r: CostReport): string => `${r.visits}|${r.cost}`;
+  for (const r of known) numbers.set(key(r), (numbers.get(key(r)) ?? new Set()).add(r.number));
+  return known.filter((r) => numbers.get(key(r))!.size > 1).length;
+}
+
 export const SIZES = [
   { id: 'under-5000', name: 'Under 5,000 visits', from: 0, below: 5_000 },
   { id: '5000', name: '5,000 to 19,999', from: 5_000, below: 20_000 },

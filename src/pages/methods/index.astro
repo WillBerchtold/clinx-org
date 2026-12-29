@@ -182,6 +182,21 @@ const side = {
     { label: 'All ClinX data', links: [{ href: '#fetching', label: 'How ClinX fetches public files' }] },
   ],
 };
+// The twelve parts the first paragraph names, in its order, for the bar on a narrow window.
+const parts = [
+  { id: numbered[0]?.id ?? '', label: '340B Scorecard' },
+  { id: 'ohio', label: "Ohio's workbooks" },
+  { id: 'indiana-report', label: "Indiana's report" },
+  { id: 'minnesota-two-years', label: "Minnesota's two reports" },
+  { id: 'late-reports', label: 'Reporting laws' },
+  { id: 'law-pairs', label: 'Delivery and payment rules' },
+  { id: 'pharmacy-reach', label: 'The 340B registry' },
+  { id: 'health-centers', label: 'Health centers' },
+  { id: 'ai-labels', label: 'AI tool labels' },
+  { id: 'congress-119', label: 'The 119th Congress' },
+  { id: 'pharmacy-payments', label: 'Pharmacy Payments' },
+  { id: 'fetching', label: 'How ClinX fetches public files' },
+];
 const ohioCenters = ohioGrants().centers;
 const [ohioCostOnly, ohioPaymentsOnly] = [tablesThat(filerWays(), 'cost only'), tablesThat(filerWays(), 'payments only')];
 const ohioAdded = filerWays().flatMap((r) => (r.added ? [r.added] : []));
@@ -190,6 +205,7 @@ const ohioEstimates = estimates(ohioFilers());
 
 <KPage
   type="story"
+  parts={parts}
   title="Methods: how ClinX sources and checks its data"
   crumbs={[{ name: 'Methods', path: '/methods/' }]}
   description="Where the figures come from, how they were checked, how each measure is calculated, every difference found between the figures of one filing or report, and how the health centers pages and the AI tool labels are made."

@@ -421,6 +421,20 @@
       "text": "A 0 is added as filed. The workbooks do not say whether it means nothing was paid or the line did not apply.",
       "source": "src/data/dataset/line_items.csv, schedule costs, lines contract_pharmacies and third_party_administrators",
       "check": "82 cells for contract pharmacies and 73 for administrators hold 0 and nothing else. The labels of the two lines do not say what to enter when a filer has no such company."
+    },
+    {
+      "id": "C62",
+      "page": "/scorecard/oh/",
+      "text": "Two workbooks of Clark County Combined Health District, FP45503 and TB45503 , give the same $125,875.83 of payments for drugs administered, so it may be one amount entered twice. Both are added here.",
+      "source": "src/data/dataset/line_items.csv, oh-2025-fp45503 and oh-2025-tb45503, administered_payments_total; clarkCounty in src/lib/ohio-ways.ts",
+      "check": "Cell I38 of both workbooks holds 125,875.83, with the same amount for each payer. TB45503 gives no drug cost. The build stops if the two differ. tests/ohio-ways.test.ts counts it a second time from the saved cells."
+    },
+    {
+      "id": "C63",
+      "page": "/scorecard/oh/",
+      "text": "Knox Community Hospital 's payments total for drugs administered also adds in $7,325,144.86 of drug cost. It is added here as filed.",
+      "source": "src/data/dataset/line_items.csv, oh-2025-sch36004000, the tables of drugs administered; knox in src/lib/ohio-ways.ts",
+      "check": "Cell I38 holds 23,723,135.61. I36 and I37, the actual and estimated totals, add to 16,397,990.75. The difference, 7,325,144.86, is D35 + E35 + F35 + G35, the drug cost of four payers. The build stops if this changes. tests/ohio-ways.test.ts counts it a second time from the saved cells."
     }
   ]
 }

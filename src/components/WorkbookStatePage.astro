@@ -21,7 +21,7 @@ import { STATE_REGISTRY, stateName } from '../lib/states';
 import { formatDollars, roundDecimal, showCell, typedHtml, type ShownCell } from '../lib/workbook';
 import { PRISONS, billions as inBillions, dollars, filers, groupOf, left, withMoney } from '../lib/ohio-accounting';
 import { ACCOUNTING_PATH, MONEY_PATH, OHIO_PAGES } from '../lib/ohio-pages';
-import { payerTotals, sameCostTwice } from '../lib/ohio-ways';
+import { clarkCounty, knox, payerTotals, sameCostTwice } from '../lib/ohio-ways';
 import { OTHER_SHEETS } from '../lib/workbook-sheets';
 import { CHANNELS, PAYERS, SUM_SCALE, blocksOf, countedWorkbooks, lineAnswers, payerCellsAgree, readCell, repeatedFilers, sumCells, type SumResult } from '../lib/workbook-totals';
 import { asList, retrievalDays } from '../lib/retrieval-days';
@@ -182,6 +182,8 @@ const prisons = code === 'OH' ? payerTotals('uninsured', filers().filter((f) => 
 if (prisons && (prisons.cost === 0n || prisons.paid !== 0n)) throw new Error(`${name}: the note under the table by payer no longer fits the state prison agency's workbook`);
 const typedTwice = prisons ? sameCostTwice(filers().find((f) => f.id === PRISONS)!) : null;
 if (prisons && (typedTwice === null || typedTwice * 2n !== prisons.cost)) throw new Error(`${name}: the state prison agency's cost is no longer one figure typed in two tables`);
+// Ohio: two amounts inside the totals that a reader should know about. The totals stay as filed.
+const [clark, knoxTotal] = code === 'OH' ? [clarkCounty(), knox()] : [null, null];
 
 // ---- The list of the workbooks ----
 const repeated = repeatedFilers(views);
@@ -310,6 +312,8 @@ if (dayOf(data.dataDate) < days.at(-1)!.day) throw new Error(`${name}: the datas
     >
       <Fragment slot="note">
         {`Calculated by ClinX: each amount adds the Total cell of one table from each of the ${numberWord(counted.length)} ${spec.nounPlural}. For drugs administered, the payments table read is the template's TOTAL table, which sits beside its Actual and Estimated payments tables. A cell left out is empty, holds words where a figure belongs, or is withheld. `}
+        {clark && <>Two workbooks of Clark County Combined Health District, <a href={clark.filers[0]!.view.path}>FP45503</a> and <a href={clark.filers[1]!.view.path}>TB45503</a>, give the same {dollars(clark.paid)} of payments for drugs administered, so it may be one amount entered twice. Both are added here.{' '}</>}
+        {knoxTotal && <><a href={knoxTotal.filer.view.path}>Knox Community Hospital</a>'s payments total for drugs administered also adds in {dollars(knoxTotal.cost)} of drug cost. It is added here as filed.{' '}</>}
         {code === 'OH' && <>Do not subtract one total from the other. In {allNoPay.count} tables the payments total is 0 beside a cost. Where a cost and payments are both given, {inBillions(left(both))} was left after drug costs, at {both.length} filers: <a href={MONEY_PATH}>Where does the money come in?</a> See <a href={`${MONEY_PATH}#ways`}>the split for hospitals, health centers and other grantees</a>.{' '}</>}
       </Fragment>
     </KTable>

@@ -21,7 +21,7 @@ import {
   type Filer,
 } from '../../../../lib/ohio-accounting';
 import { ACCOUNTING_PATH, MONEY_PATH } from '../../../../lib/ohio-pages';
-import { filerWays, tablesThat } from '../../../../lib/ohio-ways';
+import { filerWays, knox, tablesThat } from '../../../../lib/ohio-ways';
 import { formatDollars } from '../../../../lib/workbook';
 import { CHANNELS, scaledToText, sumCells } from '../../../../lib/workbook-totals';
 
@@ -117,6 +117,8 @@ const oneSide = all.length - up.length - none.length;
 /** One hospital that states its own 340B savings, on the line for other uses of its workbook. */
 const mountCarmel = all.find((f) => f.id === 'oh-2025-dsh360035')!;
 const itsSavings = formatDollars(mountCarmel.view.rows.find((r) => r.sourceCell === 'D78')!.amountAsFiled);
+/** A payments total, inside the sums of this page, that also adds in drug cost. */
+const knoxTotal = knox();
 const [noPayments, noCost] = [tablesThat(filerWays(), 'cost only'), tablesThat(filerWays(), 'payments only')];
 const largestNoPayments = noPayments.map((t) => ({ filer: t.row.filer, cost: t.row.ways[t.way].cost })).reduce((a, b) => (b.cost > a.cost ? b : a));
 /** What the Ohio page adds: the Total cells of the payments tables, as filed. */
@@ -162,7 +164,7 @@ const parts = [
       source={source}
     >
       <Fragment slot="note">
-        Payments less drug cost at the {up.length} filers came to {dollars(left(up))}, or {dollars(left(rest))} without the largest. Of the {words.length} with words only, {totalsOnly.length} state an amount tied to no one use, such as a total or a price, and {words.length - totalsOnly.length} state none. Shares are rounded. The <a href="/methods/#ohio-accounting">methods page</a> has the full rule.
+        Payments less drug cost at the {up.length} filers came to {dollars(left(up))}, or {dollars(left(rest))} without the largest. <a href={knoxTotal.filer.view.path}>Knox Community Hospital</a>'s payments total, added here as filed, also adds in {dollars(knoxTotal.cost)} of drug cost. Of the {words.length} with words only, {totalsOnly.length} state an amount tied to no one use, such as a total or a price, and {words.length - totalsOnly.length} state none. Shares are rounded. The <a href="/methods/#ohio-accounting">methods page</a> has the full rule.
       </Fragment>
     </KTable>
     <KQuote

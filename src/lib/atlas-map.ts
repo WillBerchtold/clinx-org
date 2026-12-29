@@ -337,7 +337,9 @@ export function atlasMapSvg(options: AtlasMapOptions): string {
     // A clear box around a code that sits beside the map, so the pointer and a finger can find it.
     const off = CODE_OFFSHORE.has(place.code);
     const reach = beside || off ? `<rect class="reach" x="${east ? x - 6 : x - 22}" y="${y - 16}" width="44" height="32"/>` : '';
-    const abbr = `<text class="code${beside || off ? ' beside' : ''}" x="${x}" y="${y}" text-anchor="${east ? 'start' : 'middle'}">${place.code}</text>`;
+    // The stripes are too broad to read a code on, so it stands on a clear plate.
+    const plate = t.tone === 'has' && t.shade === 'stripes' && !t.current && !(beside || off) ? `<rect class="plate" x="${x - 23}" y="${y - 15}" width="46" height="29"/>` : '';
+    const abbr = `${plate}<text class="code${beside || off ? ' beside' : ''}" x="${x}" y="${y}" text-anchor="${east ? 'start' : 'middle'}">${place.code}</text>`;
     const band = Math.min(7, Math.floor(shape.at[1] / 80));
     if (notes && !noted.has(place.code)) codes.push(`<g class="${t.tone}${t.tone === 'has' && t.shade ? ` shade-${t.shade}` : ''}${t.current ? ' here' : ''}">${lead}${abbr}</g>`);
     // In the wide form a state with a sentence has no code: a clear disc on its pin keeps a small state easy to point at.

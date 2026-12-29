@@ -190,6 +190,8 @@ describe('the map and the file', () => {
     for (const [, , label] of struck) expect(label).toContain('a court has blocked the delivery rule for some drug makers');
     expect(svg).toContain('a court has blocked the delivery rule for some drug makers: Oklahoma and West Virginia.</desc>');
     expect(mapKey(all)).toHaveLength(5);
+    // Each of their codes stands on a clear plate, and no other code does.
+    expect([...svg.matchAll(/class="plate"[^>]*\/><text[^>]*>([A-Z]{2})</g)].map((m) => m[1]).sort()).toEqual(['OK', 'WV']);
     // With no order there are no stripes, in the map or in its key.
     const free = all.map((p) => (p.delivery ? { ...p, delivery: { ...p.delivery, court: '' } } : p));
     expect(pairMapSvg(free, 'x')).not.toMatch(/stripes|blocked/i);

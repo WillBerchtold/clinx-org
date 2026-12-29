@@ -59,7 +59,7 @@ interface Props {
   names?: 'code' | undefined;
   /** Bars stand beside figures of five or six digits, so on a phone the figure's place is wider. */
   figures?: 'long' | undefined;
-  /** A cell of words alone is printed with nothing around it: for a list so long that each cell's weight counts. Not for a table that becomes lines on a phone, where each figure needs its heading. */
+  /** A cell of words alone, and a name, is printed with nothing around it: for a page where each cell's weight counts. A table that becomes lines on a phone keeps the heading of each cell. */
   bare?: boolean;
 }
 const { id, title, point, opens, columns, rows, source, sourceAt, width = 'normal', sorted, facets, search, quiet = false, names, figures, bare = false } = Astro.props;
@@ -73,7 +73,6 @@ const key = columns.filter((c) => c.full);
 const isFigure = (c: Column): boolean => (c.kind ?? 'figure') === 'figure';
 // A phone has room for a name and two short figures. More columns, a column of words, or long amounts become lines.
 const stack = valueCols.length > 2 || (valueCols.length > 1 && (width === 'wide' || valueCols.some((c) => !isFigure(c))));
-must(!bare || !stack, `${where}: a table that becomes lines on a phone cannot be bare, since each cell needs its heading`);
 // ---- Room: a sentence column takes what the others leave ----
 for (const c of valueCols) must(c.room === undefined || !isFigure(c), `${where}: room belongs to a column of words, not "${c.label}"`);
 must(nameCol.room !== 'sentence', `${where}: the name column names the row; the sentence belongs to a column beside it`);
@@ -173,15 +172,15 @@ const sortValue = (c: Column, v: Full): string | undefined => (!c.sort ? undefin
             return (
               <tr data-k-item data-k-search={search?.[i]} {...facetAttributes(facets?.[i])}>
                 <th scope="row" data-k-v={sortValue(nameCol, name)}>
-                  <span class:list={{ 'k-cell-tagged': Boolean(name.tag) }}>
+                  {bare && wordsOnly(nameCol, name) ? name.text : <span class:list={{ 'k-cell-tagged': Boolean(name.tag) }}>
                     {name.marked !== undefined ? <Fragment set:html={name.marked} /> : name.href ? <a href={name.href} aria-label={name.label}>{name.text}</a> : name.mono ? <code>{name.text}</code> : name.text}
                     {name.tag && <KTag label={name.tag.label} tone={name.tag.tone ?? 'plain'} />}
-                  </span>
+                  </span>}
                   {name.sub && <span class="k-sub">{name.sub}</span>}
                 </th>
                 {valueCols.map((c) => {
                   const v = cell(row[c.key]);
-                  if (bare && wordsOnly(c, v)) return <td class:list={{ 'k-num': isFigure(c) }} data-k-v={sortValue(c, v)}>{v.text}</td>;
+                  if (bare && wordsOnly(c, v) && !v.columnsOnly) return <td class:list={{ 'k-num': isFigure(c) }} data-label={stack ? c.label : undefined} data-k-v={sortValue(c, v)}>{v.text}</td>;
                   const bar = barOf(c, v);
                   return (
                     <td class:list={{ 'k-num': isFigure(c), 'has-bar': Boolean(c.bar), 'k-columns-only': Boolean(v.columnsOnly) }} data-label={c.label} data-k-v={sortValue(c, v)}>

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BILL_ROLES, CONGRESS, billInWords, didNotPass, isFinished, NAMED_IN, STEPS, billHref, billsMapSvg, billsPath, hostOf, inPageOrder, latestSteps, namedInWords, parseBills, placeName, sessionOver, sessionsOf, statesWithBills, stepOf, type Bill } from '../src/lib/bills';
-import { billEntries } from '../src/lib/kit-bills';
+import { allOver, billEntries, outcome } from '../src/lib/kit-bills';
 import { LAW_KINDS } from '../src/lib/laws';
 import { BILL_COLUMNS, BILL_FILES, BILL_ROLES as SHAPE_ROLES, NAMED_IN as SHAPE_NAMED_IN, billsProblems } from '../scripts/bills-shape.mjs';
 import { STATES } from '../src/lib/states';
@@ -14,6 +14,24 @@ function texts(): Record<string, string> {
 describe('bills', () => {
   const files = texts();
   const data = parseBills(files['340b-bills.json']!);
+
+  it('says how the bills of a place ended, and says so on every page with a finished bill', () => {
+    const base = data.bills[0]!;
+    const at = (stage: string, sessionEnd: string): Bill => ({ ...base, place: 'PA', stage, sessionEnd, session: sessionEnd });
+    const [law, dead, open] = [at('Became law', '2025-05-02'), at('Introduced', '2025-05-02'), at('Introduced', '2999-01-01')];
+    expect(outcome(data, [dead])).toBe('It did not become law, and the session ended on 2 May 2025.');
+    expect(outcome(data, [dead, dead])).toBe('Neither became law, and the session ended on 2 May 2025.');
+    expect(outcome(data, [dead, dead, at('Did not pass', '2024-05-02')])).toBe('None became law, and both sessions have ended.');
+    expect(outcome(data, [law, dead])).toBe('One became law. The other did not, and the session ended on 2 May 2025.');
+    expect(outcome(data, [law, open, dead])).toBe('One became law, one is still in progress and one did not become law.');
+    expect(outcome(data, [at('Did not pass', '2999-01-01')])).toBe('It did not become law.');
+    expect([outcome(data, [law]), outcome(data, [open])]).toEqual(['It became law.', '']);
+    expect([[law], [open], [open, dead], [law, dead], [dead]].map((l) => allOver(data, l))).toEqual([false, false, false, true, true]);
+    for (const place of new Set(data.bills.map((b) => b.place))) {
+      const bills = data.bills.filter((b) => b.place === place);
+      expect([place, outcome(data, bills) !== '']).toEqual([place, bills.some((b) => isFinished(data, b))]);
+    }
+  });
 
   it('knows the same roles and places-named as the check that guards the copy of the table', () => {
     expect([...BILL_ROLES]).toEqual(SHAPE_ROLES);

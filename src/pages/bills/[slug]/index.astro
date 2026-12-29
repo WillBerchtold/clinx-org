@@ -18,8 +18,8 @@ import KSideNav from '../../../components/kit/KSideNav.astro';
 import { atlasMapSvg } from '../../../lib/atlas-map';
 import { STATES } from '../../../lib/state-map';
 import { formatDate } from '../../../lib/data';
-import { BILLS_HOME, CONGRESS, billInWords, billsPath, getBills, placeName, sessionsOf, statesWithBills, stepOf } from '../../../lib/bills';
-import { billEntries, billTagKey } from '../../../lib/kit-bills';
+import { BILLS_HOME, CONGRESS, billInWords, billsPath, getBills, placeName, sessionsOf, statesWithBills } from '../../../lib/bills';
+import { allOver, billEntries, billTagKey, outcome } from '../../../lib/kit-bills';
 import { FAMILY_HOME } from '../../../lib/bill-family';
 import { CONGRESS_119_PATH } from '../../../lib/congress-bills';
 import { calendarPath, getCalendar, placesWithEvents } from '../../../lib/calendar';
@@ -51,21 +51,23 @@ const name = placeName(place);
 const federal = place === CONGRESS;
 const one = all.length === 1;
 const several = sessions.length > 1;
-const becameLaw = all.filter((b) => stepOf(b) === 5).length;
+// Where every bill is finished and not all became law, the page says they named the program, and how they ended.
+const over = allOver(data, all);
 const title = federal ? '340B bills in Congress' : `${name} 340B bills`;
 // The window's title uses the word a search uses, with the count: "Rhode Island 340B legislation: 4 bills".
 const fullTitle = `${federal ? '340B legislation in Congress' : `${name} 340B legislation`}: ${all.length} ${one ? 'bill' : 'bills'}`;
 const where = federal ? 'Congress' : `the ${name} legislature`;
 // A bill whose newest text no longer names the program (it did in an earlier version) is counted, and said.
 const earlier = all.filter((b) => b.namedIn.length > 0 && b.namedIn.every((w) => w === 'earlier text'));
-const lawLine = becameLaw > 0 ? ` ${one ? 'It' : numberWordCap(becameLaw)} became law.` : '';
+const ends = outcome(data, all);
+const lawLine = ends === '' ? '' : ` ${ends}`;
 const why =
   earlier.length === 0
-    ? `${numberWordCap(all.length)} ${one ? 'bill' : 'bills'} in ${where} ${one ? 'names' : 'name'} the 340B program.${lawLine}`
+    ? `${numberWordCap(all.length)} ${one ? 'bill' : 'bills'} in ${where} ${over ? 'named' : one ? 'names' : 'name'} the 340B program.${lawLine}`
     : earlier.length === all.length
       ? `${numberWordCap(all.length)} ${one ? 'bill' : 'bills'} in ${where} named the 340B program in an earlier version; ${one ? 'its' : 'their'} newest text does not.${lawLine}`
       : `${numberWordCap(all.length)} bills in ${where} name or named the 340B program; ${listWords(earlier.map((b) => billInWords(b, several)))} named it only in an earlier version.${lawLine}`;
-const nameWord = earlier.length === 0 ? (one ? 'names' : 'name') : earlier.length === all.length ? 'named' : 'name or named';
+const nameWord = earlier.length === 0 ? (over ? 'named' : one ? 'names' : 'name') : earlier.length === all.length ? 'named' : 'name or named';
 const read = formatDate(data.retrieved);
 const source = { href: '/data/#bills', label: 'The 340B bills table (bills.csv)', date: read };
 

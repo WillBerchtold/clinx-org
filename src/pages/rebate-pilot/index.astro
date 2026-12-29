@@ -4,10 +4,10 @@
  * what a covered entity does and by when, the limits on a drug maker, and the dates.
  *
  * In plain words: one federal notice (91 FR 48883) opened the pilot. What this page says of the
- * pilot's rules is taken from that notice; nothing here is advice or prediction. The court case and the count of
- * approved plans in its first lines are PILOT_STATUS in src/lib/pilot.ts, with the day they were checked. The dates, the other federal
+ * pilot's rules is taken from that notice; nothing here is advice or prediction. The court case, the makers and
+ * the approved plans are PILOT_STATUS in src/lib/pilot.ts, with the day they were checked. The dates, the other federal
  * changes that start the same day and the bills in Congress come from the site's own tables, so they
- * stay current. The drug list and the claim fields are copied by hand in src/lib/pilot.ts.
+ * stay current. Rebate Cash reads the same makers and plans. The drug list and the claim fields are copied by hand in src/lib/pilot.ts.
  */
 import KPage from '../../components/kit/KPage.astro';
 import KHead from '../../components/kit/KHead.astro';
@@ -24,7 +24,7 @@ import { CONGRESS, billHref, billsPath, getBills, stepOf, type Bill } from '../.
 import { byMonth, calendarFilePath, calendarPath, eventsOf, getCalendar } from '../../lib/calendar';
 import { datedEvents } from '../../lib/kit-calendar';
 import { AGENCIES, NOTICES_HOME, PILOT_NOTICE, getNotices, noticeHref, typeLabel } from '../../lib/notices';
-import { CLAIM_FIELDS, CLOCKS, DRUG_LIST, HRSA_340B, PILOT_HOME, PILOT_STATUS, SELECTED_DRUGS, rebateBills } from '../../lib/pilot';
+import { CLAIM_FIELDS, CLOCKS, DRUG_LIST, HRSA_340B, PILOT_HOME, PILOT_STATUS, SELECTED_DRUGS, drugPlan, rebateBills } from '../../lib/pilot';
 import { REBATE_CASH, numberWord, numberWordCap } from '../../lib/site';
 
 const notices = getNotices();
@@ -116,14 +116,23 @@ const drugSource = { href: DRUG_LIST.url, label: `CMS, ${DRUG_LIST.name}`, date:
     <KTable
       id="drug-list"
       title={`The ${drugCount} drugs on the pilot’s list`}
+      point={`Makers and approved plans as ClinX found them on ${formatDate(PILOT_STATUS.checked)}.`}
       columns={[
         { key: 'name', label: 'Drug', kind: 'words' },
+        { key: 'maker', label: 'Maker', kind: 'words' },
+        { key: 'plan', label: 'Plan approved', kind: 'words' },
         { key: 'ingredient', label: 'Ingredient', kind: 'words' },
         { key: 'year', label: 'Selected for', kind: 'words' },
       ]}
-      rows={SELECTED_DRUGS.flatMap((group) => group.drugs.map((drug) => ({ name: drug.name, ingredient: drug.ingredient, year: String(group.year) })))}
+      rows={SELECTED_DRUGS.flatMap((group) => group.drugs.map((drug) => {
+        const { maker, approved, including } = drugPlan(drug.name);
+        return { name: drug.name, maker: maker ?? 'Not named', plan: approved ? (including ? { text: 'Yes', sub: `Including ${including}` } : 'Yes') : 'None found', ingredient: drug.ingredient, year: String(group.year) };
+      }))}
       source={drugSource}
     />
+    <p class="k-note">
+      We could not open HRSA’s own list of approved plans. The makers are as <a href={PILOT_STATUS.sources.plans.href}>the American Hospital Association</a> names them, and the drugs in each plan are as <a href={PILOT_STATUS.sources.drugs.href}>the National Association of Community Health Centers</a> gives them. “Not named” means that neither names the drug’s maker.
+    </p>
     <p class="k-note">
       CMS’s list also gives every NDC-11. CMS updates the list, so check <a href={DRUG_LIST.program}>its page on the negotiation program</a> for the current one.
     </p>
@@ -236,7 +245,7 @@ const drugSource = { href: DRUG_LIST.url, label: `CMS, ${DRUG_LIST.name}`, date:
 
   <KSection id="authority" title="The notice is the authority, and it can be changed">
     <div class="k-prose">
-      <p>This page says what the notice says. It does not say which makers have an approved plan, and it does not follow the court case past the line at its top: a court stopped the first pilot days before its start. <a href="/tools/rebate-cash/#pilot">{REBATE_CASH} lists the makers and where the court case stood on the day it was checked</a>. Read the notice, and check with HRSA, before you plan around a date.</p>
+      <p>This page says what the notice says, and <a href="#drugs">which makers had an approved plan</a> when ClinX last checked. It does not follow the court case past the line at its top: a court stopped the first pilot days before its start. <a href="/tools/rebate-cash/#pilot">{REBATE_CASH} says where the court case stood on the day it was checked</a>. Read the notice, and check with HRSA, before you plan around a date.</p>
       <p>See something missing or out of date? <a href="/contact/">Tell us</a>.</p>
     </div>
   </KSection>

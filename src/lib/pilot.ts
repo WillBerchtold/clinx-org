@@ -109,6 +109,8 @@ export const PILOT_STATUS = {
     { maker: 'Pfizer', drugs: ['Ibrance'] },
     { maker: 'Teva', drugs: ['Austedo, Austedo XR'] },
   ],
+  /** A drug on the list that a maker with an approved plan left out of it, as the community health centers' association says. */
+  leftOut: [{ maker: 'AstraZeneca', drug: 'Calquence' }],
   /** The hospitals' case against this pilot: the federal court in Maine refused to block it, and the appeals court refused to halt it while the appeal is heard. */
   court: { refused: '2026-12-04', asked: '2026-12-18', denied: '2026-12-28' },
   sources: {
@@ -117,6 +119,18 @@ export const PILOT_STATUS = {
     court: { label: 'Georgetown University, the court papers', href: 'https://litigationtracker.law.georgetown.edu/litigation/american-hospital-association-et-al-v-kennedy-et-al-aha-ii/' },
   },
 } as const;
+
+/** One drug of the list as the pilot's plans have it: its maker, where our sources name one, whether a plan covers it, and a form of it that the plan names. */
+export interface DrugPlan {
+  maker: string | null;
+  approved: boolean;
+  including?: string;
+}
+export function drugPlan(name: string): DrugPlan {
+  const plan = PILOT_STATUS.plans.find((p) => (p.drugs as readonly string[]).includes(name));
+  if (plan) return { maker: plan.maker, approved: true, ...('including' in plan && plan.including.drug === name ? { including: plan.including.form } : {}) };
+  return { maker: PILOT_STATUS.leftOut.find((d) => d.drug === name)?.maker ?? null, approved: false };
+}
 
 /** Where the court case stood on the day in `checked`, for the Rebate Cash page and the file assistants read. */
 export function pilotInCourt(): string {

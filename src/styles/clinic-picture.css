@@ -54,6 +54,9 @@
   --on-pale: #23264a;
   --on-deep: #ffffff;
   display: grid;
+  /* Nothing under the map can widen it: a grid with no column of its own grows to its widest part. */
+  grid-template-columns: minmax(0, 1fr);
+  container: cp / inline-size;
   gap: var(--s2);
   min-width: 0;
 }
@@ -115,7 +118,8 @@ body:has(.cp-first) main > .wrap, body:has(.cp-first) .k-page { padding-top: var
 .k-type-tool.is-wide:has(.cp-first) .k-head h1 { max-width: none; font-size: clamp(1.375rem, 1.9vw, 1.875rem); line-height: 1.1; letter-spacing: -0.02em; margin: 0; }
 .k-type-tool.is-wide:has(.cp-first) .k-why { max-width: none; font-size: var(--text-sm); color: var(--muted); margin: var(--s1) 0 0; }
 body:has(.cp-first) main { padding-top: 0; }
-.cp-first { display: grid; grid-template-columns: minmax(0, 1fr) minmax(17rem, 21rem); gap: var(--s5); align-items: start; }
+/* The side column gives up width, down to 17rem, before the map and its readout go under 40rem. */
+.cp-first { display: grid; grid-template-columns: minmax(0, 1fr) clamp(17rem, 100% - 41.5rem, 21rem); gap: var(--s5); align-items: start; }
 .cp-side { display: grid; gap: var(--s4); min-width: 0; }
 .cp-find { position: relative; display: grid; gap: var(--s1); }
 @media (scripting: none) { .cp-find { display: none; } }
@@ -363,7 +367,8 @@ body:has(.cp-first) main { padding-top: 0; }
 .cp-unplaced { margin: 0; font-size: var(--text-xs); color: var(--muted); }
 
 /* ---------- The readout ---------- */
-.cp-read { display: grid; grid-template-columns: minmax(8.5rem, 0.7fr) 14.5rem minmax(11rem, 1fr) minmax(13rem, 1.5fr); gap: var(--s5); align-items: start; padding: var(--s2) var(--s4); border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); min-height: 6.6rem; font-size: 0.75rem; line-height: 1.3; }
+/* Its columns follow the room beside the side column, not the width of the window. */
+.cp-read { display: grid; grid-template-columns: minmax(8rem, 0.6fr) 14.5rem minmax(10rem, 1fr); gap: var(--s5); align-items: start; padding: var(--s2) var(--s4); border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); min-height: 6.6rem; font-size: 0.75rem; line-height: 1.3; }
 .cp-read p, .cp-read dl, .cp-read ol { margin: 0; padding: 0; list-style: none; }
 .cp-read-zip span { color: var(--muted); font-weight: 600; }
 .cp-read-zip b { display: block; font: 800 1.625rem / 1 var(--display); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
@@ -385,11 +390,20 @@ body:has(.cp-first) main { padding-top: 0; }
 .cp-read-kinds dd, .cp-read-others b { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .cp-read-kinds dt, .cp-read-others span { color: var(--muted); min-width: 0; }
 .cp-read-others p { color: var(--muted); margin-top: var(--s1) !important; }
-@media (max-width: 1250px) {
-  .cp-read { grid-template-columns: minmax(8rem, 0.6fr) 14.5rem minmax(12rem, 1fr); }
+@container cp (min-width: 54rem) {
+  .cp-read { grid-template-columns: minmax(8.5rem, 0.7fr) 14.5rem minmax(11rem, 1fr) minmax(13rem, 1.5fr); }
+}
+@container cp (max-width: 53.99rem) {
   .cp-read-kinds { display: none; }
 }
-@media (max-width: 1000px) {
+@container cp (max-width: 37.99rem) {
+  .cp-read { grid-template-columns: minmax(0, 1fr) 14.5rem; }
+  .cp-read-others { grid-column: 1 / -1; }
+}
+/* The table of ZIP codes has eight columns: the first is as wide as a ZIP code, so that they fit the 57.5rem at which the
+   table stops being lines. */
+#zips-table col:first-child { width: 8rem; }
+@media (max-width: 62.5rem) {
   .cp-first { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 760px) {
@@ -401,6 +415,8 @@ body:has(.cp-first) main { padding-top: 0; }
   .k-page:has(.cp-first) .k-parts { display: none; }
   .cp-map { height: min(23rem, 96vw); }
   .cp-bar { gap: var(--s2); }
+  /* On the narrowest phones the last choice goes to a second line and does not run off the page. */
+  .cp-seg { flex-wrap: wrap; }
   /* On a phone every choice is as tall as a finger needs. */
   .cp-seg span { padding: 0 var(--s2); font-size: var(--text-xs); height: var(--control); line-height: calc(var(--control) - 2px); }
   .cp-years legend { display: none; }

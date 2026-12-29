@@ -207,8 +207,6 @@ const totalCell = (v: WorkbookView, schedule: string): Cell => {
   const sum = sumCells([v], [[schedule, 'total']]);
   return { text: sum.shown, value: centsOf(sum) / 100, sub: `${blocks.length} cells added` };
 };
-// A sheet the dataset does not hold, with a figure where the sheet it does hold has 0: named beside the sums that leave it out.
-const notHeld = OTHER_SHEETS.flatMap((o) => { const v = counted.find((x) => x.filing.sourceFile === o.file); return v && o.figure ? [{ v, ...o.figure }] : []; });
 const facetOf = (kind: string): string => kind.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const shownName = (v: WorkbookView): string => (v.name !== '' ? v.name : v.entities[0]!.id);
 const byName = (a: WorkbookView, b: WorkbookView): number => shownName(a).localeCompare(shownName(b), 'en', { sensitivity: 'base', numeric: true });
@@ -312,7 +310,6 @@ if (dayOf(data.dataDate) < days.at(-1)!.day) throw new Error(`${name}: the datas
     >
       <Fragment slot="note">
         {`Calculated by ClinX: each amount adds the Total cell of one table from each of the ${numberWord(counted.length)} ${spec.nounPlural}. For drugs administered, the payments table read is the template's TOTAL table, which sits beside its Actual and Estimated payments tables. A cell left out is empty, holds words where a figure belongs, or is withheld. `}
-        {notHeld.map((n) => <>The sums also leave out {formatDollars(n.cost)} of acquisition cost for drugs administered, which <a href={n.v.path}>{shownName(n.v)}</a> gives on a sheet named “{n.sheet}” that ClinX has not copied.{' '}</>)}
         {code === 'OH' && <>Do not subtract one total from the other. In {allNoPay.count} tables the payments total is 0 beside a cost. Where a cost and payments are both given, {inBillions(left(both))} was left after drug costs, at {both.length} filers: <a href={MONEY_PATH}>Where does the money come in?</a> See <a href={`${MONEY_PATH}#ways`}>the split for hospitals, health centers and other grantees</a>.{' '}</>}
       </Fragment>
     </KTable>

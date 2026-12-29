@@ -538,13 +538,15 @@ describe('sheets the dataset does not hold', () => {
     for (const o of OTHER_SHEETS) expect(books.filter((b) => b.filing.sourceFile === o.file), o.file).toHaveLength(1);
   });
 
-  it('are said on the page of each filing, and a figure on one is given only where the page shows 0', () => {
+  it('are said on the page of each filing, and a sheet that repeats a table only where the page shows 0', () => {
     expect(otherSheetsLine(OTHER_SHEETS.find((o) => o.file === 'CH052900.xlsx')!)).toBe('The workbook also has sheets named “Omnicell”, “Pillr” and “WP”, each another filled copy of the template. ClinX has not copied them: the figures here are from the sheet named “Submission”.');
     expect(otherSheetsLine(OTHER_SHEETS.find((o) => o.file === 'CAH361302.xlsx')!)).toBe('The workbook also has a sheet named “Notes”, which ClinX has not copied. Open the file to read it.');
-    for (const o of OTHER_SHEETS.filter((x) => x.figure)) {
+    for (const o of OTHER_SHEETS.filter((x) => x.repeats)) {
       const b = books.find((x) => x.filing.sourceFile === o.file)!;
       expect(showCell(b.cell('administered_acquisition_cost', 'total'), 'usd').text, o.file).toBe('$0');
-      expect(methods.replaceAll(',', ''), o.file).toContain(o.figure!.cost);
+      // The Total the methods give for that table is the in-house Total with the one other cost in it.
+      const [total, used] = ['total', o.repeats!.payer].map((line) => Number(b.cell('in_house_acquisition_cost', line)!.amountAsFiled));
+      expect(methods.replaceAll(',', ''), o.file).toContain((total! - used! + Number(o.repeats!.cost)).toFixed(2));
     }
     for (const o of OTHER_SHEETS) expect(o.hold === 'copies', o.file).toBe(o.read !== undefined);
   });

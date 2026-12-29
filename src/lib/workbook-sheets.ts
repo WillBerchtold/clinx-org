@@ -4,8 +4,8 @@
  * The dataset copies one sheet of each workbook, the one that is the state's template. Eleven workbooks have
  * other sheets with something on them: words that go with the question on uses, or the template filled in again.
  * The dataset's methods name them (section 6), and a test holds this list to that paragraph. Each of those
- * filings' pages says so beside the part the sheet bears on, so an empty or short answer, or a 0, is not read as
- * all the filer gave.
+ * filings' pages says so beside the part the sheet bears on, so an empty or short answer is not read as all the
+ * filer gave. One sheet fills the table of drugs administered with its own in-house table again, with one cost changed.
  */
 export interface OtherSheets {
   /** The workbook's file name. */
@@ -16,8 +16,11 @@ export interface OtherSheets {
   sheets: readonly string[];
   /** Words for the question on uses, or the template filled in again. */
   hold: 'words' | 'copies';
-  /** A figure on one of them that bears on a 0 the page shows: the sheet, the drug section, and the acquisition cost its Total cell holds. */
-  figure?: { sheet: string; section: string; cost: string };
+  /**
+   * A sheet that gives its in-house table a second time, in the table of another section: the same payments, to within
+   * a cent, and the same prescription counts. `cost` is the one acquisition cost that differs there, for `payer`.
+   */
+  repeats?: { sheet: string; section: string; payer: string; cost: string };
 }
 
 export const OTHER_SHEETS: readonly OtherSheets[] = [
@@ -29,7 +32,7 @@ export const OTHER_SHEETS: readonly OtherSheets[] = [
   { file: 'PED36330300.xlsx', sheets: ['Narrative'], hold: 'words' },
   { file: 'STD42304.xlsx', sheets: ['Narrative'], hold: 'words' },
   { file: 'STD44118.xlsx', sheets: ['Narrative'], hold: 'words' },
-  { file: 'CH052900.xlsx', read: 'Submission', sheets: ['Omnicell', 'Pillr', 'WP'], hold: 'copies', figure: { sheet: 'Omnicell', section: 'administered', cost: '6345098.30' } },
+  { file: 'CH052900.xlsx', read: 'Submission', sheets: ['Omnicell', 'Pillr', 'WP'], hold: 'copies', repeats: { sheet: 'Omnicell', section: 'administered', payer: 'commercial', cost: '1130203.60' } },
   { file: 'CHC2268110.xlsx', read: 'Totals', sheets: ['Columbus', 'St. C'], hold: 'copies' },
   { file: 'STD44857.xlsx', read: 'STD44857.xlsx', sheets: ['FP448570.xlsx'], hold: 'copies' },
 ];

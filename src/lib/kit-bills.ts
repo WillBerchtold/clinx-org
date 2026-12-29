@@ -7,8 +7,8 @@
  */
 import { formatDate } from './data';
 import type { Entry, Tag, TagMeaning } from './kit';
-import { DID_NOT_PASS, hostOf, isFinished, namedInWords, sessionOver, stepOf, type Bill, type BillsData } from './bills';
-import { numberWord, numberWordCap } from './site';
+import { DID_NOT_PASS, hostOf, namedInWords, sessionOver, stepOf, type Bill, type BillsData } from './bills';
+import { numberWordCap } from './site';
 import type { LawKind } from './laws';
 
 /** The tags of a finished bill: it became law, it did not pass, it was vetoed, or its session ended first. */
@@ -17,31 +17,14 @@ const FAILED: Tag = { label: 'Did not pass', tone: 'warn' };
 const VETOED: Tag = { label: 'Vetoed', tone: 'warn' };
 const SESSION_ENDED: Tag = { label: 'Session ended' };
 
-/** True where every bill in the list is finished and at least one did not become law: the page speaks of them in the past. */
-export function allOver(data: BillsData, bills: readonly Bill[]): boolean {
-  return bills.every((b) => isFinished(data, b)) && bills.some((b) => stepOf(b) !== 5);
-}
-
 /**
- * What became of a place's bills, for the first lines of its page: how many became law, how many are
- * still in progress and how many did neither, with the end of the session where all of them are finished.
- * Empty where every bill is still in progress.
+ * How many of a place's bills became law, for the first lines of its page. It says nothing about when a
+ * session ended or whether a bill can still move, so it stays true whatever the session's dates are.
  */
-export function outcome(data: BillsData, bills: readonly Bill[]): string {
+export function outcome(bills: readonly Bill[]): string {
   const laws = bills.filter((b) => stepOf(b) === 5).length;
-  const open = bills.filter((b) => !isFinished(data, b)).length;
-  const dead = bills.length - laws - open;
-  const one = bills.length === 1;
-  if (dead === 0) return laws === 0 ? '' : `${one ? 'It' : numberWordCap(laws)} became law.`;
-  const failed = `${numberWord(dead)} did not become law`;
-  if (open > 0) {
-    const going = `${numberWord(open)} ${open === 1 ? 'is' : 'are'} still in progress`;
-    return laws > 0 ? `${numberWordCap(laws)} became law, ${going} and ${failed}.` : `${numberWordCap(open)} ${open === 1 ? 'is' : 'are'} still in progress and ${failed}.`;
-  }
-  const ends = [...new Map(bills.map((b) => [b.session, b.sessionEnd])).values()];
-  const ended = ends.some((day) => day >= data.retrieved) ? '' : ends.length === 1 ? `, and the session ended on ${formatDate(ends[0]!)}` : `, and ${ends.length === 2 ? 'both' : `all ${numberWord(ends.length)}`} sessions have ended`;
-  if (laws > 0) return `${numberWordCap(laws)} became law. The ${dead === 1 ? 'other' : 'others'} did not${ended}.`;
-  return `${one ? 'It did not become law' : bills.length === 2 ? 'Neither became law' : 'None became law'}${ended}.`;
+  if (laws > 0) return `${bills.length === 1 ? 'It' : numberWordCap(laws)} became law.`;
+  return `${bills.length === 1 ? 'It has not' : bills.length === 2 ? 'Neither has' : 'None has'} become law.`;
 }
 
 /** "2026-03-24 Motion failed" -> "24 March 2026: Motion failed". */

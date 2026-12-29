@@ -77,7 +77,7 @@ export const FACTS = all({
   Q15: { about: 'Shares of an estimated $600 million of 2025 U.S. ambient-scribe revenue: Microsoft 33%, Abridge 30%, Ambience 13%, Suki 10%, Nabla 4%, Freed 4%, others 7%; figures are rounded, and Heidi is not shown', source: 'menlo', at: 'Chart of ambient scribe market leaders' },
   Q16: { about: 'Of 1,356 health centers, records systems used by at least 2%, grouped by parent company: eClinicalWorks 438, Epic 321, athenahealth 239, NextGen 209, Greenway 40', source: 'uds', at: 'Sheet HITInformation, vendor fields' },
   Q14: { about: 'The state’s insurance commissioner puts out a combined report by 1 January every year; the items it must hold do not name the AI percentage', source: 'washington', at: 'Subsection (2)' },
-  Q17: { about: 'For plan year 2025, insurers with at least 1% of the state’s fully insured market reported 63,961 denials and their benefit managers 70,304, together 134,265; denials aided by AI are printed as 0 and 0.00 percent. The state counts AI that denies a request on medical necessity without a licensed clinician’s review, or AI used in any way that results in a denial. The report does not say that the state checked the 0', source: 'denials', at: 'Pages 3 and 8' },
+  Q17: { about: 'For plan year 2025, insurers with at least 1% of the state’s fully insured market reported 63,961 prior authorization denials and their benefit managers 70,304, together 134,265; denials aided by AI are printed as 0 and 0.00 percent. The state counts AI that denies a request on medical necessity without a licensed clinician’s review, or AI used in any way that results in a denial. The report does not say that the state checked the 0', source: 'denials', at: 'Pages 3, 4 and 8' },
 });
 export type FactId = keyof typeof FACTS;
 export const sourceOf = (id: FactId): (typeof SOURCES)[SourceKey] => SOURCES[FACTS[id].source];
@@ -145,8 +145,8 @@ export const QUESTIONS: readonly Question[] = [
   },
   {
     id: 'denials', ask: 'Is AI behind a denial?', short: 'Is AI behind denials?',
-    answer: 'In Washington State, insurers reported that AI aided none of their denials. The report does not say that anyone checked.',
-    say: 'Washington had large insurers, those with at least 1% of the state’s fully insured market, report the share of denials AI helped make, for the first time in 2026. For plan year 2025 they reported 63,961 denials, and their benefit managers 70,304. The state’s report prints 0 of these 134,265 as aided by AI. It counts AI that denies a request on medical necessity without a licensed clinician’s review, or AI used in any way that results in a denial. This is what insurers reported. It does not show that AI played no part. Medicare Advantage insurers must post yearly figures on the care they approve and refuse in advance, but that rule does not ask about AI.',
+    answer: 'In Washington State, insurers reported that AI aided none of their prior authorization denials. The report does not say that anyone checked.',
+    say: 'Washington had large insurers, those with at least 1% of the state’s fully insured market, report the share of prior authorization denials AI helped make, for the first time in 2026. For plan year 2025 they reported 63,961 of those denials, and their benefit managers 70,304. The state’s report prints 0 of these 134,265 as aided by AI. It counts AI that denies a request on medical necessity without a licensed clinician’s review, or AI used in any way that results in a denial. This is what they reported. It does not show that AI played no part. Medicare Advantage insurers must post yearly figures on the care they approve and refuse in advance, but that rule does not ask about AI.',
     facts: ['Q17', 'Q13', 'Q5'], gap: 'We have not checked other states for such a count. We have not read a state law on AI in billing yet.',
     more: { label: 'See state rules for insurers', href: '#uses' }, exhibit: 'form',
   },

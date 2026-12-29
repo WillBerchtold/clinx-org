@@ -120,7 +120,7 @@ describe('what a center’s row says', () => {
   it('gives both of the commercial drug costs in Pike County’s workbook, and the amount with the lower one', () => {
     const pike = centers.find((c) => c.id === 'CH052900')!;
     expect(dollars(pike.left)).toBe('-$2,128,124.51');
-    expect(pike.note).toBe('The sheet “Omnicell” gives two commercial drug costs for the same 11,838 prescriptions: $11,302,023.60, used here, and $1,130,203.60. With the lower one this amount would be $8,043,695.49.');
+    expect(pike.note).toBe('The sheet “Omnicell” gives two commercial drug costs, each beside 11,838 prescriptions: $11,302,023.60, used here, and $1,130,203.60. With the lower one this amount would be $8,043,695.49.');
     const id = 'oh-2025-ch052900';
     expect(['in_house_acquisition_cost', 'in_house_rx_340b'].map((t) => num(`${id}|${t}|commercial`))).toEqual([11302023.6, 11838]);
     expect((recount(id).left + 11302023.6 - 1130203.6).toFixed(2)).toBe('8043695.49');

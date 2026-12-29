@@ -347,7 +347,7 @@ const amountColumn = { key: 'amount', label: 'Amount' };
       <KSection id={section.id} title={section.heading} point={section.about}>
         {i === 0 && otherSheets?.hold === 'copies' && <p>{otherSheetsLine(otherSheets)}</p>}
         {!holds && <p>No figures in this section.</p>}
-        {copied?.section === section.id && <p>The sheet “{copied.sheet}” fills this table with the same payments, to within a cent, and the same prescription counts as its in-house table, so it appears to repeat those drugs.</p>}
+        {copied?.section === section.id && <p>The sheet “{copied.sheet}” fills this table with the same payments, to within a cent, and the same prescription counts as its in-house table, so it appears to repeat those drugs. Its {copied.payer} drug cost there is {formatDollars(copied.cost)}, not {showCell(at('in_house_acquisition_cost', copied.payer), 'usd').text}.</p>}
         {blocks.length > 0 && <p>This {spec.noun} uses an earlier layout of the template. It has a block of figures for each contract pharmacy it names and one for all others, and no total over the {blocks.length} blocks. The name and number of each pharmacy are as the filer typed them. {grids.some((g) => g.rows.some((r) => Object.values(r).some((c) => typeof c === 'object' && 'text' in c && c.text === 'Withheld'))) && <>The reasons for a count marked Withheld are under <a href="#reading">How to read the figures</a>.</>}</p>}
         {grids.map((g, k) => <KTable id={g.id} title={g.title} columns={g.columns} rows={g.rows} width={g.width} source={source} {...(k === 0 && markOf(section.id) ? { point: markOf(section.id)! } : {})} />)}
       </KSection>

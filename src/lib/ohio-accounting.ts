@@ -93,7 +93,7 @@ export function sheetNote(view: WorkbookView): string {
     const [used, count] = [readCell(view.cell('in_house_acquisition_cost', payer)), readCell(view.cell('in_house_rx_340b', payer))];
     if (used.kind !== 'figure' || count.kind !== 'figure') throw new Error(`${view.filing.filingId}: no in-house ${payer} cost and count to set beside the sheet “${sheet}”`);
     const lower = moneyOf(view).left + used.value - toScaled(cost)!;
-    return `The sheet “${sheet}” gives two ${payer} drug costs for the same ${Number(scaledToText(count.value)).toLocaleString('en-US')} prescriptions: ${dollars(used.value)}, used here, and ${formatDollars(cost)}. With the lower one this amount would be ${dollars(lower)}.`;
+    return `The sheet “${sheet}” gives two ${payer} drug costs, each beside ${Number(scaledToText(count.value)).toLocaleString('en-US')} prescriptions: ${dollars(used.value)}, used here, and ${formatDollars(cost)}. With the lower one this amount would be ${dollars(lower)}.`;
   }
   return `The workbook also has ${other.sheets.length === 1 ? 'a sheet' : 'sheets'} named ${sheetNames(other.sheets)}, which ClinX has not copied.`;
 }

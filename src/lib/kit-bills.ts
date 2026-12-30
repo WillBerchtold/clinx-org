@@ -7,7 +7,8 @@
  */
 import { formatDate } from './data';
 import type { Entry, Tag, TagMeaning } from './kit';
-import { DID_NOT_PASS, hostOf, namedInWords, sessionOver, type Bill, type BillsData } from './bills';
+import { DID_NOT_PASS, hostOf, namedInWords, sessionOver, stepOf, type Bill, type BillsData } from './bills';
+import { numberWordCap } from './site';
 import type { LawKind } from './laws';
 
 /** The tags of a finished bill: it became law, it did not pass, it was vetoed, or its session ended first. */
@@ -15,6 +16,16 @@ const BECAME_LAW: Tag = { label: 'Became law', tone: 'ok' };
 const FAILED: Tag = { label: 'Did not pass', tone: 'warn' };
 const VETOED: Tag = { label: 'Vetoed', tone: 'warn' };
 const SESSION_ENDED: Tag = { label: 'Session ended' };
+
+/**
+ * How many of a place's bills became law, for the first lines of its page. It says nothing about when a
+ * session ended or whether a bill can still move, so it stays true whatever the session's dates are.
+ */
+export function outcome(bills: readonly Bill[]): string {
+  const laws = bills.filter((b) => stepOf(b) === 5).length;
+  if (laws > 0) return `${bills.length === 1 ? 'It' : numberWordCap(laws)} became law.`;
+  return `${bills.length === 1 ? 'It has not' : bills.length === 2 ? 'Neither has' : 'None has'} become law.`;
+}
 
 /** "2026-03-24 Motion failed" -> "24 March 2026: Motion failed". */
 const dated = (value: string): string => {

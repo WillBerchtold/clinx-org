@@ -8,7 +8,7 @@ import { CONGRESS, billHref, billsPath, getBills, placeName as billPlaceName } f
 import { buildReportViews, buildViews, buildWorkbookViews, entityAnchor, formatDate, getDataset } from './data';
 import { getFunding, opportunityPath, statusLabel } from './hc-funding';
 import { headerRows, listRows, RECORDS_PATH } from './hc-records';
-import { getLaws, lawName, lawsPath } from './laws';
+import { KIND_PAGES, getLaws, kindPath, lawName, lawsPath } from './laws';
 import { getNotices, noticeHref, typeLabel } from './notices';
 import { TOOL_LINKS } from './site';
 import { MAP_PLACES } from './state-map';
@@ -21,19 +21,20 @@ const G = Object.fromEntries(SEARCH_GROUPS.map((name, i) => [name, i])) as Recor
 
 /** The pages of the site a reader may look for by a word, with the other words people use for them. */
 export const SECTION_ROWS: readonly { href: string; title: string; meta: string; keys?: string }[] = [
-  { href: '/ai/', title: 'AI in Healthcare', meta: 'What we know today, the rules by state and what comes next', keys: 'artificial intelligence|ai scribe|ambient' },
+  { href: '/ai/', title: 'AI in Healthcare', meta: 'What we know today, the rules by state and what comes next', keys: 'artificial intelligence|ai scribe|ambient|denied claim|claim denial|denials|insurance denial|prior authorization' },
   { href: '/ai/who-pays/', title: 'Who pays when AI goes wrong?', meta: 'What contracts, court papers and insurance rules say', keys: 'liability|indemnity|malpractice' },
   { href: '/ai/policy/', title: 'Your first AI policy', meta: 'Ten decisions for a clinic, with sample wording for staff', keys: 'ai policy|acceptable use|consent' },
   { href: '/ai/note-taking/texas/', title: 'Note-taking in Texas', meta: 'Whether the law says to tell the patient', keys: 'ai scribe|texas|disclosure' },
   ...[['Abridge', 'abridge'], ['athenaAmbient', 'athenaambient'], ['Freed', 'freed'], ['Greenway Clinical Assist', 'greenway'], ['Heidi', 'heidi'], ['Nabla', 'nabla'], ['NextGen Ambient Assist', 'nextgen'], ['Suki', 'suki'], ['Sunoh.ai', 'sunoh']].map(([name, slug]) => ({ href: `/ai/labels/${slug}/`, title: `${name}: tool label`, meta: 'What its public terms and trials say', keys: 'ai note-taker|ai scribe|terms|baa' })),
-  { href: '/scorecard/', title: '340B Scorecard', meta: 'The 340B figures each state publishes', keys: 'scorecard|reporting states|state reports' },
+  { href: '/scorecard/', title: '340B Scorecard', meta: 'The 340B figures each state publishes', keys: 'scorecard|reporting states|state reports|hospital revenue|clinic revenue' },
   { href: '/laws/', title: 'State laws', meta: 'The 340B laws each state has passed', keys: 'statutes|law' },
+  { href: kindPath('contract-pharmacy'), title: KIND_PAGES['contract-pharmacy'].heading, meta: 'The laws on drug makers that hold back 340B drugs from contract pharmacies', keys: 'contract pharmacy law|contract pharmacy access|drug maker|manufacturer' },
   { href: '/laws/delivery-and-payment/', title: 'Delivery and payment rules', meta: 'Which states have both, one or neither, and since when', keys: 'contract pharmacy law|pbm law|insurer|reimbursement|nondiscrimination|non-discrimination|drug maker|manufacturer|end date|sunset|repeal' },
   { href: '/laws/when-broken/', title: 'When a law is broken', meta: 'Who can act, state by state, and where a complaint goes', keys: 'enforcement|enforce|complaint|violation|sue|lawsuit|right of action|attorney general|insurance commissioner|board of pharmacy|court|injunction|dispute|adr|fine|penalty|letter|short payment|underpaid|refused order' },
   { href: '/scorecard/laws-compared/', title: 'Reporting laws compared', meta: 'What each state reporting law asks for' },
   { href: '/scorecard/reporting-laws/', title: 'Report due dates and penalties', meta: 'When state 340B reports are due, and what each law says if one is late', keys: 'deadline|due date|late report|missing report|fine|penalty|loss of license|reporting law|repeal' },
-  { href: '/scorecard/oh/money/', title: 'Where does the money come in?', meta: "Ohio's 340B payments less drug cost, by pharmacy and clinic", keys: 'ohio|contract pharmacy|in-house pharmacy|infusion|dispensing fees|third-party administrator|tpa|uninsured|self-pay' },
-  { href: '/scorecard/oh/accounting/', title: 'Where did the money go?', meta: "What Ohio's 340B filers gave as an accounting for 2025", keys: 'ohio|accounting|narrative|charity care' },
+  { href: '/scorecard/oh/money/', title: 'Ohio: where does the money come in?', meta: "Ohio's 340B payments less drug cost, by pharmacy and clinic", keys: 'ohio|contract pharmacy|in-house pharmacy|infusion|dispensing fees|third-party administrator|tpa|uninsured|self-pay' },
+  { href: '/scorecard/oh/accounting/', title: 'Ohio: where did the money go?', meta: "What Ohio's 340B filers gave as an accounting for 2025", keys: 'ohio|accounting|narrative|charity care' },
   { href: '/scorecard/oh/health-centers/', title: '340B beside the federal grant', meta: "What 340B left Ohio's health centers, next to their grants", keys: 'ohio|health center|fqhc|section 330|grant' },
   { href: '/scorecard/mn/two-years/', title: 'Minnesota 340B: 2023 beside 2024', meta: 'Why the state total doubled, and every hospital or clinic named in either report', keys: 'minnesota|mdh|net 340b revenue|year over year|growth|administered drugs|office-administered|two years' },
   { href: '/scorecard/in/', title: 'Indiana 340B report', meta: 'What Indiana hospitals reported for 2025, and what the public report leaves out', keys: 'indiana|idoh|statewide totals|use of savings|charity care|contract pharmacy' },

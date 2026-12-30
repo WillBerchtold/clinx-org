@@ -333,9 +333,9 @@
     {
       "id": "C49",
       "page": "/scorecard/mn/",
-      "text": "is the report’s statewide \"Total, adjusted\" row, as printed.",
+      "text": "is the report’s statewide \"Total, adjusted\" row, as printed. It adds an estimate of what the report calls \"missing reimbursements for administered drugs\".",
       "source": "public/data/line_items.csv (mn-2024 rows) and the report PDF",
-      "check": "Table 6.2, row Total, adjusted, Net 340B Revenue: $1,340,270,964 (whole dollars; shown as printed). Page 45."
+      "check": "Table 6.2, row Total, adjusted, Net 340B Revenue: $1,340,270,964 (whole dollars; shown as printed). Page 45. The paragraph above Table 6.2 says the amounts are shown unadjusted and \"adjusted for the estimated missing reimbursements for administered drugs\"; the build stops if those words change."
     },
     {
       "id": "C50",
@@ -1077,6 +1077,13 @@
       "text": "In the payer tables, payments run from 1.98 to 2.04 times acquisition cost in all six rows.",
       "source": "src/data/dataset/line_items.csv, Idaho's report, acquisition_cost and payments_received by payer",
       "check": "tests/workbook-split.test.ts, by hand for the smallest and the largest."
+    },
+    {
+      "id": "C155",
+      "page": "/scorecard/vt/",
+      "text": "Gross margin is “Total 340B Payments Received” less “340B Prescription Drug Acquisition Costs”. External cost is “Payments Made to Contract Pharmacies” plus “Payments Made to Outside Vendors”.",
+      "source": "src/lib/forms.ts (VT: margin and external), the setting the table is calculated from; Methods section 5",
+      "check": "The four names are the row labels of the state's report. The sentence is made from the setting that calculates the table, so the two cannot differ."
     }
   ]
 }

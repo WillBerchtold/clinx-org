@@ -236,8 +236,8 @@ const lead = {
     calculated: true,
   },
   rest: [
-    { figure: billions(allPaid), say: 'Total payments for 340B drugs across the three ways of dispensing, rounded to ten million dollars.', source: toTable, calculated: true },
-    { figure: billions(allCost), say: 'Acquisition cost of the same drugs, rounded the same way.', source: toTable, calculated: true },
+    { figure: billions(allPaid), say: `Total payments for 340B drugs across the three ways of dispensing, all ${numberWord(counted.length)} filers together, rounded to ten million dollars.`, source: toTable, calculated: true },
+    { figure: billions(allCost), say: `Acquisition cost of the same drugs, for the same ${numberWord(counted.length)} filers, rounded the same way.`, source: toTable, calculated: true },
     { figure: pct(administered.paid.value, allPaid.value), say: 'of those payments were for drugs administered, for example by infusion or injection.', source: toTable, calculated: true },
   ] satisfies Finding[],
 };
@@ -314,7 +314,7 @@ if (dayOf(data.dataDate) < days.at(-1)!.day) throw new Error(`${name}: the datas
         {`Calculated by ClinX: each amount adds the Total cell of one table from each of the ${numberWord(counted.length)} ${spec.nounPlural}. For drugs administered, the payments table read is the template's TOTAL table, which sits beside its Actual and Estimated payments tables. A cell left out is empty, holds words where a figure belongs, or is withheld. `}
         {clark && <>Two workbooks of Clark County Combined Health District, <a href={clark.filers[0]!.view.path}>FP45503</a> and <a href={clark.filers[1]!.view.path}>TB45503</a>, give the same {dollars(clark.paid)} of payments for drugs administered, so it may be one amount entered twice. Both are added here.{' '}</>}
         {knoxTotal && <><a href={knoxTotal.filer.view.path}>Knox Community Hospital</a>'s payments total for drugs administered also adds in {dollars(knoxTotal.cost)} of drug cost. It is added here as filed.{' '}</>}
-        {code === 'OH' && <>Do not subtract one total from the other. In {allNoPay.count} tables the payments total is 0 beside a cost. Where a cost and payments are both given, {inBillions(left(both))} was left after drug costs, at {both.length} filers: <a href={MONEY_PATH}>Where does the money come in?</a> See <a href={`${MONEY_PATH}#ways`}>the split for hospitals, health centers and other grantees</a>.{' '}</>}
+        {code === 'OH' && <>Do not subtract one total from the other. In {allNoPay.count} tables the payments total is 0 beside a cost. Where a cost and payments are both given, {inBillions(left(both))} was left after drug costs. That covers {both.length} of the {numberWord(counted.length)} filers: <a href={MONEY_PATH}>Where does the money come in?</a> See <a href={`${MONEY_PATH}#ways`}>the split for hospitals, health centers and other grantees</a>.{' '}</>}
       </Fragment>
     </KTable>
   </KSection>

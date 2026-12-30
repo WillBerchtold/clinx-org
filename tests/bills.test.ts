@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BILL_ROLES, CONGRESS, billInWords, didNotPass, isFinished, NAMED_IN, STEPS, billHref, billsMapSvg, billsPath, hostOf, inPageOrder, latestSteps, namedInWords, parseBills, placeName, sessionOver, sessionsOf, statesWithBills, stepOf, type Bill } from '../src/lib/bills';
-import { billEntries } from '../src/lib/kit-bills';
+import { billEntries, outcome } from '../src/lib/kit-bills';
 import { LAW_KINDS } from '../src/lib/laws';
 import { BILL_COLUMNS, BILL_FILES, BILL_ROLES as SHAPE_ROLES, NAMED_IN as SHAPE_NAMED_IN, billsProblems } from '../scripts/bills-shape.mjs';
 import { STATES } from '../src/lib/states';
@@ -14,6 +14,17 @@ function texts(): Record<string, string> {
 describe('bills', () => {
   const files = texts();
   const data = parseBills(files['340b-bills.json']!);
+
+  it('says how many bills of a place became law, and never when a session ended', () => {
+    const at = (stage: string): Bill => ({ ...data.bills[0]!, stage });
+    const [law, open] = [at('Became law'), at('Introduced')];
+    expect([[law], [open], [open, open], [open, open, open], [law, open], [law, law, open]].map(outcome)).toEqual([
+      'It became law.', 'It has not become law.', 'Neither has become law.', 'None has become law.', 'One became law.', 'Two became law.',
+    ]);
+    for (const place of new Set(data.bills.map((b) => b.place))) {
+      expect(outcome(data.bills.filter((b) => b.place === place))).not.toMatch(/session|ended|did not/);
+    }
+  });
 
   it('knows the same roles and places-named as the check that guards the copy of the table', () => {
     expect([...BILL_ROLES]).toEqual(SHAPE_ROLES);

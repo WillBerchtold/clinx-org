@@ -193,6 +193,7 @@ equal(await page.locator('.rc-result .rc-days li').allInnerTexts(), ['Day 0\nDis
 await shot(page, 'dispense-first-1440');
 const restocked = await copy(page);
 check(['$12,000', 'How the drugs are bought: The pharmacy dispenses first', 'so the days are counted from the dispense.', 'Dispensing to the restocking order: 7 days', lumps].every((w) => restocked.includes(w)) && !/We buy first|first purchase/.test(restocked), 'the copy names this way and not the other', restocked);
+check((await text(page, '#rc-director')).endsWith(lumps.replace('your', 'our').replace('you', 'we')), 'the words for an email end with the same caution');
 const paper = await sheet(page, 'sheet-dispense-first');
 check(['$12,000', 'The pharmacy dispenses first', ...head].every((w) => paper.said.includes(w)) && !paper.said.includes('We buy first'), 'so does the printed sheet', paper.said);
 await page.locator('#order').fill('14');
@@ -263,7 +264,7 @@ await shot(page, 'example-1440');
 
 await page.locator('#rc-prompt').press('Enter');
 const forAssistant = await page.evaluate(() => navigator.clipboard.readText());
-check(forAssistant.includes('$53,100') && /made-up/i.test(forAssistant) && !forAssistant.includes('Drug A') && forAssistant.split(/\s+/).length <= 170, 'the short text holds the answer, says the numbers are made up, names no drug and is short', forAssistant);
+check(forAssistant.includes('$53,100') && /made-up/i.test(forAssistant) && !forAssistant.includes('Drug A') && forAssistant.split(/\s+/).length <= 185, 'the short text holds the answer, says the numbers are made up, names no drug and is short', forAssistant);
 equal(await text(page, '#rc-prompt'), 'Copied', 'and the button says so');
 
 // ---------- Opened from a link with numbers ----------

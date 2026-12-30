@@ -18,7 +18,7 @@
  * openSearch. The layout leaves both off the tool pages, the demo and the contact pages: there the
  * link is only a link.
  */
-import { fold, inPageTarget, placeCodes, prepare, search, SEARCH_GROUPS, SEARCH_SCHEMA, type Group, type Hit, type Prepared, type SearchIndex } from '../lib/search-match';
+import { fold, inPageTarget, LOOSE, nearest, placeCodes, prepare, search, typedWords, SEARCH_GROUPS, SEARCH_SCHEMA, type Group, type Hit, type Prepared, type SearchIndex } from '../lib/search-match';
 
 const INDEX_URL = '/search-index.js';
 const FIRST = 3;
@@ -245,8 +245,10 @@ class Panel {
       return;
     }
     this.shown.clear();
-    this.words = fold(text).split(' ').filter(Boolean);
     this.groups = search(loaded.items, text, loaded.places);
+    // In a question only the words that were looked for are marked, not "how" or "do".
+    const question = this.groups.some((g) => g.hits.some((h) => h.tier >= LOOSE));
+    this.words = question ? typedWords(text) : fold(text).split(' ').filter(Boolean);
     if (text.trim() === '') this.drawStart();
     else if (this.groups.length === 0) this.drawNone();
     else this.drawGroups();
@@ -344,7 +346,21 @@ class Panel {
       this.input.focus();
     });
     box.append(again);
-    this.out.replaceChildren(...[box, this.withBrowse && this.browse('Browse instead')].filter((n): n is HTMLElement => n instanceof HTMLElement));
+    const close = loaded ? nearest(loaded.items, this.input.value) : [];
+    this.out.replaceChildren(box, ...(close.length > 0 ? [this.closest(close)] : []), this.browse('Browse instead'));
+  }
+
+  /** The nearest places and pages to a search that found nothing, drawn as results are. */
+  private closest(rows: readonly Prepared[]): HTMLElement {
+    const section = el('section', 'k-search-group');
+    const id = `${this.ids}-near`;
+    section.setAttribute('aria-labelledby', id);
+    const h = el('h2', 'k-search-h', 'Nearest on ClinX');
+    h.id = id;
+    const list = el('ul', 'k-search-hits');
+    for (const item of rows) list.append(hitItem({ item, tier: LOOSE, inPlace: false }, []));
+    section.append(h, list);
+    return section;
   }
 
   private drawGroups(): void {

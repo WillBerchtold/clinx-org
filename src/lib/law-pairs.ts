@@ -294,12 +294,19 @@ const TONES: Record<Standing, Pick<MapTile, 'tone' | 'shade'>> = {
   delivery: { tone: 'has', shade: 'dots' },
   neither: { tone: 'none' },
 };
-export const MAP_KEY: readonly (Pick<MapTile, 'tone' | 'shade'> & { label: string })[] = [
+/** A state whose delivery rule a court has blocked for some drug makers is striped, whatever else it has: the rule may give no protection there. */
+const BLOCKED = { tone: 'has', shade: 'stripes' } as const;
+const blocked = (p: Place): boolean => Boolean(p.delivery?.court) && !p.delivery!.over;
+const BLOCKED_SAYS = 'a court has blocked the delivery rule for some drug makers';
+type KeyEntry = Pick<MapTile, 'tone' | 'shade'> & { label: string };
+const KEY: readonly KeyEntry[] = [
   { ...TONES.both, label: 'Both rules' },
   { ...TONES.payment, label: 'Payment rule only' },
   { ...TONES.delivery, label: 'Delivery rule only' },
   { ...TONES.neither, label: 'Neither listed' },
 ];
+/** The map's key: the stripes stand in it only while a state has them. */
+export const mapKey = (all: readonly Place[]): readonly KeyEntry[] => (all.some(blocked) ? [{ ...BLOCKED, label: 'Delivery rule blocked by a court for some drug makers' }, ...KEY] : KEY);
 const SAYS: Record<Standing, string> = { both: 'Both rules', payment: 'Payment rule only', delivery: 'Delivery rule only', neither: 'Neither rule listed' };
 /** A rule's start inside a sentence: "from 1 July 2021", "signed 7 October 2023", "passed in the 2023 session". */
 const startWords = (s: Start): string => (s.basis === 'signed' ? s.text.replace('Signed', 'signed') : s.basis === 'session' ? `passed in the ${s.text}` : `from ${s.text}`);
@@ -311,14 +318,16 @@ const cardNote = (p: Place): string => {
 export const pairCards = (all: readonly Place[]): MapCard[] => all.map((p) => ({ code: p.code, name: p.name, note: cardNote(p) }));
 export function pairMapSvg(all: readonly Place[], id: string): string {
   const by = new Map(all.map((p) => [p.code, p]));
+  const striped = all.filter(blocked);
   return atlasMapSvg({
     id,
     title: 'Which 340B rules each state has',
-    desc: `A map of the 50 states and the District of Columbia. Both rules: ${namesOf(standingOf(all, 'both'))}. Delivery rule only: ${namesOf(standingOf(all, 'delivery'))}. Neither listed: ${namesOf(standingOf(all, 'neither'))}. The rest have a payment rule only.`,
+    desc: `A map of the 50 states and the District of Columbia. Both rules: ${namesOf(standingOf(all, 'both'))}. Delivery rule only: ${namesOf(standingOf(all, 'delivery'))}. Neither listed: ${namesOf(standingOf(all, 'neither'))}. The rest have a payment rule only.${striped.length > 0 ? ` Striped, because ${BLOCKED_SAYS}: ${namesOf(striped)}.` : ''}`,
     tile: (s) => {
       const p = by.get(s.code)!;
       // A state with no law of any kind has no page to open.
-      return p.href ? { ...TONES[p.standing], href: p.href, label: SAYS[p.standing], card: true } : { ...TONES[p.standing], card: true };
+      const ink = blocked(p) ? BLOCKED : TONES[p.standing];
+      return p.href ? { ...ink, href: p.href, label: blocked(p) ? `${SAYS[p.standing]}, but ${BLOCKED_SAYS}` : SAYS[p.standing], card: true } : { ...ink, card: true };
     },
   });
 }

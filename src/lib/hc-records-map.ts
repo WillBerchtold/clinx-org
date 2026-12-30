@@ -10,7 +10,7 @@ import { MAP_PLACES, type MapCard, type StateTile, type TileTone } from './state
 /** How the map draws one place: filled where its reports are here, a dashed edge where they come next. `current` is the page's own place. */
 export function recordsTile(place: StateTile, current = ''): MapTile {
   const group = listByState().find((g) => g.code === place.code);
-  if (group) return { tone: 'has', href: statePath(place.code), label: `${centersWord(group.rows.length)} with a report here`, ring: true, current: place.code === current, card: true };
+  if (group) return { tone: 'has', href: statePath(place.code), label: `${centersWord(group.rows.length)} with a report here, ${recordsSource().years[0]} to ${recordsSource().latest_year}`, ring: true, current: place.code === current, card: true };
   return { tone: nextStates().has(place.code) ? 'next' : 'none', ...(latestCoverage().has(place.code) ? { card: true } : {}) };
 }
 

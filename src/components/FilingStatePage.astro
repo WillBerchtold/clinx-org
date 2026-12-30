@@ -77,6 +77,8 @@ const findings: Finding[] = [
 
 // Vermont: 18 V.S.A. 9406 is headed 'Repealed effective January 1, 2031'; the registry's sentence leaves
 // that out, so this page adds it until the registry is corrected in its own review.
+// A one-page report has no schedule named in the table's title, so the sum is given under the table, in the report's own row names.
+const marginRule = onePage && 'margin' in spec ? ` Gross margin is “${spec.margin.plus.label}” less “${spec.margin.minus.label}”. External cost is ${spec.external.map((k) => `“${k.label}”`).join(' plus ')}.` : '';
 const stands = code === 'VT' && entry?.stands ? `${entry.stands} The section is repealed effective 1 January 2031.` : entry?.stands;
 const parts = [
   { id: 'shares', label: 'Shares by group' },
@@ -170,6 +172,7 @@ const asc = (a: string, b: string): number => a.localeCompare(b, 'en', { sensiti
         >
           <Fragment slot="note">
             All {numberWord(list.length)} together, calculated by ClinX from the rows above (<a href="/methods/#5-measures">Methods</a>): gross margin {usd(totals.grossMarginCents)}, external cost {usd(totals.externalCostCents)}, share {share(totals.shareMicro)}.
+            {marginRule}
             {entry?.listingNote && (
               <>
                 {' '}<a href={entry.listingNote.href}>{entry.listingNote.label}</a> says: “{entry.listingNote.quote}”

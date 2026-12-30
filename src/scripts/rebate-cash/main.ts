@@ -4,7 +4,8 @@
 import { requestsSince, wireSay } from '../schedule-designer/wire';
 import { MOST_DRUGS, answer, billOf, drugBox, read, readAmount, readCells, type BoxName, type Boxes, type DrugBoxes, type Plan, type Reading } from './engine';
 import { boxesFrom, type Filled } from './link';
-import { HEAD, LEFT_OUT, RESTS_ON, ROUNDING, asPrompt, asText, days, price, reportOf, workedOut, type Report } from './words';
+import { asEmail, asPromptWithCaution } from './pass-on';
+import { HEAD, LEFT_OUT, RESTS_ON, ROUNDING, asText, days, price, reportOf, workedOut, type Report } from './words';
 
 type Child = Node | string | null | undefined | false;
 type Attrs = Record<string, string | boolean | undefined>;
@@ -246,7 +247,7 @@ function showAnswer(plan: Plan, report: Report): void {
     purchase(plan),
   );
   byId('rc-detail').replaceChildren(
-    el('section', { class: 'rc-words' }, el('h3', {}, 'In words, for an email'), el('p', { id: 'rc-director' }, report.director), el('div', { class: 'rc-take' }, printButton(), report.keep !== null && el('p', { class: 'rc-keep' }, report.keep)), el('p', { class: 'rc-note' }, '“Copy for Copilot” takes a shorter text with the totals only. It works in any AI assistant. ', el('a', { href: '/copilot/' }, 'How to use it'))),
+    el('section', { class: 'rc-words' }, el('h3', {}, 'In words, for an email'), el('p', { id: 'rc-director' }, asEmail(report)), el('div', { class: 'rc-take' }, printButton(), report.keep !== null && el('p', { class: 'rc-keep' }, report.keep)), el('p', { class: 'rc-note' }, '“Copy for Copilot” takes a shorter text with the totals only. It works in any AI assistant. ', el('a', { href: '/copilot/' }, 'How to use it'))),
     el('section', {}, el('h3', {}, 'The sum'), sums(report), el('p', { class: 'rc-note' }, ROUNDING)),
     el('section', {}, el('h3', {}, 'Month by month'), monthTable(report), el('p', { class: 'rc-note' }, report.months.note)),
   );
@@ -587,7 +588,7 @@ byId('rc-add').addEventListener('click', () => {
 });
 byId('rc-clear').addEventListener('click', clear);
 byId('rc-copy').addEventListener('click', () => shown && void copyText('rc-copy', asText(shown.report, today(), ADDRESS, madeUpSay())));
-byId('rc-prompt').addEventListener('click', () => shown && void copyText('rc-prompt', asPrompt(shown.report, today(), madeUpSay())));
+byId('rc-prompt').addEventListener('click', () => shown && void copyText('rc-prompt', asPromptWithCaution(shown.report, today(), madeUpSay())));
 // A browser can keep a page that was left and show it again as it was. On a shared computer the next person
 // would see the last one's prices, so the page comes back empty.
 window.addEventListener('pageshow', (event) => {

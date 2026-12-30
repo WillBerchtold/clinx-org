@@ -62,10 +62,13 @@ const cell = (r: LineItem): string => (r.amountAsFiled === '' ? 'blank' : r.amou
 const escape = (text: string): string => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 const totalRows = [unadjusted, adjusted].map((group) => group.find((t) => t.group.kind === 'total'));
+// What the adjusted total adds, in the words of the report's own paragraph above its table. A report that words it otherwise needs a new sentence here.
+const MISSING = 'missing reimbursements for administered drugs';
+if (adjusted.length > 0 && !notes.aboveTotalsTable.labelAsFiled.includes(`adjusted for the estimated ${MISSING}`)) throw new Error(`${code}: the report no longer says what its adjusted totals add in the words this page quotes`);
 const findings: Finding[] = [
   // The entity count is left to the table and its heading: a third column leaves the long statewide
   // figures too narrow to print at desktop width.
-  ...totalRows.flatMap((t): Finding[] => (t && t.netCents !== null ? [{ figure: filedUsd(t.net.amountAsFiled), say: `is the report's statewide "${t.group.label}" row, as ${spec.asWord}.`, source: pageSource(t.net.page) }] : [])),
+  ...totalRows.flatMap((t): Finding[] => (t && t.netCents !== null ? [{ figure: filedUsd(t.net.amountAsFiled), say: `is the report's statewide "${t.group.label}" row, as ${spec.asWord}.${t.group.adjusted ? ` It adds an estimate of what the report calls "${MISSING}".` : ''}`, source: pageSource(t.net.page) }] : [])),
 ];
 
 const parts = [
@@ -103,13 +106,13 @@ const totalsRows = (group: typeof totals): Record<string, Cell>[] =>
     reader={`Clinic and hospital 340B program staff, and people who follow ${name}'s reporting law,`}
     use={`use this page to read the net 340B revenue the ${spec.agency} printed for each entity it names for ${year}, with the state's totals, and to open the page of the report that any figure comes from.`}
     updated={formatDate(filing.retrievedAt)}
-  >
-    <ReportChecks slot="next" code={code} />
-  </KHead>
+  />
 
   <KFindings slot="findings" items={findings} />
 
   <YearPick slot="bar" code={code} years={report.years} current={year} />
+  {/* After the totals, not in the head: the report's two totals are what most readers come for. */}
+  <ReportChecks slot="bar" code={code} />
 
   <KSection id="entities" title="The entities in the report" point={`Listed A to Z by name as ${spec.asWord}: ${numberWord(entities.length)} rows. The report says these net revenue figures are not adjusted; its own words are quoted here.`}>
     <ReportQuote

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { parseCsv } from '../src/lib/csv';
 import { formatDate } from '../src/lib/data';
 import {
-  COURTS_READ_ON, COURT_TAG, CSV_COLUMNS, NOTHING_FOUND, PAIRS_PATH, READ_ON, STANDINGS, bothSince, byContract, byYear, endDateBills, endingLaws, hardLaws, neitherSays, pairLaws, pairMapSvg, pairsCsv, places, standingOf, startOf,
+  COURTS_READ_ON, COURT_TAG, CSV_COLUMNS, NOTHING_FOUND, PAIRS_PATH, READ_ON, STANDINGS, bothSince, byContract, byYear, endDateBills, endingLaws, hardLaws, neitherSays, pairLaws, mapKey, pairMapSvg, pairsCsv, places, standingOf, startOf,
 } from '../src/lib/law-pairs';
 import { NAV } from '../src/lib/nav';
 import { reportingLaws } from '../src/lib/reporting-laws';
@@ -181,6 +181,21 @@ describe('the map and the file', () => {
   it('draws every place once, and links the 41 with a page', () => {
     const svg = pairMapSvg(all, 'x');
     expect((svg.match(/href="\/laws\/[a-z]{2}\/"/g) ?? []).length).toBe(new Set(table.map((l) => cell(l, 'state'))).size);
+  });
+
+  it('stripes the states under a court order, and says so in the key, the description and each label', () => {
+    const svg = pairMapSvg(all, 'x');
+    const struck = [...svg.matchAll(/class="[^"]*shade-stripes[^"]*\bt-([a-z]{2})\b[^"]*"[^>]*aria-label="([^"]*)"/g)];
+    expect(struck.map((m) => m[1]!.toUpperCase()).sort()).toEqual(all.filter((p) => p.delivery?.court).map((p) => p.code).sort());
+    for (const [, , label] of struck) expect(label).toContain('a court has blocked the delivery rule for some drug makers');
+    expect(svg).toContain('a court has blocked the delivery rule for some drug makers: Oklahoma and West Virginia.</desc>');
+    expect(mapKey(all)).toHaveLength(5);
+    // Each of their codes stands on a clear plate, and no other code does.
+    expect([...svg.matchAll(/class="plate"[^>]*\/><text[^>]*>([A-Z]{2})</g)].map((m) => m[1]).sort()).toEqual(['OK', 'WV']);
+    // With no order there are no stripes, in the map or in its key.
+    const free = all.map((p) => (p.delivery ? { ...p, delivery: { ...p.delivery, court: '' } } : p));
+    expect(pairMapSvg(free, 'x')).not.toMatch(/stripes|blocked/i);
+    expect(mapKey(free)).toHaveLength(4);
   });
 
   it('writes one row for each place, and every column has its line on the page', () => {

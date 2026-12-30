@@ -7,7 +7,7 @@
  * Slots, in the order they are drawn:
  *   head         KHead (required)
  *   (parts)      KParts, drawn here and not by the page: on a narrow window, the bar of the page's
- *                parts, when it has four or more (the side panel's list, or else its sections)
+ *                parts, when it has four or more (the page's own list, the side panel's, or else its sections)
  *   findings     KFindings (required on a report, expected on a hub and a data story), unless the head carries a lead
  *   bar          KBar: the pickers and filters
  *   lead         KFigure: the visual that carries the point
@@ -19,7 +19,7 @@
 import '../../styles/kit.css';
 import Base from '../../layouts/Base.astro';
 import KParts from './KParts.astro';
-import { NEEDS_SIDE, PAGE_TYPES, PARTS_MIN, must, pageParts, type PageType } from '../../lib/kit';
+import { NEEDS_SIDE, PAGE_TYPES, PARTS_MIN, must, pageParts, type PagePart, type PageType } from '../../lib/kit';
 import type { ComponentProps } from 'astro/types';
 
 type BaseProps = Omit<ComponentProps<typeof Base>, 'bleed'>;
@@ -32,8 +32,10 @@ interface Props extends BaseProps {
    * so the page carries no side panel and the way back is the trail in its head.
    */
   wide?: boolean;
+  /** The parts for the bar, on a page whose side panel lists its parts in several groups. The panel's first list alone would leave parts out. */
+  parts?: readonly PagePart[];
 }
-const { type, alone = false, wide = false, ...base } = Astro.props;
+const { type, alone = false, wide = false, parts: given, ...base } = Astro.props;
 must(!wide || type === 'tool', `${Astro.url.pathname}: only a tool page is wide`);
 must(PAGE_TYPES.includes(type), `"${type}" is not a page type`);
 // A slot filled from a condition counts as present even when it draws nothing, so each is drawn to see.
@@ -50,7 +52,8 @@ must(type !== 'report' || found || led, `${Astro.url.pathname}: a report page le
 must(!(found && led), `${Astro.url.pathname}: the head's lead is the page's findings, so the page has no KFindings as well`);
 // The sections are drawn once, here, and read for their headings; a second drawing would lose a part's script.
 const main = Astro.slots.has('default') ? await Astro.slots.render('default') : '';
-const parts = pageParts(aside, main);
+const parts = given ?? pageParts(aside, main);
+for (const p of given ?? []) must(main.includes(`id="${p.id}"`), `${Astro.url.pathname}: the bar names a part "${p.id}" that the page does not draw`);
 const nav = parts.length >= PARTS_MIN;
 ---
 

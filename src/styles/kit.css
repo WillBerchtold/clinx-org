@@ -634,6 +634,65 @@
 .k-side-group:only-of-type {
   grid-column: 1 / -1;
 }
+/* A list the page marks as long, such as the states, runs across in columns beside other groups too. */
+.k-side-group.in-columns {
+  grid-column: 1 / -1;
+}
+.k-side-group.in-columns ul {
+  display: block;
+  columns: 11rem;
+  column-gap: var(--s6);
+}
+
+/* A map with what its page counts beside it (KMap, the beside slot). */
+.k-map.has-beside {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s5) var(--s7);
+  align-items: start;
+}
+.k-map-main,
+.k-map-beside {
+  min-width: 0;
+}
+.k-map .open .tile {
+  fill: var(--bg);
+  stroke: var(--muted);
+  stroke-width: 2;
+  stroke-dasharray: 4 3;
+  opacity: 1;
+}
+.k-map .open .abbr {
+  fill: var(--ink);
+}
+.k-map-key i.is-open {
+  background: var(--bg);
+  border: 2px dashed var(--muted);
+}
+/* The map keeps its width on the left; what is beside it takes the rest. */
+.k-map.has-beside {
+  max-width: none;
+}
+.k-map-main {
+  max-width: 34rem;
+}
+@media (min-width: 901px) {
+  .k-map.has-beside {
+    grid-template-columns: minmax(0, 34rem) minmax(0, 1fr);
+  }
+  /* Stacked whatever their number: three classes, to stand over .k-findings.n-3. */
+  .k-map.has-beside .k-findings {
+    --k-n: 1;
+  }
+  .k-map-beside .k-finding,
+  .k-map-beside .k-finding + .k-finding {
+    padding-inline: 0;
+    border-left: 0;
+  }
+  .k-map-beside .k-finding + .k-finding {
+    border-top: 1px solid var(--line);
+  }
+}
 
 @media (max-width: 1000px) {
   .k-steps.n-4 {

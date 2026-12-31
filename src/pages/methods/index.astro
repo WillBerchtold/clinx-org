@@ -25,7 +25,7 @@ import { NEVER_HELD, REPORT_CHANGES_PATH } from '../../lib/hc-report-changes';
 import { FUNDING_HOME } from '../../lib/hc-funding';
 import { AREAS_PATH } from '../../lib/hc-areas';
 import { CHANGES_PATH } from '../../lib/hc-area-changes';
-import { medicaidByState, medicaidCounts } from '../../lib/hc-medicare';
+import { MEDICAID_PATH, statePages } from '../../lib/hc-medicaid';
 import { LABELS } from '../../lib/ai-labels';
 import { FRONT, OTHERS, PIECES } from '../../lib/ai-section';
 import { countedWorkbooks } from '../../lib/workbook-totals';
@@ -46,20 +46,12 @@ import { MIN_PRESCRIPTIONS, filerWays, tablesThat } from '../../lib/ohio-ways';
 import { totalsViewFor } from '../../lib/data';
 import nadac from '../../data/nadac/about.json';
 
-const medicaid = medicaidCounts();
+const medicaidStates = statePages().length;
 // Where a contract pharmacy is: the laws that keep their definition of a pharmacy in another section, read and not read.
 const defined = definitions();
 const definedRead = defined.all.filter((l) => l.definition);
 const names = (laws: readonly PlaceLaw[]): string => `${laws.slice(0, -1).map((l) => l.name).join(', ')} and ${laws.at(-1)?.name}`;
 const care = careYears();
-const medicaidStates = medicaid.states.map((s) => stateName(s)).join(' and ');
-const lower = (label: string): string => label.charAt(0).toLowerCase() + label.slice(1);
-const medicaidConfirmed = medicaidByState()
-  .map((s) => {
-    const done = s.fields.filter((f) => f.confirmed).map((f) => lower(f.label));
-    return done.length === 0 ? `${stateName(s.state)} has no field confirmed yet` : `${stateName(s.state)} has ${done.length} of ${s.fields.length} confirmed: ${done.join('; ')}`;
-  })
-  .join('. ');
 const data = getDataset();
 const views = buildViews(data);
 // Ohio: the workbooks counted once each, the tables whose Total cell was never filled in, and the tables with one ratio.
@@ -172,7 +164,8 @@ const side = {
         { href: '#health-centers-report', label: 'Report changes' },
         { href: '#health-centers-funding', label: 'The funding calendar' },
         { href: '#health-centers-areas', label: 'The shortage areas' },
-        { href: '#health-centers-medicare', label: 'Medicare and Medicaid' },
+        { href: '#health-centers-medicare', label: 'Medicare' },
+        { href: '#health-centers-medicaid', label: 'Medicaid' },
         { href: '#health-centers-work-rule', label: 'Medicaid’s work rule' },
       ],
     },
@@ -525,15 +518,19 @@ const ohioEstimates = estimates(ohioFilers());
         The page on <a href={CHANGES_PATH}>shortage area changes and health centers</a> sets three of these files beside the list of health center sites of the same day. A health center is matched to its own designation by the number HRSA gives the organization. A county counts when HRSA names it in an area’s list of counties, so a site there can be outside the area. Two designations cover the same area only when HRSA lists exactly the same parts for both. Connecticut is left out of the list of counties, because HRSA’s file gives no county for many of its areas. A site is counted as in a marked area only when every part of that area is a whole county and HRSA lists the site in one of those counties.
       </p>
 
-      <h3 id="health-centers-medicare">Medicare and Medicaid</h3>
+      <h3 id="health-centers-medicare">Medicare</h3>
       <p>
         <a href={`${HC_HOME}medicare-medicaid/#rate`}>Medicare's per-visit rate</a> comes from CMS's own transmittals and rules. Each year's rate is shown with the sentence from CMS that states it. The change from the year before is ClinX's arithmetic, and the build stops unless it matches the update CMS states, quoted in CMS's own words. The area factors come from CMS's factor files.
       </p>
       <p>
         The cost reports come from CMS's file of health center cost reports (Form CMS-224-14). For the health center records, ClinX keeps the reports of Rhode Island and Massachusetts and the worksheet cells on a written list, each number as filed. The <a href="#health-centers-costs">cost per visit pages</a> use a few cells of every report in the country. The names of the people who sign a report are not kept, and no number is added to another. A report is tied to a health center in only two ways: its grant number field holds that health center's exact grant number, or a check written down with its reason ties it. That check needs the same Medicare number's other reports to hold the exact grant number, and the report's street number and ZIP code to match the health center's HRSA record. A report that fits neither way reads not_tied and counts toward no health center.
       </p>
+      <h3 id="health-centers-medicaid">Medicaid</h3>
       <p>
-        For each state read so far ({medicaidStates}), ClinX lists {medicaid.fields / Math.max(medicaid.states.length, 1)} fields of how its Medicaid program pays health centers. A field gets a value only when its words are quoted from a saved copy of the state's own document, the quote is found in that copy, and a separate checker agrees that the value says no more than the quote. Until then the field reads not confirmed and holds no value. {medicaid.confirmed === 0 ? 'No field is confirmed yet.' : `${medicaidConfirmed}. The other fields read not confirmed.`} The fields are shown on <a href={`${HC_HOME}medicare-medicaid/#medicaid`}>the Medicare and Medicaid page</a>.
+        The <a href={MEDICAID_PATH}>Medicaid pages</a> answer seven questions for {medicaidStates} states, each from the state's own documents: state plan pages and amendments, rules, provider manuals and managed care contracts. An answer is ClinX's short reading. Under it are the document's words as printed, their page, and the document's address. A question the documents do not answer says so; that does not mean the state has no rule on it.
+      </p>
+      <p>
+        Each answer is as of the date its document carries. Where a document gives the day it took effect, the page gives that day. A manual, a rule or a contract may give another kind of date, and the page names it: a section revised, a handbook published, a rule last amended, a contract period or the date printed on the document. A later amendment may not be in the document. The states set side by side on one point are compared on short readings of the same answers, and the color on the map says which payment method a state’s documents state.
       </p>
       <h3 id="health-centers-work-rule">Medicaid’s work rule</h3>
       <p>

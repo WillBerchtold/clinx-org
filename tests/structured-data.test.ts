@@ -123,9 +123,9 @@ describe('the health centers files, as dataset search engines read them', () => 
   type File = { name: string; description: string; contentUrl: string; encodingFormat: string; sha256?: string };
 
   it('is one dataset for each part, each with its own name and a place on the Data page', () => {
-    expect(nodes.map((n) => n['@id'])).toEqual([hcDatasetId('records'), hcDatasetId('zips'), hcDatasetId('patients'), hcDatasetId('insurance'), hcDatasetId('payers'), hcDatasetId('care'), hcDatasetId('opioid'), hcDatasetId('sites'), hcDatasetId('costs'), hcDatasetId('grants'), hcDatasetId('systems'), hcDatasetId('peers'), hcDatasetId('report'), hcDatasetId('funding'), hcDatasetId('areas'), hcDatasetId('medicare'), hcDatasetId('workrule')]);
-    expect(new Set([...nodes.map((n) => n['@id']), DATASET_ID]).size).toBe(18);
-    expect(new Set(nodes.map((n) => n.name)).size).toBe(17);
+    expect(nodes.map((n) => n['@id'])).toEqual([hcDatasetId('records'), hcDatasetId('zips'), hcDatasetId('patients'), hcDatasetId('insurance'), hcDatasetId('payers'), hcDatasetId('care'), hcDatasetId('opioid'), hcDatasetId('sites'), hcDatasetId('costs'), hcDatasetId('grants'), hcDatasetId('systems'), hcDatasetId('peers'), hcDatasetId('report'), hcDatasetId('funding'), hcDatasetId('areas'), hcDatasetId('medicare'), hcDatasetId('medicaid'), hcDatasetId('workrule')]);
+    expect(new Set([...nodes.map((n) => n['@id']), DATASET_ID]).size).toBe(19);
+    expect(new Set(nodes.map((n) => n.name)).size).toBe(18);
     for (const [i, node] of nodes.entries()) {
       expect(node['@type']).toBe('Dataset');
       // The address is the heading of the group on the Data page, where the files are offered.
@@ -208,6 +208,6 @@ describe('the health centers files, as dataset search engines read them', () => 
 
   it('makes one block with the 340B dataset that names every dataset once', () => {
     const doc = JSON.parse(toBlock([datasetNode(data), ...nodes]));
-    expect(doc['@graph'].filter((n: { '@type': string }) => n['@type'] === 'Dataset')).toHaveLength(18);
+    expect(doc['@graph'].filter((n: { '@type': string }) => n['@type'] === 'Dataset')).toHaveLength(19);
   });
 });

@@ -4,6 +4,7 @@
  * when the site is built; none is typed by hand. A count is a count of rows in the agencies' files on the day shown.
  */
 import { MEDICARE_DATA, MEDICARE_DOWNLOADS, costReportSource, medicareFile } from './hc-medicare';
+import { MEDICAID_DATA, MEDICAID_DOWNLOADS, MEDICAID_PATH, madeDay, medicaidFile } from './hc-medicaid';
 import { AREAS_PATH, AREAS_DOWNLOADS, day as areasDay, getIndex, num, rawFile as areasFile, stateCodes, SERIES, SERIES_INFO } from './hc-areas';
 import { CHANGES_DATA, CHANGE_FILES, changeFile } from './hc-area-changes';
 import { GRANTS_DATA, GRANTS_NAME, GRANTS_PATH, GRANT_FILES, bigDollars, grantFile, grantYears, grantsDay } from './hc-grants';
@@ -49,7 +50,7 @@ export interface HcFile {
   date?: string;
 }
 export interface HcFileGroup {
-  id: 'records' | 'zips' | 'patients' | 'insurance' | 'payers' | 'care' | 'opioid' | 'sites' | 'costs' | 'grants' | 'systems' | 'peers' | 'report' | 'funding' | 'areas' | 'medicare' | 'workrule';
+  id: 'records' | 'zips' | 'patients' | 'insurance' | 'payers' | 'care' | 'opioid' | 'sites' | 'costs' | 'grants' | 'systems' | 'peers' | 'report' | 'funding' | 'areas' | 'medicare' | 'medicaid' | 'workrule';
   title: string;
   page: string;
   day: string;
@@ -451,6 +452,14 @@ export function fileGroups(): HcFileGroup[] {
       day: `CMS’s cost report file retrieved on ${costReportSource().day}`,
       files: MEDICARE_DOWNLOADS.map((d) => ({ name: d.name, href: `${MEDICARE_DATA}${d.name}`, what: d.what, text: medicareFile(d.name) })),
       note: 'The cost reports here are matched to health centers’ records in Rhode Island and Massachusetts only. The cost per visit files cover the country.',
+    },
+    {
+      id: 'medicaid',
+      title: 'Medicaid payment by state',
+      page: MEDICAID_PATH,
+      day: `The table was made on ${formatDay(madeDay())}`,
+      files: MEDICAID_DOWNLOADS.map((d) => ({ name: d.name, href: `${MEDICAID_DATA}${d.name}`, what: d.what, text: medicaidFile(d.name), date: formatDay(madeDay()) })),
+      note: 'Each answer is as of the date its document carries. A state not listed has not been read. The words in quotation are the documents’ own; the answers beside them are ClinX’s reading.',
     },
     {
       id: 'workrule',

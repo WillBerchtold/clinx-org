@@ -37,8 +37,8 @@ export const STATES: readonly StateTile[] = GRID.map(([code, name, col, row]) =>
 /** Tile map geometry in SVG units. */
 export const TILE = { size: 40, gap: 6, cols: 11, rows: 8, radius: 9 } as const;
 
-/** How a tile is drawn. `has` is filled, `next` is outlined, `none` is plain. */
-export type TileTone = 'has' | 'next' | 'none';
+/** How a tile is drawn. `has` is filled, `next` is outlined, `open` is outlined with a broken line, `none` is plain. */
+export type TileTone = 'has' | 'next' | 'open' | 'none';
 
 export interface MapTile {
   tone: TileTone;

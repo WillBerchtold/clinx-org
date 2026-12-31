@@ -181,7 +181,7 @@ export function datasetNode(data: Dataset, extraFiles: readonly ExtraFile[] = []
 
 /** One group of the health centers files, as the Data page lists it. */
 export interface HcDatasetGroup {
-  id: 'records' | 'zips' | 'patients' | 'insurance' | 'payers' | 'care' | 'opioid' | 'sites' | 'costs' | 'grants' | 'systems' | 'peers' | 'report' | 'funding' | 'areas' | 'medicare' | 'workrule';
+  id: 'records' | 'zips' | 'patients' | 'insurance' | 'payers' | 'care' | 'opioid' | 'sites' | 'costs' | 'grants' | 'systems' | 'peers' | 'report' | 'funding' | 'areas' | 'medicare' | 'medicaid' | 'workrule';
   files: readonly { name: string; href: string; what: string; sha256?: string }[];
 }
 
@@ -347,6 +347,14 @@ const HC_DATASETS: Record<HcDatasetGroup['id'], { name: string; alternateName: s
       'Each number keeps its worksheet, line and column.',
     keywords: ['federally qualified health center', 'FQHC PPS', 'Medicare', 'cost report', 'CMS-224-14', 'HCRIS', 'CMS'],
   },
+  medicaid: {
+    name: 'Medicaid payment to health centers, state by state',
+    alternateName: 'ClinX health centers: Medicaid',
+    description:
+      'How state Medicaid programs pay federally qualified health centers, as answers to seven questions: the method, how each center’s rate was first set, the yearly update, changes of services, managed care differences, what counts as a visit and where rates are posted. ' +
+      'Each answer carries the words of the state’s own document, their pages, the document’s address and its date. A question the documents do not answer is marked, and a state not listed has not been read.',
+    keywords: ['federally qualified health center', 'FQHC', 'Medicaid', 'prospective payment system', 'alternative payment method', 'wrap-around payment', 'state plan'],
+  },
   workrule: {
     name: 'Medicaid’s work rule and health center patients',
     alternateName: 'ClinX health centers: the work rule',
@@ -361,7 +369,7 @@ const HC_DATASETS: Record<HcDatasetGroup['id'], { name: string; alternateName: s
 
 /**
  * The health centers files, in the form dataset search engines read: one dataset for each part
- * (the records, the ZIP codes, the patients, the insurance, the charges and payments, the care, the opioid use disorder page, the sites, the cost per visit, the grants, the record systems, the peers, the changes of the report, the funding calendar, the shortage areas, Medicare, the work rule). The files are the ones the Data page
+ * (the records, the ZIP codes, the patients, the insurance, the charges and payments, the care, the opioid use disorder page, the sites, the cost per visit, the grants, the record systems, the peers, the changes of the report, the funding calendar, the shortage areas, Medicare, Medicaid, the work rule). The files are the ones the Data page
  * lists, so a file added there is added here. The years are given for the records only, because
  * only the records say which years they hold. No size and no date is stated that the files do not state.
  */

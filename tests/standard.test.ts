@@ -98,6 +98,12 @@ describe('a sentence said twice', () => {
     expect(repeatedPhrases(`<main>${said}${list}${list.replace('id="docs"', 'id="more"')}</main>`, 5, 3).length).toBeGreaterThan(0);
     expect(repeatedPhrases(`<main>${list.replace('class="k-entries"', 'class="other"')}</main>`, 5, 3).length).toBeGreaterThan(0);
   });
+  it('reads a state’s answers as one place, as it reads a list of documents', () => {
+    const answer = (thing: string) => `<li><p>The documents on this page do not say how the ${thing} is set.</p></li>`;
+    const list = `<ol class="k-answers">${answer('rate')}${answer('visit')}${answer('update')}</ol>`;
+    expect(repeatedPhrases(`<main>${list}</main>`, 5, 3)).toEqual([]);
+    expect(repeatedPhrases(`<main>${list.replace('class="k-answers"', 'class="other"')}</main>`, 5, 3).length).toBeGreaterThan(0);
+  });
   it('leaves out the lines of a state map, one for each state', () => {
     const line = (name: string) => `<p class="k-map-card c-xx" aria-hidden="true"><b>${name}</b> Has a reporting law and is not in the scorecard yet.</p>`;
     expect(repeatedPhrases(`<main><div class="k-map">${line('Ohio')}${line('Utah')}${line('Iowa')}</div></main>`, 5, 3)).toEqual([]);

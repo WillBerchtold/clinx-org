@@ -126,7 +126,7 @@ describe('the front page numbers', () => {
   it('list every download with its address and its text, and the addresses are unique and lower case', () => {
     const hrefs = fileGroups().flatMap((g) => g.files.map((f) => f.href));
     expect(new Set(hrefs).size).toBe(hrefs.length);
-    expect(hrefs.length).toBe(3 + 2 + 3 + 5 + 4 + 4 + 3 + 3 + 3 + 3 + 5 + 1 + 2 + 6 + (5 + 5) + 6 + 3);
+    expect(hrefs.length).toBe(3 + 2 + 3 + 5 + 4 + 4 + 3 + 3 + 3 + 3 + 5 + 1 + 2 + 6 + (5 + 5) + 6 + 2 + 3);
     for (const h of hrefs) expect(h).toMatch(/^\/data\/health-centers\/[a-z]+\/[a-z-]+\.(csv|json)$/);
     for (const g of fileGroups()) for (const f of g.files) expect(f.text.length).toBeGreaterThan(10);
   });
@@ -145,7 +145,7 @@ describe('the menu', () => {
     expect(labels.indexOf('AI in Healthcare')).toBe(0);
     expect(labels.indexOf('340B')).toBe(1);
     expect(labels.indexOf(HC_NAME)).toBe(2);
-    expect(group!.items.map((i) => i.href)).toEqual([RECORDS_PATH, PEERS_PATH, GRANTS_PATH, SYSTEMS_PATH, REPORT_CHANGES_PATH, PICTURE_PATH, ZIPS_PATH, PATIENTS_PATH, INSURANCE_PATH, PAYERS_PATH, CARE_PATH, OPIOID_PATH, `${HC_HOME}sites/`, COST_PATH, '/tools/sliding-fee/', FUNDING_HOME, `${HC_HOME}medicare-medicaid/`, WORK_RULE_PATH, AREAS_PATH, '/bills/119-hr-2290/']);
+    expect(group!.items.map((i) => i.href)).toEqual([RECORDS_PATH, PEERS_PATH, GRANTS_PATH, SYSTEMS_PATH, REPORT_CHANGES_PATH, PICTURE_PATH, ZIPS_PATH, PATIENTS_PATH, INSURANCE_PATH, PAYERS_PATH, CARE_PATH, OPIOID_PATH, `${HC_HOME}sites/`, COST_PATH, '/tools/sliding-fee/', FUNDING_HOME, `${HC_HOME}medicare-medicaid/`, `${HC_HOME}medicaid/`, WORK_RULE_PATH, AREAS_PATH, '/bills/119-hr-2290/']);
     // A page under another is reached from its parent. Every other page of the section has its line.
     expect(group!.items.map((i) => i.href)).not.toContain(CHANGES_PATH);
     expect(group!.home).toBe(HC_HOME);
@@ -168,7 +168,8 @@ describe('a section with many pages', () => {
       expect(g.parts!.length, g.label).toBeLessThanOrEqual(4);
       for (const part of g.parts!) {
         expect(part.items.length, part.label).toBeGreaterThanOrEqual(1);
-        expect(part.items.length, part.label).toBeLessThanOrEqual(5);
+        // Medicare and Medicaid each have a page, so the payment heading holds one more.
+        expect(part.items.length, part.label).toBeLessThanOrEqual(part.label === 'Funding, payment and rules' ? 6 : 5);
         expect(part.label.length, part.label).toBeLessThanOrEqual(40);
         // In a column a longer note takes a third line; with five pages under each heading the panel would then run off a laptop's window.
         for (const page of part.items) expect(page.note!.length, page.note).toBeLessThanOrEqual(60);

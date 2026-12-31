@@ -1,0 +1,121 @@
+---
+/**
+ * One state's Medicaid payment to health centers. Page type: report (STANDARD.md): the seven questions at a
+ * glance, each answer with the document's words and their pages, and the documents.
+ */
+import KPage from '../../../../components/kit/KPage.astro';
+import KHead from '../../../../components/kit/KHead.astro';
+import KSection from '../../../../components/kit/KSection.astro';
+import KTable from '../../../../components/kit/KTable.astro';
+import KEvidence from '../../../../components/kit/KEvidence.astro';
+import KLinks from '../../../../components/kit/KLinks.astro';
+import KSteps from '../../../../components/kit/KSteps.astro';
+import KAnswers from '../../../../components/kit/KAnswers.astro';
+import KSideNav from '../../../../components/kit/KSideNav.astro';
+import { formatDay } from '../../../../lib/hc-records';
+import { hcNeighbors } from '../../../../lib/hc-neighbors';
+import { HC_HOME, HC_NAME } from '../../../../lib/site';
+import { AGENCIES, MEDICAID_DATA, MEDICAID_PATH, QUESTIONS, TABLE, documentsOf, madeDay, methodKind, openingOf, shortOf, statePages, statePath, type StatePage } from '../../../../lib/hc-medicaid';
+
+export function getStaticPaths() {
+  return statePages().map((state) => ({ params: { st: state.code.toLowerCase() }, props: { state } }));
+}
+
+const { state } = Astro.props as { state: StatePage };
+const documents = documentsOf(state);
+const of = `${state.answered} of the ${QUESTIONS.length} questions below`;
+const kind = methodKind(state.code);
+/** A page with one or two answers opens on what they are about. */
+const ABOUT: Record<string, string> = { method: 'how it pays', base_rate: 'how each rate was first set', yearly_update: 'how the rate changes each year', scope_change: 'what follows a change of scope', managed_care: 'what happens when a managed care plan pays less', billable_visit: 'what counts as a visit', published_rates: 'where rates are posted' };
+const about = state.questions.filter((q) => q.status === 'found').map((q) => ABOUT[q.field]!);
+const opening = openingOf(state.code);
+const answer = opening
+  ? `${opening} Its documents answer ${of}.`
+  : state.answered <= 2
+    ? `${state.name}’s documents here answer ${of}: ${about.join(' and ')}.`
+    : kind === 'alternative'
+      ? `Besides the federal prospective payment system (PPS), ${state.the} has an alternative way to pay health centers (FQHCs). Its documents answer ${of}.`
+      : kind === 'pps'
+        ? `${state.name} pays health centers (FQHCs) by the federal prospective payment system (PPS), and its documents state no other method. They answer ${of}.`
+        : kind === 'tribal'
+          ? `${state.name} pays health centers (FQHCs) by the federal prospective payment system (PPS), with an alternative only for tribal centers. Its documents answer ${of}.`
+          : `The documents of ${state.the}’s Medicaid program answer ${of} on how it pays health centers (FQHCs).`;
+---
+
+<KPage
+  type="report"
+  fold={false}
+  title={`${state.name} Medicaid: how FQHCs are paid`}
+  description={`How ${state.the}’s Medicaid program pays federally qualified health centers (FQHCs): the rate, the yearly update, scope changes, managed care and visits, with the documents’ words and pages.`}
+>
+  <KHead
+    slot="head"
+    title={`${state.name}: how Medicaid pays health centers`}
+    trail={[{ label: 'ClinX', href: '/' }, { label: HC_NAME, href: HC_HOME }, { label: 'Medicaid', href: MEDICAID_PATH }, { label: state.name }]}
+    answer={answer}
+    {...(state.top ? { caveat: `ClinX note: ${state.top}` } : {})}
+    source={{ href: documents[0]!.url, label: documents[0]!.title }}
+  />
+
+  <KEvidence slot="evidence" title="Seven questions">
+    <KLinks
+      label="The seven questions"
+      rows={state.questions.map((q) => ({
+        href: `#${q.field}`,
+        title: q.ask,
+        ...(shortOf(state.code, q.field) && q.status === 'found' ? { say: shortOf(state.code, q.field) } : {}),
+        // Only a question with no answer is marked: the short answer says the rest.
+        ...(q.status !== 'found' ? { tag: { label: q.status === 'open' ? 'No answer here' : 'Not in its documents', tone: 'plain' as const } } : {}),
+      }))}
+    />
+    <Fragment slot="note">
+      Each answer holds as of the date its document carries, shown with it. A later change may not be in that document.
+    </Fragment>
+  </KEvidence>
+
+  <KSteps
+    slot="next"
+    id="next"
+    title="What to look at next"
+    items={[
+      { title: 'Read the documents', say: 'See each passage in its place.', href: '#documents', action: 'The documents' },
+      { title: 'Ask the agency', say: 'Get your center’s own rate.', href: AGENCIES, action: 'Find the contacts' },
+      { title: 'Compare states', say: 'One question, side by side.', href: `${MEDICAID_PATH}#compare-method`, action: 'Compare' },
+    ]}
+  />
+
+  <KSection id="answers" title="The answers" point="PPS is the prospective payment system, APM an alternative payment method, MEI the Medicare Economic Index.">
+    <KAnswers questions={state.questions} state={state.the} />
+  </KSection>
+
+  <KSection id="documents" title="The state’s documents">
+    <KTable
+      id="documents-table"
+      title={`Where ${state.the}’s answers come from`}
+      columns={[
+        { key: 'name', label: 'Document' },
+        { key: 'dated', label: 'Date it carries', kind: 'words' },
+        { key: 'spa', label: 'Number on the page', kind: 'words' },
+      ]}
+      rows={documents.map((d) => ({ name: { text: d.title, href: d.url }, dated: d.dates.join('; '), spa: d.spa.join('; ') || 'None given' }))}
+      source={{ href: `${MEDICAID_DATA}${TABLE}`, label: `The answers (${TABLE})`, date: formatDay(madeDay()) }}
+    />
+    <div class="k-prose">
+      {documents.some((d) => d.note) && (
+        <p>
+          <strong>ClinX note</strong> on {documents.filter((d) => d.note).map((d) => d.title).join('; ')}: {documents.find((d) => d.note)!.note}
+        </p>
+      )}
+      <p>Public information about how Medicaid pays health centers. Not billing, coding or legal advice.</p>
+    </div>
+  </KSection>
+
+  <KSideNav
+    slot="aside"
+    back={{ href: MEDICAID_PATH, label: 'Medicaid' }}
+    groups={[
+      { label: 'States with a page', columns: true, links: statePages().map((s) => ({ href: statePath(s.code), label: s.name, ...(s.code === state.code ? { current: true } : {}) })).sort((a, b) => a.label.localeCompare(b.label, 'en')) },
+      { label: HC_NAME, links: hcNeighbors(MEDICAID_PATH).map((l) => ({ href: l.href, label: l.label })) },
+    ]}
+  />
+</KPage>

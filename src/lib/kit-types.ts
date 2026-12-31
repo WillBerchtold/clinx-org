@@ -48,6 +48,8 @@ export const TEMPLATE_TYPES: Readonly<Record<string, PageType>> = {
   'health-centers/funding/[id]/index': 'record',
   'health-centers/funding/index': 'directory',
   'health-centers/index': 'hub',
+  'health-centers/medicaid/[st]/index': 'report',
+  'health-centers/medicaid/index': 'report',
   'health-centers/medicare-medicaid/index': 'report',
   'health-centers/records/[key]/[year]/index': 'report',
   'health-centers/records/[key]/index': 'report',

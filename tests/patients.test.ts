@@ -51,7 +51,7 @@ describe.each(SECTIONS.map((s) => [s.slug, s] as const))('%s', (_slug, section) 
   });
 
   it('says at the top which coverage it does not cover', () => {
-    expect(section.notCovered).toMatch(/military, veterans’ or federal employee coverage/);
+    expect(section.notCovered).toMatch(/military, veterans’ or (?:federal employee coverage|government job plans)/);
     expect(section.notCovered).toMatch(/Medicare and Medicaid/);
   });
 

@@ -38,7 +38,7 @@ const privateWho: Who[] = [
   { ask: 'Telling the plan', can: 'The plan has to give the patient a way to say they need care to continue.', rules: [care('(a)(2)(B)')] },
   { ask: 'What the departing provider must accept', can: 'The plan’s payment as payment in full, plus the patient’s usual share.', rules: [usc(42, '300gg-138')] },
 ];
-const attest: Who = { ask: 'HealthCare.gov plans', can: 'A treating provider can attest that stopping would worsen the condition or affect the outcome. A refusal can be appealed inside and outside the plan.', rules: [healthcareGov('(d)(2)')] };
+const attest: Who = { ask: 'Federal-run marketplace', can: 'Dropped without cause? A treating provider can attest stopping would worsen the condition or outcome. Refusal can be appealed in and outside the plan.', rules: [healthcareGov('(d)(2)')] };
 
 const privateLeft = (c: Choice, who: readonly Who[], calls: readonly Call[], sheetRules: readonly Rule[], more: readonly { say: string; rules: readonly Rule[] }[]): Sheet =>
   sheet(LEFT, c, {
@@ -57,7 +57,7 @@ const privateLeft = (c: Choice, who: readonly Who[], calls: readonly Call[], she
         ...more,
       ],
     },
-    steps: [askNow, askDoctor, ifNo(`private-ending`, sheetRules)],
+    steps: [askNow, askDoctor, ifNo('private-ending', [])],
     calls,
     letter: LEFT_LETTER,
     staff: { say: [SAY_NOW, SAY_LAST], who, dont: [DONT_WIN, 'Don’t count 90 days from the request. They start with the plan’s notice.'] },
@@ -78,9 +78,9 @@ const privateChange = (c: Choice, clock: Sheet['clock'], lines: readonly { say: 
   });
 
 const maStaffSwitch: Staff = {
-  say: ['“Your new plan has to keep a treatment that’s already under way for at least 90 days. Let’s tell it about yours.”'],
+  say: ['“Your new plan must keep medical care already under way for at least 90 days after you join. Let’s tell it about yours.”'],
   who: [
-    { ask: 'Treatment under way', can: 'At least a 90-day transition, even with an out-of-network provider, with no new prior authorization. Coordinated care plans, which include HMOs and PPOs.', rules: [ma('112', '(b)(8)(i)(B)')] },
+    { ask: 'Treatment under way', can: 'At least 90 days from joining, even out of network, with no new prior authorization. Not Part D drugs. Coordinated care plans (HMOs, PPOs and others).', rules: [ma('112', '(b)(8)(i)(B)')] },
     { ask: 'What counts', can: 'The patient is actively seeing the provider and following the course of treatment.', rules: [ma('112', '(b)(8)(ii)(B)')] },
   ],
   dont: ['Don’t say what it will cost. The rule doesn’t state the patient’s share.'],
@@ -88,7 +88,7 @@ const maStaffSwitch: Staff = {
 
 const sheets: readonly Sheet[] = [
   privateLeft(INSURED, [...privateWho, attest], [STATE_INSURANCE, LABOR, GOVERNMENT_JOB], [care('(a)(2)(C)')], [
-    { say: 'Where the federal government runs the marketplace, its plans must also allow up to 90 days if your doctor states that stopping would make you worse.', rules: [healthcareGov('(d)(2)')] },
+    { say: 'Federal-run marketplace plans must also allow up to 90 days if they drop your doctor without cause and the doctor says stopping would make you worse.', rules: [healthcareGov('(d)(2)')] },
   ]),
   privateLeft(SELF_FUNDED, privateWho, [LABOR, GOVERNMENT_JOB], [careJob, care('(a)(2)(C)')], []),
   sheet(LEFT, ADVANTAGE, {
@@ -112,7 +112,7 @@ const sheets: readonly Sheet[] = [
     staff: {
       say: [SAY_NOW, '“Bring the notice. It says how to ask to continue your treatment.”'],
       who: [
-        { ask: 'The warning', can: 'Goes to patients seen on a regular basis. For a doctor removed for cause, the plan only has to try to meet the dates.', rules: [ma('111', '(e)')] },
+        { ask: 'The warning', can: 'Goes to recent patients. For a doctor removed for cause, the plan only has to try to meet the dates.', rules: [ma('111', '(e)')] },
         { ask: 'Outside care', can: 'If the network can’t meet the need, ask for it at in-network cost.', rules: [ma('112', '(a)(1)(iii)')] },
       ],
       dont: [DONT_WIN, 'Don’t promise a number of days. We found none set.'],
@@ -188,8 +188,8 @@ const sheets: readonly Sheet[] = [
   sheet(CHANGE, ADVANTAGE, {
     clock: {
       figure: '90 days',
-      say: 'at least, for treatment already under way, with no new approval, even with a doctor outside the network. This covers HMOs, PPOs and most other plans.',
-      staff: 'at least, for treatment already under way, with no new prior authorization, even out of network.',
+      say: 'at least, after you join, for medical care under way, with no new approval, even outside the network. Not Part D drugs. HMOs, PPOs and most plans.',
+      staff: 'at least from joining, for care under way; no new prior authorization, even out of network. Not Part D.',
       rules: [ma('112', '(b)(8)(i)(B)')],
     },
     facts: {
@@ -225,8 +225,8 @@ const sheets: readonly Sheet[] = [
   sheet(CHANGE, MEDICAID_PLAN, {
     clock: {
       figure: 'For a time',
-      say: 'you can keep your doctor, if stopping could seriously harm you or put you in a hospital. Your state sets how long.',
-      staff: 'the patient can keep a provider, if going without would cause serious detriment to their health or risk a hospital or institution stay. The state sets how long.',
+      say: 'after other Medicaid, you keep your doctor if stopping risks serious harm or a hospital stay. Your state sets how long.',
+      staff: 'after other Medicaid, the patient can keep a provider if stopping risks serious harm or a hospital or institution stay. The state sets how long.',
       rules: [mco('62', '(b)')],
     },
     facts: { title: 'Where to read your state’s rule', lines: [{ say: 'This is for moving from state-run Medicaid to a plan, or from one plan to another. Your state must make its rule public.', rules: [mco('62', '(b), (b)(3)')] }] },
@@ -257,7 +257,7 @@ const sheets: readonly Sheet[] = [
     calls: [MEDICAID],
     staff: {
       say: ['“Are you moving into a Medicaid health plan, or out of one?”'],
-      who: [{ ask: 'Into a health plan', can: 'The state’s transition of care policy applies.', rules: [mco('62', '(b)')] }],
+      who: [{ ask: 'Into a health plan', can: 'From other Medicaid: the state’s transition of care policy applies.', rules: [mco('62', '(b)')] }],
       dont: ['Don’t promise the same doctor after a move to state-run Medicaid.'],
     },
   }),

@@ -5,6 +5,8 @@ import type { Call, Choice, Fact, Rule, Section, Sheet, Step, Who } from './pati
 const NOT_COVERED = 'military, veterans’ or federal employee coverage, short-term plans, the Children’s Health Insurance Program, or one plan for both Medicare and Medicaid.';
 
 const qhp: Rule = cfr(45, 156, '230', '(a)(1)(ii)');
+/** Free preventive care outside the network: the rule for an insurer's policy, and the one for a job plan. */
+const preventiveInsurer: Rule = cfr(45, 147, '130', '(a)(3)(ii)');
 const preventive: Rule = cfr(29, 2590, '715-2713', '(a)(3)');
 
 const askPlan: Step = { do: 'Ask your plan who can see you', say: 'Call the number on your card. Ask who in the network can see you, in person or by video, and when. Write down the date, the answer and who you spoke to.' };
@@ -28,9 +30,9 @@ const DONT_BOOK = 'Don’t book outside the network without saying they could ow
 const SAY_ASK = '“Let’s ask your plan who can see you, and when. I’ll write it down.”';
 const SAY_HELP = '“We can call an outside office with you and ask if they’ll take your plan.”';
 
-const exceptions: readonly Fact[] = [
-  { say: 'One exception: if the plan’s directory or staff wrongly told you a doctor was in the network, you pay only your in-network share.' },
-  { say: 'Another: if no network doctor can give a preventive service that should be free, it must be free outside the network. Some older plans are exempt.', rules: [preventive] },
+const exceptions = (free: readonly Rule[]): readonly Fact[] => [
+  { say: 'One exception: if your plan or its directory wrongly said a doctor was in network, covered care costs only your in-network share.', rules: [usc(42, '300gg-115', '(b)'), usc(29, '1185i', '(b)')] },
+  { say: 'Another: if no network doctor can give a preventive service that should be free, it must be free outside the network. Some older plans are exempt.', rules: free },
 ];
 
 const privateSheet = (c: Choice, lines: readonly Fact[], calls: readonly Call[]): Sheet => ({
@@ -53,13 +55,13 @@ const privateSheet = (c: Choice, lines: readonly Fact[], calls: readonly Call[])
 
 const sheets: readonly Sheet[] = [
   privateSheet(INSURED, [
-    { say: 'Marketplace plans must have enough doctors to avoid “unreasonable delay.”', rules: [qhp] },
+    { say: 'Marketplace network plans must have enough doctors to avoid “unreasonable delay.”', rules: [qhp] },
     { say: 'We found no federal rule that makes a private plan pay for an outside doctor just because the wait is long. Your state or your plan may have one.', rules: [qhp] },
-    ...exceptions,
+    ...exceptions([preventiveInsurer, preventive]),
   ], [STATE_INSURANCE, LABOR, GOVERNMENT_JOB]),
   privateSheet(SELF_FUNDED, [
-    { say: 'We found no federal rule on network size or waits. Ask HR for the plan’s rules on outside care. Your plan summary has to describe them.', rules: [cfr(29, 2520, '102-3', '(j)(3)')] },
-    ...exceptions,
+    { say: 'We found no federal rule on network size or waits. Ask HR for the plan’s rules on outside care. Private job plan summaries have to describe them.', rules: [cfr(29, 2520, '102-3', '(j)(3)')] },
+    ...exceptions([preventive]),
   ], [LABOR, GOVERNMENT_JOB]),
   {
     id: 'medicare-advantage', picks: ['medicare-advantage'], which: 'Medicare Advantage.', staffWhich: 'Medicare Advantage.',
@@ -73,7 +75,7 @@ const sheets: readonly Sheet[] = [
       title: 'What your plan owes you',
       lines: [
         { say: 'HMOs, PPOs and most other plans must arrange and cover outside care, at your in-network cost, if the network can’t meet your medical need.', rules: [ma('112', '(a)(1)(iii)')] },
-        { say: 'An office that sees you must generally accept what Medicare would pay, but it can say no to seeing you.', rules: [ma('214', '(a)')] },
+        { say: 'An office that sees you generally can’t collect more than under Original Medicare, but it can say no to seeing you.', rules: [ma('214', '(a)')] },
         { say: 'Plans generally can’t pay a doctor who has opted out of Medicare.', rules: [ma('220')] },
       ],
     },
@@ -86,7 +88,7 @@ const sheets: readonly Sheet[] = [
         { ask: 'Asking the plan to cover it', can: 'The patient, their representative, or a provider who furnishes or means to furnish the care.', rules: [ma('566', '(c)(1)')] },
         { ask: 'Fast decision', can: 'The patient or a physician, by phone or in writing. If a physician says waiting could seriously harm the patient, the plan must go fast.', rules: [ma('570', '(a), (b), (c)(2)(ii)')] },
         { ask: 'No answer in time', can: 'It counts as a no, and can be appealed.', rules: [ma('568', '(f)')] },
-        { ask: 'Waits the plan’s network must meet', can: 'For primary care and behavioral health: 7 business days when attention is needed but it isn’t urgent, 30 for routine care. We found none for other specialists.', rules: [ma('112', '(a)(6)(i)')] },
+        { ask: 'Waits the plan’s network must meet', can: 'Primary care and behavioral health: urgent at once; 7 business days if care is needed, 30 routine. None found for other specialists.', rules: [ma('112', '(a)(6)(i)')] },
       ],
       dont: [DONT_PROMISE, DONT_OFFICE, DONT_BOOK],
     },
@@ -154,7 +156,7 @@ const sheets: readonly Sheet[] = [
       lines: [
         { say: 'Usually there’s no network. You can see anyone who takes your state’s Medicaid and agrees to see you. Some states limit this.', rules: [state('51', '(b)(1), (c)')] },
         { say: 'We found no rule that the state must find an adult a doctor.' },
-        { say: 'Under 21? Ask for help with referrals and appointments.', rules: [cfr(42, 441, '62', '(b)')] },
+        { say: 'Under 21? Ask for help making appointments.', rules: [cfr(42, 441, '62', '(b)')] },
         { say: 'Ask about rides at any age.', rules: [state('53', '(a)')] },
       ],
     },
@@ -169,7 +171,7 @@ const sheets: readonly Sheet[] = [
       who: [
         { ask: 'Help getting there', can: 'The state Medicaid agency has to see to necessary rides.', rules: [state('53', '(a)')] },
         { ask: 'Patient under 21', can: 'Ask the agency for help with scheduling as well as rides.', rules: [cfr(42, 441, '62')] },
-        { ask: 'Care in another state', can: 'The state pays if it finds, on medical advice, that the care is more readily available there.', rules: [state('52', '(b)(3)')] },
+        { ask: 'Care in another state', can: 'The state pays if it finds, on medical advice, that the care is more readily available there. Ask before the visit.', rules: [state('52', '(b)(3)')] },
       ],
       dont: [DONT_OFFICE, 'Don’t say the state has to find an adult a doctor.'],
     },

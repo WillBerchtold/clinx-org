@@ -231,14 +231,14 @@ describe('the rows of the page', () => {
     expect([...four.lines].sort()).toEqual([...new Set(books.get(2021)!.filter((f) => f.table === 'Table 4' && f.heading.startsWith('017years')).map((f) => f.at.split('|')[1]!))].sort());
   });
 
-  it('count the lines of the first screen: 20 with another count, 18 that ended, and at least 15 with the same words', () => {
+  it('count the lines of the first screen: 19 with another count, 18 that ended, and at least 16 with the same words', () => {
     const t = tally();
-    expect([t.lines, t.same, t.label, t.check, t.other, t.ended]).toEqual([395, 275, 60, 22, 20, 18]);
-    // "At least 1 in 11": 38 of 395 lines.
+    expect([t.lines, t.same, t.label, t.check, t.other, t.ended]).toEqual([395, 275, 63, 20, 19, 18]);
+    // "At least 1 in 11": 37 of 395 lines.
     expect((t.other + t.ended) * 11).toBeGreaterThanOrEqual(t.lines);
     const manual = (JSON.parse(read('report-changes', 'documents.json')) as { same_words: { from: number; table: string; lines: string[] }[] }).same_words.filter((h) => h.from >= 2021);
     const unchanged = new Set(manual.flatMap((h) => h.lines.map((l) => `${h.table}|${l}`)).filter((at) => years.every((y) => linesOf(y).has(at)) && years.slice(1).every((y) => !second(y).title.includes(at) && !second(y).heading.includes(at))));
-    expect(unchanged.size).toBe(15);
+    expect(unchanged.size).toBe(16);
     expect([...quietLines()].sort()).toEqual([...unchanged].sort());
   });
 

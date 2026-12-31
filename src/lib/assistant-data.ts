@@ -529,7 +529,7 @@ export function reportChanges() {
     lines_of_the_first_year: { year: first, lines: all.lines, same_words: all.same, new_label: all.label, can_be_read_either_way: all.check, not_the_same_count: all.other, ended: all.ended, new_lines_since: all.added },
     limits: [
       'The list shows where the words, or the manuals ClinX read, point to a break. It cannot promise that there is none on another line.',
-      'ClinX has read HRSA’s manuals for 2020, 2023 and 2025, not those for 2021, 2022 and 2024.',
+      'ClinX has read HRSA’s manuals for 2020, 2023, 2024 and 2025. The manuals for 2021 and 2022 are not among them.',
       'It does not say how much a change moved a count. New words can move it a lot or not at all.',
       'A line that ended has no figure after that. A missing figure is not a zero.',
     ],

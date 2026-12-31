@@ -46,7 +46,7 @@ export const GREENWAY: Label = {
     notified: '2026-12-23',
     rechecked: '2026-12-18',
     log: [
-      { on: '2026-12-31', say: 'Read two more attachments, on subscriptions and support. Added: how the service renews, how to stop it, the 90-day warranty, and data at the end. Added: the tool is not on FDA’s list of medical devices that use AI, dated 9 December 2026. PubMed and ClinicalTrials.gov were searched again.' },
+      { on: '2026-12-31', say: 'Read two more attachments, on subscriptions and support. Added: how the service renews and stops, the 90-day warranty, data at the end, and that FDA’s list of AI medical devices does not name the tool.' },
       { on: '2026-12-22', say: 'Read again. The clinic’s duty to defend is not limited to claims that output was wrong. It covers claims related to Clinical Assist, except what Greenway’s own breach or misconduct caused. The right to object to a change stands in the Master Agreement too, where silence counts as acceptance. Greenway’s 2026 attachment names Nabla among its partners. Added: Nabla’s license defends users against some infringement claims, Greenway goes on protecting patient data it keeps, and the last words of AI Attachment 4.4.' },
       { on: '2026-12-22', say: 'Read section 14 of the attachment again. The summary now also says which credits lower the limit, and that the limits apply only where the law allows them.' },
       { on: '2026-12-22', say: 'Added how many health centers named Greenway for their record system in their 2025 report to HRSA.' },
@@ -145,7 +145,7 @@ export const GREENWAY: Label = {
           {
             id: 'warrant', title: 'Promises that it works as documented for 90 days', at: '12',
             words: ['The warranties, remedies, exclusions, third-party product terms, and disclaimers applicable to the Greenway Clinical Assist Services ', { mark: 'are governed by the Subscription Services Attachment and the Master Agreement' }, '.'],
-            note: 'The Subscription Services Attachment promises that hosted Greenway software will work largely as its documents describe for 90 days from first access (4.1). If it does not, the only remedy is a fix or a plan for one within 30 days of written notice, or else ending the service with a refund of prepaid fees (4.2). The promise leaves out services bought under an earlier agreement and modules added after the first purchase (4.1). Third-party products come “AS IS, AS AVAILABLE” (4.4).',
+            note: 'The Subscription Services Attachment promises that hosted Greenway software will work largely as its documents describe for 90 days from first access (4.1). The only remedy is a fix, or a plan for one, within 30 days of written notice, or ending the service with a refund of prepaid fees (4.2). Not covered: services bought under an earlier agreement, and modules added after the first purchase (4.1). Third-party products come “AS IS, AS AVAILABLE” (4.4).',
           },
           {
             id: 'fees', title: 'Gives 30 days’ notice of fee changes', at: '5.3',

@@ -109,7 +109,7 @@ export const BUDGETS = {
   '/patients/*/': { kb: 350, requests: 11 }, // every answer for every kind of coverage is in the page, so it works with no script and prints: 23 kinds and up to 69 sheets, 288 KB, 38 KB as sent (31 December 2026)
   '/ai/': { kb: 170, requests: 17 }, // the section's front page holds its answers, the grid of states and every source with no script
   '/ai/*/': { kb: 165, requests: 12 }, // the policy guide is one page so that it prints as one handout, sources and all, with no script: 151 KB; the investigation is 58 KB
-  '/ai/*/*/': { kb: 90, requests: 11 }, // a tool's label holds the sentences of its contracts and its record, so none waits on a script (Greenway's 84 KB with nine contracts side by side and the corrections of 22 December 2026); the Texas answer 22 KB
+  '/ai/*/*/': { kb: 93, requests: 11 }, // Greenway's is 90 KB since its two further attachments were read (31 December 2026); a tool's label holds the sentences of its contracts and its record, so none waits on a script (Greenway's 84 KB with nine contracts side by side and the corrections of 22 December 2026); the Texas answer 22 KB
   '/bills/': { kb: 120, requests: 12 }, // main 92 KB, 8 files; this build 93 KB, 10 files
   '/bills/*/': { kb: 380, requests: 13 }, // main 314 KB, 9 files; this build 315 KB, 11 files
   '/calendar/': { kb: 190, requests: 12 }, // main 156 KB, 8 files; this build 157 KB, 10 files

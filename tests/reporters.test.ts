@@ -104,8 +104,8 @@ describe('the fact of each beat, counted a second time', () => {
     expect(laws!.figure).toBe(String(states('contract-pharmacy')));
     expect(laws!.say).toContain(`In ${states('payer-nondiscrimination')} states a law limits what an insurer`);
     // The page the fact opens gives the same caution on court rulings.
-    expect(laws!.say).toContain(`Court rulings are as of ${formatDate(COURTS_READ_ON)}.`);
-    expect(rely).toContain('Court rulings here are as of {formatDate(COURTS_READ_ON)}.');
+    expect(laws!.say).toContain(`Court rulings are the ones found by ${formatDate(COURTS_READ_ON)}.`);
+    expect(rely).toContain('The court rulings here were found by {formatDate(COURTS_READ_ON)}.');
   });
 
   it('each names its source and a day, and says ClinX did the sum', () => {

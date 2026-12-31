@@ -56,9 +56,9 @@ export const REPORTING_GROUPS: readonly GroupInfo[] = [
   },
   {
     id: 'not-posted-yet',
-    label: 'Reports are required, the state has posted none',
+    label: 'Reports are required, the state has posted none of them',
     description:
-      'A reporting law is in force or about to be, and covered entities must report. The state itself has posted no report. Each entry names the official source to look at.',
+      'A reporting law is in force or about to be, and covered entities must report. The state itself has posted none of these reports. Each entry names the official source to look at.',
   },
 ];
 
@@ -137,10 +137,10 @@ export const STATE_REGISTRY: Readonly<Record<string, StateEntry>> = {
     status: 'law',
     reportPosted: false,
     readOn: '2026-12-31',
-    mapNote: 'The state posts none itself: each hospital posts its own report. The first with 340B figures were due on 1 July 2026.',
+    mapNote: 'The state posts none of the hospitals’ reports: each hospital posts its own. The first with 340B figures were due on 1 July 2026.',
     group: 'not-posted-yet',
     visibility: 'planned',
-    publicNow: 'The state posts none itself: each hospital posts its own report. The first with 340B figures were due on 1 July 2026, for fiscal year 2024. The state says to look on the hospital’s website, or to ask the state for a copy.',
+    publicNow: 'The state posts none of the hospitals’ reports: each hospital posts its own. The first with 340B figures were due on 1 July 2026, for fiscal year 2024. The state says to look on the hospital’s website, or to ask the state for a copy.',
     stands: "Hospitals add 340B figures to the community benefit report they send the Department of Health Care Policy and Financing each year, under a law passed in 2025. The figures are the hospital's 340B costs at market rates, its 340B purchase costs, its savings, and a description of how the savings are used. Each hospital must post that report on its own website, and the department must keep the hospitals' reports open to the public. Records that the state's open records act protects do not have to be disclosed.",
     sources: [
       { label: 'Senate Bill 25-071', href: 'https://content.leg.colorado.gov/sites/default/files/2025a_071_signed.pdf' },

@@ -81,6 +81,8 @@ const list = (names: readonly string[]): string => (names.length < 2 ? names.joi
 const counts = byCare();
 const total = counts[counts.length - 1]!;
 const designations = proposedDesignations();
+/** Prisons and other facilities: marked, and in none of the three kinds of care's rows. */
+const others = designations - total.proposed - ownProposed;
 const oneDay = withdrawalDay();
 const moves = markChanges();
 const thatDay = withdrawnOn(NOTICE_DAY);
@@ -215,7 +217,7 @@ const files = CHANGE_FILES.map((f) => ({ href: `${CHANGES_DATA}${f.name}`, file:
 
   <KEvidence slot="evidence" title="Designations marked, by kind of care" source={source}>
     <KBars rows={counts.filter((c) => c.care !== 'all').map((c) => ({ name: c.care === 'all' ? '' : CARE_NAMES[c.care], value: c.proposed, shown: num(c.proposed) }))} />
-    <Fragment slot="note">HRSA has said that marked areas stay designated until it withdraws them. Almost every health center also has a designation of its own, and {ownProposed === 0 ? 'none of those has the mark' : `${num(ownProposed)} of those have the mark`}. Medicare’s bonus to physicians depends on the area, and only some kinds of area count.</Fragment>
+    <Fragment slot="note">{others > 0 && `Another ${num(others)} ${others === 1 ? 'is at a prison or other facility' : 'are at prisons and other facilities'}. `}HRSA has said that marked areas stay designated until it withdraws them. Almost every health center also has a designation of its own, and {ownProposed === 0 ? 'none of those has the mark' : `${num(ownProposed)} of those have the mark`}. Medicare’s bonus to physicians depends on the area, and only some kinds of area count.</Fragment>
   </KEvidence>
 
   <KSteps
@@ -323,7 +325,7 @@ const files = CHANGE_FILES.map((f) => ({ href: `${CHANGES_DATA}${f.name}`, file:
       <p><a href={NOTICE}>HRSA’s notice of 1 July 2026</a> tells what followed earlier marks. A second notice for 2023 withdrew the designations still marked and not addressed. The 2024 notice withdrew those that no longer met the rules. The notice of 1 July 2026 withdrew those marked after state offices’ actions between 16 October 2024 and 21 September 2025.{thatDay.all > 0 && ` Of the ${num(thatDay.all)} areas withdrawn that day, ${num(thatDay.same)} have the same area designated now.`} What will happen to the ones marked today is not known.</p>
       <p>The notice also says that a withdrawal takes effect with the next notice of this kind{oneDay === '' ? '' : `, and every withdrawn area in the table carries one date, ${day(oneDay)}`}.{gone.length > 0 && ` Health centers’ own designations did not follow that calendar: the ${num(gone.length)} centers above have withdrawal dates of ${daysOf(gone.map((g) => g.on))}.`}</p>
       {lost.length > 0 && <p>In {lost.length === 1 ? 'one county' : `${numberWord(lost.length)} counties`} with sites, no area is now designated for the kind of care that was withdrawn: {list(lost.map((c) => `${c.county}, ${nameOf(c.state)} (${careList(goneFor(c)).toLowerCase()})`))}.</p>}
-      <p>The {num(designations)} designations also include {num(designations - total.proposed - ownProposed)} prisons and other facilities. They are not in the table.</p>
+      <p>The {num(designations)} designations also include {num(others)} prisons and other facilities. They are not in the table.</p>
     </div>
   </KSection>
 

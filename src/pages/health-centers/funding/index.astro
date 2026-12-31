@@ -76,6 +76,8 @@ const lead = {
 };
 const nextDay = openDays[0];
 const soonest = nextDay ? `By HRSA’s file of ${day}, the next applications are due on ${dayText(nextDay)}.` : `HRSA’s file of ${day} has no open opportunity with a due date ahead.`;
+/** What the opening counts: the opportunities open or forecast. */
+const listed = [...open, ...forecasts];
 /** The opportunities that carry one of the two marks (flagLabels): the text names health centers, or it is listed under their program. */
 const marked = data.opportunities.filter((o) => o.namesHealthCenters || o.healthCenterProgram).length;
 
@@ -128,7 +130,7 @@ const side = [
     slot="head"
     title="Health center funding and deadlines"
     trail={[{ label: 'ClinX', href: '/' }, { label: HC_NAME, href: HC_HOME }, { label: 'Funding' }]}
-    answer={`${soonest} Here is what HRSA has open and forecast for health centers, and the dates ahead.`}
+    answer={`${soonest} This calendar lists ${count(listed.length)} HRSA opportunities, open and forecast, and marks the ${count(listed.filter((o) => o.namesHealthCenters).length)} that name health centers. Forecast dates are estimates.`}
     updated={day}
     source={grants}
   >

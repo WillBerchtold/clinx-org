@@ -60,9 +60,9 @@ const bars = groups.flatMap(({ g, list, totals }) => (totals.shareMicro === null
 if (bars.some((b) => b.value > SCALE)) throw new Error(`${name}: a share is above the ${SCALE}% the bars are drawn to`);
 
 // The answer: the share, calculated, for each group of the state's filers.
-const shares = groups.flatMap(({ g, list, totals }) => (totals.shareMicro === null ? [] : [{ text: `${share(totals.shareMicro)} at ${lower(GROUP_LABEL[g])}`, list }]));
+const shares = groups.flatMap(({ g, list, totals }) => (totals.shareMicro === null ? [] : [{ alone: share(totals.shareMicro), text: `${share(totals.shareMicro)} at ${lower(GROUP_LABEL[g])}`, list }]));
 const counts = `${numberWord(views.length)} ${onePage ? `hospital ${spec.nounPlural}` : spec.nounPlural}`;
-const answer = `Across ${name}’s ${counts} for ${spec.periodWord} ${year}, payments to contract pharmacies and outside vendors came to ${shares.map((x) => x.text).join(' and ')}, as a share of 340B margin.`;
+const answer = `Across ${name}’s ${counts} for ${spec.periodWord} ${year}, payments to contract pharmacies and outside vendors came to ${shares.length === 1 ? shares[0]!.alone : shares.map((x) => x.text).join(' and ')}${shares.length === 1 ? ' of 340B margin' : ', as a share of 340B margin'}.`;
 // The picture: with two groups or more, their shares on one scale; with one group, the two amounts behind its share.
 const [only] = groups;
 const amounts = only && groups.length === 1
@@ -123,7 +123,7 @@ const asc = (a: string, b: string): number => a.localeCompare(b, 'en', { sensiti
   >
     {amounts ? <KBars rows={amounts} /> : <KBars rows={bars} max={SCALE} />}
     <Fragment slot="note">
-      Calculated by ClinX from the {spec.nounPlural} below.{notice !== '' && ` The state marks these ${spec.nounPlural} as draft.`} Each state has its own form, and ClinX does not add them together.
+      Calculated by ClinX from the {spec.nounPlural} below.{notice !== '' && ` The state marks these ${spec.nounPlural} as draft.`} Each state has its own form, and ClinX does not add them together. Shares are not directly comparable: a filer with its own pharmacy carries dispensing costs inside its margin.
     </Fragment>
   </KEvidence>
 

@@ -195,6 +195,19 @@ function checkPaymentsRecord(where, js) {
   for (const call of ['getItem', 'setItem', 'removeItem']) if (js.split(`${call}(`).length - 1 !== 1) fail(where, `the script must call ${call} in exactly one place`);
 }
 
+// Two choices a reader makes on any page are kept in the browser when they are made, and removed when they
+// are undone: dark colors, and "Show all sources". Each is one word under one name, nothing about the
+// reader, and /privacy/ says so. A script that keeps one may write nothing else.
+const CHOICES = { 'clinx-theme': 'dark', 'clinx-show-all': 'yes' };
+function choicesOnly(js) {
+  const calls = [...js.matchAll(/localStorage\.(getItem|setItem|removeItem)\(\s*([\w$]+|[`'"][^`'"]*[`'"])\s*(?:,\s*([^)]*?)\s*)?\)/g)];
+  if (calls.length !== js.split('localStorage').length - 1) return false;
+  return calls.every(([, call, key, value]) => {
+    const name = /^[`'"]/.test(key) ? key.slice(1, -1) : new RegExp(`(?:const|let|var|,)\\s*${key.replace(/\$/g, '\\$')}\\s*=\\s*[\`'"]([^\`'"]+)[\`'"]`).exec(js)?.[1];
+    return name !== undefined && Object.hasOwn(CHOICES, name) && (call !== 'setItem' || value?.slice(1, -1) === CHOICES[name]);
+  });
+}
+
 // The data a page gives search engines must be well-formed, must describe this page, and must name
 // only pages and files this site really has.
 function checkLabels(page, raw, listed) {
@@ -275,7 +288,8 @@ for (const file of htmlFiles) {
     const get = (n) => attrs.find(([k]) => k === n)?.[1];
 
     if (name === 'h1') h1++;
-    if (name === 'table') tables++;
+    // Blocks drawn to size sit in a layout table (role="presentation"): it holds no columns to caption.
+    if (name === 'table' && get('role') !== 'presentation') tables++;
     if (name === 'caption') captions++;
     if (name === 'title') sawTitle = true;
     if (name === 'html' && get('lang') === 'en') sawLang = true;
@@ -433,7 +447,7 @@ for (const file of files.filter((f) => f.endsWith('.js'))) {
   const isPayments = users.size === 1 && users.has(PAYMENTS_PAGE);
   for (const word of SCRIPT_WORDS) {
     if (word === 'indexedDB' && isDesigner) continue;
-    if (word === 'localStorage' && isPayments) continue;
+    if (word === 'localStorage' && (isPayments || choicesOnly(js))) continue;
     if (js.includes(word)) fail(name, `script uses ${word}`);
   }
   if (isDesigner) checkDesignerDatabase(name, js);

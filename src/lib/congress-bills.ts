@@ -233,7 +233,7 @@ export interface CongressNow {
   over: boolean;
   /** The rule, in the tense of the day. */
   rule: string;
-  /** What it means for the bills that are not law, finishing the figure "42 of 44". */
+  /** What it means for the bills Congress has not passed, finishing the figure "42 of 44". */
   bills: string;
   /** Bills both chambers passed that the table does not show as law, or an empty text. */
   waiting: string;
@@ -259,7 +259,7 @@ export function congressNow(table: CongressTable, today: string = BUILD_DAY): Co
       ? `The ${CONGRESS_SESSION} ended at noon on ${end}. Any bill it had not passed ended too, and members who want one back must introduce it again.`
       : `The ${CONGRESS_SESSION} ends at noon on ${end}. Any bill it has not passed by then ends too, and members who want one back must introduce it again.`,
     bills: `federal bills that touch the 340B drug program ${
-      early || (table.saved && !over) ? `were not law on ${read}, ${table.saved ? 'the day of our saved copy' : 'when our table was last read'}` : over ? 'did not become law' : 'are not law'
+      early || (table.saved && !over) ? `had not passed Congress on ${read}, ${table.saved ? 'the day of our saved copy' : 'when our table was last read'}` : over ? 'did not pass Congress' : 'have not passed Congress'
     }. ${!over ? `They end on ${end} unless Congress passes them first` : early ? `They ended on ${end} unless Congress had passed them first` : `They ended on ${end}`}.`,
     waiting:
       both.length === 0

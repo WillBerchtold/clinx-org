@@ -413,13 +413,16 @@ export function proseSentences(html) {
 /** A state's card under the map: one line for each state, hidden from readers of the page's text. */
 const dropMapCards = (html) => html.replace(/<p\b[^>]*\bclass="k-map-card\b[\s\S]*?<\/p>/gi, '\n');
 
+/** The source under a figure or a picture: a citation, which every one of them must carry, is not a sentence said again. */
+const dropFrom = (html) => html.replace(/<p\b[^>]*\bclass="k-fig-src"[\s\S]*?<\/p>/gi, '\n').replace(/<span\b[^>]*\bdata-k-from\b[\s\S]*?<\/span>/gi, '');
+
 /**
  * Sentences that a page says twice. Short ones (under six words) are labels, not sentences. A map's
  * cards are rows of records, one for each state, and are left out.
  */
 export function repeatedSentences(html) {
   const seen = new Map();
-  for (const s of proseSentences(dropMapCards(html))) {
+  for (const s of proseSentences(dropFrom(dropMapCards(html)))) {
     // A source line is repeated wherever two blocks share a source; that is the rule, not filler.
     if (s.split(/\s+/).length < 6 || /^Source: /.test(s)) continue;
     const key = s.toLowerCase().replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ').trim();
@@ -443,7 +446,8 @@ export function repeatedSentences(html) {
  * delivers it, and nowhere else.
  */
 export function repeatedPhrases(html, size = 5, min = 2) {
-  const prose = dropQuotes(dropDocs(dropLegacy(mainOf(html))))
+  const prose = dropFrom(dropQuotes(dropDocs(dropLegacy(mainOf(html)))))
+    .replace(/<a\b[^>]*\bclass="k-back"[\s\S]*?<\/a>/gi, '\n') // the way back is navigation
     .replace(/<(table|nav|aside|blockquote)\b[\s\S]*?<\/\1>/gi, '\n')
     .replace(/<span class="visually-hidden">[^<]*<\/span>/gi, '') // names a link for a screen reader; nobody sees it twice
     .replace(/<(p|span)\b(?:\s+[\w-]+(?:="[^"]*")?)*?\s+data-k-quoted(?=[\s>=/])[^>]*>[\s\S]*?<\/\1>/gi, '\n')

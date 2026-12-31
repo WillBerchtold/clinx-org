@@ -15,8 +15,8 @@ import { readFileSync } from 'node:fs';
 
 /** The one caching rule for the build's named files. */
 export const NAMED_FILES_RULE = { path: '/_astro/*', value: 'public, max-age=31536000, immutable' };
-/** Paths that may carry a shorter Cache-Control of their own: icons and pictures, a day. */
-export const DAY_CACHED = ['/favicon.ico', '/favicon.svg', '/favicon-32.png', '/apple-touch-icon.png', '/brand/*', '/founder/*', '/icons/*'];
+/** Paths that may carry a shorter Cache-Control of their own: icons, pictures and the theme's few lines, a day. The page waits for theme.js before it draws, so it is not asked for again on every click. */
+export const DAY_CACHED = ['/favicon.ico', '/favicon.svg', '/favicon-32.png', '/apple-touch-icon.png', '/brand/*', '/founder/*', '/icons/*', '/theme.js'];
 export const DAY_VALUE = 'public, max-age=86400';
 /**
  * Files with a fixed name that a page loads as a script: a browser must ask the site each time
@@ -96,62 +96,66 @@ export const AHEAD_MARK = '[data-fetch-ahead]';
  * Every page that offers site search asks for two small files more than main did: the stylesheet
  * that draws the search link and the script that opens search. The search script itself and the
  * dialog's stylesheet load on first use, so no page counts them.
+ *
+ * Every page also asks for one small file more than it did before 30 December 2026: theme.js, under
+ * half a kilobyte, which puts back a reader's choice of dark before the page is drawn. The site's
+ * policy allows no script inside a page, so it is a file of its own; every file count rose by one for it.
  */
-export const BUDGET_DEFAULT = { kb: 70, requests: 9 };
+export const BUDGET_DEFAULT = { kb: 70, requests: 10 };
 export const BUDGETS = {
-  '/': { kb: 58, requests: 9 }, // main 60 KB, 8 files; this build 55 KB, 8 files, a third of it the menu and the footer, which gain a link with each new page (22 December 2026)
-  '/about/': { kb: 55, requests: 10 }, // 45 KB, 9 files, a third of it the menu and the footer, which gain a link with each new page (22 December 2026)
-  '/for-clinics/*/': { kb: 80, requests: 10 }, // each sheet's words for staff, with its sources: 61 KB
-  '/patients/*/': { kb: 115, requests: 10 }, // every answer for every kind of coverage is in the page, so it works with no script and prints: 93 KB
-  '/ai/': { kb: 170, requests: 16 }, // the section's front page holds its answers, the grid of states and every source with no script
-  '/ai/*/': { kb: 165, requests: 11 }, // the policy guide is one page so that it prints as one handout, sources and all, with no script: 151 KB; the investigation is 58 KB
-  '/ai/*/*/': { kb: 90, requests: 10 }, // a tool's label holds the sentences of its contracts and its record, so none waits on a script (Greenway's 84 KB with nine contracts side by side and the corrections of 22 December 2026); the Texas answer 22 KB
-  '/bills/': { kb: 120, requests: 11 }, // main 92 KB, 8 files; this build 93 KB, 10 files
-  '/bills/*/': { kb: 380, requests: 12 }, // main 314 KB, 9 files; this build 315 KB, 11 files
-  '/calendar/': { kb: 190, requests: 11 }, // main 156 KB, 8 files; this build 157 KB, 10 files
-  '/calendar/*/': { kb: 160, requests: 10 }, // main 126 KB, 7 files; this build 126 KB, 9 files
-  '/contact/': { kb: 28, requests: 9 }, // main 17 KB, 7 files; this build 17 KB, 8 files; the menu and the footer gain a link with each new page (22 December 2026)
-  '/contact/*/': { kb: 25, requests: 8 }, // main 16 KB, 6 files; this build 16 KB, 7 files; the menu and the footer gain a link with each new page (22 December 2026)
-  '/data/': { kb: 170, requests: 10 }, // every table to download is listed here, with its fingerprint, and each new part adds about 5 KB (the cost per visit files and the charges and payments files on 22 December 2026); the data dictionary has its own page
-  '/data/dictionary/': { kb: 125, requests: 10 }, // 103 KB: every column of every file of the 340B dataset, read with no script (22 December 2026)
-  '/data/*/': { kb: 47, requests: 10 }, // main 34 KB, 7 files; this build 34 KB, 9 files; 45 KB on /data/assistants/ with the menu and the footer, which gain a link with each new page (23 December 2026)
-  '/health-centers/': { kb: 58, requests: 8 }, // ten parts and the files behind each, 52 KB: each part adds a card and its downloads, about 3 KB (22 December 2026)
-  '/health-centers/*/': { kb: 390, requests: 12 }, // the records index is the largest: 374 KB, 12 files, 57 KB as sent; each of its 1,377 names says whether its cost table is withheld, for the choice beside the search box
-  '/health-centers/*/*/': { kb: 1100, requests: 13 }, // main 916 KB, 10 files; this build 917 KB, 12 files
-  '/health-centers/*/centers/': { kb: 1250, requests: 13 }, // every health center in one list that reads whole with no script: 1,356 rows of six figures for the care each reported, 1130 KB, 100 KB as sent; the list of record systems 931 KB
-  '/health-centers/*/*/*/': { kb: 970, requests: 10 }, // main 800 KB, 7 files; this build 800 KB, 9 files
-  '/health-centers/picture/': { kb: 320, requests: 13 }, // 288 KB: one center's map at full size, drawn, and the 27 health centers with no picture
-  '/health-centers/picture/*/': { kb: 1600, requests: 14 }, // 1,350 pages: half are under 250 KB, 9 in 10 under 450; the largest, 1,360 KB and about 240 KB as sent, is a center with patients from 893 ZIP codes, whose drawn map and whose table of every ZIP code are both there with no script
-  '/laws/': { kb: 90, requests: 10 }, // 74 KB: the drawn map is 30 KB of it, and the table of the states reads with no script
-  '/laws/*/': { kb: 110, requests: 10 }, // 91 KB for the kind with the most laws, a state's page is up to 70 KB: the drawn map is 30 KB of each
-  '/laws/delivery-and-payment/': { kb: 135, requests: 10 }, // 133 KB: the drawn map is 30 KB of it, and the 51 rows with their dates and the words of 19 laws and court orders read with no script
-  '/laws/when-broken/': { kb: 190, requests: 11 }, // 179 KB, 11 files, four of them styles and one each for the filter, the sorting and the parts that open: the drawn map is 30 KB of it, and the 78 laws, the federal rule and what was left unread read with no script (23 December 2026)
-  '/methods/': { kb: 390, requests: 9 }, // 371 KB: how every part is made, on one page that reads with no script; each new part adds a section (22 December 2026)
-  '/notices/': { kb: 140, requests: 10 }, // main 111 KB, 7 files; this build 111 KB, 9 files
-  '/preview/*/': { kb: 170, requests: 16 }, // main 125 KB, 12 files; this build 134 KB, 15 files
-  '/preview/*/*/': { kb: 74, requests: 11 }, // main 44 KB, 7 files; this build 45 KB, 10 files; the menu and the footer gain a link with each new page (22 December 2026)
-  '/preview/*/*/*/': { kb: 33, requests: 10 }, // main 22 KB, 6 files; this build 30 KB, 9 files; the menu and the footer gain a link with each new page (22 December 2026)
-  '/privacy/': { kb: 35, requests: 8 }, // main 21 KB, 5 files; this build 22 KB, 7 files; the menu and the footer gain a link with each new page (22 December 2026)
-  '/products/': { kb: 25, requests: 9 }, // main 15 KB, 6 files; this build 16 KB, 8 files; the menu and the footer gain a link with each new page (22 December 2026)
-  '/rebate-pilot/': { kb: 54, requests: 9 }, // main 39 KB, 6 files; this build 40 KB, 8 files; the menu and the footer gain a link with each new page (22 December 2026)
-  '/registry/': { kb: 750, requests: 9 }, // main 621 KB, 6 files; this build 621 KB, 8 files
-  '/reporters/': { kb: 105, requests: 12 }, // 89 KB, 11 files: a row of links for each of 59 states and territories, read with no script
-  '/registry/*/': { kb: 140, requests: 11 }, // 120 KB: five figures for each of 54 places, the 27 pharmacies and the words of 22 laws, read with no script; one page today, and a second page of this kind should be measured before it uses this
-  '/scorecard/': { kb: 220, requests: 13 }, // main 167 KB, 10 files; this build 176 KB, 12 files
-  '/scorecard/*/': { kb: 230, requests: 11 }, // main 184 KB, 7 files; this build 188 KB, 10 files
-  '/scorecard/*/accounting/': { kb: 200, requests: 11 }, // 175 KB: a row for each filer with its own words, read with no script
-  '/scorecard/*/money/': { kb: 240, requests: 11 }, // 213 KB: a row for each filer with its three amounts and its fee, read with no script
-  '/scorecard/*/*/': { kb: 120, requests: 10 }, // main 93 KB, 7 files; this build 93 KB, 9 files
-  '/scorecard/*/*/drugs/': { kb: 1150, requests: 12 }, // before the kit 926 KB, 8 files; on the kit 1048 KB, 11 files: the rows' filter, the sorting and the sum of the rows shown are three small scripts, not one
-  '/scorecard/*/drugs/': { kb: 3050, requests: 11 }, // before the kit 2543 KB, 8 files; on the kit 2104 KB, 10 files, for the same reason
-  '/search/': { kb: 100, requests: 9 }, // 86 KB: its list of pages, read with no script, grows with every section and every new page (22 December 2026)
-  '/sponsors/': { kb: 25, requests: 8 }, // main 16 KB, 5 files; this build 17 KB, 7 files; 20 KB now, because the menu and the footer gain a link with each page
-  '/terms/': { kb: 35, requests: 8 }, // main 24 KB, 5 files; this build 25 KB, 7 files; the menu and the footer gain a link with each new page (22 December 2026)
-  '/tools/': { kb: 43, requests: 8 }, // main 16 KB, 5 files; this build 23 KB, 7 files; 32 KB with a fourth tool, whose card draws the pages of its sample; 39 KB with the rows for the front desk and the records office (23 December 2026)
-  '/tools/*/': { kb: 48, requests: 10 }, // 40 KB, 9 files; the menu and the footer gain a link with each new page (22 December 2026)
-  '/writing/': { kb: 33, requests: 8 }, // main 20 KB, 5 files; this build 20 KB, 7 files; 27 KB with three more pieces: who pays when AI goes wrong, and the two on Ohio's 340B money (22 December 2026); 28 KB with the four new health centers pages in the menu and the foot
-  '/writing/*/': { kb: 110, requests: 11 }, // main 83 KB, 8 files; this build 83 KB, 10 files
-  '/writing/*/*/': { kb: 28, requests: 9 }, // main 17 KB, 7 files; this build 18 KB, 8 files; the menu and the footer gain a link with each new page (22 December 2026)
+  '/': { kb: 58, requests: 10 }, // main 60 KB, 8 files; this build 55 KB, 8 files, a third of it the menu and the footer, which gain a link with each new page (22 December 2026)
+  '/about/': { kb: 55, requests: 11 }, // 45 KB, 9 files, a third of it the menu and the footer, which gain a link with each new page (22 December 2026)
+  '/for-clinics/*/': { kb: 80, requests: 11 }, // each sheet's words for staff, with its sources: 61 KB
+  '/patients/*/': { kb: 115, requests: 11 }, // every answer for every kind of coverage is in the page, so it works with no script and prints: 93 KB
+  '/ai/': { kb: 170, requests: 17 }, // the section's front page holds its answers, the grid of states and every source with no script
+  '/ai/*/': { kb: 165, requests: 12 }, // the policy guide is one page so that it prints as one handout, sources and all, with no script: 151 KB; the investigation is 58 KB
+  '/ai/*/*/': { kb: 90, requests: 11 }, // a tool's label holds the sentences of its contracts and its record, so none waits on a script (Greenway's 84 KB with nine contracts side by side and the corrections of 22 December 2026); the Texas answer 22 KB
+  '/bills/': { kb: 120, requests: 12 }, // main 92 KB, 8 files; this build 93 KB, 10 files
+  '/bills/*/': { kb: 380, requests: 13 }, // main 314 KB, 9 files; this build 315 KB, 11 files
+  '/calendar/': { kb: 190, requests: 12 }, // main 156 KB, 8 files; this build 157 KB, 10 files
+  '/calendar/*/': { kb: 160, requests: 11 }, // main 126 KB, 7 files; this build 126 KB, 9 files
+  '/contact/': { kb: 28, requests: 10 }, // main 17 KB, 7 files; this build 17 KB, 8 files; the menu and the footer gain a link with each new page (22 December 2026)
+  '/contact/*/': { kb: 25, requests: 9 }, // main 16 KB, 6 files; this build 16 KB, 7 files; the menu and the footer gain a link with each new page (22 December 2026)
+  '/data/': { kb: 170, requests: 11 }, // every table to download is listed here, with its fingerprint, and each new part adds about 5 KB (the cost per visit files and the charges and payments files on 22 December 2026); the data dictionary has its own page
+  '/data/dictionary/': { kb: 125, requests: 11 }, // 103 KB: every column of every file of the 340B dataset, read with no script (22 December 2026)
+  '/data/*/': { kb: 47, requests: 11 }, // main 34 KB, 7 files; this build 34 KB, 9 files; 45 KB on /data/assistants/ with the menu and the footer, which gain a link with each new page (23 December 2026)
+  '/health-centers/': { kb: 58, requests: 9 }, // ten parts and the files behind each, 52 KB: each part adds a card and its downloads, about 3 KB (22 December 2026)
+  '/health-centers/*/': { kb: 390, requests: 13 }, // the records index is the largest: 374 KB, 12 files, 57 KB as sent; each of its 1,377 names says whether its cost table is withheld, for the choice beside the search box
+  '/health-centers/*/*/': { kb: 1100, requests: 14 }, // main 916 KB, 10 files; this build 917 KB, 12 files
+  '/health-centers/*/centers/': { kb: 1250, requests: 14 }, // every health center in one list that reads whole with no script: 1,356 rows of six figures for the care each reported, 1130 KB, 100 KB as sent; the list of record systems 931 KB
+  '/health-centers/*/*/*/': { kb: 970, requests: 11 }, // main 800 KB, 7 files; this build 800 KB, 9 files
+  '/health-centers/picture/': { kb: 320, requests: 14 }, // 288 KB: one center's map at full size, drawn, and the 27 health centers with no picture
+  '/health-centers/picture/*/': { kb: 1600, requests: 15 }, // 1,350 pages: half are under 250 KB, 9 in 10 under 450; the largest, 1,360 KB and about 240 KB as sent, is a center with patients from 893 ZIP codes, whose drawn map and whose table of every ZIP code are both there with no script
+  '/laws/': { kb: 90, requests: 11 }, // 74 KB: the drawn map is 30 KB of it, and the table of the states reads with no script
+  '/laws/*/': { kb: 110, requests: 11 }, // 91 KB for the kind with the most laws, a state's page is up to 70 KB: the drawn map is 30 KB of each
+  '/laws/delivery-and-payment/': { kb: 135, requests: 11 }, // 133 KB: the drawn map is 30 KB of it, and the 51 rows with their dates and the words of 19 laws and court orders read with no script
+  '/laws/when-broken/': { kb: 190, requests: 12 }, // 179 KB, 11 files, four of them styles and one each for the filter, the sorting and the parts that open: the drawn map is 30 KB of it, and the 78 laws, the federal rule and what was left unread read with no script (23 December 2026)
+  '/methods/': { kb: 390, requests: 10 }, // 371 KB: how every part is made, on one page that reads with no script; each new part adds a section (22 December 2026)
+  '/notices/': { kb: 140, requests: 11 }, // main 111 KB, 7 files; this build 111 KB, 9 files
+  '/preview/*/': { kb: 170, requests: 17 }, // main 125 KB, 12 files; this build 134 KB, 15 files
+  '/preview/*/*/': { kb: 74, requests: 12 }, // main 44 KB, 7 files; this build 45 KB, 10 files; the menu and the footer gain a link with each new page (22 December 2026)
+  '/preview/*/*/*/': { kb: 33, requests: 11 }, // main 22 KB, 6 files; this build 30 KB, 9 files; the menu and the footer gain a link with each new page (22 December 2026)
+  '/privacy/': { kb: 35, requests: 9 }, // main 21 KB, 5 files; this build 22 KB, 7 files; the menu and the footer gain a link with each new page (22 December 2026)
+  '/products/': { kb: 25, requests: 10 }, // main 15 KB, 6 files; this build 16 KB, 8 files; the menu and the footer gain a link with each new page (22 December 2026)
+  '/rebate-pilot/': { kb: 54, requests: 10 }, // main 39 KB, 6 files; this build 40 KB, 8 files; the menu and the footer gain a link with each new page (22 December 2026)
+  '/registry/': { kb: 750, requests: 10 }, // main 621 KB, 6 files; this build 621 KB, 8 files
+  '/reporters/': { kb: 105, requests: 13 }, // 89 KB, 11 files: a row of links for each of 59 states and territories, read with no script
+  '/registry/*/': { kb: 140, requests: 12 }, // 120 KB: five figures for each of 54 places, the 27 pharmacies and the words of 22 laws, read with no script; one page today, and a second page of this kind should be measured before it uses this
+  '/scorecard/': { kb: 220, requests: 14 }, // main 167 KB, 10 files; this build 176 KB, 12 files
+  '/scorecard/*/': { kb: 230, requests: 12 }, // main 184 KB, 7 files; this build 188 KB, 10 files
+  '/scorecard/*/accounting/': { kb: 200, requests: 12 }, // 175 KB: a row for each filer with its own words, read with no script
+  '/scorecard/*/money/': { kb: 240, requests: 12 }, // 213 KB: a row for each filer with its three amounts and its fee, read with no script
+  '/scorecard/*/*/': { kb: 120, requests: 11 }, // main 93 KB, 7 files; this build 93 KB, 9 files
+  '/scorecard/*/*/drugs/': { kb: 1150, requests: 13 }, // before the kit 926 KB, 8 files; on the kit 1048 KB, 11 files: the rows' filter, the sorting and the sum of the rows shown are three small scripts, not one
+  '/scorecard/*/drugs/': { kb: 3050, requests: 12 }, // before the kit 2543 KB, 8 files; on the kit 2104 KB, 10 files, for the same reason
+  '/search/': { kb: 100, requests: 10 }, // 86 KB: its list of pages, read with no script, grows with every section and every new page (22 December 2026)
+  '/sponsors/': { kb: 25, requests: 9 }, // main 16 KB, 5 files; this build 17 KB, 7 files; 20 KB now, because the menu and the footer gain a link with each page
+  '/terms/': { kb: 35, requests: 9 }, // main 24 KB, 5 files; this build 25 KB, 7 files; the menu and the footer gain a link with each new page (22 December 2026)
+  '/tools/': { kb: 43, requests: 9 }, // main 16 KB, 5 files; this build 23 KB, 7 files; 32 KB with a fourth tool, whose card draws the pages of its sample; 39 KB with the rows for the front desk and the records office (23 December 2026)
+  '/tools/*/': { kb: 48, requests: 11 }, // 40 KB, 9 files; the menu and the footer gain a link with each new page (22 December 2026)
+  '/writing/': { kb: 33, requests: 9 }, // main 20 KB, 5 files; this build 20 KB, 7 files; 27 KB with three more pieces: who pays when AI goes wrong, and the two on Ohio's 340B money (22 December 2026); 28 KB with the four new health centers pages in the menu and the foot
+  '/writing/*/': { kb: 110, requests: 12 }, // main 83 KB, 8 files; this build 83 KB, 10 files
+  '/writing/*/*/': { kb: 28, requests: 10 }, // main 17 KB, 7 files; this build 18 KB, 8 files; the menu and the footer gain a link with each new page (22 December 2026)
 };
 
 /** The rules of a _headers file: each path with its indented lines. */

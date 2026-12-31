@@ -9,6 +9,7 @@ export const SUKI: Label = {
   name: 'Suki',
   kind: 'AI note-taker',
   maker: 'Suki AI, Inc.',
+  limit: 'Limit on Suki’s liability in its public terms: 12 months’ fees under the statement of work.',
   terms: 'Terms of service, no date shown',
   read: '17 December 2026',
   description: 'What Suki’s public terms ask of a clinic, what they promise back, and what one study found.',

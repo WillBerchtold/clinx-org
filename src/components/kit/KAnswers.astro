@@ -1,0 +1,93 @@
+---
+/**
+ * Questions, each with what a state's documents answer: the answer in plain words, the document and its
+ * date, and the document's own words with their pages in a row that opens. A question they do not answer
+ * says so and gives where to look. The list is read as one place by the check for repeated words: each
+ * answer is a record, and two may be worded alike.
+ */
+import '../../styles/kit-answers.css';
+import KMore from './KMore.astro';
+import KQuote from './KQuote.astro';
+import { AGENCIES, type Answer, type Asked } from '../../lib/hc-medicaid';
+
+interface Props {
+  questions: readonly Asked[];
+  /** Whose Medicaid agency to ask: "Alaska", "the District of Columbia". */
+  state: string;
+}
+const { questions, state } = Astro.props;
+
+/** Rules for some centers or some services only come after the ones for most health centers. */
+const SPECIAL = /tribal|\b638\b|vaccin|immuniz|\bdental\b|\bdentist|\bnew (?:center|provider|clinic|FQHC|facilit)|newly (?:qualif|enroll|designat)|out-of-state/i;
+const special = (a: Answer): boolean => SPECIAL.test(a.answer.slice(0, 70));
+const inOrder = (list: readonly Answer[]): Answer[] => [...list.filter((a) => !special(a)), ...list.filter(special)];
+const SHOWN = 3;
+
+/** Answers in a row that come from one document of one date share its source line. */
+const sameSource = (a: Answer, b: Answer | undefined): boolean => b !== undefined && a.url === b.url && a.dated === b.dated;
+/** Where the words stand: the page, or the section where the document has no page numbers. */
+const PLACES = [/PDF page \d+/, /PDF p\. \d+/, /\bpages? \d[\w-]*/, /Section \d[\w.()]*/, /\bsection \d[\d.]*(?: [A-Z](?:\.\d)?\b)?/, /\bsubd\. \d[\w.()]*/, /\bCOMAR \d[\w.()]*/, /\brule 59G-[\d.()-]+/];
+const shortPage = (a: Answer): string => {
+  for (const find of PLACES) {
+    const found = [...new Set(a.quotes.map((q) => find.exec(q.page)?.[0] ?? ''))].filter(Boolean).map((f) => f.replace('PDF p. ', 'PDF page '));
+    // One place and a count: a long list would push the row's own title off a narrow screen.
+    if (found.length > 0) return found.length > 2 ? `${found[0]} and ${found.length - 1} more` : found.join(', ');
+  }
+  return '';
+};
+const heading = (words: string): boolean => words.length < 90 && !/[.;:]$/.test(words.trim());
+---
+
+<ol class="k-answers">
+  {
+    questions.map((q) => (
+      <li id={q.field}>
+        <h3>{q.ask}</h3>
+        {q.notes.map((note) => (
+          <p class="k-ours">
+            <strong>ClinX note:</strong> {note}
+          </p>
+        ))}
+        {[inOrder(q.answers).slice(0, SHOWN), inOrder(q.answers).slice(SHOWN)].map((part, segment) => {
+          const rows = part.map((a, i) => (
+            <div class="k-answer-row">
+              <p>{a.answer}</p>
+              {!sameSource(a, part[i + 1]) && (
+                <p class="k-note">
+                  Source: <a href={a.url}>{a.document}</a>, {a.dated}.
+                </p>
+              )}
+              <KMore title="The exact words" meta={shortPage(a)}>
+                {a.quotes.map((quote) => (
+                  <KQuote words={[heading(quote.text) ? { text: quote.text, title: true } : quote.text]} source={{ href: quote.from?.url ?? a.url, label: quote.from?.title ?? 'The document', at: quote.page, date: quote.from?.dated ?? a.dated }} />
+                ))}
+              </KMore>
+            </div>
+          ));
+          if (segment === 0) return rows;
+          return part.length > 0 && <KMore title={`More on this from the state’s documents (${part.length})`}>{rows}</KMore>;
+        })}
+        {q.status !== 'found' && (
+          <div class="k-answer-row">
+            <p>
+              <strong>{q.status === 'open' ? 'No answer is given here.' : q.answers.length > 0 ? 'Beyond that, this is not in the documents on this page.' : 'This is not in the documents on this page.'}</strong>
+            </p>
+            <p>
+              {q.lookIn ? `Where to look: ${q.lookIn}. Or ask ` : 'Ask '}
+              <a href={AGENCIES}>{state}’s Medicaid agency</a>.
+            </p>
+          </div>
+        )}
+        {q.beside && (
+          <div class="k-answer-row">
+            <h4>{q.beside.label}</h4>
+            <p>{q.beside.answer.answer}</p>
+            <p class="k-note">
+              Source: <a href={q.beside.answer.url}>{q.beside.answer.document}</a>, {q.beside.answer.dated}.
+            </p>
+          </div>
+        )}
+      </li>
+    ))
+  }
+</ol>

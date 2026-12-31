@@ -29,25 +29,11 @@
       "check": "Figure −2.31%: change_percent_stated for 2027 on the nonqualifying APM row, quoted from the CY 2027 PFS final rule (\"a projected decrease of $0.77 (−2.31 percent)\"); (32.6286 − 33.4009) / 33.4009 = −2.312%. The qualifying APM factor (−1.83%) is not shown and the sentence names which factor it is."
     },
     {
-      "id": "C4",
-      "page": "/health-centers/medicare-medicaid/",
-      "text": "of the Medicaid fields for Massachusetts and Rhode Island are confirmed in each state’s own words.",
-      "source": "data/ medicaid.csv (src/lib/hc-medicare.ts medicaidByState)",
-      "check": "Figure 9 of 14: rows with status confirmed (Massachusetts 5, Rhode Island 4) of all 14 rows."
-    },
-    {
       "id": "C5",
       "page": "/health-centers/medicare-medicaid/",
       "text": "Medicare’s payment for a health center visit starts from one national base rate, times a factor for the area. CMS sets the base rate each year. The amount on a claim also depends on the kind of visit and the health center’s own charge.",
       "source": "42 CFR 405.2462 and 405.2464; the rule and transmittals in rate.csv; gaf.csv; worker/mcp/medicare-tools.js (the same caveat in the assistant tool)",
       "check": "Each rate.csv quote calls the figure the FQHC PPS base payment rate; CMS adjusts it by the FQHC GAF, for a new patient or an initial Medicare visit, and pays the lesser of the center’s charge and the PPS amount; it updates the base rate each calendar year."
-    },
-    {
-      "id": "C6",
-      "page": "/health-centers/medicare-medicaid/",
-      "text": "Each state’s Medicaid program pays health centers its own way.",
-      "source": "Social Security Act section 1902(bb); the state documents in medicaid.csv",
-      "check": "States pay by the PPS or an approved alternative method, each in its own state plan."
     },
     {
       "id": "C7",
@@ -85,20 +71,6 @@
       "check": "The page filters to the nonqualifying APM rows."
     },
     {
-      "id": "C12",
-      "page": "/health-centers/medicare-medicaid/",
-      "text": "A field reads Not confirmed until its quote has been found in a saved copy of the document and a separate check agrees.",
-      "source": "data/ medicaid.csv status and last_verified; src/lib/hc-medicare.ts medicaidByState",
-      "check": "A not_confirmed row is shown with no value, quote or source."
-    },
-    {
-      "id": "C13",
-      "page": "/health-centers/medicare-medicaid/",
-      "text": "Massachusetts: 5 of 7 fields confirmed",
-      "source": "data/ medicaid.csv",
-      "check": "Count of status confirmed for MA, of seven fields."
-    },
-    {
       "id": "C14",
       "page": "/health-centers/medicare-medicaid/",
       "text": "For Massachusetts and Rhode Island, ClinX also sets each report beside the health center’s record: 541 reports, file years 2014 to 2025.",
@@ -106,39 +78,11 @@
       "check": "cost-reports.csv: 541 rows, MA 420 and RI 121, file_year 2014 to 2025; index.json gives the same count and years."
     },
     {
-      "id": "C15",
-      "page": "/health-centers/medicare-medicaid/",
-      "text": "Rhode Island: 4 of 7 fields confirmed",
-      "source": "data/ medicaid.csv",
-      "check": "Count of status confirmed for RI, of seven fields."
-    },
-    {
       "id": "C16",
       "page": "/health-centers/medicare-medicaid/",
-      "text": "Each state writes its own Medicaid rules.",
-      "source": "42 CFR 405.2462–405.2467; Social Security Act section 1902(bb); rate.csv and medicaid.csv",
-      "check": "Medicare pays FQHCs under the PPS from a national base rate updated each calendar year; each state plan sets its own FQHC payment method under section 1902(bb). A visit is billed to the patient’s payer."
-    },
-    {
-      "id": "C17",
-      "page": "/health-centers/medicare-medicaid/",
-      "text": "Each quote was checked against the saved copy of the state’s document on 1 December 2026.",
-      "source": "data/ medicaid.csv last_verified",
-      "check": "Every confirmed row has last_verified 2026-12-01; the page joins the distinct days."
-    },
-    {
-      "id": "C18",
-      "page": "/health-centers/medicare-medicaid/",
-      "text": "ClinX has read Massachusetts and Rhode Island so far.",
-      "source": "data/ medicaid.csv state column",
-      "check": "The table holds rows for MA and RI only."
-    },
-    {
-      "id": "C19",
-      "page": "/health-centers/medicare-medicaid/",
-      "text": "For a state not shown, ask its Medicaid office.",
-      "source": "data/ medicaid.csv; src/lib/hc-medicare.ts medicaidByState",
-      "check": "Every state with a row is shown; no other state has rows."
+      "text": "Medicaid is set state by state.",
+      "source": "Social Security Act section 1902(bb); /health-centers/medicaid/",
+      "check": "Each state plan sets its own payment method for health centers under section 1902(bb)."
     },
     {
       "id": "C20",
@@ -183,34 +127,6 @@
       "check": "One row per kept measure with worksheet, line, column and label."
     },
     {
-      "id": "C26",
-      "page": "/health-centers/medicare-medicaid/",
-      "text": "Each state’s Medicaid payment to health centers, field by field, for Rhode Island and Massachusetts",
-      "source": "data/ medicaid.csv",
-      "check": "Seven fields each for MA and RI; not_confirmed rows hold no value."
-    },
-    {
-      "id": "C27",
-      "page": "/health-centers/medicare-medicaid/",
-      "text": "A field is a short reading of the state’s own document; its exact words are in the list under the table.",
-      "source": "src/pages/health-centers/medicare-medicaid/index.astro (the Medicaid tables and the quote lists)",
-      "check": "The cell shows medicaid.csv value, ClinX’s wording; the quotes are in the closed list under each state’s table."
-    },
-    {
-      "id": "C28",
-      "page": "/health-centers/medicare-medicaid/",
-      "text": "Reading of the state’s document",
-      "source": "data/ medicaid.csv value column",
-      "check": "The column holds the value column, ClinX’s reading of the quotes; not the document’s exact words."
-    },
-    {
-      "id": "C29",
-      "page": "/health-centers/medicare-medicaid/",
-      "text": "In Rhode Island’s document the sentence on the Medicare Economic Index is on printed page 1, in the past tense (“was then to be adjusted”). The yearly update from 1 July 2018 on is the market basket increase on printed page 3.",
-      "source": "data/ medicaid.csv, RI yearly_update quotes",
-      "check": "The MEI quote is cited \"printed page 1; PDF page 4\" and reads \"was then to be adjusted\"; the market basket quote is cited \"printed page 3; PDF page 6\" and starts \"effective July 1, 2018 and on each July 1st thereafter\"."
-    },
-    {
       "id": "C30",
       "page": "/health-centers/medicare-medicaid/",
       "text": "433 are tied to a health center and listed on its page; 108 are not tied to any center yet.",
@@ -234,9 +150,9 @@
     {
       "id": "C33",
       "page": "/health-centers/medicare-medicaid/",
-      "text": "The rate, the area factors, the conversion factors and the cost report numbers are kept as CMS published them or as each center filed them. The Medicaid fields are ClinX’s reading of each state’s document.",
-      "source": "data/ rate.csv, gaf.csv, fee-schedule.csv, cost-reports.csv, medicaid.csv",
-      "check": "rate, gaf, factor and cost-report values are copied unchanged from CMS files and the reports as filed; change_percent is computed and equals CMS’s stated update; medicaid.csv value is ClinX’s wording."
+      "text": "The rate, the area factors, the conversion factors and the cost report numbers are kept as CMS published them or as each center filed them.",
+      "source": "data/ rate.csv, gaf.csv, fee-schedule.csv, cost-reports.csv",
+      "check": "rate, gaf, factor and cost-report values are copied unchanged from CMS files and the reports as filed; change_percent is computed and equals the update CMS states."
     },
     {
       "id": "C34",
@@ -291,8 +207,15 @@
       "id": "C41",
       "page": "/health-centers/medicare-medicaid/",
       "text": "Each state pays health centers its own way.",
-      "source": "42 CFR 405.2462–405.2467; Social Security Act section 1902(bb); rate.csv and medicaid.csv",
-      "check": "Medicare pays FQHCs under the PPS from a national base rate updated each calendar year; each state plan sets its own FQHC payment method under section 1902(bb). A visit is billed to the patient’s payer."
+      "source": "42 CFR 405.2462 to 405.2467; Social Security Act section 1902(bb)",
+      "check": "Each state plan sets its own FQHC payment method under section 1902(bb), within the federal floor."
+    },
+    {
+      "id": "C42",
+      "page": "/health-centers/medicare-medicaid/",
+      "text": "What each state’s own documents say is on the Medicaid pages",
+      "source": "/health-centers/medicaid/; src/lib/hc-medicaid.ts statePages()",
+      "check": "Each state listed has a page built from src/data/health-centers/medicaid/medicaid-by-state.csv."
     }
   ]
 }

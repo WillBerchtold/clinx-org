@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { csvRows } from './hc/medicaid.mjs';
 import { printedHcWords, withoutPrintedHcWords } from './hc/printed-words.mjs';
 import { SECURITY_TXT_PATH, securityTxtProblems, securityTxtSiteLinks } from './security-txt.mjs';
 import { RECORDS, entriesOf, isRecord, mapsNamed } from './sitemap-files.mjs';
@@ -156,6 +157,15 @@ const PRINTED_WORKBOOK_WORDS = existsSync(filedPath)
 // Where one holds a word this check bans, exactly that text is let through on the records pages and the funding pages
 // (see scripts/hc/printed-words.mjs); the site's own sentences on those pages are still checked.
 const PRINTED_HC_WORDS = printedHcWords(root);
+// And for the Medicaid pages: the words of a state's documents, quoted and as the answers give them ("the highest
+// payment rates"), let through on those pages alone; the site's own sentences on them are still checked.
+const medicaidFile = join(root, 'src', 'data', 'health-centers', 'medicaid', 'medicaid-by-state.csv');
+const PRINTED_MEDICAID_WORDS = existsSync(medicaidFile)
+  ? [...new Set(csvRows(readFileSync(medicaidFile, 'utf8')).flatMap((r) => [r.answer, r.quote_1, r.quote_2, r.quote_3]))]
+      .filter((words) => words && BANNED_WORDS.test(words))
+      .flatMap((words) => [words, escapeHtml(words)])
+      .sort((a, b) => b.length - a.length)
+  : [];
 // The site's own way back to the start of a page. It is a navigation label on every page, never a word about a filer.
 const NAV_LABELS = ['Back to top'];
 // Three federal offices that take a patient's complaint or request by email, shown only on the help pages for patients and staff.
@@ -401,6 +411,9 @@ for (const file of htmlFiles) {
   }
   if (page.startsWith('/notices/') || page.startsWith('/calendar/') || page.startsWith('/rebate-pilot/')) {
     for (const words of PRINTED_NOTICE_WORDS) checked = checked.replaceAll(words, ' ');
+  }
+  if (page.startsWith('/health-centers/medicaid/')) {
+    for (const words of PRINTED_MEDICAID_WORDS) checked = checked.replaceAll(words, ' ');
   }
   checked = withoutPrintedHcWords(page, checked, PRINTED_HC_WORDS);
   for (const label of NAV_LABELS) checked = checked.replaceAll(label, ' ');

@@ -441,7 +441,8 @@ export function repeatedSentences(html) {
  * many rows of a list share word for word ("One state report with totals only") is data and counts
  * as one place. A list of documents (KEntries) is one place as a whole: its entries are records, so
  * an agency's name on forty of them, or two related documents described in like words, is not the
- * page saying a thing again; words the list shares with the rest of the page still count. With `min` 2 this is the list a builder reads; with `min` 3 it is a fault
+ * page saying a thing again; words the list shares with the rest of the page still count. A state's answers
+ * (KAnswers) are records too, and are one place the same way. With `min` 2 this is the list a builder reads; with `min` 3 it is a fault
  * (pageProblems), because a claim may stand in the head or a finding and in the section that
  * delivers it, and nowhere else.
  */
@@ -454,7 +455,7 @@ export function repeatedPhrases(html, size = 5, min = 2) {
     .replace(/<ol\b[^>]*\bclass="k-diffs"[\s\S]*?<\/ol>/gi, '\n');
   // Each list of documents is cut out and read as one place; the rest is read chunk by chunk.
   const lists = [];
-  const rest = prose.replace(/<ol\b(?=[^>]*\bclass="k-entries")[^>]*>[\s\S]*?<\/ol>/gi, (list) => {
+  const rest = prose.replace(/<ol\b(?=[^>]*\bclass="k-(?:entries|answers)")[^>]*>[\s\S]*?<\/ol>/gi, (list) => {
     lists.push(list);
     return '\n';
   });

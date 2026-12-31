@@ -104,7 +104,7 @@ export const AHEAD_MARK = '[data-fetch-ahead]';
 export const BUDGET_DEFAULT = { kb: 70, requests: 10 };
 export const BUDGETS = {
   '/': { kb: 94, requests: 10 }, // 78 KB, 24 KB as sent: the drawn map and the two charts are 60 KB of it, read with no script; the dots are a picture of their own (31 December 2026)
-  '/about/': { kb: 55, requests: 11 }, // 45 KB, 9 files, a third of it the menu and the footer, which gain a link with each new page (22 December 2026)
+  '/about/': { kb: 57, requests: 11 }, // 55 KB, a third of it the menu and the footer, which gain a link with each new page: the last is the Medicaid pages (31 December 2026)
   '/for-clinics/*/': { kb: 200, requests: 11 }, // each sheet's words for staff, with its sources, for 23 kinds of coverage: 163 KB, 24 KB as sent (31 December 2026)
   '/patients/*/': { kb: 350, requests: 11 }, // every answer for every kind of coverage is in the page, so it works with no script and prints: 23 kinds and up to 69 sheets, 288 KB, 38 KB as sent (31 December 2026)
   '/ai/': { kb: 170, requests: 17 }, // the section's front page holds its answers, the grid of states and every source with no script

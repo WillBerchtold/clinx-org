@@ -1,0 +1,55 @@
+/* Questions and a state's answers (KAnswers). */
+.k-answers {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--rule);
+  list-style: none;
+}
+.k-answers > li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s5);
+  min-width: 0;
+  padding: var(--s6) 0;
+  border-bottom: 1px solid var(--line);
+  scroll-margin-top: var(--s8);
+  overflow-wrap: anywhere;
+}
+.k-answers h3,
+.k-answers h4,
+.k-answers p {
+  margin: 0;
+  max-width: var(--measure);
+}
+.k-answers h3 {
+  font: 700 var(--text-lg) / 1.25 var(--display);
+}
+.k-answers h4 {
+  font: 700 var(--text-base) / 1.25 var(--display);
+}
+.k-answer-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+}
+/* ClinX's own sentence under a question, set apart from the documents' words. */
+.k-answers .k-ours {
+  padding-left: var(--s4);
+  border-left: 2px solid var(--rule);
+}
+/* A section number can be long: it wraps under the row's title. */
+.k-answers .k-more > summary {
+  grid-template-columns: minmax(0, 1fr) minmax(0, max-content);
+}
+.k-answers .k-more-meta {
+  justify-content: flex-end;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 600px) {
+  .k-answers .k-more > summary {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 45%);
+  }
+}

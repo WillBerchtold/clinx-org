@@ -147,7 +147,8 @@ export const NAV: readonly (NavLink | NavGroup)[] = [
         label: 'Funding, payment and rules',
         items: [
           { href: '/health-centers/funding/', label: 'Funding', note: 'HRSA opportunities and Federal Register dates' },
-          { href: '/health-centers/medicare-medicaid/', label: 'Medicare and Medicaid', note: 'Medicare’s per-visit rate, Medicaid in states read so far' },
+          { href: '/health-centers/medicare-medicaid/', label: 'Medicare', note: 'Medicare’s per-visit rate for health centers' },
+          { href: '/health-centers/medicaid/', label: 'Medicaid', note: 'How each state’s program pays health centers' },
           { href: '/health-centers/work-rule/', label: 'Work rule', note: 'Each state’s date, and each center’s patients' },
           { href: '/health-centers/shortage-areas/', label: 'Shortage areas', note: 'What HRSA designates, and what it changes' },
           { href: '/bills/119-hr-2290/', label: 'Health care extenders act', note: 'What H.R. 2290 says for 340B and health centers' },

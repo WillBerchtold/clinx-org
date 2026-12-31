@@ -27,7 +27,7 @@ export const MEDICARE_DOWNLOADS = [
   { name: 'fee-schedule.csv', what: 'The physician fee schedule’s conversion factors for 2026 and 2027, quoted from the 2027 rule' },
   { name: 'cost-reports.csv', what: 'Every Rhode Island and Massachusetts health center cost report CMS publishes, one row each, the kept numbers as filed. A report not tied to a health center reads not_tied and counts toward none' },
   { name: 'measures.csv', what: 'The worksheet, line and column of each number in cost-reports.csv, in the form’s own words' },
-  { name: 'medicaid.csv', what: 'Each state’s Medicaid payment to health centers, field by field, for Rhode Island and Massachusetts. A field reads not_confirmed and holds no value until its quote is matched against a saved copy of the state’s own document and a checker agrees' },
+  { name: 'medicaid.csv', what: 'The earlier table of Medicaid payment to health centers for Massachusetts and Rhode Island, field by field. A field reads not_confirmed and holds no value. The fuller table is under Medicaid payment by state' },
 ] as const;
 
 /** How many states and fields the Medicaid table lists, and how many of the fields are confirmed. */

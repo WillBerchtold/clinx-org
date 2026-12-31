@@ -11,6 +11,8 @@ import { FOOT_LISTS } from '../../lib/nav';
 interface Group {
   label: string;
   links: readonly { href: string; label: string; current?: boolean }[];
+  /** A long list of names, such as the states: across the page in columns, down each one. */
+  columns?: boolean;
 }
 interface Props {
   /** The way back: the section's front page. */
@@ -25,7 +27,7 @@ const nameOf = (label: string): string => (FOOT_LISTS.includes(label) ? `${label
 <aside class="k-side" aria-label="In this section" data-k-part="side">
   {
     groups.map((g) => (
-      <nav class="k-side-group" aria-label={nameOf(g.label)}>
+      <nav class:list={['k-side-group', { 'in-columns': g.columns }]} aria-label={nameOf(g.label)}>
         <p class="k-label">{g.label}</p>
         <ul>
           {g.links.map((l) => <li><a href={l.href} aria-current={l.current ? 'page' : undefined}>{l.label}</a></li>)}

@@ -1,0 +1,67 @@
+{
+  "template": "health-centers/medicaid/index",
+  "covers": [
+    "/health-centers/medicaid/"
+  ],
+  "pages": [
+    "/health-centers/medicaid/"
+  ],
+  "claims": [
+    {
+      "id": "C1",
+      "page": "/health-centers/medicaid/",
+      "text": "Medicaid pays a health center (FQHC) a rate for each visit: the federal prospective payment system (PPS), or a state’s alternative method that pays at least as much.",
+      "source": "Social Security Act section 1902(bb)",
+      "check": "1902(bb)(1) to (3) set a per visit prospective amount; 1902(bb)(6) allows an alternative methodology the State and the center agree to, paying at least the amount otherwise required."
+    },
+    {
+      "id": "C2",
+      "page": "/health-centers/medicaid/",
+      "text": "36 of the 44 states with a page describe an alternative method, not counting 3 whose only one is for tribal centers.",
+      "source": "data/ medicaid/medicaid-by-state.csv method rows; src/data/health-centers/medicaid/by-hand.json method_kind",
+      "check": "method_kind is alternative for 36, pps for AL, GA, HI and WV, tribal for CT, WI and WY; Oklahoma’s documents here do not state a method."
+    },
+    {
+      "id": "C3",
+      "page": "/health-centers/medicaid/",
+      "text": "states with a page say how the difference is made up when a managed care plan pays less than the full rate.",
+      "source": "data/ medicaid/medicaid-by-state.csv managed_care rows",
+      "check": "Figure 30 of 44: managed_care rows with status found. In Colorado the plan pays the difference, so the words do not say who."
+    },
+    {
+      "id": "C4",
+      "page": "/health-centers/medicaid/",
+      "text": "say what a visit is or how many one day can hold.",
+      "source": "data/ medicaid/medicaid-by-state.csv billable_visit rows",
+      "check": "Figure 32 of 44: states whose billable_visit rows are all found."
+    },
+    {
+      "id": "C5",
+      "page": "/health-centers/medicaid/",
+      "text": "point to where each health center’s rate is posted.",
+      "source": "data/ medicaid/medicaid-by-state.csv published_rates rows",
+      "check": "Figure 10 of 44: AZ, FL, GA, IL, IN, NC, NE, NH, NY and WY have status found."
+    },
+    {
+      "id": "C6",
+      "page": "/health-centers/medicaid/",
+      "text": "The color says which payment method a state’s own documents state, not how well it pays.",
+      "source": "src/pages/health-centers/medicaid/index.astro",
+      "check": "The tone is set by method_kind in by-hand.json."
+    },
+    {
+      "id": "C7",
+      "page": "/health-centers/medicaid/",
+      "text": "Ask the state’s Medicaid agency for its health center payment rules: the FQHC pages of Attachment 4.19-B of its state plan.",
+      "source": "42 CFR 430.10; 42 CFR 447 subpart B",
+      "check": "A state plan sets payment methods; Attachment 4.19-B holds those for outpatient services, health centers among them."
+    },
+    {
+      "id": "C8",
+      "page": "/health-centers/medicaid/",
+      "text": "The words in quotation are each document’s own. The answers beside them are ClinX’s reading.",
+      "source": "data/ medicaid/medicaid-by-state.csv",
+      "check": "quote columns are copied from the documents; the answer column is ClinX’s wording."
+    }
+  ]
+}

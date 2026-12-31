@@ -3,7 +3,7 @@ import KPage from './kit/KPage.astro';
 import KHead from './kit/KHead.astro';
 import KSection from './kit/KSection.astro';
 import KTable from './kit/KTable.astro';
-import KFigure from './kit/KFigure.astro';
+import KEvidence from './kit/KEvidence.astro';
 import KBars from './kit/KBars.astro';
 import KNoted from './kit/KNoted.astro';
 import KLinks from './kit/KLinks.astro';
@@ -17,7 +17,7 @@ import HowRead from './scorecard/HowRead.astro';
 import TotalsBlock from './scorecard/TotalsBlock.astro';
 import { stateReportTitle } from '../lib/state-report-title';
 import { formatDate, getDataset, pdfHref, totalsViewFor, type LineItem } from '../lib/data';
-import { type Cell, type Finding } from '../lib/kit';
+import { type Cell } from '../lib/kit';
 import { filedUsd } from '../lib/filed-usd';
 import { numberWord, numberWordCap } from '../lib/site';
 import { STATE_REGISTRY, stateName } from '../lib/states';
@@ -55,14 +55,17 @@ const spelled = (printed: string): { text: string; rounded: boolean } => {
   const m = /^\$([\d,.]+)([MB])$/.exec(printed.trim());
   return m ? { text: `$${m[1]} ${m[2] === 'M' ? 'million' : 'billion'}`, rounded: true } : { text: printed, rounded: false };
 };
-const lead = highlights.map((h): Finding => {
+const headline = highlights.map((h) => {
   const s = spelled(h.cell.printed);
-  return {
-    figure: s.text,
-    say: s.rounded ? `${h.figure.label}, as the report rounds it.` : `${h.figure.label}, as the report prints it.`,
-    source: { href: pdf(h.cell.row.page), label: pageLabel(h.cell.row.page) },
-  };
+  return { label: h.figure.label, value: s.rounded ? `${s.text}, as the report rounds it` : s.text, href: pdf(h.cell.row.page) };
 });
+// The answer: what came in and what the drugs cost, the two amounts of the report's own chart.
+const charted = (label: string): string => {
+  const found = chart.figures.find((f) => f.figure.label === label);
+  if (!found) throw new Error(`${code}: the report's chart has no "${label}"`);
+  return filedUsd(found.cell.printed);
+};
+const answer = `${name}’s report for ${year} adds every covered entity into statewide totals: ${charted('Aggregate Payments Received')} received for 340B drugs that cost ${charted('Aggregate Acquisition Cost')}.`;
 
 const parts = [
   { id: 'headline', label: 'Headline figures' },
@@ -90,25 +93,27 @@ const payerShort = (unit: 'usd' | 'count') => ({ row: 'Payer', figure: unit === 
     slot="head"
     title={stateReportTitle(name)}
     trail={[{ label: '340B Scorecard', href: '/scorecard/' }, { label: `${year} data, state report` }]}
-    answer={`${name} publishes 340B figures in its own form: statewide totals only, so no figure here belongs to any one entity. ClinX shows them as the state printed them and does not add them to any other state's.`}
+    answer={answer}
     updated={formatDate(filing.retrievedAt)}
-    lead={{ main: lead[0]!, rest: lead.slice(1) }}
-  >
-    <ReportChecks slot="next" code={code} />
-  </KHead>
+  />
+
+  <KEvidence slot="evidence" title={chart.title.labelAsFiled} source={{ href: pdf(chartPage), label: pageLabel(chartPage) }}>
+    <KBars rows={chart.figures.map((f) => ({ name: f.figure.label, value: f.cell.value!, shown: filedUsd(f.cell.printed), href: pdf(f.cell.row.page) }))} />
+    <Fragment slot="note">
+      These are totals for the whole state, so no figure belongs to one entity. They are not added to or compared with any other state's.
+    </Fragment>
+  </KEvidence>
+
+  <ReportChecks slot="next" code={code} />
 
   <KSection
     id="headline"
-    title="Headline figures and the report's chart"
+    title="Headline figures"
+    meta={`${highlights.length} figures`}
     point={`The report opens with ${numberWord(highlights.length)} figures under its own heading, ${spec.highlights.heading}. Where the report rounds a figure, it is shown here the way the report rounds it. The tables further down give the full amounts.`}
   >
-    <KFigure id="table-chart" title={`${chart.title.labelAsFiled}: the labels of the report's chart, as ${spec.asWord}`} source={{ href: pdf(chartPage), label: pageLabel(chartPage) }}>
-      <KBars rows={chart.figures.map((f) => ({ name: f.figure.label, value: f.cell.value!, shown: filedUsd(f.cell.printed), href: pdf(f.cell.row.page) }))} />
-      <Fragment slot="note">
-        The report draws these {numberWord(chart.figures.length)} amounts as a chart, in whole dollars. The bars here are drawn to one scale: the full width is the largest amount.{' '}
-        <a href={pdf(chartPage)} title={pageLabel(chartPage)}>Open the chart</a>{' '}
-      </Fragment>
-    </KFigure>
+    <KFacts rows={headline} />
+    <p>The report also draws {numberWord(chart.figures.length)} amounts as a chart, in whole dollars: the picture at the top of this page. <a href={pdf(chartPage)} title={pageLabel(chartPage)}>Open the chart</a></p>
     <ReportQuote
       paragraphs={report.summary.map((r) => ({ text: r.labelAsFiled }))}
       filing={filing}

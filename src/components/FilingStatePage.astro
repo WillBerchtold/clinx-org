@@ -1,8 +1,7 @@
 ---
 import KPage from './kit/KPage.astro';
 import KHead from './kit/KHead.astro';
-import KFindings from './kit/KFindings.astro';
-import KFigure from './kit/KFigure.astro';
+import KEvidence from './kit/KEvidence.astro';
 import KBars from './kit/KBars.astro';
 import KSection from './kit/KSection.astro';
 import KTable from './kit/KTable.astro';
@@ -17,7 +16,7 @@ import HowRead from './scorecard/HowRead.astro';
 import { GROUP_LABEL, GROUP_ORDER, buildViews, comparabilityParagraph, dayOf, formatDate, getDataset, groupTotals, retrievalSpan, sharedValue, stateDrugViewFor, viewsInGroup, pdfHref } from '../lib/data';
 import { renderInline } from '../lib/markdown';
 import { formatPercentMicro } from '../lib/money';
-import { usd, type Cell, type Finding } from '../lib/kit';
+import { usd, type Cell } from '../lib/kit';
 import { groupId, numberWord, numberWordCap } from '../lib/site';
 import { STATE_REGISTRY, stateName } from '../lib/states';
 import { formSpec } from '../lib/forms';
@@ -60,20 +59,18 @@ const SCALE = 50;
 const bars = groups.flatMap(({ g, list, totals }) => (totals.shareMicro === null ? [] : [{ name: `${GROUP_LABEL[g]}, ${list.length} ${spec.nounPlural}`, value: totals.shareMicro / 10_000, shown: share(totals.shareMicro) }]));
 if (bars.some((b) => b.value > SCALE)) throw new Error(`${name}: a share is above the ${SCALE}% the bars are drawn to`);
 
-const findings: Finding[] = [
-  {
-    figure: String(views.length),
-    say: onePage ? `hospital ${spec.nounPlural} for ${spec.periodWord} ${year}, as submitted to the Green Mountain Care Board in 2026.` : `340B filings for calendar year ${year}, on ${forms.join(' and ')}.`,
-    source: { href: `#${slug(groups[0]!.g)}`, label: `The ${spec.nounPlural} below` },
-  },
-  ...groups.flatMap(({ g, list, totals }): Finding[] =>
-    totals.shareMicro === null
-      ? []
-      : [{ figure: share(totals.shareMicro), say: `is external cost as a share of gross margin, all ${numberWord(list.length)} ${lower(GROUP_LABEL[g])} together.`, source: methodsSource, calculated: true }],
-  ),
-];
-// Long dollar sums do not fit a findings column at desktop width (the figure does not wrap), so the
-// group's totals stay in the note under its table, where they are printed in full.
+// The answer: the share, calculated, for each group of the state's filers.
+const shares = groups.flatMap(({ g, list, totals }) => (totals.shareMicro === null ? [] : [{ text: `${share(totals.shareMicro)} at ${lower(GROUP_LABEL[g])}`, list }]));
+const counts = `${numberWord(views.length)} ${onePage ? `hospital ${spec.nounPlural}` : spec.nounPlural}`;
+const answer = `Across ${name}’s ${counts} for ${spec.periodWord} ${year}, payments to contract pharmacies and outside vendors came to ${shares.map((x) => x.text).join(' and ')}, as a share of 340B margin.`;
+// The picture: with two groups or more, their shares on one scale; with one group, the two amounts behind its share.
+const [only] = groups;
+const amounts = only && groups.length === 1
+  ? [
+      { name: 'Gross margin', value: only.totals.grossMarginCents, shown: usd(only.totals.grossMarginCents) },
+      { name: 'Payments to contract pharmacies and outside vendors', value: only.totals.externalCostCents, shown: usd(only.totals.externalCostCents) },
+    ]
+  : null;
 
 // Vermont: 18 V.S.A. 9406 is headed 'Repealed effective January 1, 2031'; the registry's sentence leaves
 // that out, so this page adds it until the registry is corrected in its own review.
@@ -81,7 +78,6 @@ const findings: Finding[] = [
 const marginRule = onePage && 'margin' in spec ? ` Gross margin is “${spec.margin.plus.label}” less “${spec.margin.minus.label}”. External cost is ${spec.external.map((k) => `“${k.label}”`).join(' plus ')}.` : '';
 const stands = code === 'VT' && entry?.stands ? `${entry.stands} The section is repealed effective 1 January 2031.` : entry?.stands;
 const parts = [
-  { id: 'shares', label: 'Shares by group' },
   ...(notice !== '' ? [{ id: 'draft', label: 'Marked as draft' }] : []),
   ...groups.map(({ g }) => ({ id: slug(g), label: GROUP_LABEL[g] })),
   { id: 'read-with-care', label: 'Read it with care' },
@@ -115,25 +111,27 @@ const asc = (a: string, b: string): number => a.localeCompare(b, 'en', { sensiti
     slot="head"
     title={stateReportTitle(name)}
     trail={[{ label: '340B Scorecard', href: '/scorecard/' }, { label: onePage ? `${spec.periodWord[0]!.toUpperCase()}${spec.periodWord.slice(1)} ${year} ${spec.nounPlural}` : `${year} filings` }]}
-    answer={`${name} publishes its 340B figures in its own form. ClinX shows them as the state made them public and does not add them to any other state's.`}
+    answer={answer}
     updated={formatDate(posted.last)}
-  >
-    <ReportChecks slot="next" code={code} />
-  </KHead>
+  />
 
-  <KFindings slot="findings" items={findings} />
-
-  <KFigure
-    slot="lead"
-    level={2}
-    id="shares"
-    title="Payments to contract pharmacies and outside vendors as a share of 340B margin, by group"
-    point={`Bars are drawn to one scale: the full width is ${SCALE}%. The groups are not ranked.`}
+  <KEvidence
+    slot="evidence"
+    title={amounts ? `All ${numberWord(only!.list.length)} ${lower(GROUP_LABEL[only!.g])} together` : 'Share of 340B margin paid to contract pharmacies and outside vendors'}
+    {...(amounts ? {} : { point: `Bars are drawn to one scale: the full width is ${SCALE}%. The groups are not ranked.` })}
     source={methodsSource}
   >
-    <KBars rows={bars} max={SCALE} />
-    <Fragment slot="note">Calculated by ClinX from the {spec.nounPlural} below.{' '}</Fragment>
-  </KFigure>
+    {amounts ? <KBars rows={amounts} /> : <KBars rows={bars} max={SCALE} />}
+    <Fragment slot="note">
+      Calculated by ClinX from the {spec.nounPlural} below.{notice !== '' && ` The state marks these ${spec.nounPlural} as draft.`} Each state has its own form, and ClinX does not add them together.
+    </Fragment>
+  </KEvidence>
+
+  <ReportChecks
+    slot="next"
+    code={code}
+    {...(drugs ? { first: { title: 'Drugs across all filers', say: `The drug rows of all ${drugs.views.length} filings, side by side.`, href: drugs.path, action: 'See the drugs' } } : {})}
+  />
 
   {
     notice !== '' && (
@@ -151,7 +149,7 @@ const asc = (a: string, b: string): number => a.localeCompare(b, 'en', { sensiti
 
   {
     groups.map(({ g, list, totals }, i) => (
-      <KSection id={slug(g)} title={GROUP_LABEL[g]} point={`${numberWordCap(list.length)} ${spec.nounPlural} of ${lower(GROUP_LABEL[g])}, A to Z by name as ${spec.asWord}.`}>
+      <KSection id={slug(g)} title={GROUP_LABEL[g]} meta={`${list.length} ${spec.nounPlural}`} point={`${numberWordCap(list.length)} ${spec.nounPlural} of ${lower(GROUP_LABEL[g])}, A to Z by name as ${spec.asWord}.`}>
         <KTable
           id={groupId(g)}
           title={`${GROUP_LABEL[g]}, ${onePage ? `${spec.periodWord} ${year}` : year}: gross margin, external cost and share, calculated from ${calcFrom}`}
@@ -191,6 +189,9 @@ const asc = (a: string, b: string): number => a.localeCompare(b, 'en', { sensiti
           <p><Fragment set:html={caveat} /></p>
         )
       }
+      <p>
+        {onePage ? `${views.length} hospital ${spec.nounPlural} for ${spec.periodWord} ${year}, as submitted to the Green Mountain Care Board in 2026.` : `${views.length} 340B filings for calendar year ${year}, on ${forms.join(' and ')}.`}
+      </p>
       <Fragment slot="note">
         {
           onePage ? (
@@ -206,7 +207,7 @@ const asc = (a: string, b: string): number => a.localeCompare(b, 'en', { sensiti
 
   {
     drugs && (
-      <KSection id="drugs" title="Drugs across all filers" point={`${drugs.rowCount.toLocaleString('en-US')} rows from ${drugs.views.length} filings.`}>
+      <KSection id="drugs" title="Drugs across all filers" meta={`${drugs.views.length} filings`} point={`${drugs.rowCount.toLocaleString('en-US')} rows from ${drugs.views.length} filings.`}>
         <p>
           {drugs.drug.scheduleName} of a filing gives an amount and a number of claims for each of its rows. One page sets the rows of all {drugs.views.length} filings side by side, by drug code, so one drug can be read across filers. The rows can also be downloaded as one file. <Draft />
         </p>

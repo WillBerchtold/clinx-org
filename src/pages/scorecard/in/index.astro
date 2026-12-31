@@ -7,6 +7,8 @@
  */
 import KPage from '../../../components/kit/KPage.astro';
 import KHead from '../../../components/kit/KHead.astro';
+import KEvidence from '../../../components/kit/KEvidence.astro';
+import KBars from '../../../components/kit/KBars.astro';
 import KSection from '../../../components/kit/KSection.astro';
 import KTable from '../../../components/kit/KTable.astro';
 import KFilter from '../../../components/kit/KFilter.astro';
@@ -104,19 +106,6 @@ const prescriptions = cellOf('table_1', 'total', 'prescriptions').value;
 const sole = { reports: cellOf('table_2', 'sch', 'reports').value, prescriptions: cellOf('table_2', 'sch', 'prescriptions').value, claims: cellOf('table_6', 'sch', 'claims_all_payers').value };
 const split = [1, 7].map((t) => ['gov', 'np'].map((g) => cellOf(`table_${t}`, g, 'reports').value)) as [number[], number[]];
 
-const lead = {
-  main: {
-    figure: billions(whole.left),
-    say: `is what ${whole.reports} hospital reports for ${year} show left from their payments for 340B drugs once the drugs were paid for. The law has each hospital tell the state how it uses any savings. The public report does not say. The amount is not savings or profit: staff, pharmacies and care are still to be paid from it.`,
-    source: { href: '#money', label: 'What came in and what the drugs cost' },
-    calculated: true,
-  },
-  rest: [
-    { figure: `${missing.length} of ${asked}`, say: `things each hospital must report are not in the public report, and ${numberWord(part.length)} more is there in part. The law asks only for a report that adds the filings together, and words and policies cannot be added.`, source: { href: '#left-out', label: 'The law beside the report' }, calculated: true },
-    { figure: largeShare, say: `of the payments are in the row for ${numberWord(systemsCount())} large nonprofit systems, along with ${large} of the ${whole.reports} reports and ${costsShare} of the operating costs. The row may also hold some payments to government-owned hospitals, because the report does not say where it put them. The systems' own share is above ${floor} either way.`, source: { href: '#systems', label: 'The large systems' }, calculated: true },
-  ],
-};
-
 const parts = [
   { id: 'left-out', label: 'The law beside the report' },
   { id: 'money', label: 'What came in' },
@@ -139,14 +128,22 @@ const parts = [
     slot="head"
     title={stateReportTitle(name)}
     trail={[{ label: '340B Scorecard', href: '/scorecard/' }, { label: `${year} data, state report` }]}
-    answer={`340B is the federal program that lets some hospitals and clinics buy drugs at a discount. ${name} now has the hospitals in the program report each year, keeps every filing confidential, and publishes the totals. The first report is dated 15 November 2026.`}
+    answer={`${name}’s ${whole.reports} hospital reports for ${year} show ${billions(whole.paid)} in payments for 340B drugs that cost ${billions(whole.cost)}.`}
     updated={read}
-    lead={lead}
-  >
-    <ReportChecks code={CODE} />
-  </KHead>
+  />
 
-  <KSection id="left-out" title="The law beside the report" point={`Besides saying who it is, each hospital sends the state ${asked} things a year. The public report leaves out ${numberWord(missing.length)} of them, shows ${numberWord(part.length)} in part and shows ${numberWord(full.length)}.`}>
+  <KEvidence slot="evidence" title="What came in and what the drugs cost" source={pageSource(7, 9)}>
+    <KBars rows={[
+      { name: 'Payments received', value: whole.paid, shown: billions(whole.paid) },
+      { name: 'What the drugs cost', value: whole.cost, shown: billions(whole.cost) },
+      { name: 'What was left', value: whole.left, shown: billions(whole.left) },
+    ]} />
+    <Fragment slot="note">What was left is our subtraction. It is not savings or profit: staff, pharmacies and care are still to be paid from it. Totals only: no hospital is named.</Fragment>
+  </KEvidence>
+
+  <ReportChecks slot="next" code={CODE} first={{ title: 'What the report leaves out', say: `${missing.length} of the ${asked} things each hospital must report are not in it.`, href: '#left-out', action: 'See the law beside it' }} />
+
+  <KSection id="left-out" title="The law beside the report" meta={`${asked} items`} point={`340B is the federal program that lets some hospitals and clinics buy drugs at a discount. ${name} now has the hospitals in the program report each year, keeps every filing confidential, and publishes the totals. The first report is dated 15 November 2026. Besides saying who it is, each hospital sends the state ${asked} things a year. The public report leaves out ${numberWord(missing.length)} of them, shows ${numberWord(part.length)} in part and shows ${numberWord(full.length)}.`}>
     <KTable
       id="table-law"
       title={`What ${name}'s law asks each hospital for, and what the public report shows`}
@@ -245,7 +242,7 @@ const parts = [
     </KTable>
   </KSection>
 
-  <KSection id="systems" title="The large systems" point={`The report gives a row of its own to large nonprofits, which it defines as more than $2 billion in revenue the year before. The row holds ${large} reports from ${numberWord(systemsCount())} systems.`}>
+  <KSection id="systems" title="The large systems" meta={`${large} reports`} point={`Of all the payments, ${largeShare} are in the row for large nonprofit systems, with ${costsShare} of the operating costs. The row may also hold some payments to government-owned hospitals, because the report does not say where it put them. The systems’ own share is above ${floor} either way. The report gives a row of its own to large nonprofits, which it defines as more than $2 billion in revenue the year before. The row holds ${large} reports from ${numberWord(systemsCount())} systems.`}>
     <KTable
       id="table-systems"
       title="The large systems' row beside the whole state"

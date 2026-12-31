@@ -6,6 +6,9 @@
  */
 import KPage from '../../../../components/kit/KPage.astro';
 import KHead from '../../../../components/kit/KHead.astro';
+import KEvidence from '../../../../components/kit/KEvidence.astro';
+import KBars from '../../../../components/kit/KBars.astro';
+import KSteps from '../../../../components/kit/KSteps.astro';
 import KSection from '../../../../components/kit/KSection.astro';
 import KTable from '../../../../components/kit/KTable.astro';
 import KFilter from '../../../../components/kit/KFilter.astro';
@@ -30,19 +33,6 @@ const [sums, sumsRest] = [totals(centers), totals(rest(centers))];
 const amount = (v: bigint): { text: string; value: number } => ({ text: dollars(v), value: Number(scaledToText(v)) });
 
 const workbooks = workbooksSource();
-const lead = {
-  main: {
-    figure: `${more.length} of ${centers.length}`,
-    say: 'Ohio health centers had more left from 340B after drug costs than they reported in federal health center grants. That money still has to pay for staff, fees and care.',
-    source: { href: '#centers', label: 'Each center' },
-    calculated: true,
-  },
-  rest: [
-    { figure: `${stillMore.length} of ${centers.length}`, say: 'still had more than the grants once the costs of running the program, as they reported them, were taken out too.', source: { href: '#comparison', label: 'How the amounts compare' }, calculated: true },
-    { figure: millions(sums.left), say: `Payments less drug cost at the ${centers.length} centers, next to ${millions(sums.grants)} in grants. Without ${LARGEST_NAME}, the largest, it is ${millions(sumsRest.left)} next to ${millions(sumsRest.grants)}.`, source: { href: '#apart', label: 'What sets the groups apart' }, calculated: true },
-  ],
-};
-
 // ---- How the amounts compare ----
 const inBand = (band: (typeof BANDS)[number], of: (c: Center) => bigint): Cell => {
   const n = centers.filter((c) => band.holds(of(c), c.grants)).length;
@@ -109,11 +99,31 @@ const parts = [
     slot="head"
     title="340B beside the federal grant"
     trail={[{ label: 'ClinX', href: '/' }, { label: '340B Scorecard', href: '/scorecard/' }, { label: 'Ohio', href: '/scorecard/oh/' }, { label: '340B beside the federal grant' }]}
-    answer={`Ohio's health centers filed 340B workbooks for 2025, and they told HRSA what federal grants they had that year. This page sets the two amounts side by side for the ${centers.length} centers whose records share a grant number.`}
-    lead={lead}
+    answer={`${more.length} of ${centers.length} Ohio health centers had more left from 340B after drug costs than they reported in federal health center grants.`}
   />
 
-  <KSection id="comparison" title="How the amounts compare" point={`The ${centers.length} centers, by the size of the 340B amount next to their own grants.`}>
+  <KEvidence slot="evidence" title={`Centers, of ${centers.length}, whose 340B amount was larger than their grants`} source={workbooks}>
+    <KBars max={centers.length} rows={[
+      { name: 'After drug costs', value: more.length, shown: `${more.length} of ${centers.length}` },
+      { name: 'After program costs too', value: stillMore.length, shown: `${stillMore.length} of ${centers.length}` },
+    ]} />
+    <Fragment slot="note">
+      These are centers whose two records share a grant number, for 2025. The money still has to pay for staff, fees and care, and the program costs are those each center reported.
+    </Fragment>
+  </KEvidence>
+
+  <KSteps
+    slot="next"
+    id="next"
+    title="Look further"
+    items={[
+      { title: 'Find a center', say: 'Both amounts, with its two records.', href: '#centers', action: 'Look one up' },
+      { title: 'By how much', say: 'The centers by the size of the two amounts.', href: '#comparison', action: 'Compare the amounts' },
+      { title: 'The Ohio report', say: 'Every filer’s figures added up.', href: '/scorecard/oh/', action: 'Open the report' },
+    ]}
+  />
+
+  <KSection id="comparison" title="How the amounts compare" meta={`${centers.length} centers`} point={`Ohio’s health centers filed 340B workbooks for 2025, and they told HRSA what federal grants they had that year. This page sets the two amounts side by side. The ${centers.length} centers, by the size of the 340B amount next to their own grants.`}>
     <KTable
       id="table-comparison"
       title="Number of centers at each size"
@@ -132,7 +142,7 @@ const parts = [
     </KTable>
   </KSection>
 
-  <KSection id="amounts" title="What the amounts are">
+  <KSection id="amounts" title="What the amounts are" meta="3 amounts">
     <KFacts
       rows={[
         { label: 'The 340B amount', value: "What the center was paid for its 340B drugs in calendar year 2025, less what it paid for them. Both are in the workbook it filed with Ohio. A drug table that gives only one of the two is not counted, and the center's row says so. It is not the 340B discount, which the workbook does not ask for." },
@@ -142,7 +152,7 @@ const parts = [
     />
   </KSection>
 
-  <KSection id="apart" title="What sets the groups apart" point={`Mostly the 340B amount and not the grant. The middle center in the first group had ${middleOf(more, (c) => c.left)} from 340B and ${middleOf(more, (c) => c.grants)} in grants. The middle one in the second had ${middleOf(notMore, (c) => c.left)} and ${middleOf(notMore, (c) => c.grants)}.`}>
+  <KSection id="apart" title="What sets the groups apart" meta="added up" point={`Payments less drug cost at the ${centers.length} centers were ${millions(sums.left)}, next to ${millions(sums.grants)} in grants. Without ${LARGEST_NAME}, the largest, it is ${millions(sumsRest.left)} next to ${millions(sumsRest.grants)}. Mostly the 340B amount and not the grant. The middle center in the first group had ${middleOf(more, (c) => c.left)} from 340B and ${middleOf(more, (c) => c.grants)} in grants. The middle one in the second had ${middleOf(notMore, (c) => c.left)} and ${middleOf(notMore, (c) => c.grants)}.`}>
     <KTable
       id="table-apart"
       title="The two groups, added up"
@@ -165,7 +175,7 @@ const parts = [
     </KNoted>
   </KSection>
 
-  <KSection id="centers" title="Look up a center" point={`The ${centers.length} centers in name order, each with its two records.`}>
+  <KSection id="centers" title="Look up a center" meta={`${centers.length} centers`} point={`The ${centers.length} centers in name order, each with its two records.`}>
     <KFilter
       list="table-centers-rows"
       label="Find a center"
@@ -192,7 +202,7 @@ const parts = [
     </KTable>
   </KSection>
 
-  <KSection id="not-joined" title="Not on the list" point={`Ohio has ${centers.length + notJoined.length} health center workbooks and HRSA has ${centers.length + noWorkbook.length} reports from Ohio. ${centers.length} of each share a grant number. These are the others.`}>
+  <KSection id="not-joined" title="Not on the list" meta={`${notJoined.length} workbooks`} point={`Ohio has ${centers.length + notJoined.length} health center workbooks and HRSA has ${centers.length + noWorkbook.length} reports from Ohio. ${centers.length} of each share a grant number. These are the others.`}>
     <KTable
       id="table-not-joined"
       title="Workbooks with no report to set beside them"

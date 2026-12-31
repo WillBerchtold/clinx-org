@@ -69,6 +69,17 @@
   fill: var(--bg);
   font-weight: 700;
 }
+/* A map with one kind of yes (no lines, dots or stripes to tell kinds apart) shows it in the accent. */
+.atlas-map:not(:has(.shade)) .has .land {
+  fill: var(--accent);
+}
+.atlas-map:not(:has(.shade)) .has .code.beside {
+  fill: var(--ink);
+}
+.atlas-map:not(:has(.shade)) .has:is(a, .tip):hover .land,
+.atlas-map:not(:has(.shade)) a.has:focus-visible .land {
+  stroke: var(--ink);
+}
 .atlas-map .has:is(.shade-lines, .shade-dots, .shade-stripes) .code,
 .atlas-map .next .code {
   fill: var(--ink);
@@ -197,6 +208,16 @@
 .k-map.has-wide {
   max-width: none;
 }
+/* A map that is a page's picture and has no sentences around it stands in the middle, wide enough to read. */
+@media (min-width: 601px) {
+  .k-evidence .k-map:not(.has-wide) {
+    max-width: none;
+  }
+  .k-evidence .k-map:not(.has-wide) .atlas-map {
+    max-width: 48rem;
+    margin-inline: auto;
+  }
+}
 /* The states stand still: no entrance, no ring. */
 .k-map .atlas-map .tile-g {
   animation: none;
@@ -297,6 +318,9 @@
 .k-map i.is-has {
   background: var(--ink);
 }
+.k-map:not(:has(.shade)) i.is-has {
+  background: var(--accent);
+}
 .k-map i.is-lines {
   background: repeating-linear-gradient(-45deg, var(--ink) 0 1.5px, var(--bg) 1.5px 3.5px);
   box-shadow: inset 0 0 0 1px var(--ink);
@@ -340,6 +364,9 @@
 }
 .statemap:has(.atlas-map) .key.key-has {
   background: var(--ink);
+}
+.statemap:has(.atlas-map):not(:has(.shade)) .key.key-has {
+  background: var(--accent);
 }
 .statemap:has(.atlas-map) .key.key-next {
   background: var(--bg);

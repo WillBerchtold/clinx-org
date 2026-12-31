@@ -3,6 +3,9 @@ import KPage from '../../../../components/kit/KPage.astro';
 import KHead from '../../../../components/kit/KHead.astro';
 import KSection from '../../../../components/kit/KSection.astro';
 import KFilter from '../../../../components/kit/KFilter.astro';
+import KEvidence from '../../../../components/kit/KEvidence.astro';
+import KBars from '../../../../components/kit/KBars.astro';
+import KSteps from '../../../../components/kit/KSteps.astro';
 import KTable from '../../../../components/kit/KTable.astro';
 import KDownloads from '../../../../components/kit/KDownloads.astro';
 import KPager from '../../../../components/kit/KPager.astro';
@@ -11,6 +14,7 @@ import RowsSum from '../../../../components/scorecard/RowsSum.astro';
 import ScorecardSide from '../../../../components/scorecard/ScorecardSide.astro';
 import { buildDrugViews, compareNames, formatDate, getDataset, pdfHref, printedNote, type DrugRow, type DrugView } from '../../../../lib/data';
 import { drawFigure } from '../../../../lib/money';
+import { filedDrugShown } from '../../../../lib/filed-drug-display';
 import { CLAIMS_WORDS } from '../../../../lib/drugs';
 import { claimsCell, fdaCell, filedNameCell } from '../../../../lib/drug-cells';
 import { fdaNameForCell, getFdaNames } from '../../../../lib/fda-names';
@@ -51,7 +55,7 @@ interface Props {
 }
 
 const { view, prev, next } = Astro.props;
-const { entity, filing, spec, drug, rows, below, total, noDrugs } = view;
+const { entity, filing, spec, drug, rows, below, total, noDrugs, largest } = view;
 const name = entity.nameAsFiled;
 const state = stateName(entity.state);
 const stateHref = `/scorecard/${entity.state.toLowerCase()}/`;
@@ -83,27 +87,12 @@ const closing = [...(below ? [{ r: below, what: 'row for amounts under $5,000' }
   claims: figure(drawFigure(r.claimsAsFiled), `claims, ${what}`, r.page),
 }));
 
-const rowsWord = rows.length === 1 ? 'row is' : 'rows are';
-const lead = {
-  main: {
-    figure: listed,
-    say: noDrugs
-      ? `${rowsWord} on ${drug.scheduleName}, each with an amount and a number of claims. ${rows.length === 1 ? 'It is not' : rows.length === 2 ? 'Neither is' : 'None is'} a ${drug.noun}.`
-      : `${rowsWord} listed on ${drug.scheduleName}, each with an amount and a number of claims.`,
-    source: { href: '#drug-rows', label: 'The rows below' },
-  },
-  rest: [
-    { figure: `$${money(total)}`, say: `is the schedule's total, printed as “${total.labelAsFiled}”.`, source: pageOf(total.page) },
-    { figure: drawFigure(total.claimsAsFiled), say: 'is the claims total as filed.', source: pageOf(total.page) },
-  ],
-};
 const few = view.fewerThan6 === 0 ? 'No row shows' : view.fewerThan6 === 1 ? '1 row shows' : `${count(view.fewerThan6)} rows show`;
-
 // Where the rows name no drug: what they are, and where the filer's own drug lists stand.
 const lists = noDrugs?.lists ?? null;
 const why = noDrugs
-  ? `${drug.scheduleName} of this filer's ${spec.noun} for ${spec.periodWord} ${year} names no ${drug.noun}. It has ${numberWord(rows.length)} ${rows.length === 1 ? 'row' : 'rows'}, ${noDrugs.names}, ${rows.length === 1 ? '' : 'each '}marked “${noDrugs.marked}”.${lists ? ` The ${drug.noun} lists are on pages ${lists.firstPage} to ${lists.lastPage} of the PDF, which ClinX has not transcribed.` : ''}`
-  : `${drug.scheduleName} of this filer's ${spec.noun} for ${spec.periodWord} ${year} gives an amount and a number of claims for each ${drug.noun} it names. Every row is here as ${spec.asWord}, and every amount links to its page of the ${spec.noun}.`;
+  ? `${drug.scheduleName} of this filer's ${spec.noun} for ${spec.periodWord} ${year} names no ${drug.noun}: its ${numberWord(rows.length)} ${rows.length === 1 ? 'row is' : 'rows are'} ${noDrugs.names}, marked “${noDrugs.marked}”.`
+  : `${drug.scheduleName} of this filer's ${spec.noun} for ${spec.periodWord} ${year} lists ${listed} ${rows.length === 1 ? 'row' : 'rows'}, with a total of $${money(total)} and ${drawFigure(total.claimsAsFiled)} claims, as filed.`;
 
 const parts = [
   { id: 'drug-rows', label: noDrugs ? 'The rows' : `The ${drug.noun} rows` },
@@ -125,12 +114,30 @@ const parts = [
     answer={why}
     updated={formatDate(filing.retrievedAt)}
     source={{ href: pdf(view.firstPage), label: `${drug.scheduleName} (PDF)` }}
-    lead={lead}
+  />
+
+  <KEvidence slot="evidence" title={noDrugs ? `The rows of ${drug.scheduleName}` : largest.length === 1 ? 'The one amount, as filed' : `The ${numberWord(largest.length)} largest amounts, as filed`}>
+    <KBars rows={largest.map((r) => ({ name: r.nameAsFiled === '' ? '(no name printed)' : filedDrugShown(r.nameAsFiled), value: r.amountCents, shown: money(r), href: pdf(r.page) }))} />
+    <Fragment slot="note">
+      {noDrugs ? `These rows are not ${drug.nounPlural}.${lists ? ` The ${drug.noun} lists are on pages ${lists.firstPage} to ${lists.lastPage} of the PDF, which ClinX has not transcribed.` : ''}` : `${listed === '1' ? 'One row' : `${listed} rows`} in all. The filings describe the amounts in more than one way.`}
+    </Fragment>
+  </KEvidence>
+
+  <KSteps
+    slot="next"
+    id="next"
+    title="Look further"
+    items={[
+      { title: 'Search the rows', say: 'Every row, in the order filed.', href: '#drug-rows', action: 'Open the rows' },
+      { title: `The whole ${spec.noun}`, say: 'The filer’s other figures, as filed.', href: entity.path, action: `Open the ${spec.noun}` },
+      { title: `All ${state} filers`, say: 'Their drug rows side by side, by code.', href: allHref, action: 'Compare the rows' },
+    ]}
   />
 
   <KSection
     id="drug-rows"
     title={noDrugs ? `The ${listed} ${rows.length === 1 ? 'row' : 'rows'} of ${drug.scheduleName}` : `All ${listed} ${drug.noun} rows`}
+    meta={`${listed} ${rows.length === 1 ? 'row' : 'rows'}`}
     {...(noDrugs ? {} : { point: `${few} “${CLAIMS_WORDS.fewer_than_6}” for claims, and the filings describe the amounts in more than one way. How to read the rows, below, says more on both.` })}
   >
     {lists && <p>The filer's {drug.noun} lists <a href={pdf(lists.firstPage)}>start on page {lists.firstPage} of the PDF</a>.</p>}
@@ -173,7 +180,7 @@ const parts = [
     </KTable>
   </KSection>
 
-  <KSection id="reading" title="How to read the rows">
+  <KSection id="reading" title="How to read the rows" meta="claims, amounts, names">
     <p><strong>What “{CLAIMS_WORDS.fewer_than_6}” means.</strong> A count of 1 to 5 is not shown on this site or in its data files. <a href="/methods/#9-small-claim-counts">Methods, section 9</a>, says how.</p>
     <p><strong>Amounts and counts are the filer's own, in US dollars.</strong> The filings describe the amounts in more than one way; <a href="/methods/">Methods</a> says more. They are written here with commas between thousands, and an amount filed with one decimal place is written with two. No value is changed: the filing and <a href={`${allHref}#downloads`}>the download</a> keep each figure as typed.</p>
     <p><strong>Drug names are the filer's own words.</strong> Filers type them in many ways, so this page writes them one way: capitals, spaces, unit names such as mg and mL, a zero before a decimal point, and commas in long numbers. No word is changed, spelled out or left out, and shorthand stays as the filer typed it. The filing and the download keep each name as typed, and a search here reads both.</p>

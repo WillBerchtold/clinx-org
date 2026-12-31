@@ -12,7 +12,6 @@ import KLinks from './kit/KLinks.astro';
 import KFacts from './kit/KFacts.astro';
 import KDownloads from './kit/KDownloads.astro';
 import ScorecardSide from './scorecard/ScorecardSide.astro';
-import ReportChecks from './scorecard/ReportChecks.astro';
 import HowRead from './scorecard/HowRead.astro';
 import { stateReportTitle } from '../lib/state-report-title';
 import { buildWorkbookViews, dayOf, formatDate, getDataset, sharedValue, type WorkbookView } from '../lib/data';
@@ -450,7 +449,6 @@ if (dayOf(data.dataDate) < days.at(-1)!.day) throw new Error(`${name}: the datas
   </KSection>
 
   <KSection id="sources" title={`Where the ${spec.nounPlural} come from`} {...(entry?.stands ? { point: entry.stands } : {})}>
-    <ReportChecks code={code} />
     {entry?.sources && <KLinks rows={entry.sources.map((src) => ({ href: src.href, title: src.label }))} />}
     <KFacts
       rows={[

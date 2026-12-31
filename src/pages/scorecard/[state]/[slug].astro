@@ -2,6 +2,8 @@
 import KPage from '../../../components/kit/KPage.astro';
 import KHead from '../../../components/kit/KHead.astro';
 import KFindings from '../../../components/kit/KFindings.astro';
+import KEvidence from '../../../components/kit/KEvidence.astro';
+import KSteps from '../../../components/kit/KSteps.astro';
 import KFacts from '../../../components/kit/KFacts.astro';
 import KSection from '../../../components/kit/KSection.astro';
 import KTable from '../../../components/kit/KTable.astro';
@@ -101,8 +103,12 @@ const money: Finding[] = [
   { figure: usd(view.grossMarginCents), say: `is gross margin: ${formula('gross_margin')}.`, source: pageOf(view.marginPage), calculated: true },
   { figure: usd(view.externalCostCents), say: `is external cost: ${formula('external_cost')}.`, source: pageOf(view.externalPage), calculated: true },
 ];
-const main: Finding | null =
-  share === null ? null : { figure: share, say: `is payments to contract pharmacies and outside vendors as a share of the 340B margin shown in this ${spec.noun}.`, source: pageOf(view.sharePage), calculated: true };
+// A picture is drawn only where both amounts are there to draw: a margin above zero.
+const pictured = view.grossMarginCents > 0 && view.externalCostCents >= 0;
+const marginBars = [
+  { name: 'Gross margin', value: view.grossMarginCents, shown: usd(view.grossMarginCents), href: pdf(view.marginPage) },
+  { name: 'External cost: contract pharmacies and outside vendors', value: view.externalCostCents, shown: usd(view.externalCostCents), href: pdf(view.externalPage) },
+];
 
 // ---- Rhode Island: Schedules D and E, by category and by name ----
 const vendorRows = rows.filter((r) => (r.schedule === 'D' || r.schedule === 'E') && r.rowKind !== 'total');
@@ -157,6 +163,7 @@ const facts = onePage
 
 const parts = onePage
   ? [
+      { id: 'about', label: `About this ${spec.noun}` },
       ...(notice !== '' ? [{ id: 'draft', label: 'Marked as draft' }] : []),
       { id: 'page-as-printed', label: 'The page as printed' },
       { id: 'measures', label: 'Calculated measures' },
@@ -165,6 +172,7 @@ const parts = onePage
       { id: 'source', label: 'Source' },
     ]
   : [
+      { id: 'about', label: `About this ${spec.noun}` },
       { id: 'schedule-a', label: 'Schedule A' },
       { id: 'measures', label: 'Calculated measures' },
       { id: 'by-category', label: 'Payments by category' },
@@ -202,21 +210,42 @@ const measureRows: Record<string, Cell>[] = [
     slot="head"
     title={entity.nameAsFiled}
     trail={[{ label: '340B Scorecard', href: '/scorecard/' }, { label: state, href: stateHref }, { label: trailEnd }]}
-    answer={`${groupSingular(entity.entityType, spec)}, ${state}, ${period}. Everything below is as ${spec.asWord}, or calculated from what was ${spec.asWord}.`}
+    answer={`${groupSingular(entity.entityType, spec)}, ${state}, ${period}: gross margin ${usd(view.grossMarginCents)} and external cost ${usd(view.externalCostCents)}, calculated by ClinX from the figures as ${spec.asWord}.`}
     updated={retrieved}
     source={{ href: pdf(1), label: `The ${spec.noun} (PDF)` }}
-    {...(main ? { lead: { main, rest: money } } : {})}
   />
 
   {
-    main === null && (
+    pictured ? (
+      <KEvidence slot="evidence" title="Gross margin and what was paid out of it">
+        <KBars rows={marginBars} />
+        <Fragment slot="note">
+          Gross margin is {formula('gross_margin')}. External cost is {formula('external_cost')}. External cost is {share} of gross margin.
+          {onePage && notice !== '' && ` The state marks this ${spec.noun} as ${filing.statusAsFiled}.`}
+          {!onePage && ` Reporting basis as filed: ${filing.reportingBasisAsFiled || 'none printed'}.`}
+        </Fragment>
+      </KEvidence>
+    ) : (
       <KFindings slot="findings" items={money}>
-        <Fragment slot="note">The share is not calculated: the gross margin is not above zero.</Fragment>
+        <Fragment slot="note">The share is not calculated: the gross margin is not above zero.{onePage && notice !== '' && ` The state marks this ${spec.noun} as ${filing.statusAsFiled}.`}</Fragment>
       </KFindings>
     )
   }
 
-  <KFacts slot="lead" rows={facts} />
+  <KSteps
+    slot="next"
+    id="next"
+    title="Look further"
+    items={[
+      ...(drugView ? [{ title: `This ${spec.noun}’s ${drugView.noDrugs ? drugView.drug.scheduleName : 'drug list'}`, say: 'Each row with its amount and number of claims.', href: drugView.path, action: 'Open the rows' }] : []),
+      { title: `All ${state} ${spec.nounPlural}`, say: 'Listed A to Z, not ranked.', href: stateHref, action: `Open ${state}` },
+      { title: 'How the measures work', say: 'What gross margin, external cost and share are.', href: '/methods/#5-measures', action: 'Read Methods' },
+    ]}
+  />
+
+  <KSection id="about" title={`About this ${spec.noun}`} meta={`as ${spec.asWord}`}>
+    <KFacts rows={facts} />
+  </KSection>
 
   {
     notice !== '' && (
@@ -234,7 +263,7 @@ const measureRows: Record<string, Cell>[] = [
 
   {
     !onePage && (
-      <KSection id="schedule-a" title="Schedule A: lines 1 to 6">
+      <KSection id="schedule-a" title="Schedule A: lines 1 to 6" meta={`${figureRows.length} lines`}>
         <KTable
           id="table-schedule-a"
           title="Schedule A as filed"
@@ -259,7 +288,7 @@ const measureRows: Record<string, Cell>[] = [
 
   {
     onePage && (
-      <KSection id="page-as-printed" title="The page as printed" point="Every row of the page, in the order it prints them and grouped as the page groups them.">
+      <KSection id="page-as-printed" title="The page as printed" meta={`${figureRows.length} rows`} point="Every row of the page, in the order it prints them and grouped as the page groups them.">
         <KTable
           id="table-page-as-printed"
           title="Labels and values as printed"
@@ -313,7 +342,7 @@ const measureRows: Record<string, Cell>[] = [
           </KFigure>
         </KSection>
 
-        <KSection id="by-vendor" title="Vendor payments by name" point="Schedule D lists contract pharmacies. Schedule E lists outside vendors. Names are as filed. Where one company is named in different ways across filings, the normalized name is shown under the name as filed.">
+        <KSection id="by-vendor" title="Vendor payments by name" meta={`${vendorRows.length} rows`} point="Schedule D lists contract pharmacies. Schedule E lists outside vendors. Names are as filed. Where one company is named in different ways across filings, the normalized name is shown under the name as filed.">
           {vendorRows.length === 0 ? (
             <p>This filing prints no named rows on Schedule D or Schedule E.</p>
           ) : (
@@ -362,7 +391,7 @@ const measureRows: Record<string, Cell>[] = [
 
   {
     drugView && (
-      <KSection id="drugs" title={`Drugs in this ${spec.noun}`} point={drugPoint}>
+      <KSection id="drugs" title={`Drugs in this ${spec.noun}`} meta={`${count(drugView.rows.length)} rows`} point={drugPoint}>
         <KFacts
           rows={[
             { label: `Rows on ${drugView.drug.scheduleName}`, value: count(drugView.rows.length) },

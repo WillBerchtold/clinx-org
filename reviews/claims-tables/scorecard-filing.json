@@ -11,46 +11,11 @@
   ],
   "claims": [
     {
-      "id": "C1",
-      "page": "/scorecard/ri/rhode-island-hospital/",
-      "text": "Hospital filing, Rhode Island, calendar year 2025. Everything below is as filed, or calculated from what was filed.",
-      "source": "src/data/dataset/entities.csv entity_type; src/data/dataset/filings.csv ri-2025-rhode-island-hospital",
-      "check": "The entity is a hospital; reporting_year is 2025. Each table names what is calculated by ClinX; every other figure is a cell of line_items.csv."
-    },
-    {
-      "id": "C2",
-      "page": "/scorecard/ri/rhode-island-hospital/",
-      "text": "Clinic and hospital 340B program staff, and people who follow Rhode Island's reporting law, use this page to read one filer's figures, see what it paid pharmacies and vendors, and open the page of the filing that any figure was read from.",
-      "source": "ClinX's statement",
-      "check": "Reader named for the kit head. Each figure links to the page of the PDF it was read from (pdfHref with the row’s page)."
-    },
-    {
       "id": "C3",
       "page": "/scorecard/ri/rhode-island-hospital/",
       "text": "Data as of 11 November 2026",
       "source": "src/data/dataset/filings.csv retrieved_at",
       "check": "retrieved_at 2026-11-11T23:56:14Z, as a US East Coast day."
-    },
-    {
-      "id": "C4",
-      "page": "/scorecard/ri/rhode-island-hospital/",
-      "text": "is payments to contract pharmacies and outside vendors as a share of the 340B margin shown in this filing.",
-      "source": "src/data/dataset/measures.csv external_share_of_margin; Methods section 5",
-      "check": "(51,279,393.77 + 7,217,846.70) / (815,169,802.88 - 357,096,076.44) = 58,497,240.47 / 458,073,726.44 = 12.8%."
-    },
-    {
-      "id": "C5",
-      "page": "/scorecard/ri/rhode-island-hospital/",
-      "text": "is gross margin: Schedule A line 2 minus line 1.",
-      "source": "src/data/dataset/measures.csv gross_margin",
-      "check": "815,169,802.88 - 357,096,076.44 = 458,073,726.44."
-    },
-    {
-      "id": "C6",
-      "page": "/scorecard/ri/rhode-island-hospital/",
-      "text": "is external cost: Schedule A line 3 plus line 4.",
-      "source": "src/data/dataset/measures.csv external_cost",
-      "check": "51,279,393.77 + 7,217,846.70 = 58,497,240.47."
     },
     {
       "id": "C7",
@@ -207,27 +172,6 @@
       "check": "The link is on oag.ri.gov, the Rhode Island Attorney General’s site."
     },
     {
-      "id": "C29",
-      "page": "/scorecard/ri/wellone/",
-      "text": "is payments to contract pharmacies and outside vendors as a share of the 340B margin shown in this filing.",
-      "source": "src/data/dataset/measures.csv external_share_of_margin; Methods section 5",
-      "check": "(751,043 + 989,081) / (9,405,631 - 3,996,714) = 1,740,124 / 5,408,917 = 32.2%."
-    },
-    {
-      "id": "C30",
-      "page": "/scorecard/ri/wellone/",
-      "text": "is gross margin: Schedule A line 2 minus line 1.",
-      "source": "src/data/dataset/measures.csv gross_margin",
-      "check": "9,405,631 - 3,996,714 = 5,408,917."
-    },
-    {
-      "id": "C31",
-      "page": "/scorecard/ri/wellone/",
-      "text": "is external cost: Schedule A line 3 plus line 4.",
-      "source": "src/data/dataset/measures.csv external_cost",
-      "check": "751,043 + 989,081 = 1,740,124."
-    },
-    {
       "id": "C32",
       "page": "/scorecard/ri/wellone/",
       "text": "Schedule G has two rows, Walgreens and Wellpartner, and names no drug. The drug lists are on pages 9 to 80 of the PDF. They are not transcribed.",
@@ -240,20 +184,6 @@
       "text": "The two amounts on Schedule G",
       "source": "src/data/dataset/line_items.csv ri-2025-wellone, schedule G",
       "check": "3,379,842 and 273,031."
-    },
-    {
-      "id": "C34",
-      "page": "/scorecard/vt/northwestern/",
-      "text": "Hospital report, Vermont, fiscal year 2025. Everything below is as printed, or calculated from what was printed.",
-      "source": "src/data/dataset/filings.csv vt-2025-northwestern",
-      "check": "One page (page_count 1), posted by the Green Mountain Care Board."
-    },
-    {
-      "id": "C35",
-      "page": "/scorecard/vt/northwestern/",
-      "text": "Clinic and hospital 340B program staff, and people who follow Vermont's reporting law, use this page to read one filer's figures, see what it paid pharmacies and vendors, and open the page of the report that any figure was read from.",
-      "source": "ClinX's statement",
-      "check": "Reader named for the kit head."
     },
     {
       "id": "C36",
@@ -359,6 +289,55 @@
       "text": "Health center record See its report to HRSA for 2025, matched by grant number",
       "source": "src/data/rhode-island-health-centers/grants.csv; src/lib/ri-grants.ts riReportFor()",
       "check": "CH010480 goes with H80CS00308 in HRSA's 340B list, the grant number of 010480 in HRSA's 2025 file. The row is on the seven health center filings, and on none of the seven others in Rhode Island and none in Vermont."
+    },
+    {
+      "id": "C51",
+      "page": "/scorecard/ri/rhode-island-hospital/",
+      "text": "Hospital filing, Rhode Island, calendar year 2025: gross margin $458,073,726.44 and external cost $58,497,240.47, calculated by ClinX from the figures as filed.",
+      "source": "src/pages/scorecard/[state]/[slug].astro; public/data/measures.csv and line_items.csv",
+      "check": "Compare the two amounts with the table of calculated measures on the page and the filer’s PDF."
+    },
+    {
+      "id": "C52",
+      "page": "/scorecard/ri/rhode-island-hospital/",
+      "text": "Gross margin and what was paid out of it",
+      "source": "src/pages/scorecard/[state]/[slug].astro; public/data/measures.csv and line_items.csv",
+      "check": "The heading of the picture says what its bars are drawn from."
+    },
+    {
+      "id": "C53",
+      "page": "/scorecard/ri/rhode-island-hospital/",
+      "text": "Gross margin is Schedule A line 2 minus line 1. External cost is Schedule A line 3 plus line 4. External cost is 12.8% of gross margin. Reporting basis as filed: Cash.",
+      "source": "src/pages/scorecard/[state]/[slug].astro; public/data/measures.csv and line_items.csv",
+      "check": "The formulas and the share are those of the measures table on the page; the basis or draft mark is the filing’s own."
+    },
+    {
+      "id": "C54",
+      "page": "/scorecard/ri/wellone/",
+      "text": "Health center, Rhode Island, calendar year 2025: gross margin $5,408,917.00 and external cost $1,740,124.00, calculated by ClinX from the figures as filed.",
+      "source": "src/pages/scorecard/[state]/[slug].astro; public/data/measures.csv and line_items.csv",
+      "check": "Compare the two amounts with the table of calculated measures on the page and the filer’s PDF."
+    },
+    {
+      "id": "C55",
+      "page": "/scorecard/ri/wellone/",
+      "text": "Gross margin and what was paid out of it",
+      "source": "src/pages/scorecard/[state]/[slug].astro; public/data/measures.csv and line_items.csv",
+      "check": "The heading of the picture says what its bars are drawn from."
+    },
+    {
+      "id": "C56",
+      "page": "/scorecard/ri/wellone/",
+      "text": "Gross margin is Schedule A line 2 minus line 1. External cost is Schedule A line 3 plus line 4. External cost is 32.2% of gross margin. Reporting basis as filed: Accrual.",
+      "source": "src/pages/scorecard/[state]/[slug].astro; public/data/measures.csv and line_items.csv",
+      "check": "The formulas and the share are those of the measures table on the page; the basis or draft mark is the filing’s own."
+    },
+    {
+      "id": "C57",
+      "page": "/scorecard/vt/northwestern/",
+      "text": "Hospital report, Vermont, fiscal year 2025: gross margin -$3,627.00 and external cost $318,511.00, calculated by ClinX from the figures as printed.",
+      "source": "src/pages/scorecard/[state]/[slug].astro; public/data/measures.csv and line_items.csv",
+      "check": "Compare the two amounts with the table of calculated measures on the page and the filer’s PDF."
     }
   ]
 }

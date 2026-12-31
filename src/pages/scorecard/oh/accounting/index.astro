@@ -6,6 +6,9 @@
  */
 import KPage from '../../../../components/kit/KPage.astro';
 import KHead from '../../../../components/kit/KHead.astro';
+import KEvidence from '../../../../components/kit/KEvidence.astro';
+import KBars from '../../../../components/kit/KBars.astro';
+import KSteps from '../../../../components/kit/KSteps.astro';
 import KSection from '../../../../components/kit/KSection.astro';
 import KTable from '../../../../components/kit/KTable.astro';
 import KFilter from '../../../../components/kit/KFilter.astro';
@@ -47,19 +50,6 @@ const words = up.filter((f) => f.answer === 'words');
 const totalsOnly = words.filter((f) => f.figure === 'total');
 const [generous, strict] = ['generous', 'strict'].map((id) => READINGS.find((r) => r.id === id)!) as [(typeof READINGS)[number], (typeof READINGS)[number]];
 const byCount = { main: up.filter(line).length, generous: up.filter((f) => generous.kind(f) === 'line').length };
-const lead = {
-  main: {
-    figure: three[0]!,
-    say: `of the money left after drug costs came to filers that gave a line of figures. ${three[1]} came to filers that put an amount beside a use in a sentence, and ${three[2]} to filers with words only or nothing. Without Cleveland Clinic Hospital, the largest filer, the shares are ${threeRest.slice(0, 2).join(', ')} and ${threeRest[2]}. That money still has to pay for staff, fees and care.`,
-    source: { href: '#answers', label: 'What each filer gave' },
-    calculated: true,
-  },
-  rest: [
-    { figure: billions(left(up)), say: `Payments less drug cost at the ${up.length} filers, of ${all.length}, that gave the two amounts. ${share(largest.money.left, left(up)).shown} of it came to Cleveland Clinic Hospital. ${ownEstimates.ofAll.shown} of the payments behind it are the filers' own estimates.`, source: { href: '#answers', label: 'What each filer gave' }, calculated: true },
-    { figure: `${byCount.main} of ${up.length}`, say: `filers gave a line of figures. Under the most generous rule it is ${byCount.generous}.`, source: { href: '#readings', label: 'How far the shares move' }, calculated: true },
-  ],
-};
-
 // ---- What each filer gave ----
 const answerRows = ANSWERS.map((a): Record<string, Cell> => {
   const mine = up.filter((f) => f.answer === a.id);
@@ -144,11 +134,32 @@ const parts = [
     slot="head"
     title="Where did the money go?"
     trail={[{ label: 'ClinX', href: '/' }, { label: '340B Scorecard', href: '/scorecard/' }, { label: 'Ohio', href: '/scorecard/oh/' }, { label: 'Where did the money go?' }]}
-    answer="Ohio law asks hospitals and clinics in the federal 340B drug discount program for a detailed accounting, and the state's form accepts a narrative from those who cannot give one. The answers for 2025 came in three kinds: figures on a line, amounts inside sentences, and words alone or nothing."
-    lead={lead}
+    answer={`Of the money Ohio filers had left after 340B drug costs in 2025, ${three[0]} came to filers that gave a line of figures for how it was used.`}
   />
 
-  <KSection id="answers" title="What each filer gave" point={`The ${up.length} filers that gave both a cost and payments, by the kind of answer they gave. The bars divide what was left after drug costs, first with every filer and then without the largest, Cleveland Clinic Hospital.`}>
+  <KEvidence slot="evidence" title="The money, by the kind of answer the filer gave" source={source}>
+    <KBars rows={[
+      { name: 'A line of figures', value: heldBy(up, line).value, shown: three[0]! },
+      { name: 'Amounts inside sentences', value: heldBy(up, sentences).value, shown: three[1]! },
+      { name: 'Words only, or nothing', value: heldBy(up, wordsOrNothing).value, shown: three[2]! },
+    ]} />
+    <Fragment slot="note">
+      Without Cleveland Clinic Hospital, the largest filer, the shares are {threeRest.slice(0, 2).join(', ')} and {threeRest[2]}. They depend on what counts as a line. Money left after drug costs still has to pay for staff, fees and care.
+    </Fragment>
+  </KEvidence>
+
+  <KSteps
+    slot="next"
+    id="next"
+    title="Look further"
+    items={[
+      { title: 'Find a filer', say: 'Each one’s answer, in its own words.', href: '#filers', action: 'Look one up' },
+      { title: 'How far the shares move', say: 'The same answers under other rules.', href: '#readings', action: 'See the rules' },
+      { title: 'Where it came in', say: 'By own pharmacy, contract pharmacy and clinic.', href: MONEY_PATH, action: 'Read the page' },
+    ]}
+  />
+
+  <KSection id="answers" title="What each filer gave" meta={`${up.length} filers`} point={`Ohio law asks hospitals and clinics in the federal 340B drug discount program for a detailed accounting, and the state’s form accepts a narrative from those who cannot give one. The ${up.length} filers that gave both a cost and payments, by the kind of answer they gave. The bars divide what was left after drug costs, first with every filer and then without the largest, Cleveland Clinic Hospital.`}>
     <KTable
       id="table-answers"
       title="How the money divides, by the filer's answer"
@@ -171,6 +182,9 @@ const parts = [
     />
     <KNoted>
       <p>
+        Payments less drug cost at the {up.length} filers, of {all.length}, that gave the two amounts came to {billions(left(up))}. {share(largest.money.left, left(up)).shown} of it came to Cleveland Clinic Hospital. {ownEstimates.ofAll.shown} of the payments behind it are the filers' own estimates. {byCount.main} of the {up.length} gave a line of figures, and {byCount.generous} under the most generous rule.
+      </p>
+      <p>
         The law's saved text does not mention a narrative. The state's form does: “If Covered Entity cannot provide a detailed accounting as requested above, provide a detailed narrative regarding how 340B funds/profits are used.” A filer that wrote a narrative did what the form allows. A line of figures covers the use it names, which may be a small part of the whole amount.
       </p>
       <p>
@@ -182,7 +196,7 @@ const parts = [
     </KNoted>
   </KSection>
 
-  <KSection id="readings" title="How far the shares move" point="Sorting answers takes judgment. These are the same answers under stricter and more generous rules.">
+  <KSection id="readings" title="How far the shares move" meta={`${READINGS.length} rules`} point="Sorting answers takes judgment. These are the same answers under stricter and more generous rules.">
     <KTable
       id="table-readings"
       title="Shares of the money under other rules"
@@ -208,7 +222,7 @@ const parts = [
     </KNoted>
   </KSection>
 
-  <KSection id="groups" title="By kind of filer" point={`Filers with a line of figures account for ${lineShare('health-center')} of the health centers' amount and ${lineShare('hospital')} of the hospitals'.`}>
+  <KSection id="groups" title="By kind of filer" meta={`${groupLists.length} groups`} point={`Filers with a line of figures account for ${lineShare('health-center')} of the health centers' amount and ${lineShare('hospital')} of the hospitals'.`}>
     <KNoted>
       <p>
         Size is one difference between the groups. Payments less drug cost came to {middleOf('health-center')} at the middle health center and {middleOf('hospital')} at the middle hospital, and a smaller sum may be easier to trace to its uses.
@@ -232,7 +246,7 @@ const parts = [
     </KTable>
   </KSection>
 
-  <KSection id="filers" title="Look up a filer" point={`All ${all.length} filers by name, with the answer each one gave. A name opens its page, with every figure as filed and the state's own workbook.`}>
+  <KSection id="filers" title="Look up a filer" meta={`${all.length} filers`} point={`All ${all.length} filers by name, with the answer each one gave. A name opens its page, with every figure as filed and the state's own workbook.`}>
     <KFilter
       list="table-filers-rows"
       label="Find a filer"

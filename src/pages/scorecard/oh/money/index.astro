@@ -7,6 +7,9 @@
  */
 import KPage from '../../../../components/kit/KPage.astro';
 import KHead from '../../../../components/kit/KHead.astro';
+import KEvidence from '../../../../components/kit/KEvidence.astro';
+import KBars from '../../../../components/kit/KBars.astro';
+import KSteps from '../../../../components/kit/KSteps.astro';
 import KSection from '../../../../components/kit/KSection.astro';
 import KTable from '../../../../components/kit/KTable.astro';
 import KFilter from '../../../../components/kit/KFilter.astro';
@@ -194,20 +197,6 @@ const toledoSays = said(toledo, 'I32');
 const maryRutan = byId('sch36019700');
 const maryRutanSays = said(maryRutan, 'J37');
 
-const lead = {
-  main: {
-    figure: ways.by.administered.shown,
-    say: `of the money left after drug costs at ${counted.length} of ${all.length} filers came in on drugs given in a clinic or infusion room. One hospital and the filers' own estimates weigh on it. Without Cleveland Clinic Hospital the share is ${waysRest.by.administered.shown}, and without its ${system.length - 1} sister hospitals too it is ${waysNoSystem.by.administered.shown}. Own pharmacies brought ${ways.by['in-house'].shown} and contract pharmacies ${ways.by.contract.shown}.`,
-    source: { href: '#ways', label: 'Which way it came in' },
-    calculated: true,
-  },
-  rest: [
-    { figure: guess.ofClinic.shown, say: `of the payments for those clinic drugs are the filers' own estimates, which the form allows. Cleveland Clinic Hospital entered ${share(estimated(largest.filer), guess.total).shown} of them. At the ${noEstimate.length} hospitals that entered no estimate, the clinic brought ${waysNoEstimate.by.administered.shown}, next to ${byGroup('hospital').by.administered.shown} at all ${hospitals.length} hospitals.`, source: { href: '#ways', label: 'Which way it came in' }, calculated: true },
-    { figure: percent(fees.pharmacies!.middle), say: `of what contract pharmacy drugs left after their cost was paid to the pharmacies, at the middle filer of ${paying.length}. The ${paying.length}, of ${all.length}, are those that had such money left and gave an amount. Together they paid ${fees.toPharmacies.shown}, mostly because two large hospitals report small payments.`, source: { href: '#fees', label: 'What pharmacies and administrators were paid' }, calculated: true },
-    { figure: `${lowerRatio} of ${own.pairs.length}`, say: `filers' own pharmacies were paid less for each $1 of drug cost in the uninsured column than in the commercial one. At the other ${own.pairs.length - lowerRatio} it was the same or more. The form does not say who paid, or what any patient was asked to pay.`, source: { href: '#uninsured', label: 'The uninsured column' }, calculated: true },
-  ],
-};
-
 const parts = [
   { id: 'ways', label: 'Which way it came in' },
   { id: 'fees', label: 'Pharmacies and administrators' },
@@ -229,11 +218,32 @@ const parts = [
     slot="head"
     title="Where does the money come in?"
     trail={[{ label: 'ClinX', href: '/' }, { label: '340B Scorecard', href: '/scorecard/' }, { label: 'Ohio', href: '/scorecard/oh/' }, { label: 'Where does the money come in?' }]}
-    answer="Hospitals and clinics in the federal 340B program buy drugs at a discount and are paid for them in three places: at their own pharmacy, at an outside pharmacy under contract, and in the clinic. Ohio's workbooks for 2025 show the cost and the payments of each."
-    lead={lead}
+    answer={`At ${counted.length} of ${all.length} Ohio filers, ${ways.by.administered.shown} of the money left after drug costs came in on drugs given in a clinic or infusion room.`}
   />
 
-  <KSection id="ways" title="Which way it came in" point={`Payments less drug cost, by where the patient got the drug. For hospitals most of it is clinic drugs. For health centers ${byGroup('health-center').by['in-house'].shown} is their own pharmacies.`}>
+  <KEvidence slot="evidence" title="Money left after drug costs, by where the patient got the drug" point="Each share of the total for 2025." source={source}>
+    <KBars rows={[
+      { name: 'Drugs given in a clinic or infusion room', value: ways.by.administered.value, shown: ways.by.administered.shown },
+      { name: 'Own pharmacies', value: ways.by['in-house'].value, shown: ways.by['in-house'].shown },
+      { name: 'Contract pharmacies', value: ways.by.contract.value, shown: ways.by.contract.shown },
+    ]} />
+    <Fragment slot="note">
+      One hospital and the filers' own estimates weigh on it: without Cleveland Clinic Hospital the clinic share is {waysRest.by.administered.shown}, and without its {system.length - 1} sister hospitals too it is {waysNoSystem.by.administered.shown}. This is not profit: wages, fees and care are still to be paid from it.
+    </Fragment>
+  </KEvidence>
+
+  <KSteps
+    slot="next"
+    id="next"
+    title="Look further"
+    items={[
+      { title: 'Find a filer', say: `All ${all.length} by name, with what each way left.`, href: '#filers', action: 'Look one up' },
+      { title: 'Where did it go?', say: 'What each filer said it did with the money.', href: '/scorecard/oh/accounting/', action: 'Read the accounts' },
+      { title: 'The Ohio report', say: 'Cost and payments added up, by way and by payer.', href: '/scorecard/oh/', action: 'Open the report' },
+    ]}
+  />
+
+  <KSection id="ways" title="Which way it came in" meta={`${counted.length} filers`} point={`Hospitals and clinics in the federal 340B program buy drugs at a discount and are paid for them in three places: at their own pharmacy, at an outside pharmacy under contract, and in the clinic. Ohio’s workbooks for 2025 show the cost and the payments of each. Payments less drug cost, by where the patient got the drug. For hospitals most of it is clinic drugs. For health centers ${byGroup('health-center').by['in-house'].shown} is their own pharmacies.`}>
     <KTable
       id="table-ways"
       title="How the money divides among the three"
@@ -252,6 +262,9 @@ const parts = [
     </KTable>
     <KNoted>
       <p>
+        {guess.ofClinic.shown} of the payments for drugs given in the clinic are the filers' own estimates, which the form allows. Cleveland Clinic Hospital entered {share(estimated(largest.filer), guess.total).shown} of them. At the {noEstimate.length} hospitals that entered no estimate, the clinic brought {waysNoEstimate.by.administered.shown}, next to {byGroup('hospital').by.administered.shown} at all {hospitals.length} hospitals.
+      </p>
+      <p>
         <strong>The strongest objection is the estimates.</strong> The form lets a filer estimate what it was paid for these drugs, and its cells give no method. <a href={maryRutan.filer.view.path}>Mary Rutan Hospital</a> wrote why it had to: “{maryRutanSays}”. {guess.filers} filers entered estimates, for {dollars(guess.total)}. Of that, {dollars(estimated(largest.filer))} is <a href={largest.filer.view.path}>Cleveland Clinic Hospital's</a>.
       </p>
       <p>
@@ -263,7 +276,7 @@ const parts = [
     </KNoted>
   </KSection>
 
-  <KSection id="fees" title="What contract pharmacies and administrators were paid" point={`${paying.length} filers report paying their contract pharmacies out of ${dollars(fees.left)} those drugs left. An administrator is a company that sorts out which prescriptions are 340B.`}>
+  <KSection id="fees" title="What contract pharmacies and administrators were paid" meta={`${paying.length} filers`} point={`At the middle filer, ${percent(fees.pharmacies!.middle)} of what contract pharmacy drugs left after their cost was paid to the pharmacies. Together they paid ${fees.toPharmacies.shown}, mostly because two large hospitals report small payments. ${paying.length} filers report paying their contract pharmacies out of ${dollars(fees.left)} those drugs left. An administrator is a company that sorts out which prescriptions are 340B.`}>
     <KTable
       id="table-fees"
       title="Fees as a share of what the drugs left"
@@ -327,7 +340,7 @@ const parts = [
     </KNoted>
   </KSection>
 
-  <KSection id="uninsured" title="The uninsured column beside the commercial one" point={`For each prescription, the uninsured column brought fewer dollars over drug cost than the commercial one at ${lowerOver} of ${own.pairs.length} filers' own pharmacies. For each $1 of that cost, it brought less at ${lowerRatio}.`}>
+  <KSection id="uninsured" title="The uninsured column beside the commercial one" meta={`${own.pairs.length} filers`} point={`For each prescription, the uninsured column brought fewer dollars over drug cost than the commercial one at ${lowerOver} of ${own.pairs.length} filers' own pharmacies. For each $1 of that cost, it brought less at ${lowerRatio}.`}>
     <KTable
       id="table-uninsured"
       title="What the middle filer was paid"
@@ -364,7 +377,7 @@ const parts = [
     </KNoted>
   </KSection>
 
-  <KSection id="filers" title="Look up a filer" point={`All ${all.length} filers by name, with what each of the three left after drug cost and what went to contract pharmacies. A name opens the filer's page and the state's own file.`}>
+  <KSection id="filers" title="Look up a filer" meta={`${all.length} filers`} point={`All ${all.length} filers by name, with what each of the three left after drug cost and what went to contract pharmacies. A name opens the filer's page and the state's own file.`}>
     <KFilter
       list="table-filers-rows"
       label="Find a filer"
@@ -396,7 +409,7 @@ const parts = [
     </KTable>
   </KSection>
 
-  <KSection id="left-out" title="Who is left out" point={`${all.length} filers are in the table above. Each figure on this page counts the ones whose workbook can answer that question.`}>
+  <KSection id="left-out" title="Who is left out" meta="by figure" point={`${all.length} filers are in the table above. Each figure on this page counts the ones whose workbook can answer that question.`}>
     <KTable
       id="table-left-out"
       title="Filers counted and left out, by figure"

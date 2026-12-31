@@ -1,7 +1,8 @@
 ---
 import KPage from './kit/KPage.astro';
 import KHead from './kit/KHead.astro';
-import KFindings from './kit/KFindings.astro';
+import KEvidence from './kit/KEvidence.astro';
+import KBars from './kit/KBars.astro';
 import KSection from './kit/KSection.astro';
 import KTable from './kit/KTable.astro';
 import KNoted from './kit/KNoted.astro';
@@ -16,7 +17,7 @@ import HowRead from './scorecard/HowRead.astro';
 import YearPick from './scorecard/YearPick.astro';
 import { stateReportTitle } from '../lib/state-report-title';
 import { formatDate, getDataset, pdfHref, reportViewFor, type Discrepancy, type LineItem } from '../lib/data';
-import { type Cell, type Finding } from '../lib/kit';
+import { type Cell } from '../lib/kit';
 import { filedUsd } from '../lib/filed-usd';
 import { numberWord, numberWordCap } from '../lib/site';
 import { STATE_REGISTRY, stateName } from '../lib/states';
@@ -65,11 +66,12 @@ const totalRows = [unadjusted, adjusted].map((group) => group.find((t) => t.grou
 // What the adjusted total adds, in the words of the report's own paragraph above its table. A report that words it otherwise needs a new sentence here.
 const MISSING = 'missing reimbursements for administered drugs';
 if (adjusted.length > 0 && !notes.aboveTotalsTable.labelAsFiled.includes(`adjusted for the estimated ${MISSING}`)) throw new Error(`${code}: the report no longer says what its adjusted totals add in the words this page quotes`);
-const findings: Finding[] = [
-  // The entity count is left to the table and its heading: a third column leaves the long statewide
-  // figures too narrow to print at desktop width.
-  ...totalRows.flatMap((t): Finding[] => (t && t.netCents !== null ? [{ figure: filedUsd(t.net.amountAsFiled), say: `is the report's statewide "${t.group.label}" row, as ${spec.asWord}.${t.group.adjusted ? ` It adds an estimate of what the report calls "${MISSING}".` : ''}`, source: pageSource(t.net.page) }] : [])),
-];
+const [plain, withEstimate] = totalRows;
+if (!plain || plain.netCents === null) throw new Error(`${code}: the report prints no statewide total to open on`);
+const answer = `${name}’s report on ${year} data puts net 340B revenue for the whole state at ${filedUsd(plain.net.amountAsFiled)}${withEstimate && withEstimate.netCents !== null ? `, or ${filedUsd(withEstimate.net.amountAsFiled)} with its estimate of missing reimbursements` : ''}.`;
+// The picture: the report's own split of its unadjusted total, in the rows and words it prints.
+const splitRows = unadjusted.filter((t) => t.group.kind !== 'total' && t.netCents !== null);
+if (splitRows.length < 2) throw new Error(`${code}: the report no longer splits its total as this page draws it`);
 
 const parts = [
   { id: 'entities', label: 'The entities' },
@@ -102,15 +104,19 @@ const totalsRows = (group: typeof totals): Record<string, Cell>[] =>
     slot="head"
     title={stateReportTitle(name)}
     trail={[{ label: '340B Scorecard', href: '/scorecard/' }, { label: `${year} data, state report` }]}
-    answer={`${name} publishes 340B figures in its own form. ClinX shows them as the state printed them and does not add them to any other state's.`}
+    answer={answer}
     updated={formatDate(filing.retrievedAt)}
   />
 
-  <KFindings slot="findings" items={findings} />
+  <KEvidence slot="evidence" title="The statewide total, as the report splits it" point="Net 340B revenue, unadjusted." source={pageSource(plain.net.page)}>
+    <KBars rows={splitRows.map((t) => ({ name: t.group.label, value: t.netCents!, shown: `${filedUsd(t.net.amountAsFiled)}, ${cell(t.pct)}`, href: pdf(t.net.page) }))} />
+    <Fragment slot="note">
+      {withEstimate && `The adjusted total adds an estimate of what the report calls "${MISSING}". `}These are the state's own figures, not what each entity filed. ClinX does not add them to any other state's.
+    </Fragment>
+  </KEvidence>
 
   <YearPick slot="bar" code={code} years={report.years} current={year} />
-  {/* After the totals, not in the head: the report's two totals are what most readers come for. */}
-  <ReportChecks slot="bar" code={code} />
+  <ReportChecks slot="next" code={code} />
 
   <KSection id="entities" title="The entities in the report" point={`Listed A to Z by name as ${spec.asWord}: ${numberWord(entities.length)} rows. The report says these net revenue figures are not adjusted; its own words are quoted here.`}>
     <ReportQuote
@@ -202,6 +208,7 @@ const totalsRows = (group: typeof totals): Record<string, Cell>[] =>
         The other states' measures cannot be calculated from it: the report prints acquisition cost and program costs for the state and for groups of entities, and none for a named entity. So {name}'s figures are shown as the state printed them, and the states are not added together or compared. <a href="/methods/#5-measures">Methods</a> sets out each calculation.{' '}
       </Fragment>
     </KNoted>
+    <YearPick code={code} years={report.years} current={year} account />
     <HowRead words="Each figure was copied from the report's PDF, then checked against the PDF's own text and against a separate read of the page images." />
   </KSection>
 
@@ -226,19 +233,3 @@ const totalsRows = (group: typeof totals): Record<string, Cell>[] =>
   <ScorecardSide slot="aside" code={code} parts={parts} />
 </KPage>
 
-<style>
-  /* On a phone the kit sets a finding's figure in a narrow column beside its words, where a state's
-     statewide total ("$1,276,243,781") breaks mid-number. Here each finding stacks: the figure on its
-     own line, unbroken, the words under it. */
-  @media (max-width: 600px) {
-    :global(.k-findings.n-2 .k-finding) {
-      display: flex;
-      flex-direction: column;
-      gap: var(--s1);
-    }
-    :global(.k-findings.n-2 .k-fig) {
-      white-space: nowrap;
-      overflow-wrap: normal;
-    }
-  }
-</style>

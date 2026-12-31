@@ -797,7 +797,7 @@ const vaEquipment = one('va', {
   steps: [
     { do: 'Call Prosthetics at your VA facility', say: 'The full name is Prosthetic and Sensory Aids Service. Say: “My equipment order is waiting. What’s missing, and who is handling it?”', link: { href: 'https://www.va.gov/find-locations', label: 'Find your facility' } },
     { do: 'Ask the supplier', say: '“Do you have VA’s approval? When did you get it? When will you deliver?” Don’t pay for it yourself and expect VA to pay you back.', rules: [vet('3240', '(b)')] },
-    { do: 'Need a repair?', say: 'Ask Prosthetics how to get it fixed near you, and if you can have a Prosthetic Service Card. With one, some veterans go straight to a local shop.', rules: [page('VA Indiana: prosthetics', 'https://www.va.gov/indiana-health-care/locations/richard-l-roudebush-veterans-administration-medical-center/')] },
+    { do: 'Need a repair?', say: 'Ask Prosthetics how to get it fixed near you. VA repairs equipment you need for your care even if VA wasn’t the one that prescribed it. It may replace the item instead.', rules: [vet('3230', '(a)(1)(xii)')] },
     { do: 'Hearing aid or CPAP supplies?', say: 'Reorder 30 days before you run out. They usually arrive in 7 to 10 days.', rules: [vaSupplies], link: { href: 'https://www.va.gov/health-care/order-hearing-aid-batteries-and-accessories/', label: 'Order supplies' } },
     { do: 'Told you don’t need it?', say: 'That’s a treatment decision. File a clinical appeal.', rules: [clinical('3.d')], link: appeal('va-before') },
   ],

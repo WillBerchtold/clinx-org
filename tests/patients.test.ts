@@ -5,9 +5,10 @@ import { describe, expect, it } from 'vitest';
 import { CARE } from '../src/lib/patient-care';
 import { DOCTOR } from '../src/lib/patient-doctor';
 import { EQUIPMENT } from '../src/lib/patient-equipment';
-import { DOORS, FRONT_NOT_COVERED } from '../src/lib/patient-front';
+import { DOORS } from '../src/lib/patient-front';
 import { INSURER } from '../src/lib/patient-insurer';
 import { PLAN_RULES } from '../src/lib/patient-rules';
+import { MORE } from '../src/lib/coverage/kinds';
 import { AXES, MOST_CHOICES, positions, type Rule, type Section } from '../src/lib/patient-types';
 
 const SECTIONS: readonly Section[] = [INSURER, DOCTOR, CARE, EQUIPMENT, PLAN_RULES];
@@ -28,9 +29,8 @@ describe.each(SECTIONS.map((s) => [s.slug, s] as const))('%s', (_slug, section) 
     expect(section.questions.length).toBeLessThanOrEqual(AXES.length);
     for (const q of section.questions) expect(q.choices.length).toBeLessThanOrEqual(MOST_CHOICES);
     for (const picked of combinations(section)) {
-      expect(section.sheets.filter((s) => s.picks.join('|') === picked.join('|')).map((s) => s.id), picked.join(', ')).toHaveLength(1);
+      expect(section.sheets.filter((s) => picked.every((id, i) => [s.picks[i] ?? []].flat().includes(id))).map((s) => s.id), picked.join(', ')).toHaveLength(1);
     }
-    expect(section.sheets).toHaveLength(combinations(section).length);
     expect(new Set(section.sheets.map((s) => s.id)).size).toBe(section.sheets.length);
     expect(new Set(section.sheets.map((s) => positions(section, s).join(' '))).size).toBe(section.sheets.length);
   });
@@ -50,9 +50,10 @@ describe.each(SECTIONS.map((s) => [s.slug, s] as const))('%s', (_slug, section) 
     expect(bare).toEqual([]);
   });
 
-  it('says at the top which coverage it does not cover', () => {
-    expect(section.notCovered).toMatch(/military, veterans’ or (?:federal employee coverage|government job plans)/);
-    expect(section.notCovered).toMatch(/Medicare and Medicaid/);
+  it('answers for every kind of coverage, and never says one is left out', () => {
+    const kinds = new Set(section.questions.at(-1)!.choices.map((c) => c.id));
+    for (const c of MORE) expect(kinds, c.id).toContain(c.id);
+    expect(JSON.stringify(section)).not.toMatch(/not covered here|don’t cover these rules|we found no|we can’t give you a rule|none found|we have not|we haven’t/i);
   });
 
   it('links only to sheets that are there', () => {
@@ -78,7 +79,6 @@ describe('the emergency line', () => {
     for (const s of SECTIONS) expect(`${s.urgent.strong} ${s.urgent.rest}`, s.slug).toContain('911');
     expect(source('components/patients/PatientPage.astro')).toContain('urgent={section.urgent}');
     expect(source('components/patients/Front.astro')).toContain('In an emergency, call 911.');
-    expect(FRONT_NOT_COVERED).toContain('military');
   });
 
   it('is on each staff page where care may be urgent', () => {

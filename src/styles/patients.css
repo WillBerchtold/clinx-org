@@ -97,6 +97,32 @@
 .pt-option:last-child:nth-child(3n + 1) {
   grid-column: 1 / -1;
 }
+/* A question with many answers: a short heading beside each family of them. */
+.pt-group {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr);
+  gap: var(--s2) var(--s5);
+  padding-block: var(--s4);
+  border-top: 1px solid var(--line);
+}
+.pt-group > p {
+  padding-top: var(--s3);
+  font-weight: 700;
+  line-height: 1.3;
+}
+.pt-group .pt-options {
+  gap: var(--s2);
+}
+.pt-group .pt-option {
+  padding: var(--s3) var(--s3) var(--s3) 2.75rem;
+}
+.pt-group .pt-option:last-child:nth-child(3n + 1) {
+  grid-column: auto;
+}
+.pt-group .pt-option input {
+  top: 0.95rem;
+  left: 0.875rem;
+}
 .pt-option:hover {
   border-color: var(--muted);
 }
@@ -108,6 +134,10 @@
   height: 1.25rem;
   margin: 0;
   accent-color: var(--accent);
+}
+/* A browser fills an unpicked button white on a light page only: on the dark page it must look empty. */
+:root[data-theme='dark'] .pt-option input {
+  color-scheme: dark;
 }
 .pt-option:has(input:checked) {
   border-color: var(--accent);
@@ -412,7 +442,7 @@
 }
 
 /* One sheet at a time, where the browser can see what is picked.
-   A radio button's id is its place: a1 to a7 answer the first question, b1 to b7 the second, and a sheet
+   A radio button's id is its place: a1, a2 and on answer the first question, b1, b2 and on the second, and a sheet
    carries the places that show it. Once every question has an answer (q-1 or q-2 on the page) the sheets
    are on, and each picked place takes away the sheets that do not carry it. So a new choice needs no new rule. */
 @supports selector(:has(*)) {
@@ -441,13 +471,47 @@
   .pt-page:has(#a5:checked) .pt-sheet:not(.a5),
   .pt-page:has(#a6:checked) .pt-sheet:not(.a6),
   .pt-page:has(#a7:checked) .pt-sheet:not(.a7),
+  .pt-page:has(#a8:checked) .pt-sheet:not(.a8),
+  .pt-page:has(#a9:checked) .pt-sheet:not(.a9),
+  .pt-page:has(#a10:checked) .pt-sheet:not(.a10),
+  .pt-page:has(#a11:checked) .pt-sheet:not(.a11),
+  .pt-page:has(#a12:checked) .pt-sheet:not(.a12),
+  .pt-page:has(#a13:checked) .pt-sheet:not(.a13),
+  .pt-page:has(#a14:checked) .pt-sheet:not(.a14),
+  .pt-page:has(#a15:checked) .pt-sheet:not(.a15),
+  .pt-page:has(#a16:checked) .pt-sheet:not(.a16),
+  .pt-page:has(#a17:checked) .pt-sheet:not(.a17),
+  .pt-page:has(#a18:checked) .pt-sheet:not(.a18),
+  .pt-page:has(#a19:checked) .pt-sheet:not(.a19),
+  .pt-page:has(#a20:checked) .pt-sheet:not(.a20),
+  .pt-page:has(#a21:checked) .pt-sheet:not(.a21),
+  .pt-page:has(#a22:checked) .pt-sheet:not(.a22),
+  .pt-page:has(#a23:checked) .pt-sheet:not(.a23),
+  .pt-page:has(#a24:checked) .pt-sheet:not(.a24),
   .pt-page:has(#b1:checked) .pt-sheet:not(.b1),
   .pt-page:has(#b2:checked) .pt-sheet:not(.b2),
   .pt-page:has(#b3:checked) .pt-sheet:not(.b3),
   .pt-page:has(#b4:checked) .pt-sheet:not(.b4),
   .pt-page:has(#b5:checked) .pt-sheet:not(.b5),
   .pt-page:has(#b6:checked) .pt-sheet:not(.b6),
-  .pt-page:has(#b7:checked) .pt-sheet:not(.b7) {
+  .pt-page:has(#b7:checked) .pt-sheet:not(.b7),
+  .pt-page:has(#b8:checked) .pt-sheet:not(.b8),
+  .pt-page:has(#b9:checked) .pt-sheet:not(.b9),
+  .pt-page:has(#b10:checked) .pt-sheet:not(.b10),
+  .pt-page:has(#b11:checked) .pt-sheet:not(.b11),
+  .pt-page:has(#b12:checked) .pt-sheet:not(.b12),
+  .pt-page:has(#b13:checked) .pt-sheet:not(.b13),
+  .pt-page:has(#b14:checked) .pt-sheet:not(.b14),
+  .pt-page:has(#b15:checked) .pt-sheet:not(.b15),
+  .pt-page:has(#b16:checked) .pt-sheet:not(.b16),
+  .pt-page:has(#b17:checked) .pt-sheet:not(.b17),
+  .pt-page:has(#b18:checked) .pt-sheet:not(.b18),
+  .pt-page:has(#b19:checked) .pt-sheet:not(.b19),
+  .pt-page:has(#b20:checked) .pt-sheet:not(.b20),
+  .pt-page:has(#b21:checked) .pt-sheet:not(.b21),
+  .pt-page:has(#b22:checked) .pt-sheet:not(.b22),
+  .pt-page:has(#b23:checked) .pt-sheet:not(.b23),
+  .pt-page:has(#b24:checked) .pt-sheet:not(.b24) {
     display: none;
   }
 }
@@ -459,6 +523,14 @@
   .pt-cols,
   .pt-staff {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 60rem) {
+  .pt-group {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pt-group > p {
+    padding-top: 0;
   }
 }
 @media (max-width: 40rem) {

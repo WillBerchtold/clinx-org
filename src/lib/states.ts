@@ -16,14 +16,14 @@ export { STATES, TILE, type StateTile } from './state-map';
 export type StateStatus = 'live' | 'law' | 'none';
 
 /** What the public can see of a state's filings, as far as the law or the state's own page says. */
-export type Visibility = 'posted' | 'named' | 'partial' | 'planned' | 'totals' | 'unconfirmed' | 'none';
+export type Visibility = 'posted' | 'named' | 'partial' | 'planned' | 'totals' | 'none';
 
 /**
  * The kind of reporting a state has, by what the state itself makes public.
  * own-reports:            each filer's own report is posted.
  * named-in-state-report:  one state report with a figure for each named entity.
  * state-totals:           one state report with totals only (or, by the law, one to come).
- * not-posted-yet:         reports are required and none is public yet.
+ * not-posted-yet:         reports are required and the state itself has posted none.
  */
 export type ReportingGroup = 'own-reports' | 'named-in-state-report' | 'state-totals' | 'not-posted-yet';
 
@@ -56,9 +56,9 @@ export const REPORTING_GROUPS: readonly GroupInfo[] = [
   },
   {
     id: 'not-posted-yet',
-    label: 'Reports are required, none is public yet',
+    label: 'Reports are required, the state has posted none of them',
     description:
-      'A reporting law is in force or about to be, and covered entities must report. The state has not made a report public, so there is nothing to copy yet. Each entry names the official source where one will appear.',
+      'A reporting law is in force or about to be, and covered entities must report. The state itself has posted none of these reports. Each entry names the official source to look at.',
   },
 ];
 
@@ -107,7 +107,6 @@ export const VISIBILITY_LABEL: Readonly<Record<Visibility, string>> = {
   partial: 'Some figures by filer, set by law',
   planned: 'Posting set by law',
   totals: 'State totals only',
-  unconfirmed: 'Not yet confirmed',
   none: 'None public yet',
 };
 
@@ -137,14 +136,15 @@ export const STATE_REGISTRY: Readonly<Record<string, StateEntry>> = {
   CO: {
     status: 'law',
     reportPosted: false,
-    readOn: FIRST_ROUND,
-    mapNote: 'No 340B figure is known to be public. The first figures were due to the state on 1 July 2026.',
+    readOn: '2026-12-31',
+    mapNote: 'The state posts none of the hospitals’ reports: each hospital posts its own. The first with 340B figures were due on 1 July 2026.',
     group: 'not-posted-yet',
-    visibility: 'unconfirmed',
-    publicNow: 'No 340B figure is known to be public. The first figures were due to the state on 1 July 2026, for fiscal year 2024. Whether the state will print them for each hospital has not been confirmed.',
-    stands: "Hospitals add 340B figures to the community benefit report they send the Department of Health Care Policy and Financing each year, under a law passed in 2025. The figures are the hospital's 340B costs at market rates, its 340B purchase costs, its savings, and a description of how the savings are used. The department publishes a report on community benefit each year. Whether that report will show the 340B figures for each hospital is not yet confirmed.",
+    visibility: 'planned',
+    publicNow: 'The state posts none of the hospitals’ reports: each hospital posts its own. The first with 340B figures were due on 1 July 2026, for fiscal year 2024. The state says to look on the hospital’s website, or to ask the state for a copy.',
+    stands: "Hospitals add 340B figures to the community benefit report they send the Department of Health Care Policy and Financing each year, under a law passed in 2025. The figures are the hospital's 340B costs at market rates, its 340B purchase costs, its savings, and a description of how the savings are used. Each hospital must post that report on its own website, and the department must keep the hospitals' reports open to the public. Records that the state's open records act protects do not have to be disclosed.",
     sources: [
       { label: 'Senate Bill 25-071', href: 'https://content.leg.colorado.gov/sites/default/files/2025a_071_signed.pdf' },
+      { label: 'C.R.S. 25.5-1-703', href: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-25.5.pdf' },
       { label: "The department's page", href: 'https://hcpf.colorado.gov/hospital-community-benefit-accountability' },
     ],
   },

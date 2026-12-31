@@ -30,10 +30,11 @@ export const HEIDI: Label = {
       { doc: 'Business associate agreement', on: '2026-12-17' },
       { doc: 'Clinic agreement, standard terms', on: '2026-12-17' },
       { doc: 'Privacy policy', on: '2026-12-17' },
+      { doc: 'Data processing agreement, section 14 (page dated 29 September 2026)', on: '2026-12-31' },
     ],
     notified: NOTIFIED,
     rechecked: '2026-12-17',
-    log: [{ on: '2026-12-22', say: 'Read again. The study’s abstract does not say that the 1.2 minutes are for each note, and it does state the main funding source: “None”. The clinic agreement does speak of reporting a security breach, “promptly”, with no number of days. Added: 297 of the 902 clinicians did not use Heidi, Heidi goes on protecting data that cannot feasibly be returned, and other studies exist.' }],
+    log: [{ on: '2026-12-31', say: 'Added: how long a clinic has to ask for its data, and when Heidi deletes it, from the data processing agreement. Added: the tool is not on FDA’s list of medical devices that use AI, dated 9 December 2026.' }, { on: '2026-12-22', say: 'Read again. The study’s abstract does not say that the 1.2 minutes are for each note, and it does state the main funding source: “None”. The clinic agreement does speak of reporting a security breach, “promptly”, with no number of days. Added: 297 of the 902 clinicians did not use Heidi, Heidi goes on protecting data that cannot feasibly be returned, and other studies exist.' }],
   },
   party: 'Your clinic',
   user: [
@@ -93,7 +94,7 @@ export const HEIDI: Label = {
           {
             id: 'baa-9-3', title: 'Returns and destroys patient data when the agreement ends', at: 'BAA 9.3',
             words: ['On expiry or termination of the Agreement, Business Associate will, in accordance with the timelines and procedures of the DPA (Section 14): ', { mark: 'return PHI to Covered Entity' }, ' (including through export functionality) and ', { mark: 'destroy PHI' }, ', including PHI held by subcontractors, retaining no copies — except that PHI in backup and archival systems will be ', { mark: 'destroyed within 90 days' }, ', and will remain isolated, protected and subject to this BAA in the interim.'],
-            note: 'On written request, Heidi certifies the destruction in writing. The DPA is Heidi’s data processing agreement, which we have not read. Where return or destruction is not feasible, Heidi tells the clinic and keeps protecting the data (9.4).',
+            note: 'On written request, Heidi certifies the destruction in writing. The DPA is Heidi’s data processing agreement. Under it, ask for a copy of your data within 30 days after the contract ends. Heidi deletes it within 30 days of a request to delete, and backups within 90 days. Where return or destruction is not feasible, Heidi tells the clinic and keeps protecting the data (9.4).',
           },
           {
             title: 'Rules out some losses, for both sides', at: 'Section 12.2',
@@ -198,6 +199,6 @@ export const HEIDI: Label = {
   },
   missing: {
     looked: ['Which clinics are on the clinic agreement of 2024, and whether it is still offered', 'In these terms, any promise by Heidi to defend you against outside claims', 'What large health systems negotiate in private'],
-    notYet: ['Its data processing terms', 'Its usage policy', 'FDA status'],
+    ask: ['Its usage policy', 'Written certification that your data was destroyed, once the contract ends'],
   },
 };

@@ -8,5 +8,3 @@ export const DOORS: readonly Door[] = [
   { slug: 'equipment-stuck', say: 'My medical equipment is stuck', hint: 'My doctor ordered it and it hasn’t come', staff: 'An equipment order is stuck', staffHint: 'Who has to act and what the order needs' },
   { slug: 'plan-rules', say: 'I want my plan’s rules in writing', hint: 'Not just an answer on the phone', staff: 'Getting a plan’s rules in writing', staffHint: 'What to ask for and how fast it comes' },
 ];
-
-export const FRONT_NOT_COVERED = 'These pages don’t cover military, veterans’ or federal employee coverage, short-term plans, or one plan for both Medicare and Medicaid.';

@@ -17,7 +17,7 @@ import Exhibit from '../../components/ai/Exhibit.astro';
 import Roadmap from '../../components/ai/Roadmap.astro';
 import UseGrid from '../../components/ai/UseGrid.astro';
 import Visit from '../../components/ai/Visit.astro';
-import { FACTS, QUESTIONS, READ, READ_LATER, SOURCES, sourceOf, type SourceKey } from '../../lib/ai-front';
+import { FACTS, QUESTIONS, READ, READ_INDIANA, READ_LATER, SOURCES, sourceOf, type SourceKey } from '../../lib/ai-front';
 import { LAWS, READ as STATES, dayOf } from '../../lib/ai-samples';
 import { numberWord } from '../../lib/site';
 import { LABELS, labelHref } from '../../lib/ai-labels';
@@ -49,7 +49,7 @@ const documents = (Object.keys(SOURCES) as SourceKey[]).map((key) => ({
 
   <KEvidence slot="evidence" title="One visit, six places AI can turn up">
     <Visit />
-    <Fragment slot="note"><b>Your visit may have none of these, or all six.</b> We have not measured how common each one is.</Fragment>
+    <Fragment slot="note"><b>Your visit may have none of these, or all six.</b></Fragment>
   </KEvidence>
 
   <KSteps
@@ -105,17 +105,16 @@ const documents = (Object.keys(SOURCES) as SourceKey[]).map((key) => ({
     </section>
   </KSection>
 
-  <KSection id="uses" title="The rules, by use and state" meta={`${STATES.length} states`} point="Each square is a state whose laws we have started to read. Texas has the first full answer: choose its square beside Taking notes.">
+  <KSection id="uses" title="The rules, by use and state" meta={`${STATES.length} states`} point="Each square is a state with a law that touches AI in health care. Texas has the first full answer: choose its square beside Taking notes.">
     <UseGrid answers={{ 'Taking notes|TX': '/ai/note-taking/texas/' }}>
-      <p class="ai-tenth"><b>Nine states here, ten on the map.</b> Oregon is the tenth. Its law covers AI companion apps and leaves out clinic phone and chat bots.</p>
-      <p class="ai-tenth"><b>Not read yet:</b> California’s 2024 insurer law, so its square beside Insurer decisions is pale.</p>
+      <p class="ai-tenth"><b>Ten states here, eleven on the map.</b> Oregon is the eleventh. Its law covers AI companion apps and leaves out clinic phone and chat bots.</p>
       <p class="ai-tenth"><b>Not drawn:</b> general laws on recording a conversation. The <a href="/ai/policy/#d-patients">policy guide</a> has California’s and Washington’s.</p>
     </UseGrid>
     <KMoreList>
       <KMore title="The laws behind these squares" meta={`${LAWS.length} laws`}>
         <KTable
           id="laws"
-          title="Laws read so far"
+          title="State laws with AI rules"
           quiet
           columns={[
             { key: 'state', label: 'State', kind: 'words' },
@@ -150,7 +149,7 @@ const documents = (Object.keys(SOURCES) as SourceKey[]).map((key) => ({
           quiet
           columns={[{ key: 'name', label: 'Document', kind: 'words' }, { key: 'took', label: 'What we took from it', kind: 'words' }]}
           rows={documents}
-          source={{ href: '#documents', label: 'each document, linked from its name', date: `read ${day}, and Washington’s report by ${dayOf(READ_LATER)}` }}
+          source={{ href: '#documents', label: 'each document, linked from its name', date: `read ${day}, Washington’s report by ${dayOf(READ_LATER)}, and Indiana’s law on ${dayOf(READ_INDIANA)}` }}
         >
           <Fragment slot="note">The answer on who pays rests on the documents listed with <a href="/ai/who-pays/#sources">the investigation</a>. </Fragment>
         </KTable>

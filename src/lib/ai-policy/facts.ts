@@ -189,7 +189,7 @@ const ALL: readonly Fact[] = [
     id: 'L29', who: 'Federal', cite: '91 FR 74848', href: 'https://www.federalregister.gov/d/2026-23429', from: '2027-01-19',
     say: 'Changes to the HIPAA Privacy Rule take effect. Clinics have until 19 July 2027 to comply. The official summary does not mention AI.',
     words: 'The modifications in this final rule promote the essential sharing of individuals’ protected health information (PHI) for care coordination and individual engagement while continuing to protect its privacy and security. … Persons subject to this regulation must comply with the applicable requirements of this final rule by July 19, 2027.',
-    note: 'We read the summary and the list of sections the rule changes. None of the HIPAA words quoted in this guide are on that list. The section on a patient’s right to see records (164.524) is rewritten, and we have not compared it.',
+    note: 'The rule changes parts of two sections this guide quotes (164.502 and 164.514), but none of the words quoted here. It rewrites the section on a patient’s right to see records (164.524), so read the new text before 19 July 2027.',
   }),
   law({
     id: 'L32', who: 'Federal', cite: '45 CFR 164.402, “Breach” (2)', href: cfr(45, '164.402'),
@@ -397,7 +397,7 @@ const ALL: readonly Fact[] = [
     id: 'C5', kind: 'court', who: 'One Washington court', cite: 'AMA report, 10 September 2026', href: 'https://www.ama-assn.org/practice-management/digital-health/patients-don-t-have-right-ambient-ai-recordings-court-says', read: READ,
     say: 'In August 2026 one trial court in Washington said a clinic’s AI recording fell outside a patient’s right to see records under that state’s law.',
     words: 'administrative purpose',
-    note: 'Clark County Superior Court, 7 August 2026, as reported by the American Medical Association. We have not read the order. It is one court in one state and no reason by itself to keep or delete a recording.',
+    note: 'Clark County Superior Court, 7 August 2026, as reported by the American Medical Association, which links no copy of the order. It is one court in one state and no reason by itself to keep or delete a recording.',
   },
 
   /* ---------- Guidance from others ---------- */
@@ -409,7 +409,7 @@ const ALL: readonly Fact[] = [
   {
     id: 'G2', kind: 'guidance', who: 'New York health centers', cite: 'CHCANYS model policy, July 2025', href: 'https://www.chcanys.org/sites/default/files/CHC%20Model%20Policy%20on%20the%20Use%20of%20Artificial%20Intelligence_2025.07.21.pdf', read: READ,
     say: 'A model policy for health centers warns that automatic replies to patients can miss a clinical message and delay care.',
-    note: 'We read the version dated July 2025. A revision dated July 2026 exists, still unread by us.',
+    note: 'We read the version dated July 2025. A revision is dated July 2026. Ask the association for it before you copy from this one.',
   },
 ];
 

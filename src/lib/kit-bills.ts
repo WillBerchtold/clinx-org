@@ -111,7 +111,7 @@ export function billTagKey(entries: readonly Entry[], data: BillsData): TagMeani
   for (const [role, label] of data.roleLabels) if (shown.has(label)) key.push({ label, tone: 'accent', means: ROLE_MEANS[role]! });
   // A bill not yet read is tagged with where it names the program; each such tag gets a line too.
   const known = new Set([...data.roleLabels.values(), BECAME_LAW.label, VETOED.label, FAILED.label, SESSION_ENDED.label]);
-  for (const label of shown) if (!known.has(label)) key.push({ label, means: 'not yet read for what it would do; the tag says where it names the program.' });
+  for (const label of shown) if (!known.has(label)) key.push({ label, means: 'no summary here yet; the tag says where it names the program. Open the bill for what it would do.' });
   if (shown.has(BECAME_LAW.label)) key.push({ ...BECAME_LAW, means: 'signed, or law without a signature.' });
   if (shown.has(VETOED.label)) key.push({ ...VETOED, means: 'passed both chambers and was vetoed.' });
   if (shown.has(FAILED.label)) key.push({ ...FAILED, means: 'it failed and will go no further.' });

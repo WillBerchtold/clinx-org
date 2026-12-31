@@ -1,8 +1,8 @@
 /** "Your doctor ordered medical equipment and it is stuck": every word and source of both pages. */
-import { ADVANTAGE, LABOR, MEDICAID, MEDICAID_PLAN, MEDICAID_STATE, MEDICARE, ORIGINAL, OTHER, STATE_INSURANCE, appeal, cfr, insurer, job, ma, mco, otherSheet, page, state, usc } from './patient-sources';
+import { moreSheets } from './coverage';
+import { everyKind } from './coverage/kinds';
+import { ADVANTAGE, LABOR, MEDICAID, MEDICAID_PLAN, MEDICAID_STATE, MEDICARE, ORIGINAL, OTHER, STATE_INSURANCE, appeal, cfr, insurer, job, ma, mco, unsureSheet, page, state, usc } from './patient-sources';
 import type { Call, Choice, Rule, Section, Sheet, Step, Who } from './patient-types';
-
-const NOT_COVERED = 'military, veterans’ or federal employee coverage, short-term plans, Medicare supplement policies, children’s coverage outside Medicaid, or one plan for both Medicare and Medicaid.';
 
 const PRIVATE: Choice = { id: 'private', name: 'Private insurance', hint: 'From a job, the marketplace or an insurer' };
 
@@ -11,6 +11,7 @@ const approval = (at: string): Rule => cfr(42, 414, '234', at);
 const walkers = page('Medicare.gov, walkers', 'https://www.medicare.gov/coverage/walkers');
 const notices = page('Medicare.gov, your protections', 'https://www.medicare.gov/basics/your-medicare-rights/your-protections');
 const cmsApproval = page('CMS, prior authorization for equipment', 'https://www.cms.gov/data-research/monitoring-programs/medicare-fee-service-compliance-programs/prior-authorization-and-pre-claim-review-initiatives/prior-authorization-process-certain-durable-medical-equipment-prosthetics-orthotics-and-supplies');
+const ombudsman = page('Medicare.gov, the Medicare Ombudsman', 'https://www.medicare.gov/basics/your-medicare-rights/get-help-with-your-rights-protections');
 const wheelchairs = page('Medicare.gov, wheelchairs and scooters', 'https://www.medicare.gov/coverage/wheelchairs-scooters');
 
 const askSupplier: Step = { do: 'Ask the supplier (the company providing it)', say: 'What is missing, and who must send it? Do you take my plan? What will I pay?' };
@@ -47,7 +48,7 @@ const sheets: readonly Sheet[] = [
     facts: why([ORDER]),
     steps: [
       askSupplier, askDoctor, askPlan,
-      { do: 'No supplier will take it?', say: 'Ask the plan to cover an outside supplier at your in-network cost. It usually must, free, for preventive items like breast pumps. Otherwise we found no rule. Report network gaps.', rules: [cfr(45, 147, '130', '(a)(3)(ii)'), cfr(29, 2590, '715-2713', '(a)(3)(ii)'), cfr(45, 156, '230', '(a)(1)(ii)')] },
+      { do: 'No supplier will take it?', say: 'Ask the plan to cover an outside one at your in-network cost. For free preventive items, like breast pumps, it must if no network supplier can. Some older “grandfathered” plans are exempt. For others your state may require it: call your state insurance department, or 1-866-444-3272 if your employer pays the claims.', rules: [cfr(45, 147, '130', '(a)(3)(ii)'), cfr(29, 2590, '715-2713', '(a)(3)(ii)'), cfr(45, 156, '230', '(a)(1)(ii)')] },
       answerNo('private-before'),
     ],
     calls: complain(LABOR, { ...STATE_INSURANCE, who: 'Insurance policy' }, { who: 'Government job', say: 'Ask the plan who oversees it' }),
@@ -95,6 +96,7 @@ const sheets: readonly Sheet[] = [
       { say: 'The order or visit note may be incomplete. Some items need Medicare’s approval first.', rules: [dmepos('(d)(1)'), approval('(c)')] },
       { say: 'Medicare only pays suppliers enrolled in Medicare.', rules: [walkers] },
       VISIT_MEDICARE,
+      { say: 'Already renting? The supplier usually can’t just stop. Most rentals must go on for up to 13 months, and oxygen for longer.', rules: [cfr(42, 414, '229', '(g)(1)'), cfr(42, 414, '226', '(h), (i)')] },
     ]),
     steps: [
       { do: 'Ask the supplier', say: 'What is missing, and who must send it? Has the request for Medicare’s approval been sent? Do you accept Medicare’s price (“assignment”), every month if I rent?', rules: [wheelchairs, cfr(42, 414, '229', '(g)(3)')] },
@@ -102,7 +104,7 @@ const sheets: readonly Sheet[] = [
       { do: 'Before you sign a notice', say: 'It may say Medicare might not pay. Still want the item? Pick the choice that sends Medicare a claim. Without one, you can’t appeal. If Medicare refuses, you pay.', rules: [notices] },
       { do: 'No notice?', say: 'If you’re asked to pay for something Medicare refused, call 1-800-MEDICARE before paying. You may not owe it.', rules: [usc(42, '1395m', '(j)(4)'), usc(42, '1395pp')] },
       { do: 'Approval refused?', say: 'You can’t appeal that yet. The supplier can fix the request and send it again. You can appeal after a claim is denied.', rules: [cfr(42, 405, '926', '(t)'), approval('(e)(4)')], link: appeal('medicare-before', 'What to do') },
-      { do: 'No supplier will take it?', say: 'Often there’s no good answer. We found no rule that makes Medicare find you one. Try Medicare’s supplier finder for one farther away.', link: { href: 'https://www.medicare.gov/medical-equipment-suppliers/', label: 'Open the finder' } },
+      { do: 'No supplier will take it?', say: 'Medicare doesn’t have to find you one. Use its supplier finder and try farther away. Still stuck? Call 1-800-MEDICARE and ask them to send your complaint to the Medicare Ombudsman.', rules: [ombudsman], link: { href: 'https://www.medicare.gov/medical-equipment-suppliers/', label: 'Open the finder' } },
     ],
     calls: [MEDICARE],
     staff: {
@@ -166,7 +168,7 @@ const sheets: readonly Sheet[] = [
       dont: [DONT_DATE, 'Don’t say an item is never covered just because it isn’t on the state’s list.'],
     },
   }),
-  otherSheet('other', ['other'], { which: 'Something else, or not sure.', staffWhich: 'Something else, or not sure.' }, 'Ask whether the item needs approval, when it will decide, what you’ll owe and which suppliers you can use.', NOT_COVERED),
+  unsureSheet('other', ['other'], { which: 'Not sure what you have.', staffWhich: 'Not sure what they have.' }, 'Ask whether the item needs approval, when it will decide, what you’ll owe and which suppliers you can use.'),
 ];
 
 export const EQUIPMENT: Section = {
@@ -177,10 +179,9 @@ export const EQUIPMENT: Section = {
   staffDescription: 'For clinic staff: how to unstick a medical equipment order, what the order and visit note need, and a sheet to print for the patient.',
   lead: 'Often someone can fix it. Pick your coverage to see who to ask and what to say.',
   staffLead: 'Who has to act, what the order needs, and a sheet to hand over. Start with the patient’s coverage and the supplier’s name.',
-  notCovered: NOT_COVERED,
   urgent: { strong: 'Trouble breathing? Call 911.', rest: 'Or any emergency.' },
-  questions: [{ legend: 'What’s your coverage?', staffLegend: 'What’s their coverage?', choices: [PRIVATE, ADVANTAGE, ORIGINAL, MEDICAID_PLAN, MEDICAID_STATE, OTHER] }],
-  sheets,
+  questions: [{ legend: 'What’s your coverage?', staffLegend: 'What’s their coverage?', choices: everyKind([PRIVATE, ADVANTAGE, ORIGINAL, MEDICAID_PLAN, MEDICAID_STATE, OTHER]) }],
+  sheets: [...sheets, ...moreSheets('equipment-stuck')],
   leave: ['Name the one thing that is missing, and who will send it.', 'Agree when you’ll check again.', 'Make sure they have something safe to use meanwhile.', 'Give them a name and number to call here.'],
   hard: [],
 };

@@ -216,7 +216,7 @@ describe('the state rules on delivery and payment', () => {
       for (const text of own) expect(text ?? '', s.state).not.toMatch(/\b(?:[Ww]e|[Oo]urs?|us)\b/);
     }
     for (const s of reachFile().states) expect(s.law_on_place?.note ?? '', s.state).not.toMatch(/\b(?:[Ww]e|[Oo]urs?|us)\b/);
-    expect(file.states.find((s) => s.state === 'AK')!.known).toMatch(/^ClinX could not read an act of 2024/);
+    expect(file.states.find((s) => s.state === 'AK')!.known).toMatch(/^A 2024 act \(HB 226\) sets rules for pharmacy benefit managers\./);
     expect(inClinxsName('We have no copy, so we count it and it is not in our table.')).toBe("ClinX has no copy, so ClinX counts it and it is not in ClinX's table.");
     expect(() => inClinxsName('We guess.')).toThrow(/ClinX's name/);
   });

@@ -128,8 +128,8 @@ describe('the rows of a law', () => {
   });
 
   it('names the office that may look into a complaint where no page for one was found', () => {
-    expect(all.filter(looksInto).map((b) => b.law.lawId).sort()).toEqual(['az-2022-sb1176', 'co-2025-sb25-071', 'ga-2020-sb313', 'ri-2025-s114', 'wv-2024-sb325']);
-    for (const b of all.filter(looksInto)) expect(rowsOf(b.law.lawId).at(-1)![1], b.law.lawId).toMatch(/^The .+ may look into one\. We found no page/);
+    expect(all.filter(looksInto).map((b) => b.law.lawId).sort()).toEqual(['az-2022-sb1176', 'co-2025-sb25-071', 'ri-2025-s114', 'wv-2024-sb325']);
+    for (const b of all.filter(looksInto)) expect(rowsOf(b.law.lawId).at(-1)![1], b.law.lawId).toMatch(/^The .+ may look into one\. Ask that office/);
   });
 
   it('says once on a page what two laws leave open in the same words, and never that something was not read', () => {
@@ -245,9 +245,13 @@ describe('the letters', () => {
     'or-2019-hb2185': 'HB 4149 (2024)',
     'sd-2019-hb1137': 'SL 2024, ch. 203',
     'ut-2025-sb69': 'HB 356 (2026)',
+    'vt-2021-h439': 'H.233 (2024)',
     'wv-2019-sb489': 'HB 4112 (2022)',
     'wv-2021-hb2263': 'HB 4112 (2022)',
   };
+
+  /** Laws on whose section a later act wrote, and left the quoted words as they were. */
+  const LEFT_ALONE = ['in-2021-hb1405', 'vt-2025-h266'];
 
   it('makes one for every law with a rule on delivery or on payment, unless a later act rewrote it, and for no other', () => {
     for (const b of all) {
@@ -272,8 +276,10 @@ describe('the letters', () => {
     expect(rewriteProblems(entries, laws)).toEqual([]);
     // Without its note, each rewritten law is found by its section alone; so is one that a later act left as it was in another part.
     const bare = rewriteProblems(entries.map(({ rewrittenBy: _, stands: __, ...rest }) => rest), laws);
-    for (const id of [...Object.keys(REWRITTEN), 'vt-2025-h266']) expect(bare.some((p) => p.startsWith(`the letter of ${id} quotes a section that `)), id).toBe(true);
-    expect(new Set(bare.map((p) => p.split(' ')[3])).size).toBe(Object.keys(REWRITTEN).length + 1);
+    for (const id of [...Object.keys(REWRITTEN), ...LEFT_ALONE]) expect(bare.some((p) => p.startsWith(`the letter of ${id} quotes a section that `)), id).toBe(true);
+    expect(new Set(bare.map((p) => p.split(' ')[3])).size).toBe(Object.keys(REWRITTEN).length + LEFT_ALONE.length);
+    // An act that put the rule in another chapter counts only where the law's own row names it.
+    expect(rewriteProblems(entries, laws.map((l) => (l.lawId === 'vt-2021-h439' ? { ...l, limits: '' } : l)))).toEqual(['vt-2021-h439 is not rewritten by vt-2024-h233, by the sections in the laws table']);
     // A note that names the wrong act, or an act with no letter, is a fault too.
     const swap = (id: string, by: string): string[] => rewriteProblems(entries.map((e) => (e.id === id ? { ...e, rewrittenBy: by } : e)), laws);
     expect(swap('wv-2019-sb489', 'wv-2024-sb325')).toEqual(['wv-2019-sb489 is not rewritten by wv-2024-sb325, by the sections in the laws table']);
@@ -374,7 +380,7 @@ describe('the letters', () => {
     const askOf = (id: string): string => lawLetter(letters.find((b) => b.law.lawId === id)!).blocks.map((x) => ('pieces' in x ? x.pieces.join('') : '')).find((t) => / can[, ]/.test(t) && !t.startsWith('We '))!;
     for (const id of ['nm-2023-sb51', 'tn-2025-sb1414', 'tn-2021-hb1398']) expect(askOf(id), id).toMatch(/^As we read the law, the (?:Superintendent|Attorney general|Commissioner)/);
     for (const id of ['vt-2025-h266', 'vt-2026-h611', 'ut-2026-hb356']) expect(askOf(id), id).toMatch(/^As we read the law, the .* A federal court said in [A-Z][a-z]+ 202\d that .* \([^)]* v\. [^)]*\)\.$/);
-    for (const [id, to] of [['tn-2025-sb1414', 'Attorney general and reporter, Tennessee'], ['tn-2021-hb1398', 'Commissioner of Commerce and Insurance, Tennessee'], ['ut-2026-hb356', 'Insurance Commissioner, Utah']]) expect(letterTo(letters.find((b) => b.law.lawId === id)!), id).toBe(to);
+    for (const [id, to] of [['tn-2025-sb1414', 'Attorney general and reporter, Tennessee'], ['tn-2021-hb1398', 'Commissioner of Commerce and Insurance, Tennessee'], ['ut-2026-hb356', 'Utah Insurance Department']]) expect(letterTo(letters.find((b) => b.law.lawId === id)!), id).toBe(to);
     // Virginia's general law gives no new suit, so nothing in the letter leans on it.
     expect(JSON.stringify(lawLetter(letters.find((b) => b.law.lawId === 'va-2022-hb1162')!))).not.toContain('8.01-221');
   });

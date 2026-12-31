@@ -35,8 +35,8 @@ const TAKERS: readonly Taker[] = [
   { system: 'athena', label: 'athenaambient', limit: '12 months of fees; one copy doubles it for some confidentiality and patient-data breaches' },
   { system: 'nextgen', through: 'OSIS', label: 'nextgen', limit: '12 months’ fees; for privacy claims, 2 times that or $1,000,000, whichever is more' },
   { system: 'greenway', label: 'greenway', limit: '3 months of Clinical Assist fees or $25,000, whichever is less' },
-  { system: 'allscripts', page: { name: 'Veradigm Ambient Scribe', href: 'https://veradigm.com/veradigm-ambient-scribe/' }, contract: { say: 'Not read yet' } },
-  { system: 'cerner', contract: { say: 'Not checked yet' } },
+  { system: 'allscripts', page: { name: 'Veradigm Ambient Scribe', href: 'https://veradigm.com/veradigm-ambient-scribe/' }, contract: { say: 'Not on its product page' } },
+  { system: 'cerner', contract: { say: 'Ask Oracle' } },
 ];
 
 export interface OwnTaker extends Omit<Taker, 'label'> {

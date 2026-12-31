@@ -142,11 +142,12 @@ describe('what the contract pharmacy laws say about place', () => {
     expect(new Set(groups.flat()).size).toBe(22);
   });
 
-  it('counts ten of the 22 that keep their definition of a pharmacy elsewhere, five of them read', () => {
+  it('counts ten of the 22 that keep their definition of a pharmacy elsewhere, nine of them read, and Illinois’s own act settles the tenth', () => {
     const codes = (laws: readonly { state: string }[]): string => laws.map((l) => l.state).sort().join(' ');
     const d = definitions();
     expect(d.all).toHaveLength(10);
-    expect([codes(d.all), codes(d.outside), codes(d.silent), codes(d.unread)]).toEqual(['AR CO HI IL LA MO MS RI WA WV', 'LA WV', 'HI MO RI', 'AR CO IL MS WA']);
+    expect([codes(d.all), codes(d.outside), codes(d.silent), codes(d.unread)]).toEqual(['AR CO HI IL LA MO MS RI WA WV', 'LA WV', 'AR CO HI MO MS RI WA', 'IL']);
+    expect(d.unread.map((l) => l.says)).toEqual(['outside']);
     for (const l of d.outside) {
       expect(l.definition?.words, l.id).toMatch(/^any place outside of this state .* to residents of this state$/);
       expect(l.note, l.id).toContain(`also covers places outside the state that serve its residents (${l.definedAt})`);

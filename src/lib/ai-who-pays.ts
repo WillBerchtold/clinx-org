@@ -236,7 +236,7 @@ export const SCOPE: Readonly<Record<Maker, { say: string; limited: boolean; fact
   Freed: { say: 'If a clinic has signed its own agreement with Freed, that one comes first.', limited: true, fact: 'F8' },
   Heidi: { say: 'If a clinic has its own agreement with Heidi, that one governs.', limited: true, fact: 'H8' },
   Nabla: { say: 'Nabla’s page also holds an older agreement with its French company, and does not say which applies to whom.', limited: true, fact: 'N10' },
-  Suki: { say: 'Any signed order form is part of these terms, and may add to them. We have not seen one.', limited: true, fact: 'S11' },
+  Suki: { say: 'Any signed order form is part of these terms, and may add to them. Read yours beside them.', limited: true, fact: 'S11' },
 };
 
 /** A website line beside the clause on the same work. `together` is how both can be true. */
@@ -349,7 +349,7 @@ export const OWED_MORE: readonly { maker: Compared; scope: string; limit: { say:
     consent: { say: 'The client, before starting an athenaAmbient recording.', at: 'Service description 4.2' },
   },
   {
-    maker: 'Greenway Clinical Assist', scope: 'Greenway’s Clinical Assist Attachment, AI attachment and Master Agreement. Term, renewal and warranties sit in an unsaved attachment.',
+    maker: 'Greenway Clinical Assist', scope: 'Greenway’s Clinical Assist Attachment, AI attachment, Master Agreement and Subscription Services Attachment.',
     limit: { say: 'The lesser of the Clinical Assist fees paid in the 3 months before Greenway receives written notice of a formal claim, or $25,000, less anything Greenway has already credited, refunded or paid the clinic for claims about Clinical Assist.', at: 'Clinical Assist Attachment 14.3. Limits Greenway only.' },
     covers: { say: 'Not addressed in the Clinical Assist Attachment, the AI attachment or the Master Agreement. The Nabla license that Greenway’s clinics agree to follow has Nabla defend users against claims that its software infringes U.S. patents, copyrights or trade secrets, with exceptions.', at: 'As saved on 18 December 2026; Nabla license, section 8' },
     checks: { say: 'The client: no output is final until an authorized provider or other qualified user has reviewed and approved it.', at: 'Clinical Assist Attachment 8.1' },
@@ -488,5 +488,5 @@ export const UNSEEN: readonly string[] = [
   'Contracts that clinics and health systems negotiated. Most are private, and some may put more on the maker.',
   'The BAA that Heidi’s clinic agreement says is attached. Suki’s BAA, saved on 17 December 2026, is read on its label, not in this investigation.',
   'Which clinics are on which document, where a maker posts two.',
-  'Some court files. We left out suits when we have not read what they allege.',
+  'Suits known only from a docket. A docket does not say what a suit alleges, so we left those out.',
 ];

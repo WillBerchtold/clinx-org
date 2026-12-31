@@ -18,6 +18,7 @@ import Rich from './Rich.astro';
 import Term from './Term.astro';
 import ToolLabel from './ToolLabel.astro';
 import Upkeep from './Upkeep.astro';
+import { SOURCES } from '../../lib/ai-front';
 import { dayOf } from '../../lib/ai-samples';
 import type { Label } from '../../lib/ai-labels/types';
 import { labelHref } from '../../lib/ai-labels';
@@ -133,8 +134,8 @@ const quoted = l.contract.groups.reduce((n, g) => n + g.rows.length, 0);
 
   <KSection id="missing" title="What this label does not tell you">
     <div class="ai-lists">
-      <section aria-labelledby="miss-a"><h3 id="miss-a">We looked and did not find</h3><ul>{l.missing.looked.map((t) => <li>{t}</li>)}</ul></section>
-      <section aria-labelledby="miss-b"><h3 id="miss-b">We have not checked yet</h3><ul>{l.missing.notYet.map((t) => <li>{t}</li>)}</ul></section>
+      <section aria-labelledby="miss-a"><h3 id="miss-a">We looked and did not find</h3><ul>{l.missing.looked.map((t) => <li>{t}</li>)}<li>{l.name}{l.by ? ` or ${l.by}` : ''} on <a href={SOURCES.fda.href}>FDA’s list of medical devices that use AI</a>, dated 9 December 2026. FDA says the list is not complete.</li></ul></section>
+      <section aria-labelledby="miss-b"><h3 id="miss-b">Ask {company} for</h3><ul>{l.missing.ask.map((t) => <li>{t}</li>)}</ul></section>
     </div>
     {named && <div class="k-prose"><p>{count(named.centers)} health centers <a href={OWN_HREF}>named this company</a> for their record system in their {named.year} report to HRSA. That says nothing about how many use {l.name}.</p></div>}
   </KSection>

@@ -69,7 +69,7 @@ export interface Label {
     lead: { figure: string; say: string; href: string };
     /** The fact that must sit beside it. */
     beside: { title: string; say: string; href: string };
-    /** What trials found, or that we have not yet looked. */
+    /** What trials found. */
     found: readonly { figure: string; say: string; href: string }[];
   };
   /** Who signs: "Your clinic", or "The clinician" where the terms bind a person. */
@@ -88,7 +88,7 @@ export interface Label {
     sides: readonly { id: string; title: string; rows: readonly { dt: string; dd: string; at?: string }[] }[];
     note: Rich;
   };
-  missing: { looked: readonly string[]; notYet: readonly string[] };
+  missing: { looked: readonly string[]; ask: readonly string[] };
   /** One question the public documents leave open, asked at the foot of the card. */
   ask: { say: string; at: string; href: string };
   /** The label's dated record. Every date is a day in the form 2026-12-17. */

@@ -7,7 +7,7 @@
  * clinic must do. The numbers of code sections are left out of the sentences: the pages have them, and an answer is
  * read out.
  */
-import { NO_RULING, NO_COMPLAINT, NO_ENFORCER, aboutOf, brokenPlaces, canDo, looksInto, shortName } from './kit-when-broken';
+import { NO_RULING, NO_ENFORCER, aboutOf, brokenPlaces, canDo, looksInto, noComplaint, shortName } from './kit-when-broken';
 import { getLaws, lawsPath, type Law, type SueAnswer } from './laws';
 import { BROKEN_PART, BROKEN_PATH, COURTS_READ_ON, FACTS_READ_ON, brokenId, brokenIn, type Broken } from './when-broken';
 
@@ -95,7 +95,7 @@ export function brokenAnswer(b: Broken, about: string): BrokenAnswer {
       const crime = p.by.startsWith(CRIME), by = crime ? p.by.slice(CRIME.length).trim() : p.by;
       return `${stop(p.what)}${by ? ` ${stop(by)}` : ''}`;
     }),
-    complaint: w.complaint ? `A complaint goes to: ${stop(w.complaint.to)}` : asks ? `The ${asks} may look into a complaint. We found no page for sending it.` : NO_COMPLAINT,
+    complaint: w.complaint ? `A complaint goes to: ${stop(w.complaint.to)}` : asks ? `The ${asks} may look into a complaint. Ask that office where to send it.` : `A complaint: ${noComplaint(b).charAt(0).toLowerCase()}${noComplaint(b).slice(1)}`,
     complaint_note: w.complaint?.note ? stop(w.complaint.note) : '',
     complaint_page: w.complaint?.url ?? null,
     court: b.standing ? { lead: b.standing.lead, says: `${b.standing.lead} ${b.standing.say}` } : null,

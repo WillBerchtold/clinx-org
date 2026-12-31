@@ -13,7 +13,9 @@ import { OWED, OWED_MORE } from '../src/lib/ai-who-pays';
 import { NAV, foot } from '../src/lib/nav';
 import { LARGEST } from '../src/lib/ohio-accounting';
 import { BEATS, REPORTERS_PATH, limits, lookups, reporterFacts, stateRows } from '../src/lib/reporters';
+import { formatDate } from '../src/lib/data';
 import { statePages } from '../src/lib/state-pages';
+import { COURTS_READ_ON } from '../src/lib/when-broken';
 import { MAP_PLACES } from '../src/lib/state-map';
 import { parseCsv } from '../src/lib/csv';
 import answersCsv from '../src/data/ohio-accounting/answers.csv?raw';
@@ -102,8 +104,8 @@ describe('the fact of each beat, counted a second time', () => {
     expect(laws!.figure).toBe(String(states('contract-pharmacy')));
     expect(laws!.say).toContain(`In ${states('payer-nondiscrimination')} states a law limits what an insurer`);
     // The page the fact opens gives the same caution on court rulings.
-    expect(laws!.say).toContain('We do not track every court case on these laws.');
-    expect(rely).toContain('we do not track every court case');
+    expect(laws!.say).toContain(`Court rulings are the ones found by ${formatDate(COURTS_READ_ON)}.`);
+    expect(rely).toContain('The court rulings here were found by {formatDate(COURTS_READ_ON)}.');
   });
 
   it('each names its source and a day, and says ClinX did the sum', () => {

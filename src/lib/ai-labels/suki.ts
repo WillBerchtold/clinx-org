@@ -31,7 +31,7 @@ export const SUKI: Label = {
     ],
     notified: NOTIFIED,
     rechecked: '2026-12-17',
-    log: [{ on: '2026-12-22', say: 'Read again. Suki’s BAA points to the federal rule for reporting a breach: no unreasonable delay, and no later than 60 days after discovery. The terms say the BAA will permit the uses they set out, and those include training.' }, { on: '2026-12-18', say: 'Added what Suki’s business associate agreement says on breach reports, data use and return of data.' }],
+    log: [{ on: '2026-12-31', say: 'Added: the tool is not on FDA’s list of medical devices that use AI, dated 9 December 2026.' }, { on: '2026-12-22', say: 'Read again. Suki’s BAA points to the federal rule for reporting a breach: no unreasonable delay, and no later than 60 days after discovery. The terms say the BAA will permit the uses they set out, and those include training.' }, { on: '2026-12-18', say: 'Added what Suki’s business associate agreement says on breach reports, data use and return of data.' }],
   },
   party: 'Your clinic',
   user: [
@@ -174,6 +174,6 @@ export const SUKI: Label = {
   },
   missing: {
     looked: ['A date on the terms of service', 'Which customers are on the services agreement of 2022', 'In these terms or the BAA, a number of days for reporting a breach; the BAA points to the federal rule: without unreasonable delay, and within 60 days', 'In these terms, which courts hear a dispute, or any arbitration; Suki’s BAA has its own steps: talks between executives, then non-binding mediation, then courts in California'],
-    notYet: ['Its trust center: our saved copy holds only its title', 'Its order forms and statements of work, which set the fees', 'FDA status'],
+    ask: ['The security reports in its trust center', 'The order form and statement of work, which set the fees'],
   },
 };

@@ -29,7 +29,7 @@ export const ABRIDGE: Label = {
     ],
     notified: NOTIFIED,
     rechecked: '2026-12-17',
-    log: [{ on: '2026-12-22', say: 'Read again. The 22 minutes on notes were not one of the trial’s main outcomes. The 38% of notes counts notes from before each practitioner had the AI; after that, it was about two in three. For the OHSU trial, the study’s PubMed record lists a National Institutes of Health grant. Added: the BAA’s protections continue for data Abridge keeps, and other studies name Abridge.' }],
+    log: [{ on: '2026-12-31', say: 'Added: the tool is not on FDA’s list of medical devices that use AI, dated 9 December 2026.' }, { on: '2026-12-22', say: 'Read again. The 22 minutes on notes were not one of the trial’s main outcomes. The 38% of notes counts notes from before each practitioner had the AI; after that, it was about two in three. For the OHSU trial, the study’s PubMed record lists a National Institutes of Health grant. Added: the BAA’s protections continue for data Abridge keeps, and other studies name Abridge.' }],
   },
   party: 'The clinician',
   why: 'These are its public terms for clinicians and its public BAA. A hospital’s own contract may differ.',
@@ -187,6 +187,6 @@ export const ABRIDGE: Label = {
   },
   missing: {
     looked: ['Which disputes go to the Pennsylvania courts the BAA names, and which to arbitration', 'In these terms, any promise by Abridge to defend clinicians against outside claims', 'Whose payments count toward the limit'],
-    notYet: ['FDA status', 'What Abridge claims in its advertising'],
+    ask: ['The study or count behind any figure in its advertising'],
   },
 };

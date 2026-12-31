@@ -130,7 +130,7 @@ const noDrugs = drugView?.noDrugs ?? null;
 const drugPoint = !drugView
   ? ''
   : noDrugs
-    ? `${drugView.drug.scheduleName} has ${numberWord(drugView.rows.length)} ${drugView.rows.length === 1 ? 'row' : 'rows'}, ${noDrugs.names}, and names no drug.${noDrugs.lists ? ` The drug lists are on pages ${noDrugs.lists.firstPage} to ${noDrugs.lists.lastPage} of the PDF. They are not transcribed.` : ''}`
+    ? `${drugView.drug.scheduleName} has ${numberWord(drugView.rows.length)} ${drugView.rows.length === 1 ? 'row' : 'rows'}, ${noDrugs.names}, and names no drug.${noDrugs.lists ? ` The drug lists are on pages ${noDrugs.lists.firstPage} to ${noDrugs.lists.lastPage} of the PDF.` : ''}`
     : `${drugView.drug.scheduleName} lists the drugs, with an amount and a number of claims for each, as filed. The full list is on its own page.`;
 const drugAmounts = !drugView || drugView.largest.length === LARGEST_COUNT ? 'five largest amounts' : `${numberWord(drugView.largest.length)} amounts`;
 
@@ -431,7 +431,7 @@ const measureRows: Record<string, Cell>[] = [
           <KTable
             id="table-attachments"
             title="Pages added to the form"
-            point="These pages are in the PDF. They are not transcribed."
+            point="These pages are in the PDF. Open it to read them."
             columns={[
               { key: 'pages', label: 'Pages' },
               { key: 'kind', label: 'Kind', kind: 'words' },

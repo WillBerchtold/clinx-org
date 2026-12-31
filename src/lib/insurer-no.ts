@@ -29,6 +29,7 @@ const cfr = (title: 29 | 42 | 45, part: number, section: string, at = ''): Rule 
 });
 const job = (at: string): Rule => cfr(29, 2560, '503-1', at);
 const outside = (at: string): Rule => cfr(45, 147, '136', at);
+const page = (label: string, href: string): Rule => ({ label, href });
 const ma = (section: string, at = ''): Rule => cfr(42, 422, section, at);
 const drug = (section: string, at = ''): Rule => cfr(42, 423, section, at);
 const om = (section: string, at = ''): Rule => cfr(42, 405, section, at);
@@ -65,7 +66,7 @@ const privateUrgent = { ask: 'Calling it urgent', can: 'A physician who knows th
 const maClock: Clock = { figure: '60 days', say: 'to appeal, from the day you get the letter. The plan must have it by then, so don’t mail it on the last day.', staff: 'to appeal, from the day the patient gets the letter. The plan must have it by then.', rules: [ma('582', '(b)')] };
 const maRead = read([ma('568', '(e)(2)')]);
 const maOutside: Step = { do: 'Still no? Your case goes further by itself', say: 'The plan must send it to an independent reviewer. You don’t have to ask.', rules: [ma('590', '(a)(2)')] };
-const maFile: Step = { do: 'Ask for your file', say: 'Ask what the plan used to decide, including its criteria. Ask if copies are free.' };
+const maFile: Step = { do: 'Ask for your file', say: 'Ask what the plan used to decide, including its criteria. It can charge a reasonable amount for copies and mailing, and must tell you the cost when you ask.', rules: [page('CMS, Medicare plan appeals guidance, 50.5.2', 'https://www.cms.gov/medicare/appeals-and-grievances/mmcag/downloads/parts-c-and-d-enrollee-grievances-organization-coverage-determinations-and-appeals-guidance.pdf')] };
 
 /* ---------- Medicare care that is ending ---------- */
 const stopClock = (rules: readonly Rule[]): Clock => ({ figure: 'Call today', say: 'Your deadline may be today or noon tomorrow. Find your kind of care below.', staff: 'The deadline may be today or noon tomorrow. It depends on the kind of care: see “Avoid” below.', rules });
@@ -116,21 +117,21 @@ const mcoStaffFast = { ask: 'Fast appeal', can: 'The same people. If the provide
 /* ---------- Medicaid run by the state ---------- */
 const stClock: Clock = { figure: '90 days or less', say: 'to ask for a hearing, from the day the letter was mailed. Each state sets its own deadline. If it isn’t on your letter, call the agency today.', staff: 'to ask for a hearing, from the day the letter was mailed. Each state sets its own deadline. If it isn’t on the letter, call the agency.', rules: [state('221', '(d)')] };
 const stRead = read([state('210', '(b)')]);
-const stFile: Step = { do: 'See your case file first', say: 'You have a right to look at it before the hearing. Ask whether copies are free.', rules: [state('242', '(a)')] };
+const stFile: Step = { do: 'See your case file first', say: 'You have a right to look at it before the hearing. A copy of your health records can cost no more than a fair, cost-based fee.', rules: [state('242', '(a)'), cfr(45, 164, '524', '(c)(4)')] };
 const stSpeak: Step = { do: 'Bring someone', say: 'A relative, a friend or a lawyer can speak for you.', rules: [state('206', '(b)(3)')] };
 const stStaff = { ask: 'Hearing', can: 'The patient, or a representative they authorize. A relative, friend or lawyer can speak for them.', rules: [state('221', '(a)'), state('206', '(b)(3)')] };
 
 /* ---------- Anything else ---------- */
 const otherSheet: Sheet = {
-  clock: { figure: 'On the letter', say: 'is where your deadline is. We can’t give you one here, because your rules may be different.', staff: 'is where the deadline is. We can’t give one here, because the rules may be different.' },
+  clock: { figure: 'On the letter', say: 'is where your deadline is. Go by that date while you find out what coverage you have.', staff: 'is where the deadline is. Go by that date while you find out what coverage they have.' },
   steps: [
     { do: 'Not sure what you have?', say: 'Call the number on your insurance card and ask, “What kind of plan do I have?” Then come back and pick it.' },
     { do: 'Ask three things', say: 'What’s my deadline? Where do I send my appeal? Can I get a fast decision?' },
-    { do: 'Follow the letter', say: 'We don’t cover these yet: one plan for both Medicare and Medicaid, military, veterans’ or federal employee coverage, and short-term plans.' },
+    { do: 'Follow the letter', say: 'It says where to send your appeal and by what date. Send it on time, even if you’re still finding out what plan you have.' },
   ],
   staff: {
     say: ['“Let’s call the number on your card together and ask what kind of plan this is.”'],
-    who: [{ ask: 'Any appeal', can: 'Ask the plan who may file and which form it wants. We don’t cover these rules yet: one plan for both Medicare and Medicaid, military, veterans’ or federal employee coverage, and short-term plans.' }],
+    who: [{ ask: 'Any appeal', can: 'Ask the plan who may file and which form it wants. Once you know the coverage, pick it above for the exact rule.' }],
     dont: ['Don’t guess a deadline. Use the one on the letter.'],
   },
 };
@@ -147,7 +148,7 @@ const otherEnding: Sheet = {
 
 export const COVERS: readonly Cover[] = [
   {
-    id: 'private', name: 'Private insurance', hint: 'From a job, the marketplace or an insurer. Federal employee, military or short-term plan? Pick “Something else.”', ask: 'an appeal', to: 'Plan name',
+    id: 'private', name: 'Private insurance', hint: 'From a job, the marketplace or an insurer', ask: 'an appeal', to: 'Plan name',
     calls: [
       { who: 'Plan from a private job', tel: '1-866-444-3272', say: 'U.S. Labor Department' },
       { who: 'Plan you bought, or an insured job plan', href: 'https://content.naic.org/state-insurance-departments', say: 'Your state insurance department' },
@@ -197,7 +198,7 @@ export const COVERS: readonly Cover[] = [
     },
   },
   {
-    id: 'medicare-advantage', name: 'Medicare Advantage', hint: 'Medicare through a private plan. If it covers your Medicaid too, pick “Something else.”', ask: 'a reconsideration (an appeal)', to: 'Plan name',
+    id: 'medicare-advantage', name: 'Medicare Advantage', hint: 'Medicare through a private plan', ask: 'a reconsideration (an appeal)', to: 'Plan name',
     calls: [MEDICARE, SHIP],
     sheets: {
       before: {
@@ -405,7 +406,7 @@ export const COVERS: readonly Cover[] = [
     },
   },
   {
-    id: 'other', name: 'Something else, or not sure', hint: 'We’ll help you find out', ask: 'an appeal', to: 'Plan name',
+    id: 'other', name: 'I’m not sure', hint: 'We’ll help you find out', ask: 'an appeal', to: 'Plan name',
     calls: [{ who: 'The number on your insurance card' }, { ...SHIP, say: 'If you have Medicare' }],
     sheets: { before: otherSheet, after: otherSheet, ending: otherEnding },
   },
@@ -445,7 +446,7 @@ export const TOLD_CLINIC: Readonly<Partial<Record<CoverId, readonly Rule[]>>> = 
 export const HARD: readonly { q: string; a: string }[] = [
   { q: '“Why did they say no?”', a: '“The letter has to give a reason. Let’s read it together. If it isn’t clear, you can ask them for your file.”' },
   { q: '“Will I have to pay for this?”', a: '“You might. Let me find out the price and whether you qualify for a discount.” If they have Medicaid: “Don’t pay yet. For covered care you usually owe a copay at most. Let me check with billing.”' },
-  { q: '“Did a computer decide this?”', a: '“You can ask them. No federal rule that we know of makes them tell you, but you can put the question in your appeal.”' },
+  { q: '“Did a computer decide this?”', a: '“Federal rules don’t make them say so, so ask in your appeal. A private plan must give you, free, any guideline it relied on. A Medicare Advantage plan can use software, but it has to decide from your own medical facts.”' },
   { q: '“Can’t you just fix it?”', a: '“If the mistake is ours, yes, and we’ll check that first. If it’s the plan’s decision, we can help you with the next step.”' },
   { q: '“What if they say no again?”', a: '“There’s usually at least one more place to ask, with its own deadline. It can still be a no. If it is, we’ll talk with your doctor about what else could work.”' },
 ];

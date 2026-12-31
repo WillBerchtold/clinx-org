@@ -32,13 +32,17 @@ const alternative = states.filter((s) => methodKind(s.code) === 'alternative').l
 
 const tribal = states.filter((s) => methodKind(s.code) === 'tribal').length;
 
+const byCost = states.filter((s) => methodKind(s.code) === 'cost').map((s) => s.name);
 const onMap = new Map(states.map((s) => [s.code, s]));
-const TONES: Record<MethodKind, TileTone> = { alternative: 'has', pps: 'next', tribal: 'next', unstated: 'open' };
+const unread = STATES.filter((p) => !onMap.has(p.code))
+  .map((p) => p.name)
+  .sort((a, b) => a.localeCompare(b, 'en'));
+const TONES: Record<MethodKind, TileTone> = { alternative: 'has', pps: 'next', tribal: 'next', cost: 'open', unstated: 'open' };
 const questions = (n: number): string => `${n} of ${QUESTIONS.length} questions answered`;
 const mapSvg = stateMapSvg({
   id: 'medicaid-map',
   title: 'How each state’s Medicaid pays health centers',
-  desc: `A map of the states and the District of Columbia. ${count} open a page of their own. The others have no page yet and lead to the list of them.`,
+  desc: `A map of the states and the District of Columbia. ${unread.length > 0 ? `${count} open a page of their own. The others have no page yet and lead to the list of them.` : 'Each opens a page of its own.'}`,
   tile: (place) => {
     const s = onMap.get(place.code);
     return s
@@ -47,10 +51,6 @@ const mapSvg = stateMapSvg({
   },
 });
 const mapCards = STATES.map((p) => ({ code: p.code, name: p.name, note: onMap.has(p.code) ? `${METHOD_WORDS[methodKind(p.code)]}. ${questions(onMap.get(p.code)!.answered)}.` : 'No page yet. Ask its Medicaid agency.' }));
-const unread = STATES.filter((p) => !onMap.has(p.code))
-  .map((p) => p.name)
-  .sort((a, b) => a.localeCompare(b, 'en'));
-
 const sectionId = (field: string): string => `compare-${field.replace(/_/g, '-')}`;
 const figures: Finding[] = [
   { figure: `${answering('managed_care')} of ${count}`, say: 'states with a page say how the difference is made up when a managed care plan pays less than the full rate.', source: { href: `#${sectionId('managed_care')}`, label: 'Compared state by state' }, calculated: true },
@@ -69,7 +69,7 @@ const files = MEDICAID_DOWNLOADS.map((d) => ({ href: `${MEDICAID_DATA}${d.name}`
     slot="head"
     title="Medicaid"
     trail={[{ label: 'ClinX', href: '/' }, { label: HC_NAME, href: HC_HOME }, { label: 'Medicaid' }]}
-    answer={`Medicaid pays a health center (FQHC) a rate for each visit: the federal prospective payment system (PPS), or a state’s alternative method that pays at least as much. ${alternative} of the ${count} states with a page describe an alternative method, not counting ${tribal} whose only one is for tribal centers.`}
+    answer={`Medicaid pays a health center (FQHC) a rate for each visit: the federal prospective payment system (PPS), or a state’s alternative method that pays at least as much. ${alternative} of the ${count} states with a page describe an alternative method, not counting ${tribal} whose only one is for tribal centers.${byCost.length > 0 ? ` ${byCost.join(' and ')} pays reasonable cost instead.` : ''}`}
     updated={day}
     source={STATUTE}
   />
@@ -80,10 +80,10 @@ const files = MEDICAID_DOWNLOADS.map((d) => ({ href: `${MEDICAID_DATA}${d.name}`
       legend={[
         { tone: 'has', label: 'PPS with an alternative method' },
         { tone: 'next', label: 'PPS; no other method, or one for tribal centers only' },
-        { tone: 'open', label: 'Method not stated' },
-        { tone: 'none', label: 'No page yet' },
+        ...(states.some((s) => TONES[methodKind(s.code)] === 'open') ? [{ tone: 'open' as const, label: byCost.length > 0 ? 'Reasonable cost' : 'Method not stated' }] : []),
+        ...(unread.length > 0 ? [{ tone: 'none' as const, label: 'No page yet' }] : []),
       ]}
-      rest={`${count} states have a page. A tile opens it.`}
+      rest={unread.length > 0 ? `${count} states have a page. A tile opens it.` : 'Every state has a page. A tile opens it.'}
       cards={mapCards}
     >
       <KFindings slot="beside" items={figures} />
@@ -120,6 +120,7 @@ const files = MEDICAID_DOWNLOADS.map((d) => ({ href: `${MEDICAID_DATA}${d.name}`
     ))
   }
 
+  {unread.length > 0 && (
   <KSection id="not-read" title="States with no page yet" meta={`${unread.length} states`}>
     <div class="k-prose">
       <p>Ask the state’s Medicaid agency for its health center payment rules: the FQHC pages of Attachment 4.19-B of its state plan.</p>
@@ -127,6 +128,7 @@ const files = MEDICAID_DOWNLOADS.map((d) => ({ href: `${MEDICAID_DATA}${d.name}`
     </div>
     <KActions actions={[{ href: AGENCIES, label: 'Find your state’s Medicaid agency' }]} />
   </KSection>
+  )}
 
   <KDownloads id="files" title="Downloads" files={files} point="The words in quotation are each document’s own. The answers beside them are ClinX’s reading." />
 

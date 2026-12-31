@@ -3,7 +3,7 @@
 //
 //   node scripts/hc/medicaid.mjs <folder> [STATE ...]     (no state named: every file in <folder>/final)
 //
-// <folder> holds final/<STATE>.csv (the rows of each state) and lists/ and lists-2/ (each document's address,
+// <folder> holds final/<STATE>.csv (the rows of each state) and lists/ to lists-4/ (each document's address,
 // matched by the SHA-256 of the saved file). The states named are replaced; states already in the table stay,
 // so more are added by running it again. Massachusetts and Rhode Island are taken from the site's earlier
 // table (medicare/medicaid.csv) until a file for them is named here.
@@ -13,7 +13,7 @@
 //
 // A state new to the table needs in by-hand.json: under documents, the date of each document whose rows have
 // no effective day; under short, one short answer for each question it answers, read from the answer column and
-// nothing else; under method_kind, alternative, pps or tribal; under look_in, where to look for the rest.
+// nothing else; under method_kind, alternative, pps, tribal or cost; under look_in, where to look for the rest.
 // The import names what is missing.
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
@@ -26,7 +26,7 @@ export const COLUMNS = ['state', 'field', 'n', 'status', 'answer', 'quote_1', 'p
 export const STATUSES = ['found', 'not_found', 'open'];
 export const DATE_KINDS = ['effective', 'section', 'published', 'history', 'contract', 'dated', 'updated', 'edition', 'approved', 'revised', 'rates', 'filed', 'none'];
 /** How a state pays, as the short answer to the first question says it. */
-export const METHOD_KINDS = ['alternative', 'pps', 'tribal'];
+export const METHOD_KINDS = ['alternative', 'pps', 'tribal', 'cost'];
 export const EARLIER = ['MA', 'RI'];
 
 /** The rows of a CSV file. A quotation mark opens a quoted cell only where the cell starts, as a spreadsheet reads it. */
@@ -95,7 +95,7 @@ export function pageWords(page) {
 export function isoDay(written) {
   const words = /^([A-Z][a-z]+) (\d{1,2}), (\d{4})$/.exec(written);
   const [month, day, year] = words ? [MONTHS.indexOf(words[1]) + 1, words[2], words[3]] : (/^(\d{1,2})[/-](\d{1,2})[/-](\d{2}|\d{4})$/.exec(written)?.slice(1) ?? [0, 0, 0]);
-  const y = String(year).length === 2 ? `20${year}` : String(year);
+  const y = String(year).length === 2 ? `${Number(year) > 60 ? 19 : 20}${year}` : String(year);
   if (!Number(month) || !Number(day) || y.length !== 4) throw new Error(`not a day: "${written}"`);
   return `${y}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
 }
@@ -297,7 +297,7 @@ export function importStates({ from, states, out = PART_DIR, today = new Date().
   const notes = [];
   const fresh = states.flatMap((state) => {
     const addresses = new Map();
-    for (const folder of ['lists', 'lists-2', 'lists-3']) {
+    for (const folder of ['lists', 'lists-2', 'lists-3', 'lists-4']) {
       const list = join(from, folder, `${state}.csv`);
       if (existsSync(list)) for (const r of read(list)) if (r.source_url) addresses.set(r.sha256, r.source_url);
     }

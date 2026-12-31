@@ -47,7 +47,7 @@ interface ByHand {
   see_also: Record<string, { field: string; holds: string; label: string }>;
   /** A state's short answer to each question it answers, read from the answers in the table. */
   short: Record<string, Record<string, string>>;
-  method_kind: Record<string, 'alternative' | 'pps' | 'tribal'>;
+  method_kind: Record<string, 'alternative' | 'pps' | 'tribal' | 'cost'>;
   /** A state page's first sentence, where the general one would say more than the documents do. */
   opening: Record<string, string>;
   compare: { field: string; title: string; column: string }[];
@@ -56,11 +56,12 @@ const byHand = (): ByHand => JSON.parse(text('by-hand.json')) as ByHand;
 export const openingOf = (code: string): string => byHand().opening[code] ?? '';
 
 /** How a state pays, for the map and the opening sentence. "unstated": its documents here do not say. */
-export type MethodKind = 'alternative' | 'pps' | 'tribal' | 'unstated';
+export type MethodKind = 'alternative' | 'pps' | 'tribal' | 'cost' | 'unstated';
 export const METHOD_WORDS: Record<MethodKind, string> = {
   alternative: 'PPS, with an alternative method',
   pps: 'PPS; its documents state no other method',
   tribal: 'PPS; an alternative only for tribal centers',
+  cost: 'Reasonable cost, settled each year',
   unstated: 'Method not stated in its documents',
 };
 export const methodKind = (code: string): MethodKind => byHand().method_kind[code] ?? 'unstated';
@@ -237,7 +238,7 @@ const NOT_ADVICE = 'Public information about how Medicaid pays health centers. N
 export function medicaidFile(name: string): string {
   if (name === TABLE) return text(TABLE);
   return `${JSON.stringify({
-    about: 'Each state’s Medicaid payment to health centers, question by question, in the words of the state’s own documents. A state not listed has no page yet. Each answer is as of the date its document carries.',
+    about: 'Each state’s Medicaid payment to health centers, question by question, in the words of the state’s own documents. Each answer is as of the date its document carries.',
     note: NOT_ADVICE,
     made: madeDay(),
     states: Object.fromEntries(

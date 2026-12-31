@@ -62,7 +62,7 @@ describe('the states and their two rules', () => {
 describe('what was read in the laws', () => {
   it('was read from the texts the dataset holds now; if this fails, read the law again before changing the hash', () => {
     const of = new Map(table.map((l) => [cell(l, 'law_id'), l]));
-    expect(laws).toHaveLength(66);
+    expect(laws).toHaveLength(67);
     for (const l of laws) expect([l.law.lawId, l.read.text, l.read.more]).toEqual([l.law.lawId, cell(of.get(l.law.lawId)!, 'source_sha256'), cell(of.get(l.law.lawId)!, 'more_sha256')]);
   });
 
@@ -143,10 +143,10 @@ describe('what was read in the laws', () => {
     for (const id of ['mo-2026-sb878', 'nc-2021-s257']) expect(laws.find((l) => l.law.lawId === id)!.law.limits, id).toBe(limits(id));
   });
 
-  it('counts 25 of the 48 payment laws whose limits mention Medicaid', () => {
+  it('counts 26 of the 49 payment laws whose limits mention Medicaid', () => {
     const paid = laws.filter((l) => l.law.kinds.includes('payer-nondiscrimination'));
     const text = table.filter((l) => kindsOf(l).includes('payer-nondiscrimination') && /medicaid/i.test(cell(l, 'limits')));
-    expect([paid.length, paid.filter((l) => /medicaid/i.test(l.law.limits)).length, text.length]).toEqual([48, 25, 25]);
+    expect([paid.length, paid.filter((l) => /medicaid/i.test(l.law.limits)).length, text.length]).toEqual([49, 26, 26]);
   });
 
   it('says what is known of each of the 12 with neither, and never that a state has none', () => {
@@ -155,9 +155,9 @@ describe('what was read in the laws', () => {
     for (const r of rows) expect(r.say).not.toMatch(/has no (340B )?law/i);
   });
 
-  it('finds 13 first payment laws that go by the day of a contract, by the words of each', () => {
+  it('finds 12 first payment laws that go by the day of a contract, by the words of each', () => {
     const dated = all.filter((p) => p.payment && byContract(p.payment.first));
-    expect(codes(dated)).toBe('AL AZ CT DE IL IN NC NE OR PA UT VT WV');
+    expect(codes(dated)).toBe('AL AZ CT DE IL IN NC NE OR PA UT WV');
     // Each quoted clause holds the day itself, except the two that point to the day the act took effect (North Carolina's and Nebraska's).
     for (const { payment } of dated) {
       const { contracts } = payment!.first.read;

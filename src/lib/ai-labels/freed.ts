@@ -28,7 +28,7 @@ export const FREED: Label = {
     ],
     notified: NOTIFIED,
     rechecked: '2026-12-17',
-    log: [{ on: '2026-12-22', say: 'Read again. No study of Freed’s note-taker with practicing clinicians was found. There is one of its phone product. “Without prior notice” is said of the terms, not of the fees. Added: what the BAA says on returning or destroying patient data.' }],
+    log: [{ on: '2026-12-31', say: 'Added: the tool is not on FDA’s list of medical devices that use AI, dated 9 December 2026. Section 19 gives no number of days for deleting backups.' }, { on: '2026-12-22', say: 'Read again. No study of Freed’s note-taker with practicing clinicians was found. There is one of its phone product. “Without prior notice” is said of the terms, not of the fees. Added: what the BAA says on returning or destroying patient data.' }],
   },
   party: 'Your clinic',
   user: [
@@ -146,7 +146,7 @@ export const FREED: Label = {
         rows: [
           { dt: 'What Freed may do with it', dd: 'Provide the service, use it for its internal business purposes, and train its models “with your consent provided via Platform settings”.', at: 'Section 7' },
           { dt: 'What protects it', dd: 'The BAA, which the terms say controls on patient data.', at: 'Section 7; Schedule A' },
-          { dt: 'When the contract ends', dd: 'Export help on written request within 30 days, then deletion. Backups follow data retention policies we have not checked. The BAA has Freed return patient data at the clinic’s expense, or destroy it; where both sides agree that neither is feasible, Freed keeps it under the BAA’s protections.', at: 'Section 19; Schedule A, 4(e)' },
+          { dt: 'When the contract ends', dd: 'Export help on written request within 30 days, then deletion. Backups follow Freed’s data retention policies, and section 19 gives no number of days for them. The BAA has Freed return patient data at the clinic’s expense, or destroy it; where both sides agree that neither is feasible, Freed keeps it under the BAA’s protections.', at: 'Section 19; Schedule A, 4(e)' },
         ],
       },
       {
@@ -162,6 +162,6 @@ export const FREED: Label = {
   },
   missing: {
     looked: ['In these terms, any promise by Freed to defend you against outside claims', 'Whether the 10 days for a breach notice are calendar or business days', 'What large health systems negotiate in private'],
-    notYet: ['Its data retention policies', 'FDA status', 'What Freed claims in its advertising'],
+    ask: ['Its data retention policies, which set how long backups are kept', 'The study or count behind any figure in its advertising'],
   },
 };

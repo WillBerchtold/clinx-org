@@ -245,9 +245,13 @@ describe('the letters', () => {
     'or-2019-hb2185': 'HB 4149 (2024)',
     'sd-2019-hb1137': 'SL 2024, ch. 203',
     'ut-2025-sb69': 'HB 356 (2026)',
+    'vt-2021-h439': 'H.353 (2022)',
     'wv-2019-sb489': 'HB 4112 (2022)',
     'wv-2021-hb2263': 'HB 4112 (2022)',
   };
+
+  /** Laws on whose section a later act wrote, and left the quoted words as they were. */
+  const LEFT_ALONE = ['in-2021-hb1405', 'vt-2025-h266'];
 
   it('makes one for every law with a rule on delivery or on payment, unless a later act rewrote it, and for no other', () => {
     for (const b of all) {
@@ -272,8 +276,8 @@ describe('the letters', () => {
     expect(rewriteProblems(entries, laws)).toEqual([]);
     // Without its note, each rewritten law is found by its section alone; so is one that a later act left as it was in another part.
     const bare = rewriteProblems(entries.map(({ rewrittenBy: _, stands: __, ...rest }) => rest), laws);
-    for (const id of [...Object.keys(REWRITTEN), 'vt-2025-h266']) expect(bare.some((p) => p.startsWith(`the letter of ${id} quotes a section that `)), id).toBe(true);
-    expect(new Set(bare.map((p) => p.split(' ')[3])).size).toBe(Object.keys(REWRITTEN).length + 1);
+    for (const id of [...Object.keys(REWRITTEN), ...LEFT_ALONE]) expect(bare.some((p) => p.startsWith(`the letter of ${id} quotes a section that `)), id).toBe(true);
+    expect(new Set(bare.map((p) => p.split(' ')[3])).size).toBe(Object.keys(REWRITTEN).length + LEFT_ALONE.length);
     // A note that names the wrong act, or an act with no letter, is a fault too.
     const swap = (id: string, by: string): string[] => rewriteProblems(entries.map((e) => (e.id === id ? { ...e, rewrittenBy: by } : e)), laws);
     expect(swap('wv-2019-sb489', 'wv-2024-sb325')).toEqual(['wv-2019-sb489 is not rewritten by wv-2024-sb325, by the sections in the laws table']);

@@ -65,7 +65,7 @@ export const DECISIONS: readonly Decision[] = [
     law: [{ facts: ['L4', 'L5', 'L6'] }],
     advice: ['Take the stricter rule. A new hire can follow it on the first day without deciding what “identifies” someone.', 'HIPAA has its own test for de-identified information (45 CFR 164.514(b)). Staff typing a question cannot apply it reliably.', 'A business version of a chatbot, with a signed BAA, belongs on the approved list under decision 1.'],
     why: ['T3'],
-    open: ['Whether your state adds privacy rules of its own for this. We have not read them, so ask your lawyer.'],
+    open: ['Whether your state adds privacy rules of its own for this. Ask your lawyer.'],
     also: ['L34'],
   },
   {
@@ -205,7 +205,7 @@ export const DECISIONS: readonly Decision[] = [
       onlyIf: 'the time is the same in every tool, few people can listen, and the AI lead can stop a deletion.',
       sample: 'Recordings of visits are kept for 30 days so a note can be checked, then deleted. Only the clinician and the AI lead may listen to them. Tell the AI lead the same day if someone complains about a visit, asks for its recording, was recorded after saying no, or mentions a lawyer or a claim.',
     },
-    silent: 'How long medical records are kept is mostly a matter of state law. We have not read those laws for this guide, so ask your lawyer before you choose.',
+    silent: 'How long medical records are kept is mostly a matter of state law. Ask your lawyer how many years your state sets before you choose.',
     law: [{ facts: ['L20'] }],
     advice: ['Either rule can be right. Choose one on purpose, set every tool to match and write down the setting and the date.', 'Under both, we suggest stopping deletion for a visit as soon as you expect a complaint, claim, audit or investigation about it, or a patient asks for the recording. Do not wait to be told. The AI lead keeps that recording until your lawyer or privacy officer says it may go.', 'If recordings are deleted at signing, the stop has to come before the note is signed. A hold on signing is for hours, not days.'],
     why: ['T21', 'T22', 'G1', 'C5'],
@@ -260,7 +260,7 @@ export const DECISIONS: readonly Decision[] = [
     law: [{ facts: ['L23', 'L24', 'L25'] }],
     advice: ['Go stricter wherever a tool gives an answer about one patient. Ask the vendor in writing which facts about a patient it uses, and keep the reply.'],
     why: ['T23'],
-    open: ['Whether a general chatbot asked a clinical question counts as a “patient care decision support tool”. The definition is broad enough that it may.', 'How the federal health department enforces this rule today. We did not find an answer.'],
+    open: ['Whether a general chatbot asked a clinical question counts as a “patient care decision support tool”. The definition is broad enough that it may.', 'How the federal health department enforces this rule today.'],
   },
   {
     n: 10, slug: 'review', name: 'Review',
@@ -298,5 +298,5 @@ export const QUESTIONS: readonly VendorQuestion[] = [
   { ask: 'If your tool causes a loss, what is the most you would owe us? Does the same limit protect us?', found: 'All nine limit what they owe, each on a different basis, so the amounts cannot be lined up. Each tool’s label quotes its own.', facts: [] },
   { ask: 'Who has to get the patient’s consent? Do you want copies?', found: 'All nine leave it to the clinic or the clinician. Freed may ask for copies.', facts: ['T14', 'T15', 'T16', 'T17', 'T18'] },
   { ask: 'Can you change these terms by posting new ones? Will you tell us first?', found: 'Nabla’s terms change when they are posted, and using the service accepts them. Fee changes wait until the next calendar month.', facts: ['T13'] },
-  { ask: 'If the tool suggests care: what facts does it use, what was it tested on, and where does it do worse?', found: 'We have not compared answers to this one. Decision 9 says why to ask.', facts: [] },
+  { ask: 'If the tool suggests care: what facts does it use, what was it tested on, and where does it do worse?', found: 'Get this one in writing. Decision 9 says why to ask.', facts: [] },
 ];

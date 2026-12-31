@@ -99,6 +99,9 @@ const PRINTED_LABELS = [
   // A tool label quotes the maker's terms word for word, with any words it leaves out shown on request. Abridge's
   // section 15(e) says it will pay "the highest of the following", which the label leaves out of the quotation.
   { page: '/ai/labels/abridge/index.html', phrase: 'Abridge will pay you the highest of the following:' },
+  // The VA's own test for community care, 38 CFR 17.4010(a)(5), which a patient has to name to use it.
+  { page: '/patients/care-interrupted/index.html', phrase: 'in your best medical interest' },
+  { page: '/patients/no-doctor-in-time/index.html', phrase: 'in your best medical interest' },
   { page: '/ai/labels/abridge/index.html', phrase: 'pay the award, its last offer or $1,000, whichever is highest' },
 ];
 // A bill's own words (its title, the passage quoted from its text, its latest step, its sponsor) are shown as the
@@ -153,8 +156,8 @@ const PRINTED_WORKBOOK_WORDS = existsSync(filedPath)
 const PRINTED_HC_WORDS = printedHcWords(root);
 // The site's own way back to the start of a page. It is a navigation label on every page, never a word about a filer.
 const NAV_LABELS = ['Back to top'];
-// The two federal offices that take a patient's complaint by email, shown only on the help pages for patients and staff.
-const AGENCY_ADDRESSES = ['FEHB@opm.gov', 'NonFed@cms.hhs.gov'];
+// Three federal offices that take a patient's complaint or request by email, shown only on the help pages for patients and staff.
+const AGENCY_ADDRESSES = ['FEHB@opm.gov', 'NonFed@cms.hhs.gov', 'VHAHAC.preauthorizationFM@va.gov'];
 const HELP_PAGES = /^\/(patients|for-clinics)\//;
 const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g;
 // The one address the site prints: ClinX's own contact address. Any other address on a page is a failure.

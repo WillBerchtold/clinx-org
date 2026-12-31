@@ -107,7 +107,7 @@ export const VISIBILITY_LABEL: Readonly<Record<Visibility, string>> = {
   partial: 'Some figures by filer, set by law',
   planned: 'Posting set by law',
   totals: 'State totals only',
-  unconfirmed: 'Not yet confirmed',
+  unconfirmed: 'Not set by the law',
   none: 'None public yet',
 };
 
@@ -141,8 +141,8 @@ export const STATE_REGISTRY: Readonly<Record<string, StateEntry>> = {
     mapNote: 'No 340B figure is known to be public. The first figures were due to the state on 1 July 2026.',
     group: 'not-posted-yet',
     visibility: 'unconfirmed',
-    publicNow: 'No 340B figure is known to be public. The first figures were due to the state on 1 July 2026, for fiscal year 2024. Whether the state will print them for each hospital has not been confirmed.',
-    stands: "Hospitals add 340B figures to the community benefit report they send the Department of Health Care Policy and Financing each year, under a law passed in 2025. The figures are the hospital's 340B costs at market rates, its 340B purchase costs, its savings, and a description of how the savings are used. The department publishes a report on community benefit each year. Whether that report will show the 340B figures for each hospital is not yet confirmed.",
+    publicNow: 'No 340B figure is known to be public. The first figures were due to the state on 1 July 2026, for fiscal year 2024. The law does not say whether the state must print them for each hospital.',
+    stands: "Hospitals add 340B figures to the community benefit report they send the Department of Health Care Policy and Financing each year, under a law passed in 2025. The figures are the hospital's 340B costs at market rates, its 340B purchase costs, its savings, and a description of how the savings are used. The department publishes a report on community benefit each year. The law does not say whether that report must show the 340B figures for each hospital.",
     sources: [
       { label: 'Senate Bill 25-071', href: 'https://content.leg.colorado.gov/sites/default/files/2025a_071_signed.pdf' },
       { label: "The department's page", href: 'https://hcpf.colorado.gov/hospital-community-benefit-accountability' },

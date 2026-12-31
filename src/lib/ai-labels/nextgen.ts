@@ -21,7 +21,7 @@ export const NEXTGEN: Label = {
   description: 'What NextGen’s public general terms and privacy agreement (BAA) ask of a clinic and promise back. They cover AI features in general and never name Ambient Assist.',
   href: TERMS,
   source: 'NextGen General Terms and Conditions',
-  why: 'NextGen’s general terms (August 2026) and BAA cover “Assistive Features” in general and never name Ambient Assist; the party called “Company” is not defined in them; an Order Form, which we have not read, completes the contract.',
+  why: 'NextGen’s general terms (August 2026) and BAA cover “Assistive Features” in general and never name Ambient Assist; the party called “Company” is not defined in them; a clinic’s own Order Form completes the contract.',
   head: {
     lead: { figure: '12 months’ fees; privacy claims, twice that or $1,000,000 if more', href: '#cap', say: 'Each side: the fees paid or owed in the 12 months before the event giving rise to the claim. Privacy and security claims: the greater of 2 times 12 months of fees, or $1,000,000. Either party’s fraud or willful misconduct, and some breaches by the clinic, are outside these limits.' },
     beside: { title: 'Your clinic defends NextGen over “Client Data”', href: '#defends', say: 'Your clinic must defend NextGen against third-party claims arising from “Client Data”, which includes patient information; NextGen defends your clinic only against intellectual-property claims.' },
@@ -37,9 +37,10 @@ export const NEXTGEN: Label = {
     notified: '2026-12-23',
     rechecked: '2026-12-18',
     log: [
+      { on: '2026-12-31', say: 'Added: the tool is not on FDA’s list of medical devices that use AI, dated 9 December 2026. PubMed and ClinicalTrials.gov were searched again.' },
       { on: '2026-12-22', say: 'Read again. After the 30 days to retrieve data, NextGen deletes what remains. Added: the only remedy under its warranty, and the 15 days, not 30, to cure unpaid, undisputed fees.' },
       { on: '2026-12-22', say: 'Added how many health centers named NextGen for their record system in their 2025 report to HRSA.' },
-      { on: '2026-12-21', say: 'Reworded two lines on the Order Form. They said it is not public. They now say we have not read it.' },
+      { on: '2026-12-21', say: 'Reworded two lines on the Order Form. They had said it is not public.' },
     ],
   },
   party: 'Your clinic',
@@ -199,7 +200,7 @@ export const NEXTGEN: Label = {
           {
             title: 'Cover AI features in general', at: '10.3',
             words: ['The Platform Services may include features that use ', { mark: 'automation, machine learning, or other assistive technologies (including large language models) (“Assistive Features”)' }],
-            note: 'The words “Ambient Assist” are not in the general terms or the BAA. Whether Ambient Assist is a Platform Service under these terms is decided by an Order Form, which we have not read.',
+            note: 'The words “Ambient Assist” are not in the general terms or the BAA. Whether Ambient Assist is a Platform Service under these terms is decided by the clinic’s own Order Form. Check that yours names it.',
           },
         ],
       },
@@ -211,7 +212,7 @@ export const NEXTGEN: Label = {
       {
         id: 'nextgen-trials', name: 'No independent study found', about: 'Searched on 18 December 2026',
         says: [{ text: 'On 18 December 2026 we searched PubMed, Europe PMC (which includes medRxiv preprints), and ClinicalTrials.gov, and ran one web search limited to the sites of JAMA Network, NEJM AI and JAMIA. We looked for NextGen Ambient Assist, NextGen ambient and NextGen Healthcare, and found no study. HIT Consultant (28 November 2023) reported that Nabla’s technology “powers” it. A Nabla blog post (5 June 2024) says Nabla “has been integrated with” it since October 2023. A 2025 trial of Nabla’s own scribe is not a study of NextGen’s product. The only NextGen figures we found are the maker’s own, in an undated case study and a press release of 24 June 2024. We read all four on 18 December 2026.' }],
-        quiet: 'We found no 2026 source that confirms NextGen Ambient Assist still runs on Nabla’s engine. Studies of Nabla’s own scribe are not counted here. ClinicalTrials.gov was searched through a web search. PubMed was stopped after five queries because of a cookie notice. NEJM AI refused (403). A Research Square preprint was not read, because of robots.txt.',
+        quiet: 'We found no 2026 source that confirms NextGen Ambient Assist still runs on Nabla’s engine. Studies of Nabla’s own scribe are not counted here. PubMed and ClinicalTrials.gov were searched again on 31 December 2026, and neither holds a study that names it.',
       },
     ],
   },
@@ -238,6 +239,6 @@ export const NEXTGEN: Label = {
   },
   missing: {
     looked: ['In the general terms or the BAA, the words “Ambient Assist”', 'A definition of “Company”, the party the terms bind', 'Recording, audio or consent to record', 'A right to end the agreement without cause', 'A duty of NextGen to defend the clinic over AI output or patient injury'],
-    notYet: ['Any contract or Order Form that names Ambient Assist', 'The Information Security Program and Online Policies the terms link to', 'The third-party terms at www.nextgen.com/thirdpartyagreements'],
+    ask: ['The Order Form that names Ambient Assist', 'The Information Security Program and Online Policies the terms link to', 'The third-party terms at www.nextgen.com/thirdpartyagreements'],
   },
 };

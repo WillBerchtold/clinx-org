@@ -16,6 +16,7 @@ import KFilter from '../../components/kit/KFilter.astro';
 import KTable from '../../components/kit/KTable.astro';
 import KDownloads from '../../components/kit/KDownloads.astro';
 import KSideNav from '../../components/kit/KSideNav.astro';
+import { formatDate } from '../../lib/data';
 import { count, type Download } from '../../lib/kit';
 import { LAWS_HOME, buildDay, checksSummary, getLaws, lawsMapCards, lawsMapSvg, lawsOf, lawsPath, statesByLaws } from '../../lib/laws';
 import { billsAndLawsLinks, heldRulings, kindRows, lawsSource } from '../../lib/kit-laws';
@@ -25,7 +26,7 @@ import { numberWord } from '../../lib/site';
 import { BILLS_HOME } from '../../lib/bills';
 import { P340B_PATH } from '../../lib/nav';
 import { brokenDay } from '../../lib/kit-when-broken';
-import { BROKEN_PATH } from '../../lib/when-broken';
+import { BROKEN_PATH, COURTS_READ_ON } from '../../lib/when-broken';
 
 const laws = getLaws();
 const { withLaws, without } = statesByLaws(laws);
@@ -86,7 +87,7 @@ const parts = [
       rest="Select a state to read its laws."
       cards={lawsMapCards(laws)}
     />
-    <Fragment slot="note">{held === '' ? '' : `A ruling against the law of ${held} is reported to be on hold. `}We do not track every case.</Fragment>
+    <Fragment slot="note">{held === '' ? '' : `A ruling against the law of ${held} is reported to be on hold. `}Court rulings are as of {formatDate(COURTS_READ_ON)}.</Fragment>
   </KEvidence>
 
   <KSteps
@@ -140,7 +141,7 @@ const parts = [
 
   <KSection id="rely" title="Before you rely on a law">
     <div class="k-prose">
-      <p><strong>Plain-language summaries, not legal advice.</strong> Laws change, and we do not track every court case. Read the state’s own page before you rely on one.</p>
+      <p><strong>Plain-language summaries, not legal advice.</strong> Laws change, and a court can rule on any day. Court rulings here are as of {formatDate(COURTS_READ_ON)}. The Congressional Research Service describes the cases in <a href="https://www.congress.gov/crs_external_products/R/PDF/R49329/R49329.2.pdf">its report R49329</a> of 31 August 2026. Read the state’s own page before you rely on a law.</p>
     </div>
   </KSection>
 

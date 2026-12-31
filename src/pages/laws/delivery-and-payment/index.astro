@@ -135,7 +135,7 @@ const parts = [
       rest="Select a state to open its laws."
       cards={pairCards(all)}
     />
-    <Fragment slot="note">A law listed here may not protect you today.{ordered.length === 0 ? '' : ` Courts have blocked the delivery ${ordered.length === 1 ? 'rule' : 'rules'} of ${namesOf(ordered)} for some drug makers.`} We do not track every case. {minnesota.delivery!.over ? '' : `Minnesota's delivery rule ends on ${formatDate(minnesota.delivery!.ends)}. `}Rules in {namesOf(short)} leave much out. “Neither listed” means that our table has no law of either kind; it does not mean that the state has none.</Fragment>
+    <Fragment slot="note">A law listed here may not protect you today.{ordered.length === 0 ? '' : ` Courts have blocked the delivery ${ordered.length === 1 ? 'rule' : 'rules'} of ${namesOf(ordered)} for some drug makers.`} Court rulings are as of {formatDate(COURTS_READ_ON)}. {minnesota.delivery!.over ? '' : `Minnesota's delivery rule ends on ${formatDate(minnesota.delivery!.ends)}. `}Rules in {namesOf(short)} leave much out. “Neither listed” means that our table has no law of either kind; it does not mean that the state has none.</Fragment>
   </KEvidence>
 
   <KSteps
@@ -246,9 +246,9 @@ const parts = [
       source={source}
     />
     <KNoted>
-      <p>Vermont had a payment rule before the date we give. An act of 2021 held one with an end date, and that act is not in our table. The act of 2022 moved the end date to 1 April 2024 for two parts: the ban on a 340B marker, and the ban on closing a network to contract pharmacies or changing their payment rates. The act of 2024 wrote both again, from 1 July 2024.</p>
+      <p>Vermont's payment rule began on 1 July 2021, in Act 74 of 2021, with an end date of 1 January 2023. The act of 2022 moved the end date to 1 April 2024, and the act of 2024 wrote the rules again from 1 July 2024.</p>
       <p>The acts of Alabama, Georgia and Kentucky, and Montana's of 2019, do not use the name 340B. They name the program by its section of federal law, 42 U.S.C. 256b.</p>
-      <p>We have not read Indiana's state budget of 2025 (HB 1001). Anything it says about 340B is not counted here.</p>
+      <p>Indiana limits what a pharmacy benefit manager may put in a contract with a 340B clinic or hospital or its pharmacy. Since 1 July 2025, this limit does not apply to Medicaid, including Medicaid managed care plans. <a href="/laws/in/#in-2025-hb1001">A 2025 law</a> also lets the state decide whether Medicaid prescriptions from 340B providers get the 340B discount or the Medicaid rebate.</p>
     </KNoted>
   </KSection>
 
@@ -267,12 +267,12 @@ const parts = [
 
   <KSection id="cannot" title="What this page cannot tell you">
     <KNoted>
-      <p><strong>Whether a court has stopped a law.</strong> We do not track every court case. As of {formatDate(COURTS_READ_ON)} we know of {numberWord(ordered.length)} states, {namesOf(ordered)}, where a court order stops the state from enforcing its delivery rule against those who sued. Neither order touches the state's payment rule, and we have found no later order that changes either.</p>
+      <p><strong>Whether a court has stopped a law.</strong> Court rulings here are as of {formatDate(COURTS_READ_ON)}. A court can rule after that day. On that day a court order stopped {numberWord(ordered.length)} states, {namesOf(ordered)}, from enforcing the delivery rule against those who sued. Neither order touches the state's payment rule, and we found no later order that changes either. The Congressional Research Service describes the cases in <a href="https://www.congress.gov/crs_external_products/R/PDF/R49329/R49329.2.pdf">its report R49329</a> of 31 August 2026.</p>
       {stopped.map(({ name, standing }) => (
         <p>{name}: {standing!.say} Read {standing!.papers.map((paper, i, list) => <>{i > 0 && (i === list.length - 1 ? ' and ' : ', ')}<a href={paper.href}>{paper.what}</a></>)}.</p>
       ))}
       <p>Rulings on the other states' laws, those that let a law stand included, are beside each law in <a href={`${BROKEN_PATH}#laws`}>When a law is broken</a>.</p>
-      <p><strong>Whether anyone enforces it.</strong> We read what the laws say. We have no figures on complaints, fines or deliveries. Who can act under each law, and where a complaint goes, is on <a href={BROKEN_PATH}>a page of its own</a>.</p>
+      <p><strong>Whether anyone enforces it.</strong> We read what the laws say. The laws do not show complaints, fines or deliveries. Who can act under each law, and where a complaint goes, is on <a href={BROKEN_PATH}>a page of its own</a>.</p>
       <p><strong>What an insurer pays.</strong> A payment rule sets a limit on how a 340B pharmacy is treated. It does not show what any plan pays.</p>
       <p><strong>Whether a plan or a drug is covered.</strong> The limits we noted mention Medicaid for {onMedicaid.length} of the {paymentLaws.length} payment laws. Some leave it out altogether, and some leave it out of one part, such as the ban on a 340B marker. West Virginia's act of 2019 leaves out claims under employer plans governed by a federal law called ERISA. The limits we noted for a law are on its state's page.</p>
       <Fragment slot="note">This is a reading of the laws, not legal advice.</Fragment>

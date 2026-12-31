@@ -49,6 +49,6 @@ export function sheetNames(sheets: readonly string[]): string {
 export function otherSheetsLine(o: OtherSheets): string {
   const [one, noun, they] = o.sheets.length === 1 ? [true, 'a sheet', 'it'] : [false, 'sheets', 'them'];
   return o.hold === 'words'
-    ? `The workbook also has ${noun} named ${sheetNames(o.sheets)}, which ClinX has not copied. Open the file to read ${they}.`
-    : `The workbook also has ${noun} named ${sheetNames(o.sheets)}, ${one ? 'another filled copy' : 'each another filled copy'} of the template. ClinX has not copied ${they}: the figures here are from the sheet named “${o.read}”.`;
+    ? `The workbook also has ${noun} named ${sheetNames(o.sheets)}. Open the file to read ${they}.`
+    : `The workbook also has ${noun} named ${sheetNames(o.sheets)}, ${one ? 'another filled copy' : 'each another filled copy'} of the template. The figures here are from the sheet named “${o.read}”. Open the file to read ${they}.`;
 }

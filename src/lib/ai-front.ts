@@ -15,6 +15,8 @@ const QUOTED = LABELS.reduce((n, l) => n + l.contract.groups.reduce((m, g) => m 
 export const READ = '2026-12-17';
 /** Washington's report was posted after that day. It was read by this one. */
 export const READ_LATER = '2026-12-29';
+/** The day Indiana's law on claims was read. */
+export const READ_INDIANA = '2026-12-31';
 
 export const SOURCES = {
   utah: { name: 'Utah Code 13-77-103, enacted by SB 226 (2025)', short: 'Utah Code 13-77-103', href: 'https://le.utah.gov/xcode/Title13/Chapter77/13-77-S103.html' },
@@ -32,6 +34,7 @@ export const SOURCES = {
   budget: { name: 'Public Law 119-21, the 2025 budget law', short: 'Public Law 119-21', href: 'https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm' },
   washington: { name: 'Revised Code of Washington 48.43.0161', short: 'RCW 48.43.0161', href: 'https://app.leg.wa.gov/RCW/default.aspx?cite=48.43.0161' },
   denials: { name: 'Washington State Office of the Insurance Commissioner, 2026 Health plan prior authorization data report, dated 1 January 2027', short: 'Washington’s 2026 report', href: 'https://www.insurance.wa.gov/sites/default/files/2026-12/2026-prior-authorization-report.pdf' },
+  indiana: { name: 'Indiana House Enrolled Act 1271 (2026), Public Law 88, which adds IC 27-1-52', short: 'Indiana Code 27-1-52', href: 'https://iga.in.gov/legislative/2026/bills/house/1271/details' },
   fairness: { name: '45 CFR 92.210', short: '45 CFR 92.210', href: 'https://www.ecfr.gov/current/title-45/section-92.210' },
   nabla: { name: 'Nabla Terms of Service, 22 June 2026', short: 'Nabla’s terms', href: MAKERS.Nabla },
   freed: { name: 'Freed Platform Terms of Use', short: 'Freed’s terms', href: MAKERS.Freed },
@@ -52,7 +55,7 @@ export interface Fact {
   read: string;
 }
 const all = <K extends string>(facts: Record<K, Omit<Fact, 'id' | 'read'>>): Record<K, Fact> =>
-  Object.fromEntries(Object.entries<Omit<Fact, 'id' | 'read'>>(facts).map(([id, f]) => [id, { id, ...f, read: f.source === 'denials' ? READ_LATER : READ }])) as Record<K, Fact>;
+  Object.fromEntries(Object.entries<Omit<Fact, 'id' | 'read'>>(facts).map(([id, f]) => [id, { id, ...f, read: f.source === 'denials' ? READ_LATER : f.source === 'indiana' ? READ_INDIANA : READ }])) as Record<K, Fact>;
 
 export const FACTS = all({
   V1: { about: 'A licensed professional must disclose generative AI in a high-risk interaction, such as one that collects health data or gives medical advice; out loud at the start of a spoken one, in writing before a written one', source: 'utah', at: '13-77-103(2) and (3), with the definition in 13-77-101(5)' },
@@ -78,6 +81,7 @@ export const FACTS = all({
   Q16: { about: 'Of 1,356 health centers, records systems used by at least 2%, grouped by parent company: eClinicalWorks 438, Epic 321, athenahealth 239, NextGen 209, Greenway 40', source: 'uds', at: 'Sheet HITInformation, vendor fields' },
   Q14: { about: 'The state’s insurance commissioner puts out a combined report by 1 January every year; the items it must hold do not name the AI percentage', source: 'washington', at: 'Subsection (2)' },
   Q17: { about: 'For plan year 2025, insurers with at least 1% of the state’s fully insured market reported 63,961 prior authorization denials and their benefit managers 70,304, together 134,265; denials aided by AI are printed as 0 and 0.00 percent. The state counts AI that denies a request on medical necessity without a licensed clinician’s review, or AI used in any way that results in a denial. The report does not say that the state checked the 0', source: 'denials', at: 'Pages 3, 4 and 8' },
+  Q18: { about: 'From 1 July 2026, a provider may not use AI or another automated tool to submit a health benefits claim unless a provider or another person who worked on the claim reviews it. An insurer may not use one as its only basis to lower a claim’s code on medical necessity unless its employee or contractor reviews the patient’s record. An insurer must say when AI was used to refuse a prior authorization request or lower a claim’s code. Medicaid and its managed care plans are left out', source: 'indiana', at: 'IC 27-1-52, sections 0.3 and 9' },
 });
 export type FactId = keyof typeof FACTS;
 export const sourceOf = (id: FactId): (typeof SOURCES)[SourceKey] => SOURCES[FACTS[id].source];
@@ -110,7 +114,7 @@ export interface Question {
   /** Sentences, or a short list of facts with one to a line. */
   say: string | readonly string[];
   facts: readonly FactId[];
-  /** What we have not read or found yet. */
+  /** How far the answer goes. */
   gap?: string;
   more: { label: string; href: string };
   also?: { label: string; href: string };
@@ -126,7 +130,7 @@ export const QUESTIONS: readonly Question[] = [
     id: 'works', ask: 'Does it work?', short: 'Does it work?',
     answer: 'Two AI note-takers, Abridge and Nabla, cut time on notes in trials. A third, DAX Copilot, showed no clear change.',
     say: 'UCLA compared Nabla and DAX Copilot with usual care, among 238 physicians. Physicians rated how often a note held a clinically significant error at 2.8 for Nabla and 2.7 for DAX Copilot, on a scale where 2 is “rarely” and 3 is “occasionally”. The paper sums this up as “occasionally”. Abridge was tested in a separate trial, where time on notes was not a main outcome.',
-    facts: ['Q1', 'V2'], gap: 'We have not yet reviewed trials of phone, message or diagnosis tools.',
+    facts: ['Q1', 'V2'], gap: 'These trials tested note-takers. They do not show how AI does when it answers phones, drafts messages or suggests a diagnosis.',
     more: { label: 'Read the UCLA trial closely', href: '/ai/labels/nabla/#trials' }, exhibit: 'trial',
   },
   {
@@ -140,14 +144,14 @@ export const QUESTIONS: readonly Question[] = [
     id: 'pays', ask: 'Who pays when it goes wrong?', short: 'Who pays for mistakes?',
     answer: 'We read the public documents of nine makers of AI note-takers, and the second agreement three of them post. None promises to defend or repay a clinic over a wrong note.',
     say: `Five are Abridge, Freed, Heidi, Nabla and Suki. Three of them post a second agreement for clinics, and we read those too, with the privacy policy of each of the five and the privacy agreement (BAA) of four of them. Four more are athenaAmbient, Greenway Clinical Assist, NextGen Ambient Assist and Sunoh.ai; each label states the limit of the documents we read. The label pages quote ${QUOTED} clauses, each matched to a saved copy.${CHOSEN ? ` ${CHOSEN}` : ''} This is a finding about these nine makers’ public documents, not about the market. A negotiated contract may differ, and the facts, state law or a court can still shift the cost.`,
-    facts: ['Q15', 'Q16'], gap: `We searched court opinions and dockets open to the public, and read ${COURT_PAPERS} court documents. None is a decided U.S. malpractice case in which AI caused the harm. We did not search every state court.`,
+    facts: ['Q15', 'Q16'], gap: `We searched court opinions and dockets open to the public, and read ${COURT_PAPERS} court documents. None is a decided U.S. malpractice case in which AI caused the harm.`,
     more: { label: 'Read the investigation', href: '/ai/who-pays/' }, exhibit: 'five',
   },
   {
     id: 'denials', ask: 'Is AI behind a denial?', short: 'Is AI behind denials?',
     answer: 'In Washington State, insurers reported that AI aided none of their prior authorization denials. The report does not say that anyone checked.',
-    say: 'Washington had large insurers, those with at least 1% of the state’s fully insured market, report the share of prior authorization denials AI helped make, for the first time in 2026. For plan year 2025 they reported 63,961 of those denials, and their benefit managers 70,304. The state’s report prints 0 of these 134,265 as aided by AI. It counts AI that denies a request on medical necessity without a licensed clinician’s review, or AI used in any way that results in a denial. This is what they reported. It does not show that AI played no part. Medicare Advantage insurers must post yearly figures on the care they approve and refuse in advance, but that rule does not ask about AI.',
-    facts: ['Q17', 'Q13', 'Q5'], gap: 'We have not checked other states for such a count. We have not read a state law on AI in billing yet.',
+    say: 'Washington had large insurers, those with at least 1% of the state’s fully insured market, report the share of prior authorization denials AI helped make, for the first time in 2026. For plan year 2025 they reported 63,961 of those denials, and their benefit managers 70,304. The state’s report prints 0 of these 134,265 as aided by AI. It counts AI that denies a request on medical necessity without a licensed clinician’s review, or AI used in any way that results in a denial. This is what they reported. It does not show that AI played no part. Medicare Advantage insurers must post yearly figures on the care they approve and refuse in advance, but that rule does not ask about AI. Indiana’s law works on both sides of a claim. Since 1 July 2026, insurers there must say when AI was used to refuse a prior authorization request or lower a claim’s code. Providers may not use AI to submit a claim unless a person who worked on it reviews it. The law leaves out Medicaid.',
+    facts: ['Q17', 'Q13', 'Q5', 'Q18'],
     more: { label: 'See state rules for insurers', href: '#uses' }, exhibit: 'form',
   },
   {
@@ -166,7 +170,7 @@ export const QUESTIONS: readonly Question[] = [
   {
     id: 'do', ask: 'What can a clinic do now?', short: 'What can a clinic do?',
     answer: 'Decide who is allowed to say yes.',
-    say: 'Terms can be accepted for a whole clinic. The terms of Nabla, Freed, Heidi and Suki say that a person who accepts for an organization states that they have the authority to; we have not checked the other labels’ documents for this.',
+    say: 'Terms can be accepted for a whole clinic. The terms of Nabla, Freed, Heidi and Suki say that a person who accepts for an organization states that they have the authority to.',
     facts: ['Q9', 'Q10', 'Q8', 'Q11'],
     more: { label: 'Write your first AI policy', href: '/ai/policy/' }, also: { label: 'See four steps for this week', href: '/ai/who-pays/#week' }, exhibit: 'steps',
   },

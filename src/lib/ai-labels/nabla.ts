@@ -29,7 +29,7 @@ export const NABLA: Label = {
     ],
     notified: NOTIFIED,
     rechecked: '2026-12-17',
-    log: [{ on: '2026-12-22', say: 'Read again. For the OHSU trial, the study’s PubMed record lists a National Institutes of Health grant. Added: Nabla’s ranges for task load and work exhaustion in the UCLA trial just reach no change, doctors used it in 29.5% of visits, and data it keeps can stay under the BAA’s protections.' }],
+    log: [{ on: '2026-12-31', say: 'Added: the tool is not on FDA’s list of medical devices that use AI, dated 9 December 2026.' }, { on: '2026-12-22', say: 'Read again. For the OHSU trial, the study’s PubMed record lists a National Institutes of Health grant. Added: Nabla’s ranges for task load and work exhaustion in the UCLA trial just reach no change, doctors used it in 29.5% of visits, and data it keeps can stay under the BAA’s protections.' }],
   },
   party: 'Your clinic',
   user: [
@@ -179,6 +179,6 @@ export const NABLA: Label = {
   },
   missing: {
     looked: ['Which customers sign the master subscription agreement', 'Which of the two privacy policies on Nabla’s page applies to whom', 'Who paid for the licenses in the UCLA trial', 'What large health systems negotiate in private'],
-    notYet: ['Its trust center', 'FDA status', 'What Nabla claims in its advertising'],
+    ask: ['The security reports in its trust center', 'The study or count behind any figure in its advertising'],
   },
 };

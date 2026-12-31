@@ -37,6 +37,7 @@ export const SUNOH: Label = {
     notified: '2026-12-23',
     rechecked: '2026-12-18',
     log: [
+      { on: '2026-12-31', say: 'Added: the tool is not on FDA’s list of medical devices that use AI, dated 9 December 2026.' },
       { on: '2026-12-22', say: 'Added: Sunoh’s home page said that “patient data is not used to train Sunoh”, the BAA also says it may be changed only in a writing both sides sign, and the clinic’s outside vendors may get de-identified data from eClinicalWorks.' },
       { on: '2026-12-22', say: 'Added how many health centers named eClinicalWorks for their record system in their 2025 report to HRSA.' },
       { on: '2026-12-21', say: 'Reworded two lines on the license agreement a clinic signs. They said it is not public. They now say it is not on the eClinicalWorks pages we read.' },
@@ -93,7 +94,7 @@ export const SUNOH: Label = {
           {
             id: 'further', title: 'Signs a further addendum for each AI product', at: 'Functionality',
             words: ['Customer must ', { mark: 'separately enter into an addendum for each applicable AI product' }, ' that is used which will outline ', { mark: 'pricing and any additional terms' }, ' of the product.'],
-            note: 'We have not seen a pricing addendum for Sunoh.ai.',
+            note: 'The page that holds this addendum posts no price for Sunoh.ai. Ask for the pricing addendum before you sign.',
           },
         ],
       },
@@ -199,6 +200,6 @@ export const SUNOH: Label = {
   },
   missing: {
     looked: ['A duty of eClinicalWorks to defend the clinic', 'Which law governs the addendum itself; the posted license terms choose Massachusetts law and arbitration for the license agreement', 'In the addendum or the BAA, anything on the sale of data', 'A date on the page that holds the addendum'],
-    notYet: ['The eClinicalWorks Software License (and Support) Agreement, which is not on the pages we read; its posted Terms and Conditions are read', 'Any Sunoh.ai pricing addendum', 'The eClinicalWorks privacy policy that the addendum names for personal information'],
+    ask: ['The eClinicalWorks Software License (and Support) Agreement; its legal pages post the Terms and Conditions', 'The Sunoh.ai pricing addendum', 'The eClinicalWorks privacy policy that the addendum names for personal information'],
   },
 };

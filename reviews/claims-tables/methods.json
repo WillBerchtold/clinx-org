@@ -661,7 +661,7 @@
     {
       "id": "C93",
       "page": "/methods/",
-      "text": "The dataset follows semantic versioning. A correction to a published figure is a patch release and is listed in the changelog with the filing, schedule and line. A new state or year is a minor release (0.2.0 added Vermont, 0.3.0 added Minnesota, 0.5.0 added Idaho, 0.7.0 added Maine and Minnesota's earlier year, 0.8.0 added Ohio, 0.10.0 added Indiana), and so is a new table (0.6.0 added the state laws, 0.11.0 added who can act when a state law is broken). A release that changes answers in a table and adds the sections behind them is a minor release too (0.12.0), and so is one that adds reports to a year already held (0.13.0). A change to a column's meaning is a major release.",
+      "text": "The dataset follows semantic versioning. A correction to a published figure is a patch release and is listed in the changelog with the filing, schedule and line. A new state or year is a minor release (0.2.0 added Vermont, 0.3.0 added Minnesota, 0.5.0 added Idaho, 0.7.0 added Maine and Minnesota's earlier year, 0.8.0 added Ohio, 0.10.0 added Indiana), and so is a new table (0.6.0 added the state laws, 0.11.0 added who can act when a state law is broken). A release that changes answers in a table and adds the sections behind them is a minor release too (0.12.0), and so is one that adds reports to a year already held (0.13.0) or laws of an earlier session (0.14.0). A change to a column's meaning is a major release.",
       "source": "src/data/dataset/METHODS.md, section 8. Versions (drawn from the file by KDoc when the site is built)",
       "check": "Words as in the dataset's METHODS.md; any count or figure matches the dataset's data/ files of this version."
     },
@@ -997,7 +997,7 @@
     {
       "id": "C142",
       "page": "/methods/",
-      "text": "If a site shows a robot check, the program stops there. It never answers the check and never works past it. Where a site turns programs away, a person opens the page in a browser and saves it, or the page is left unread and ClinX says so.",
+      "text": "If a site shows a robot check, the program stops there. It never answers the check and never works past it. Where a site turns programs away, a person opens the page in a browser and saves it, or ClinX gives the page’s address and leaves the reading to you.",
       "source": "The ClinX fetch programs (user agent string, one request at a time, manifest of address, size and SHA-256)",
       "check": "How the fetch programs behave. Pages of sites that refuse programs were saved from a browser by a person; those not read are named as unread where they matter."
     },
@@ -1095,7 +1095,7 @@
     {
       "id": "C158",
       "page": "/methods/",
-      "text": "Each one lists what ClinX looked for and did not find, and what ClinX has not checked yet. ClinX takes no money from any company named on a label.",
+      "text": "Each one lists what ClinX looked for and did not find, and what to ask the company for. ClinX takes no money from any company named on a label.",
       "source": "src/components/ai/LabelPage.astro, section “What this label does not tell you” and the closing note",
       "check": "The section has the two lists on every label; the closing note says ClinX takes no money from any company named there."
     },
@@ -1214,7 +1214,7 @@
     {
       "id": "C175",
       "page": "/methods/",
-      "text": "Nothing attached is kept for a filer that offers a separate document we did not find. Neither means that the cells hold only the form's own labels, a 0, a dash or N/A. A close call went to the kind of answer that says more.",
+      "text": "Nothing attached is kept for a filer that offers a separate document that is not in its workbook. Neither means that the cells hold only the form's own labels, a 0, a dash or N/A. A close call went to the kind of answer that says more.",
       "source": "src/data/ohio-accounting/answers.csv, column answer = attachment and neither",
       "check": "One filer that counts offers a narrative that is not in its workbook, Firelands Regional Medical Center."
     },
@@ -1452,8 +1452,8 @@
     {
       "id": "C192",
       "page": "/methods/",
-      "text": "A \"no\" describes the law's text and nothing more. A rule, a contract or another statute may still reach the same filer. Where ClinX knows of one, the law's row says so. ClinX did not read the agencies' rules, the wider codes of Hawaii and Ohio, or the statute on Colorado's hospital report. When a law's saved text changes, a check fails until the law has been read again.",
-      "source": "src/data/reporting-laws/reporting-laws.json (late.reach); tests/reporting-laws.test.ts",
+      "text": "A \"no\" describes the law's text and nothing more. A rule, a contract or another statute may still reach the same filer. Where ClinX knows of one, the law's row says so. For California, Indiana and Rhode Island ClinX also read the agency's own rule or filing page. For Colorado it read the statute on the hospital report. For Ohio it read the health department's general penalty sections. When a law's saved text changes, a check fails until the law has been read again.",
+      "source": "src/data/reporting-laws/reporting-laws.json (late.reach); tests/reporting-laws.test.ts; https://oag.ca.gov/news/press-releases/california-department-justice-announces-extension-proposition-34-reporting; https://secure.in.gov/health/cshcr/reports-on-healthcare-facilities; https://rules.sos.ri.gov/Regulations/Part/130-00-00-2; https://leg.colorado.gov/bill_files/96929/download; https://codes.ohio.gov/ohio-revised-code/section-3701.99",
       "check": "The test compares the SHA-256 in each row with source_sha256 and more_sha256 in state-laws.csv. The five rows with a way still open: Colorado, Idaho, Illinois HB 2371, Rhode Island and Virginia."
     },
     {
@@ -1494,7 +1494,7 @@
     {
       "id": "C218",
       "page": "/methods/",
-      "text": "ClinX read each state’s contract pharmacy law, from the copy saved with the dataset, for its words on where a pharmacy is. A law that says nothing about place is listed as saying nothing. Ten of the laws take the meaning of “pharmacy” from another section of the state’s code. ClinX read five of those sections on the states’ own sites on 22 December 2026: the ones for Hawaii, Louisiana, Missouri, Rhode Island and West Virginia. The ones for Arkansas, Colorado, Illinois, Mississippi and Washington were not read. A check fails when a law’s saved text changes, until it has been read again.",
+      "text": "ClinX read each state’s contract pharmacy law, from the copy saved with the dataset, for its words on where a pharmacy is. A law that says nothing about place is listed as saying nothing. Ten of the laws take the meaning of “pharmacy” from another section of the state’s code. ClinX read nine of those sections on the states’ own sites by 31 December 2026: the ones for Arkansas, Colorado, Hawaii, Louisiana, Mississippi, Missouri, Rhode Island, Washington and West Virginia. Illinois’s own 340B law already names pharmacies in other states, so its definition would not change the answer. A check fails when a law’s saved text changes, until it has been read again.",
       "source": "src/data/registry/reach-laws.json, read by hand from the saved text of each law; tests/reach.test.ts; src/lib/reach.ts definitions",
       "check": "23 rows, each with the SHA-256 of the saved text it was read from, compared with state-laws.csv. The ten sections are in the rows (defined_at), and the five that were read have the address they were read at (definition.url); tests/reach.test.ts holds both lists."
     },
@@ -1557,16 +1557,16 @@
     {
       "id": "C227",
       "page": "/methods/",
-      "text": "Delivery and payment rules takes two kinds from the laws table: contract pharmacy access, and payer and PBM non-discrimination. A state has a rule when at least one of its laws is of that kind, whatever the law leaves out. A rule under a court order still counts, and the table marks it. ClinX does not track every case. 66 laws are of one kind or both.",
+      "text": "Delivery and payment rules takes two kinds from the laws table: contract pharmacy access, and payer and PBM non-discrimination. A state has a rule when at least one of its laws is of that kind, whatever the law leaves out. A rule under a court order still counts, and the table marks it. Court rulings are as of 23 December 2026. 67 laws are of one kind or both.",
       "source": "src/lib/law-pairs.ts places, pairLaws; src/data/dataset/state-laws.csv, column kinds",
-      "check": "24 laws of the first kind and 48 of the second, 6 of them of both. The test counts the states from the CSV."
+      "check": "24 laws of the first kind and 49 of the second, 6 of them of both. The test counts the states from the CSV."
     },
     {
       "id": "C228",
       "page": "/methods/",
       "text": "The date shown is the day the rule begins, where the text gives one. If it does not, it is the day the act took effect, then the day it was signed, then the year of its session. The date is that of the state's first law of the kind.",
       "source": "src/lib/law-pairs.ts startOf",
-      "check": "The test holds each of the 66 starts to the laws table's own columns."
+      "check": "The test holds each of the 67 starts to the laws table's own columns."
     },
     {
       "id": "C229",
@@ -1620,7 +1620,7 @@
     {
       "id": "C236",
       "page": "/methods/",
-      "text": "What the drugs cost. Table 2 of the first report and Table 3 of the second print it, for the state and for groups. The dataset does not copy those two tables, so it has no such cost.",
+      "text": "What the drugs cost. Table 2 of the first report and Table 3 of the second print it, for the state and for groups. Open the two reports to read it: the dataset holds the figures of each filer, not those totals.",
       "source": "src/data/dataset/METHODS.md, section 5; Minnesota 340B Covered Entity Report, 25 November 2024, Table 2, page 19; 340B Covered Entity Report, 2025, 27 February 2026, Table 3, page 20",
       "check": "The dataset copies Appendix Tables 5 and 6 of the first report and 6.1 and 6.2 of the second. The drug_cost rows of src/data/minnesota-two-years/printed.csv are from Tables 2 and 3."
     },

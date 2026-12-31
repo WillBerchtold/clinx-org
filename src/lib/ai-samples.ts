@@ -89,7 +89,7 @@ export const QUESTIONS: readonly { side: 'clinic' | 'maker'; title: string; shor
   },
   {
     side: 'maker', title: 'Promises the product works as its documents describe', short: 'Promise it works as described',
-    say: 'Nabla, Freed and Heidi provide theirs “as is”. Abridge’s also says “as is” after its promise. Suki’s only remedy is an effort to fix errors. Nabla’s master subscription agreement does promise that the service will work largely as documented; its only remedy is a fix, or ending the agreement. Suki’s services agreement provides its technology “as is”. One of athenahealth’s two county copies, Johnston’s, adds the promise. NextGen’s only remedy is a reasonable effort to fix it, then, after 90 days, ending that service with a refund of prepaid, unused fees. Greenway’s attachment leaves warranties to a Subscription Services Attachment we have not saved.',
+    say: 'Nabla, Freed and Heidi provide theirs “as is”. Abridge’s also says “as is” after its promise. Suki’s only remedy is an effort to fix errors. Nabla’s master subscription agreement does promise that the service will work largely as documented; its only remedy is a fix, or ending the agreement. Suki’s services agreement provides its technology “as is”. One of athenahealth’s two county copies, Johnston’s, adds the promise. NextGen’s only remedy is a reasonable effort to fix it, then, after 90 days, ending that service with a refund of prepaid, unused fees. Greenway’s Subscription Services Attachment promises it for the first 90 days and leaves out third-party products; its only remedy is a fix, or ending the service with a refund of prepaid fees.',
     answers: {
       Nabla: { yes: false, at: 'Section 11', words: 'The Services are provided “as is” and without warranty of any kind.' },
       Abridge: { yes: true, at: 'Section 11(b)', words: 'Abridge represents and warrants that it will provide the Platform in a professional manner consistent with applicable industry standards, and that the Platform will substantially conform in all material respects to user documentation provided by Abridge for the Platform.' },
@@ -99,7 +99,7 @@ export const QUESTIONS: readonly { side: 'clinic' | 'maker'; title: string; shor
       'Sunoh.ai': { yes: false, at: 'Disclaimer', words: 'AI Products are provided “as is” and eClinicalWorks makes no other express or implied warranties, conditions or representations to Customer regarding the use of AI Products …' },
       athenaAmbient: { yes: false, at: 'Both county copies, 8(d)', words: 'Athena does not warrant that Athena Property will be error-free …', also: { at: 'Johnston 8(a) adds', words: 'Athena will provide the athenaOne Services in substantial conformance with the Service Descriptions' } },
       'NextGen Ambient Assist': { yes: true, at: 'General terms 13.3', words: '… the Platform Services will perform in all material respects in accordance with the applicable User Materials.' },
-      'Greenway Clinical Assist': { yes: false, at: 'Clinical Assist Attachment 12; the Subscription Services Attachment it names is not saved', words: '… applicable to the Greenway Clinical Assist Services are governed by the Subscription Services Attachment and the Master Agreement.' },
+      'Greenway Clinical Assist': { yes: true, at: 'Subscription Services Attachment 4.1, which Clinical Assist Attachment 12 points to', words: '… for the Subscription Services Warranty Period, the hosted Greenway Software will operate in all material respects in conformity with the functional specifications described in the Documentation.' },
     },
   },
   {
@@ -123,7 +123,7 @@ export const QUESTIONS: readonly { side: 'clinic' | 'maker'; title: string; shor
  * The states with at least one law drawn on the grid, read on an official page. Oregon's SB 1546 was read
  * too; it covers AI companion apps and leaves out clinic phone and chat bots, so it is listed, not drawn.
  */
-export const READ = ['CA', 'CO', 'IA', 'MD', 'RI', 'TN', 'TX', 'UT', 'WA'] as const;
+export const READ = ['CA', 'CO', 'IA', 'IN', 'MD', 'RI', 'TN', 'TX', 'UT', 'WA'] as const;
 export type ReadState = (typeof READ)[number];
 
 /** A use of AI, what the laws read so far ask about it, and the states they are from. */
@@ -141,15 +141,17 @@ export const USES: readonly Use[] = [
   { name: 'Messages to patients', say: 'A notice that AI wrote the message, and how to reach a person.', law: ['CA', 'UT'], open: ['TX'] },
   { name: 'Phones and chat', say: 'Saying it is AI, and not passing it off as a therapist.', law: ['CA', 'CO', 'RI', 'TN', 'UT'], open: ['TX'], soon: { IA: '2027-07-01' } },
   { name: 'Diagnosis and treatment', say: 'Telling patients, reviewing the records, and no therapy decisions by AI alone.', law: ['CO', 'RI', 'TX'] },
-  { name: 'Billing', say: 'We have not read a state law on this yet.', law: [] },
-  { name: 'Insurer decisions', say: 'Limits on AI in denials, or a duty to say it was used.', law: ['MD', 'TX', 'WA'], soon: { CO: '2027-01-01', UT: '2027-01-01' } },
+  { name: 'Billing', say: 'A person’s review before AI submits a claim.', law: ['IN'] },
+  { name: 'Insurer decisions', say: 'Limits on AI in denials, or a duty to say it was used.', law: ['CA', 'IN', 'MD', 'TX', 'WA'], soon: { CO: '2027-01-01', UT: '2027-01-01' } },
 ];
 
 /** The laws behind the grid, each with the official page it was read on. */
 export const LAWS: readonly { state: string; law: string; about: string; from: string; href: string }[] = [
   { state: 'California', law: 'AB 3030', about: 'Messages, phones and chat', from: '1 January 2025', href: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HSC&sectionNum=1339.75' },
+  { state: 'California', law: 'SB 1120', about: 'Insurer decisions', from: '1 January 2025', href: 'https://www.insurance.ca.gov/0250-insurers/0500-legal-info/0200-regulations/HealthGuidance/upload/SB-1120-1-Guidance-Use-of-Artificial-Intelligence-Algorithms-and-Other-Software-Tools-in-Utilization-Management.pdf' },
   { state: 'Colorado', law: 'HB26-1139', about: 'Insurer decisions', from: '1 January 2027 (not yet in force)', href: 'https://leg.colorado.gov/bills/HB26-1139' },
   { state: 'Colorado', law: 'HB26-1195', about: 'Notes and treatment, in therapy; AI passed off as therapy', from: '12 August 2026', href: 'https://leg.colorado.gov/bills/HB26-1195' },
+  { state: 'Indiana', law: 'HEA 1271', about: 'Billing by providers; insurer decisions. Medicaid is left out', from: '1 July 2026', href: 'https://iga.in.gov/legislative/2026/bills/house/1271/details' },
   { state: 'Iowa', law: 'SF 2417', about: 'Chat services open to the public; a clinic’s own bot may be left out', from: '1 July 2027 (not yet in force)', href: 'https://www.legis.iowa.gov/docs/publications/LGE/91/attachments/SF2417.html' },
   { state: 'Maryland', law: 'HB 820', about: 'Insurer decisions', from: '1 October 2025', href: 'https://mgaleg.maryland.gov/mgawebsite/Legislation/Details/hb0820?ys=2025RS' },
   { state: 'Oregon', law: 'SB 1546', about: 'AI companion apps only; not drawn, as clinic phone and chat bots are left out', from: '1 January 2027 (not yet in force)', href: 'https://olis.oregonlegislature.gov/liz/2026R1/Measures/Overview/SB1546' },

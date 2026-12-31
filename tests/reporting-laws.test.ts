@@ -43,13 +43,13 @@ describe('the reporting laws, read for dates and penalties', () => {
 
   it('has five close calls among the nine, by the words of each row', () => {
     // An officer, an agreement, the wider code or another statute: read from the words and the note, not from the flag.
-    const reached = /enforce this Act|ensure compliance with this chapter|condition of participation|general penalty|pursuant to section 25\.5-1-703/;
+    const reached = /enforce this Act|ensure compliance with this chapter|condition of participation|a code with a general penalty|general penalty \(41-117\)|per week per violation/;
     const close = laws.filter((l) => !/per day|for each day|out of compliance/.test(l.late.words) && reached.test(`${l.late.words} ${l.late.say}`));
     expect(states(close)).toBe('CO ID IL RI VA');
     expect(close.map((l) => l.id)).toEqual(laws.filter(closeCall).map((l) => l.id));
     expect(states(laws.filter((l) => namesNone(l) && !closeCall(l)))).toBe('HI ME OH VT');
-    // The one row whose words are not in the law's saved text links the official page they were read on.
-    expect(laws.filter((l) => l.late.href).map((l) => [l.state, l.late.at])).toEqual([['ID', 'Idaho Code 41-117']]);
+    // The two rows whose words are not in the law's saved text link the official page they were read on.
+    expect(laws.filter((l) => l.late.href).map((l) => [l.state, l.late.at])).toEqual([['CO', 'C.R.S. 25.5-1-704(1)(b)'], ['ID', 'Idaho Code 41-117']]);
   });
 
   it('never says that nothing can follow', () => {

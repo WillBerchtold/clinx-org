@@ -59,7 +59,7 @@
     {
       "id": "C9",
       "page": "/data/",
-      "text": "Pages of a filing or report that are not transcribed, such as a cover letter, notes or an appendix, and documents a state lists beside a report",
+      "text": "Pages of a filing or report that are in the PDF and not in these tables, such as a cover letter, notes or an appendix, and documents a state lists beside a report",
       "source": "describe map in src/pages/data/index.astro; src/data/dataset/",
       "check": "attachments.csv as built (27 rows), compared with DATA_DICTIONARY.md's attachments section and the rows: 13 Rhode Island rows are page runs inside the filing's own PDF (cover_letter, notes, appendix, supplemental_detail); 13 Vermont rows are narrative, each a separate PDF the state lists beside the report (document_url filled); 1 Maine row is pages 10 to 25 of the state report, whose note says none of it is transcribed. The dictionary says these pages are archived and not transcribed. The old text 'Pages a filer added to the form' did not fit the Maine row, a state report; reworded in this pass."
     },
@@ -311,7 +311,7 @@
     {
       "id": "C45",
       "page": "/data/",
-      "text": "Each state’s Medicaid payment to health centers, field by field, for Rhode Island and Massachusetts so far. A field reads not_confirmed and holds no value until its quote is matched against a saved copy of the state’s own document and a checker agrees",
+      "text": "Each state’s Medicaid payment to health centers, field by field, for Rhode Island and Massachusetts. A field reads not_confirmed and holds no value until its quote is matched against a saved copy of the state’s own document and a checker agrees",
       "source": "MEDICARE_DOWNLOADS in src/lib/hc-medicare.ts",
       "check": "medicare/medicaid.csv as built: 14 fields, MA and RI only; status is confirmed (9) or not_confirmed (5); no not_confirmed field has a value; every confirmed field has a quote, a saved_copy_sha256 and checker 'agree'."
     },
@@ -1084,12 +1084,12 @@
       "page": "/data/",
       "text": "For each law in the table, who can act when it is broken: whether the clinic and the pharmacy may go to court, the agency and what it can do, the amounts, where a complaint goes, and the words of the law",
       "source": "src/data/dataset/state-laws-who-can-act.csv",
-      "check": "78 rows, one for each law; the columns are those named."
+      "check": "80 rows, one for each law; the columns are those named."
     },
     {
       "id": "C166",
       "page": "/data/",
-      "text": "The text of 78 state laws, 142 sections of state codes those laws lean on, and 252 bills that name 340B or its section of federal law, each with its official link, and with its version and date where they are known. Of a long text on other subjects too, only the parts on 340B. 4 bills are listed without a text, each with the reason",
+      "text": "The text of 80 state laws, 142 sections of state codes those laws lean on, and 252 bills that name 340B or its section of federal law, each with its official link, and with its version and date where they are known. Of a long text on other subjects too, only the parts on 340B. 4 bills are listed without a text, each with the reason",
       "source": "src/data/wording/340b-wording.json, counted by wordingCounts() in src/lib/wording.ts",
       "check": "The counts are read from the file at build time. 78 is every law in the laws table and 252 + 4 is every bill in the bills table of 23 Dec 2026; scripts/check-data.mjs compares the ids. All 465 texts have a link; 66 have no date, and 34 say that their version is not known."
     },

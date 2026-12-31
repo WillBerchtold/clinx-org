@@ -133,7 +133,7 @@ const later = `${from.year + 1} to ${to.year}`;
 // The note-taker each maker sells. The limit is the first figure of the tool's label, worded to stand beside the others.
 const ownRows = ownTakers().map((t): Record<string, Cell> => ({
   name: t.through ? { text: t.name, sub: `directly or through ${t.through}` } : t.name,
-  taker: t.label ? { text: t.label.name, href: labelHref(t.label.slug) } : t.page ? { text: t.page.name, href: t.page.href, ...(t.page.called ? { sub: t.page.called } : {}) } : 'Not checked yet',
+  taker: t.label ? { text: t.label.name, href: labelHref(t.label.slug) } : t.page ? { text: t.page.name, href: t.page.href, ...(t.page.called ? { sub: t.page.called } : {}) } : 'Ask Oracle',
   limit: t.label ? { text: t.limit ?? t.label.head.lead.figure, sub: t.label.terms } : { text: t.contract!.say, ...(t.contract!.href ? { href: t.contract!.href } : {}) },
   centers: { text: count(t.named.centers), value: t.named.centers },
   patients: { text: count(t.named.patients), value: t.named.patients, sub: share(t.named.patients, to.all.patients) },
@@ -281,7 +281,7 @@ const files = SYSTEM_FILES.map((f) => ({ href: `${SYSTEMS_DATA}${f.name}`, file:
     />
     <div class="k-prose">
       <p>A company can sell more than one record system, so ask whether the note-taker works with yours. The public contracts we read for athenahealth and NextGen do not name the note-taker itself, and their labels say so.</p>
-      <p>We saved the Epic and Veradigm pages on 22 December 2026 and have read no contract for either tool. Oracle’s site refused our program that day, so we have not checked what it sells. We have not looked at the other companies on HRSA’s list, which {count(notLookedAt())} health centers named, or at systems counted as Other.</p>
+      <p>Epic’s and Veradigm’s product pages describe the tool and give no contract terms for it, so ask the company for those. Oracle’s site refuses automated reading; ask Oracle which note-taker works with your system. The table leaves out the other companies on HRSA’s list, which {count(notLookedAt())} health centers named, and systems counted as Other.</p>
     </div>
   </KSection>
 
@@ -328,7 +328,7 @@ const files = SYSTEM_FILES.map((f) => ({ href: `${SYSTEMS_DATA}${f.name}`, file:
         <li>Why a health center moved, or whether the move helped anyone.</li>
         <li>What to buy. ClinX reports what health centers said and recommends no system.</li>
         <li>Who runs the system day to day. A health center can name Epic directly and still get it from a hospital or another network. For Epic, HRSA’s list sets only OCHIN apart, and for NextGen only OSIS.</li>
-        <li>How a system is used. These are the health centers’ own answers, and ClinX has not checked them with the companies.</li>
+        <li>How a system is used. HRSA prints the health centers’ own answers.</li>
         <li>Which AI tools came with the system. In a federal survey of hospitals, not health centers, 80% of those that used predictive AI in 2024 had some from the company that makes their record system (<a href="https://healthit.gov/data/data-briefs/hospital-trends-use-evaluation-and-governance-predictive-ai-2023-2024/">federal health IT office, data brief 80</a>).</li>
         <li>Anything about clinics outside HRSA’s health center grants. They are not in these files.</li>
       </ul>

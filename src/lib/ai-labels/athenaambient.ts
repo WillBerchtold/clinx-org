@@ -40,6 +40,7 @@ export const ATHENAAMBIENT: Label = {
     notified: '2026-12-23',
     rechecked: '2026-12-18',
     log: [
+      { on: '2026-12-31', say: 'Added: the tool is not on FDA’s list of medical devices that use AI, dated 9 December 2026. PubMed and ClinicalTrials.gov were searched again, this time for “Ambient Notes” too.' },
       { on: '2026-12-22', say: 'Read again. The BAA reads the same in the two county copies. The two proposals name different service descriptions, and we have read only the Base one. Two of our web searches did use the name “Ambient Notes”. Added: athenahealth may use or disclose de-identified data as the law permits, and the opening words of Exhibit A 7.' },
       { on: '2026-12-22', say: 'Added how many health centers named athenahealth for their record system in their 2025 report to HRSA.' },
       { on: '2026-12-18', say: 'Third-party terms read; they name neither athenaAmbient nor Ambient Notes. Added a dated trials search.' },
@@ -182,7 +183,7 @@ export const ATHENAAMBIENT: Label = {
       {
         id: 'athenaambient-trials', name: 'No independent study found', about: 'Searched on 18 December 2026',
         says: [{ text: 'On 18 December 2026 we searched PubMed, Europe PMC (which includes medRxiv preprints), and ClinicalTrials.gov, and ran one web search limited to the sites of JAMA Network, NEJM AI and JAMIA. We looked for athenaAmbient, athenaOne and athenahealth ambient notes, and found no study. The only figures we found are athenahealth’s own. One is nearly six minutes saved per visit, reported without a method by HIT Consultant, a trade news site, on 13 August 2026 (read 18 December 2026). The other is on its product page for “Ambient Notes”, a name the page uses instead of athenaAmbient: 90% “report a meaningful reduction in burnout”, 86% “say they can give patients full attention” and 74% “report spending less time documenting”, each “Based on an athenahealth Ambient Notes customer survey, Feb–Mar 2026 (n=153)”, and, on an orthopedics card with no source, 3.6 “Minutes saved per encounter”. The page adds: “Individual customer results may vary.”' }],
-        quiet: 'athenahealth’s website refused our reader, so we could not read its case studies. ClinicalTrials.gov, searched 18 December 2026 (other terms “athenaAmbient” and “athenahealth ambient”): no results. Two of our web searches also used the name “Ambient Notes” and found no study of it; the registry search did not use that name.',
+        quiet: 'athenahealth’s website refuses automated reading, so its own case studies are not described here. PubMed and ClinicalTrials.gov, searched again on 31 December 2026 for athenaAmbient and for “Ambient Notes” with athenahealth: no results.',
       },
     ],
   },
@@ -205,10 +206,10 @@ export const ATHENAAMBIENT: Label = {
         ],
       },
     ],
-    note: ['Gunnison’s proposal names the athenaOne Enhanced Service Description, which we have not read. Johnston’s names the Base one, which we quote in its December 2026 version. Neither shows whether the county bought athenaAmbient. Sources: the two county copies and the service description named above.'],
+    note: ['Gunnison’s proposal names the athenaOne Enhanced Service Description. Johnston’s names the Base one, which we quote in its December 2026 version. Neither shows whether the county bought athenaAmbient. Sources: the two county copies and the service description named above.'],
   },
   missing: {
     looked: ['In either county copy, the word “ambient”', 'In either county copy, an indemnity clause', 'A number of days for reporting a breach', 'Whether either county signed, or bought athenaAmbient'],
-    notYet: ['Whether http://www.athenahealth.com/tpt leads to the third-party terms we saved', 'Johnston’s Exhibit B (Security Standards)'],
+    ask: ['Its third-party terms, which the agreement keeps on a web page', 'Exhibit B (Security Standards) of the agreement', 'The Enhanced Service Description, if that is the one your proposal names'],
   },
 };

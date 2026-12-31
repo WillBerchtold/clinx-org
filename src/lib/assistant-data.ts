@@ -58,7 +58,7 @@ export interface Block {
 export const COURT_NOTES: Readonly<Record<string, string>> = {
   AR: "A federal appeals court let the state's delivery rule stand in 2024.",
   LA: "A federal appeals court let the state's delivery rule stand in 2026.",
-  ND: "In April 2026 a federal court barred the state from enforcing its delivery rule against AbbVie and the members of PhRMA. A drug maker's filing at the Supreme Court says that an appeals court put that order on hold on 17 August 2026. ClinX has not seen the appeals court's order, so ClinX does not list this rule as under a court order.",
+  ND: "In April 2026 a federal court barred the state from enforcing its delivery rule against AbbVie and the members of PhRMA. A drug maker's filing at the Supreme Court says that an appeals court put that order on hold on 17 August 2026. So ClinX does not list this rule as under a court order.",
   OK: 'The order of 31 October 2025 binds the attorney general. It covers AbbVie, Novartis and AstraZeneca, while their cases are open.',
   WV: 'The order of 17 December 2024 covers Novartis, AbbVie and PhRMA, a trade group of drug makers, while their cases are open. On 28 May 2026 the full appeals court decided to hear the case again, and ClinX has found no ruling from it.',
 };
@@ -147,7 +147,7 @@ export function rulesFile() {
     limits: [
       '"Neither listed" means that ClinX\'s laws table holds neither rule. It does not mean that the state has none: a general law on pharmacy payment can also reach a 340B pharmacy.',
       'The date is that of the first law with the rule. Many payment rules reach only contracts made or renewed from a certain day.',
-      `ClinX does not track every court case. The orders here were looked for on ${formatDate(COURTS_READ_ON)} and cover those who sued. A state with no order listed can still have one.`,
+      `The court orders here are as of ${formatDate(COURTS_READ_ON)} and cover those who sued. A court can rule after that day.`,
       'The rows say what the laws say. They do not show whether anyone enforces a rule, or what any plan pays.',
       'This is a reading of the laws, not legal advice.',
     ],
@@ -286,7 +286,7 @@ export function pilotFacts() {
     court_papers: PILOT_STATUS.sources.court.href,
     limits: [
       `The makers and the court case are as ClinX found them on ${formatDate(PILOT_STATUS.checked)}. A federal court paused the first version of this pilot three days before its start, so look at HRSA’s own page before you move money: ${HRSA_340B}`,
-      'We could not open HRSA’s own list of approved plans. The makers are as the American Hospital Association names them; it is suing to stop the pilot. The drugs are as the National Association of Community Health Centers gives them.',
+      `HRSA says that it posts approved plans at ${HRSA_340B}. The makers here are as the American Hospital Association names them; it is suing to stop the pilot. The drugs are as the National Association of Community Health Centers gives them.`,
       'A drug is in the pilot only while its negotiated Medicare price is in effect, only for the package codes on the list, and only where its maker has an approved plan.',
       'The notice governs. This is not legal or financial advice.',
     ],

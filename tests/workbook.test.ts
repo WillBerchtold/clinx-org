@@ -539,8 +539,8 @@ describe('sheets the dataset does not hold', () => {
   });
 
   it('are said on the page of each filing, and a sheet that repeats a table only where the page shows 0', () => {
-    expect(otherSheetsLine(OTHER_SHEETS.find((o) => o.file === 'CH052900.xlsx')!)).toBe('The workbook also has sheets named “Omnicell”, “Pillr” and “WP”, each another filled copy of the template. ClinX has not copied them: the figures here are from the sheet named “Submission”.');
-    expect(otherSheetsLine(OTHER_SHEETS.find((o) => o.file === 'CAH361302.xlsx')!)).toBe('The workbook also has a sheet named “Notes”, which ClinX has not copied. Open the file to read it.');
+    expect(otherSheetsLine(OTHER_SHEETS.find((o) => o.file === 'CH052900.xlsx')!)).toBe('The workbook also has sheets named “Omnicell”, “Pillr” and “WP”, each another filled copy of the template. The figures here are from the sheet named “Submission”. Open the file to read them.');
+    expect(otherSheetsLine(OTHER_SHEETS.find((o) => o.file === 'CAH361302.xlsx')!)).toBe('The workbook also has a sheet named “Notes”. Open the file to read it.');
     for (const o of OTHER_SHEETS.filter((x) => x.repeats)) {
       const b = books.find((x) => x.filing.sourceFile === o.file)!;
       expect(showCell(b.cell('administered_acquisition_cost', 'total'), 'usd').text, o.file).toBe('$0');

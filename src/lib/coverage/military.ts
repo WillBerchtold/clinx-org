@@ -1,6 +1,6 @@
 /** TRICARE, TRICARE For Life, VA health care and CHAMPVA: the sheets for all five sections, with the source of each rule. */
 import { MEDICARE, SHIP, appeal, cfr, page, usc } from '../patient-sources';
-import type { Call, Fact, Rule, Sheet, Step, Who } from '../patient-types';
+import type { Call, Rule, Sheet, Step, Who } from '../patient-types';
 import type { Family } from './index';
 import { kindName } from './kinds';
 

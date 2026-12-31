@@ -21,6 +21,7 @@ import { WHOSE_ARTICLE_TITLE, numberWord, numberWordCap } from './site';
 import { MAP_PLACES } from './state-map';
 import { nameOf } from './hc-areas';
 import { statesInGroup } from './states';
+import { COURTS_READ_ON } from './when-broken';
 
 export const REPORTERS_PATH = '/reporters/';
 export const REPORTERS_NAME = 'For reporters';
@@ -87,7 +88,7 @@ function lawsFact(): Finding {
   const [maker, payer] = [kinds.find((k) => k.kind === 'contract-pharmacy')!, kinds.find((k) => k.kind === 'payer-nondiscrimination')!];
   return {
     figure: String(maker.states),
-    say: `states have a law that limits what a drug maker may do about 340B drugs at contract pharmacies. In ${payer.states} states a law limits what an insurer or a pharmacy benefit manager may do about 340B drugs. We do not track every court case on these laws.`,
+    say: `states have a law that limits what a drug maker may do about 340B drugs at contract pharmacies. In ${payer.states} states a law limits what an insurer or a pharmacy benefit manager may do about 340B drugs. Court rulings are as of ${formatDate(COURTS_READ_ON)}.`,
     source: { href: kindPath('contract-pharmacy'), label: 'Contract pharmacy laws', date: `State laws, as of ${formatDate(lawsDay(laws))}` },
     calculated: true,
   };

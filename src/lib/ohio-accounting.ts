@@ -29,7 +29,7 @@ export const ANSWERS: ReadonlyArray<{ id: AnswerKind; label: string; rule: strin
   { id: 'line', label: 'A line of figures', rule: "At least one named use has an amount of its own on a line, in the form's table or in a list." },
   { id: 'sentences', label: 'Amounts in sentences', rule: 'No such line, but a sentence ties an amount to a named use.' },
   { id: 'words', label: 'Words only', rule: 'An answer in words, or an amount tied to no one use.' },
-  { id: 'attachment', label: 'Nothing attached', rule: 'The answer offers a separate narrative. We found none in the workbook.' },
+  { id: 'attachment', label: 'Nothing attached', rule: 'The answer offers a separate narrative that is not in the workbook.' },
   { id: 'neither', label: 'Neither', rule: "Nothing beyond the form's own labels, a 0, a dash or N/A." },
 ];
 export type GroupId = 'hospital' | 'health-center' | 'other';
@@ -95,7 +95,7 @@ export function sheetNote(view: WorkbookView): string {
     const lower = moneyOf(view).left + used.value - toScaled(cost)!;
     return `The sheet “${sheet}” gives two ${payer} drug costs, each beside ${Number(scaledToText(count.value)).toLocaleString('en-US')} prescriptions: ${dollars(used.value)}, used here, and ${formatDollars(cost)}. With the lower one this amount would be ${dollars(lower)}.`;
   }
-  return `The workbook also has ${other.sheets.length === 1 ? 'a sheet' : 'sheets'} named ${sheetNames(other.sheets)}, which ClinX has not copied.`;
+  return `The workbook also has ${other.sheets.length === 1 ? 'a sheet' : 'sheets'} named ${sheetNames(other.sheets)}.${other.read ? ` The figures here are from the sheet named “${other.read}”.` : ' Open the file to read more.'}`;
 }
 
 /** The one workbook whose other sheet is the answer itself, a picture that the answers file describes. */

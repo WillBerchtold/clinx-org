@@ -83,7 +83,7 @@ export function lawNow(doc: LawFile = lawFile(), today: string = BUILD_DAY): Law
     budget: `It also extended the short-term yearly budget for fiscal year ${budget.fiscal_year}, ${budget.name}, to ${formatDay(budget.through)}, unless Congress passes a full budget first.`,
     pending: pending ? `On ${on}, a longer extension, ${pending.bill}, ${steps}. If it has become law since then, it gives health centers ${usd(pending.year.dollars)} from the fund for fiscal year ${pending.year.fiscal_year}, in place of the amounts here for ${formatDay(pending.year.replaces.from)} to ${formatDay(pending.year.replaces.through)}, and ${usd(pending.next.dollars)} for ${formatDay(pending.next.from)} to ${formatDay(pending.next.through)}.` : '',
     later: `ClinX read these laws on ${on}. If you are reading this more than a week later, or after ${through}, open the official records linked here first.`,
-    passed: today > law.through ? `${through} has passed. ClinX has not read a later law, so this page cannot say whether the fund has money after that day.` : '',
+    passed: today > law.through ? `${through} has passed, and this page cannot say whether the fund has money after that day. A later law may have given it more: open the official records linked here.` : '',
     old: age > CHECK_GOOD_FOR ? `ClinX last checked ${age} days before this page was built. The law may have changed since then, so open the official records linked here.` : '',
   };
 }

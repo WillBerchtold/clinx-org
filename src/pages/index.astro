@@ -1,18 +1,39 @@
 ---
 import '../styles/home.css';
 import KPage from '../components/kit/KPage.astro';
-import KEvidence from '../components/kit/KEvidence.astro';
-import MakerGrid from '../components/ai/MakerGrid.astro';
 import { founderNode, organizationNode, siteNode } from '../lib/structured-data';
-import { HC_NAME } from '../lib/site';
-import { RECORDS_PATH } from '../lib/hc-records';
+import { numberWord, numberWordCap } from '../lib/site';
+import { DOORS } from '../lib/patient-front';
+import { listByState, statePath } from '../lib/hc-records';
+import { millions, nationalPatients } from '../lib/hc-national';
+import { contracts } from '../lib/home-pictures';
+import { ruleStatus, WORK_RULE_PATH } from '../lib/hc-work-rule';
+import { SHAPE_FRAME, STATE_SHAPES } from '../lib/state-shapes';
+import { REGISTRY_HOME, stateName } from '../lib/registry';
+import { CLAIMS } from '../lib/ai-who-pays';
+import { COMPARED } from '../lib/ai-samples';
 
-// What most readers come for, after the lead story and the way in for patients. Every other page is in the menu.
-const areas = [
-  { title: '340B by state', say: 'Pick a state to see what it makes public.', href: '/scorecard/', action: 'Pick a state' },
-  { title: HC_NAME, say: 'Look up a center’s patients, visits and, where HRSA publishes it, revenue.', href: RECORDS_PATH, action: 'Find a center' },
-  { title: 'Tools', say: 'Build a staff schedule or check a workbook for errors.', href: '/tools/', action: 'Open the tools' },
-];
+const num = (n: number): string => n.toLocaleString('en-US');
+const national = nationalPatients().at(-1)!;
+const byState = new Map(listByState().map((g) => [g.code, g.rows.length]));
+const states = Object.keys(STATE_SHAPES).map((code) => {
+  const n = byState.get(code);
+  if (!n) throw new Error(`The home page's map has no health center records for ${code}`);
+  return { code, d: STATE_SHAPES[code]!.d, say: `${stateName(code)}: ${num(n)} health center${n === 1 ? '' : 's'}` };
+});
+const c = contracts();
+
+// Who promises to cover the clinic, one square for each maker.
+const makers = Object.keys(COMPARED).length;
+const ASKED = ['A wrong note harms a patient', 'A visit is recorded without consent', 'The product copies someone’s patent, copyright or trade secret'];
+if (ASKED.length !== CLAIMS.length) throw new Error('The home page words each claim about the makers once');
+const promises = CLAIMS.map((claim, i) => ({ asked: ASKED[i]!, yes: claim.by.length }));
+
+const rule = ruleStatus();
+const shade = (code: string): string => {
+  const group = rule.states.find((s) => s.state === code)!.group;
+  return group === 'no_pause' ? 'now' : group === 'pause' || group === 'delay' ? 'later' : 'none';
+};
 ---
 
 <KPage
@@ -20,36 +41,90 @@ const areas = [
   alone
   title="ClinX: open healthcare data and tools for clinics"
   about={[siteNode(), organizationNode(), founderNode()]}
-  description="Look up 340B filings and health center records. Plan a clinic schedule or check a workbook in your browser."
+  description="Find any federally funded health center, get help when care is stuck, and see what the reports, contracts and laws behind community health care say."
 >
-  {/* The home page has no section to go back to and no one answer: its title says what is here, and the two ways in stand beside it. */}
-  <header slot="head" class="k-head home-head" data-k-part="head">
-    <h1 data-k-answer>Open data, reporting and tools for clinics</h1>
-    <div class="k-head-say">
+  <header slot="head" class="home-hero" data-k-part="head">
+    <div class="home-say">
+      <h1 data-k-answer>America’s clinics, on the record</h1>
+      <p>{num(national.centers)} health centers saw {millions(national.patients)} million patients in {national.year}. Find yours: its patients, services, sites and money.</p>
       <a class="home-search" href="/search/" data-search-open>
         <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><circle cx="8.5" cy="8.5" r="6" /><path d="M13 13l5 5" /></svg>
-        <span>Search a state, a health center or a law</span>
+        <span>Search a health center, a state or a law</span>
       </a>
-      <p class="home-patients"><a href="/patients/"><b>For patients</b> Your insurer said no, or care is stuck? See what to <span class="home-go">do<span aria-hidden="true"> →</span></span></a></p>
+    </div>
+    <div class="home-map">
+      <div class="home-atlas">
+        <svg viewBox={`0 0 ${SHAPE_FRAME.width} ${SHAPE_FRAME.height}`} role="group" aria-label="Health center records by state">
+          {states.map((s) => <a href={statePath(s.code)} aria-label={s.say}><title>{s.say}</title><path id={`st-${s.code}`} d={s.d} /></a>)}
+        </svg>
+        <img src="/home-sites.svg" alt="" width={SHAPE_FRAME.width} height={SHAPE_FRAME.height} />
+      </div>
+      <p>Each dot is a place where a federally funded health center gives care. Pick a state to see its health centers.</p>
     </div>
   </header>
 
-  <KEvidence slot="evidence">
-    <div class="home-lead">
-      <h2><a href="/ai/who-pays/">Who pays when AI goes wrong?</a></h2>
-      <a class="k-go" href="/ai/who-pays/">Read the story<span aria-hidden="true">→</span></a>
+  <section class="home-care" aria-labelledby="care-h">
+    <div>
+      <h2 id="care-h">Stuck getting care?</h2>
+      <p>Your deadline, the steps, and who to call.</p>
     </div>
-    <MakerGrid />
-    <Fragment slot="note">From public terms and contracts. A contract you signed may say something else.</Fragment>
-  </KEvidence>
+    <ul>
+      {DOORS.map((d) => <li><a href={`/patients/${d.slug}/`}>{d.say}<span aria-hidden="true">→</span></a></li>)}
+    </ul>
+  </section>
 
-  <ul class="home-areas" aria-label="Explore ClinX">
-    {areas.map((a) => (
-      <li>
-        <h2>{a.title}</h2>
-        <p>{a.say}</p>
-        <a class="k-go" href={a.href}>{a.action}<span aria-hidden="true">→</span></a>
-      </li>
-    ))}
-  </ul>
+  <section class="home-finds" aria-labelledby="finds-h">
+    <header>
+      <h2 id="finds-h">What the records show</h2>
+      <p>ClinX reads the reports, contracts and laws behind community health care, and shows you what they say.</p>
+    </header>
+
+    <article class="home-wide">
+      <div>
+        <h3>From {num(c.first)} pharmacy contracts to {num(c.last)}</h3>
+        <p>The contracts for 340B drugs that the federal registry lists with outside pharmacies, for {c.years[0]!.year} and for today.</p>
+        <a class="k-go" href={REGISTRY_HOME}>See the history<span aria-hidden="true">→</span></a>
+      </div>
+      <div class="home-area" role="img" aria-label={`Contracts with outside pharmacies by chain, now: ${c.layers.map((l) => `${l.name} ${num(l.now)}`).join('; ')}.`}>
+        <svg class="home-layers" viewBox={`0 0 ${c.width} ${c.height}`} preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          {c.layers.map((l, i) => <path class={`home-l${i + 1}`} d={l.d} />)}
+        </svg>
+        <svg class="home-names" aria-hidden="true" focusable="false">
+          {c.layers.map((l) => <text y={`${(l.middle * 100).toFixed(1)}%`} dy="5">{l.name} <tspan>{num(l.now)}</tspan></text>)}
+        </svg>
+        <svg class="home-years" aria-hidden="true" focusable="false">
+          {c.years.map((y, i) => <text x={`${(y.at * 100).toFixed(1)}%`} y="18" text-anchor={i === 0 ? 'start' : 'middle'}>{y.year}</text>)}
+        </svg>
+        <ul class="home-key" aria-hidden="true">{[...c.layers].reverse().map((l, i) => <li><i class={`home-m${c.layers.length - i}`}></i>{l.name} <b>{num(l.now)}</b></li>)}</ul>
+      </div>
+    </article>
+
+    <article>
+      <h3>Who pays when AI goes wrong?</h3>
+      <p>How many of {numberWord(makers)} AI note-takers promise in public terms to cover a clinic that is sued.</p>
+      <dl class="home-tally">
+        {promises.map((p) => (
+          <div>
+            <dt>{p.asked}</dt>
+            <dd><span aria-hidden="true">{Array.from({ length: makers }, (_, i) => <i class:list={{ yes: i < p.yes }}></i>)}</span>{p.yes === 0 ? 'None' : numberWordCap(p.yes)} of {numberWord(makers)}</dd>
+          </div>
+        ))}
+      </dl>
+      <a class="k-go" href="/ai/who-pays/">Read the contracts<span aria-hidden="true">→</span></a>
+    </article>
+
+    <article>
+      <h3>Where Medicaid’s work rule starts first</h3>
+      <p>Many adults must show work, school or service to get or keep Medicaid.</p>
+      <svg class="home-rule" viewBox={`0 0 ${SHAPE_FRAME.width} ${SHAPE_FRAME.height}`} role="img" aria-label={`States with no pause: ${rule.states.filter((s) => s.group === 'no_pause').map((s) => stateName(s.state)).join(', ')}.`}>
+        {states.map((s) => <g class={`rule-${shade(s.code)}`}><use href={`#st-${s.code}`} /></g>)}
+      </svg>
+      <ul class="home-key">
+        <li><i class="rule-now"></i>No pause</li>
+        <li><i class="rule-later"></i>Paused or put off</li>
+        <li><i class="rule-none"></i>Not required, or a waiver program only</li>
+      </ul>
+      <a class="k-go" href={WORK_RULE_PATH}>Find your state<span aria-hidden="true">→</span></a>
+    </article>
+  </section>
 </KPage>

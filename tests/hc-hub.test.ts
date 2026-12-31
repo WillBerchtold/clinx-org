@@ -235,15 +235,10 @@ describe('the trail', () => {
 });
 
 describe('the mentions', () => {
-  it('put the section on the home page beside 340B, with no new badge', () => {
-    // The home page's three doors: health centers is the one right after 340B by state.
-    const scorecard = homePage.indexOf("title: '340B by state'");
-    const centers = homePage.indexOf('title: HC_NAME');
-    expect(scorecard).toBeGreaterThan(-1);
-    expect(centers).toBeGreaterThan(scorecard);
-    expect(homePage.slice(scorecard + 1, centers)).not.toContain('title:');
-    expect(homePage).toContain('class="home-areas"');
-    expect(homePage.replaceAll('New England', '').toLowerCase()).not.toMatch(/\bnew\b/);
+  it('open the home page: the map leads to each state\'s records, with no badge', () => {
+    expect(homePage).toContain('<a href={statePath(s.code)}');
+    expect(homePage).toContain('nationalPatients()');
+    expect(homePage.replaceAll('New England', '').toLowerCase()).not.toMatch(/\bnew\b(?! (?:map|error)\()/);
   });
   it('put the downloads on the Data page, grouped by part, and the three parts on the Methods page', () => {
     expect(dataPage).toContain("id: n === 0 ? 'health-centers' : `health-centers-${g.id}`");

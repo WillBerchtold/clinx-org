@@ -284,6 +284,7 @@ heading level is skipped.
 | `data/assistants/index` | story |
 | `data/dictionary/index` | story |
 | `data/index` | hub |
+| `for-clinics/insurer-says-no/index` | tool |
 | `health-centers/federal-grants/[st]/index` | directory |
 | `health-centers/federal-grants/index` | report |
 | `health-centers/care/centers/index` | directory |
@@ -325,6 +326,7 @@ heading level is skipped.
 | `notices/index` | directory |
 | `health-centers/picture/[key]` | tool |
 | `health-centers/picture/index` | tool |
+| `patients/insurer-says-no/index` | tool |
 | `preview/standard/[...type]` | hub |
 | `privacy/index` | story |
 | `products/index` | hub |

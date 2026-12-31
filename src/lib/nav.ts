@@ -137,13 +137,18 @@ export const NAV: readonly (NavLink | NavGroup)[] = [
       },
     ]),
   },
-  { href: '/data/', label: 'Data' },
-  { href: '/methods/', label: 'Methods' },
+  { href: '/patients/insurer-says-no/', label: 'For patients' },
   { href: '/tools/', label: 'Tools' },
   { href: '/writing/', label: 'Writing' },
   { href: '/about/', label: 'About' },
-  { href: '/contact/', label: 'Contact' },
 ];
+
+/** Pages the foot of every page lists and the main menu does not, so the menu stays short. */
+const FOOT_ONLY: readonly NavLink[] = [
+  { href: '/data/', label: 'Data' },
+  { href: '/methods/', label: 'Methods' },
+];
+const CONTACT: NavLink = { href: '/contact/', label: 'Contact' };
 
 /** What ClinX's maker sells, kept out of the main menu: the foot of every page names it in one short line. */
 export const OTHER_PRODUCTS: readonly NavLink[] = [{ href: '/products/', label: 'ReferralFinderX' }];
@@ -155,7 +160,7 @@ export interface FootSection {
   note: string;
 }
 
-/** The foot of the page: the sections, the four pages of the work (Data, Methods, Tools, Writing), who makes the site, and the terms. */
+/** The foot of the page: the sections, the pages of the work (Data, Methods, For patients, Tools, Writing), who makes the site, and the terms. */
 export interface Foot {
   sections: readonly FootSection[];
   work: readonly NavLink[];
@@ -174,8 +179,8 @@ const FOOT_SECTIONS: Readonly<Record<string, { href?: string; note: string }>> =
   'Health centers': { note: 'Each center’s records, who comes and who pays, care and funding' },
 };
 
-/** The four pages of the work, set beside the sections. Every other plain link of the menu goes with the maker. */
-const FOOT_WORK: readonly string[] = ['/data/', '/methods/', '/tools/', '/writing/'];
+/** The pages of the work, set beside the sections. Every other plain link of the menu goes with the maker. */
+const FOOT_WORK: readonly string[] = ['/data/', '/methods/', '/patients/insurer-says-no/', '/tools/', '/writing/'];
 
 /**
  * The foot of every page. It names the sections of the menu and never their pages, so it is the same size
@@ -190,11 +195,11 @@ export function foot(nav: readonly (NavLink | NavGroup)[] = NAV): Foot {
     if (said === undefined || href === undefined) throw new Error(`The foot of the page has no line for the section "${item.label}"`);
     return [{ href, label: item.label, note: said.note }];
   });
-  const links = nav.flatMap((item) => ('href' in item ? [item] : []));
+  const links = [...FOOT_ONLY, ...nav.flatMap((item) => ('href' in item ? [item] : []))];
   return {
     sections,
     work: links.filter((link) => FOOT_WORK.includes(link.href)),
-    maker: [...links.filter((link) => !FOOT_WORK.includes(link.href)), { href: '/reporters/', label: 'For reporters' }, { href: '/corrections/', label: 'Corrections' }, { href: '/sponsors/', label: 'Support ClinX' }],
+    maker: [...links.filter((link) => !FOOT_WORK.includes(link.href)), CONTACT, { href: '/reporters/', label: 'For reporters' }, { href: '/corrections/', label: 'Corrections' }, { href: '/sponsors/', label: 'Support ClinX' }],
     terms: [
       { href: '/privacy/', label: 'Privacy and security' },
       { href: '/terms/', label: 'Terms of use' },

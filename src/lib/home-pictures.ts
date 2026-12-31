@@ -92,6 +92,8 @@ export interface Contracts {
   layers: Layer[];
   first: number;
   last: number;
+  /** The day of the last month's count, the first of that month. */
+  lastDay: string;
   years: { year: number; at: number }[];
   width: number;
   height: number;
@@ -115,5 +117,5 @@ export function contracts(): Contracts {
   });
   base.forEach((v, i) => { if (v !== national.arrangements[i]) throw new Error(`${months[i]}: the chains add up to ${v}, and the registry has ${national.arrangements[i]}`); });
   const years = months.flatMap((m, i) => (m.endsWith('-01') && (Number(m.slice(0, 4)) - 2010) % 4 === 0 ? [{ year: Number(m.slice(0, 4)), at: i / (months.length - 1) }] : []));
-  return { layers, first: national.arrangements[0]!, last: national.arrangements.at(-1)!, years, width: WIDE, height: HIGH };
+  return { layers, first: national.arrangements[0]!, last: national.arrangements.at(-1)!, lastDay: `${months.at(-1)!}-01`, years, width: WIDE, height: HIGH };
 }

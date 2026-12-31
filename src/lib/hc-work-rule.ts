@@ -68,6 +68,8 @@ export interface StateStatus {
   pending?: boolean;
   /** When the state's own page says it has asked to start the rule later: from which day, if it names one. */
   asked?: { start?: string };
+  /** When KFF's tracker says CMS approved a later start that ends before the pause does: its last day. */
+  approved_through?: string;
   /** Who is checked first, in a few words with their dates: people who apply, and members. */
   first?: string;
   months?: MonthsChecked;
@@ -248,6 +250,7 @@ function askedSentence(s: StateStatus): string {
 export function laterStartSentence(s: StateStatus): string {
   const list = ruleStatus().later_start;
   if (s.asked || s.group === 'delay' || !list.states.includes(s.state)) return '';
+  if (s.approved_through) return `KFF’s tracker says CMS approved a later start for ${inWords(s.state)}, through ${formatDay(s.approved_through)}. The state is to use the pause after that.`;
   return `MACPAC lists ${inWords(s.state)} among the states that asked CMS for a later start. No approval was public on ${formatDay(list.day)}.`;
 }
 /** Whether the state is one MACPAC names as taking no signed statement for medical frailty. */
@@ -494,8 +497,8 @@ export function januarySentence(): string {
 export function laterStartSummary(): string {
   const list = ruleStatus().later_start;
   const more = placeRows().filter((p) => p.status.asked && !list.states.includes(p.code));
-  const approved = placeRows().filter((p) => p.status.group === 'delay');
-  return `By MACPAC’s count, ${list.states.length} places, with the District of Columbia among them, had asked CMS for a later start by ${formatDay(list.day)}.${more.length > 0 ? ` ${namesOf(more)} is not on that list, but ${more.length === 1 ? 'its' : 'their'} own page says it had asked.` : ''} On ${checkedDay()} ClinX had found approval for ${namesOf(approved)} only.`;
+  const approved = placeRows().filter((p) => p.status.group === 'delay' || p.status.approved_through).map((p) => `${p.name}, through ${formatDay(p.status.approved_through ?? p.status.pause_end!)}`);
+  return `By MACPAC’s count, ${list.states.length} places, with the District of Columbia among them, had asked CMS for a later start by ${formatDay(list.day)}.${more.length > 0 ? ` ${namesOf(more)} is not on that list, but ${more.length === 1 ? 'its' : 'their'} own page says it had asked.` : ''} Approval is public for ${approved.join(', and for ')}.`;
 }
 /** The places KFF's tracker lists with the pause where the state's own page did not say so. */
 export function pauseByTracker(): PlaceRow[] {

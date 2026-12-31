@@ -135,7 +135,7 @@ const parts = [
       rest="Select a state to open its laws."
       cards={pairCards(all)}
     />
-    <Fragment slot="note">A law listed here may not protect you today.{ordered.length === 0 ? '' : ` Courts have blocked the delivery ${ordered.length === 1 ? 'rule' : 'rules'} of ${namesOf(ordered)} for some drug makers.`} Court rulings are as of {formatDate(COURTS_READ_ON)}. {minnesota.delivery!.over ? '' : `Minnesota's delivery rule ends on ${formatDate(minnesota.delivery!.ends)}. `}Rules in {namesOf(short)} leave much out. “Neither listed” means that our table has no law of either kind; it does not mean that the state has none.</Fragment>
+    <Fragment slot="note">A law listed here may not protect you today.{ordered.length === 0 ? '' : ` Courts have blocked the delivery ${ordered.length === 1 ? 'rule' : 'rules'} of ${namesOf(ordered)} for some drug makers.`} Court rulings are the ones found by {formatDate(COURTS_READ_ON)}. {minnesota.delivery!.over ? '' : `Minnesota's delivery rule ends on ${formatDate(minnesota.delivery!.ends)}. `}Rules in {namesOf(short)} leave much out. “Neither listed” means that our table has no law of either kind; it does not mean that the state has none.</Fragment>
   </KEvidence>
 
   <KSteps
@@ -267,7 +267,7 @@ const parts = [
 
   <KSection id="cannot" title="What this page cannot tell you">
     <KNoted>
-      <p><strong>Whether a court has stopped a law.</strong> Court rulings here are as of {formatDate(COURTS_READ_ON)}. A court can rule after that day. On that day a court order stopped {numberWord(ordered.length)} states, {namesOf(ordered)}, from enforcing the delivery rule against those who sued. Neither order touches the state's payment rule, and we found no later order that changes either. The Congressional Research Service describes the cases in <a href="https://www.congress.gov/crs_external_products/R/PDF/R49329/R49329.2.pdf">its report R49329</a> of 31 August 2026.</p>
+      <p><strong>Whether a court has stopped a law.</strong> Court rulings are the ones found by {formatDate(COURTS_READ_ON)}. A court can rule after that day. On that day a court order stopped {numberWord(ordered.length)} states, {namesOf(ordered)}, from enforcing the delivery rule against those who sued. Neither order touches the state's payment rule, and we found no later order that changes either. The Congressional Research Service describes the cases in <a href="https://www.congress.gov/crs_external_products/R/PDF/R49329/R49329.2.pdf">its report R49329</a> of 31 August 2026.</p>
       {stopped.map(({ name, standing }) => (
         <p>{name}: {standing!.say} Read {standing!.papers.map((paper, i, list) => <>{i > 0 && (i === list.length - 1 ? ' and ' : ', ')}<a href={paper.href}>{paper.what}</a></>)}.</p>
       ))}

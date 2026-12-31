@@ -2,6 +2,7 @@
 import '../styles/home.css';
 import KPage from '../components/kit/KPage.astro';
 import { founderNode, organizationNode, siteNode } from '../lib/structured-data';
+import { formatDate } from '../lib/data';
 import { numberWord, numberWordCap } from '../lib/site';
 import { DOORS } from '../lib/patient-front';
 import { listByState, statePath } from '../lib/hc-records';
@@ -15,7 +16,8 @@ import { COMPARED } from '../lib/ai-samples';
 
 const num = (n: number): string => n.toLocaleString('en-US');
 const national = nationalPatients().at(-1)!;
-const byState = new Map(listByState().map((g) => [g.code, g.rows.length]));
+const byState = new Map(listByState().map((g) => [g.code, g.rows.filter((r) => r.lastYear === national.year).length]));
+if ([...byState.values()].reduce((a, b) => a + b, 0) !== national.centers) throw new Error('The map’s labels do not add up to the health centers of the year');
 const states = Object.keys(STATE_SHAPES).map((code) => {
   const n = byState.get(code);
   if (!n) throw new Error(`The home page's map has no health center records for ${code}`);
@@ -81,11 +83,11 @@ const shade = (code: string): string => {
 
     <article class="home-wide">
       <div>
-        <h3>From {num(c.first)} pharmacy contracts to {num(c.last)}</h3>
-        <p>The contracts for 340B drugs that the federal registry lists with outside pharmacies, for {c.years[0]!.year} and for today.</p>
+        <h3>From at least {num(c.first)} pharmacy contracts to {num(c.last)}</h3>
+        <p>The contracts for 340B drugs that the federal registry lists with outside pharmacies, on 1 January {c.years[0]!.year} and on {formatDate(c.lastDay)}. Counts before 2017 leave out some that had ended.</p>
         <a class="k-go" href={REGISTRY_HOME}>See the history<span aria-hidden="true">→</span></a>
       </div>
-      <div class="home-area" role="img" aria-label={`Contracts with outside pharmacies by chain, now: ${c.layers.map((l) => `${l.name} ${num(l.now)}`).join('; ')}.`}>
+      <div class="home-area" role="img" aria-label={`Contracts with outside pharmacies by chain on ${formatDate(c.lastDay)}: ${c.layers.map((l) => `${l.name} ${num(l.now)}`).join('; ')}.`}>
         <svg class="home-layers" viewBox={`0 0 ${c.width} ${c.height}`} preserveAspectRatio="none" aria-hidden="true" focusable="false">
           {c.layers.map((l, i) => <path class={`home-l${i + 1}`} d={l.d} />)}
         </svg>
@@ -101,7 +103,7 @@ const shade = (code: string): string => {
 
     <article>
       <h3>Who pays when AI goes wrong?</h3>
-      <p>How many of {numberWord(makers)} AI note-takers promise in public terms to cover a clinic that is sued.</p>
+      <p>How many of {numberWord(makers)} AI note-takers promise in public terms to cover a clinic that is sued. A contract you signed may say something else.</p>
       <dl class="home-tally">
         {promises.map((p) => (
           <div>
@@ -115,8 +117,8 @@ const shade = (code: string): string => {
 
     <article>
       <h3>Where Medicaid’s work rule starts first</h3>
-      <p>Many adults must show work, school or service to get or keep Medicaid.</p>
-      <svg class="home-rule" viewBox={`0 0 ${SHAPE_FRAME.width} ${SHAPE_FRAME.height}`} role="img" aria-label={`States with no pause: ${rule.states.filter((s) => s.group === 'no_pause').map((s) => stateName(s.state)).join(', ')}.`}>
+      <p>Many adults must show work, school or service to get or keep Medicaid. The map is as of {formatDate(rule.checked)}.</p>
+      <svg class="home-rule" viewBox={`0 0 ${SHAPE_FRAME.width} ${SHAPE_FRAME.height}`} role="img" aria-label={`States with no pause on ${formatDate(rule.checked)}: ${rule.states.filter((s) => s.group === 'no_pause').map((s) => stateName(s.state)).join(', ')}.`}>
         {states.map((s) => <g class={`rule-${shade(s.code)}`}><use href={`#st-${s.code}`} /></g>)}
       </svg>
       <ul class="home-key">

@@ -286,7 +286,7 @@ export function pilotFacts() {
     court_papers: PILOT_STATUS.sources.court.href,
     limits: [
       `The makers and the court case are as ClinX found them on ${formatDate(PILOT_STATUS.checked)}. A federal court paused the first version of this pilot three days before its start, so look at HRSA’s own page before you move money: ${HRSA_340B}`,
-      `HRSA says that it posts approved plans at ${HRSA_340B}. The makers here are as the American Hospital Association names them; it is suing to stop the pilot. The drugs are as the National Association of Community Health Centers gives them.`,
+      `HRSA expects each maker to give it the approved plan to post at ${HRSA_340B}. The list here is not from that site: the makers are as the American Hospital Association names them; it is suing to stop the pilot. The drugs are as the National Association of Community Health Centers gives them.`,
       'A drug is in the pilot only while its negotiated Medicare price is in effect, only for the package codes on the list, and only where its maker has an approved plan.',
       'The notice governs. This is not legal or financial advice.',
     ],

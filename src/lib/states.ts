@@ -16,7 +16,7 @@ export { STATES, TILE, type StateTile } from './state-map';
 export type StateStatus = 'live' | 'law' | 'none';
 
 /** What the public can see of a state's filings, as far as the law or the state's own page says. */
-export type Visibility = 'posted' | 'named' | 'partial' | 'planned' | 'totals' | 'unconfirmed' | 'none';
+export type Visibility = 'posted' | 'named' | 'partial' | 'planned' | 'totals' | 'none';
 
 /**
  * The kind of reporting a state has, by what the state itself makes public.
@@ -107,7 +107,6 @@ export const VISIBILITY_LABEL: Readonly<Record<Visibility, string>> = {
   partial: 'Some figures by filer, set by law',
   planned: 'Posting set by law',
   totals: 'State totals only',
-  unconfirmed: 'Not set by the law',
   none: 'None public yet',
 };
 
@@ -140,11 +139,12 @@ export const STATE_REGISTRY: Readonly<Record<string, StateEntry>> = {
     readOn: FIRST_ROUND,
     mapNote: 'No 340B figure is known to be public. The first figures were due to the state on 1 July 2026.',
     group: 'not-posted-yet',
-    visibility: 'unconfirmed',
-    publicNow: 'No 340B figure is known to be public. The first figures were due to the state on 1 July 2026, for fiscal year 2024. The law does not say whether the state must print them for each hospital.',
-    stands: "Hospitals add 340B figures to the community benefit report they send the Department of Health Care Policy and Financing each year, under a law passed in 2025. The figures are the hospital's 340B costs at market rates, its 340B purchase costs, its savings, and a description of how the savings are used. The department publishes a report on community benefit each year. The law does not say whether that report must show the 340B figures for each hospital.",
+    visibility: 'planned',
+    publicNow: 'No 340B figure is known to be public. The first figures were due to the state on 1 July 2026, for fiscal year 2024. The law has each hospital post its own report, and the state keep the reports public.',
+    stands: "Hospitals add 340B figures to the community benefit report they send the Department of Health Care Policy and Financing each year, under a law passed in 2025. The figures are the hospital's 340B costs at market rates, its 340B purchase costs, its savings, and a description of how the savings are used. Each hospital must post that report on its own website, and the department must keep the hospitals' reports open to the public. Records that the state's open records act protects do not have to be disclosed.",
     sources: [
       { label: 'Senate Bill 25-071', href: 'https://content.leg.colorado.gov/sites/default/files/2025a_071_signed.pdf' },
+      { label: 'C.R.S. 25.5-1-703', href: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-25.5.pdf' },
       { label: "The department's page", href: 'https://hcpf.colorado.gov/hospital-community-benefit-accountability' },
     ],
   },

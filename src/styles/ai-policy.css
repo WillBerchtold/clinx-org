@@ -9,52 +9,10 @@
 .pg-url {
   display: none;
 }
-.k-page:has(.pg-glance) {
-  gap: var(--s7);
-}
-
-/* ---------- The head: what this is, its limits, and the ten decisions ---------- */
-
-.pg-head {
-  display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-  gap: var(--s4) var(--s7);
-}
-.pg-head > :is(.kicker, .pg-glance, .pg-key, .pg-mast) {
-  grid-column: 1 / -1;
-}
-.pg-title {
-  display: flex;
-  flex-direction: column;
-  gap: var(--s3);
-}
-.pg-title h1 {
-  font-size: clamp(2.125rem, 4.4vw, 3.5rem);
-  line-height: 1.02;
-}
-.pg-title .k-answer {
-  font-size: 1.125rem;
-}
-.pg-limits {
-  display: flex;
-  flex-direction: column;
-  align-self: end;
-  gap: var(--s2);
-  padding-left: var(--s5);
-  border-left: 2px solid var(--ink);
-  font-size: var(--text-sm);
-  line-height: 1.45;
-}
-.pg-sample {
-  color: var(--muted);
-}
-
 .pg-glance {
-  border-radius: var(--r-lg);
   scroll-margin-top: var(--s4);
 }
-.pg-glance:focus,
-.pg-decision:focus {
+.pg-glance:focus {
   outline: none;
 }
 .pg-glance-top,
@@ -65,10 +23,8 @@
   align-items: center;
 }
 .pg-glance-top {
-  padding: var(--s2) var(--s5);
-  border-radius: var(--r-lg) var(--r-lg) 0 0;
-  background: var(--band);
-  color: var(--band-ink);
+  padding: var(--s2) 0;
+  border-bottom: 1px solid var(--ink);
 }
 .pg-glance-top h2 {
   grid-column: 1 / 3;
@@ -78,13 +34,6 @@
 .pg-glance-top p {
   font-weight: 600;
   font-size: var(--text-sm);
-}
-.pg-glance-body {
-  padding: 0 var(--s5);
-  border: 1px solid var(--line);
-  border-top: 0;
-  border-radius: 0 0 var(--r-lg) var(--r-lg);
-  background: var(--surface);
 }
 .pg-glance section {
   display: grid;
@@ -172,7 +121,7 @@
   color: var(--muted);
   font-size: var(--text-sm);
 }
-.pg-head button,
+.pg-key button,
 .pg-decision button,
 .pg-start button {
   height: var(--control);
@@ -184,13 +133,11 @@
   font: 600 var(--text-sm) / 1 var(--body);
   cursor: pointer;
 }
-.pg-head button:hover,
+.pg-key button:hover,
 .pg-decision button:hover,
 .pg-start button:hover {
   border-color: var(--accent);
 }
-
-/* ---------- The bar that stays with a decision while it is read ---------- */
 
 .pg-decision {
   display: flex;
@@ -198,70 +145,7 @@
   gap: var(--s6);
   min-width: 0;
 }
-.pg-bar {
-  position: sticky;
-  z-index: 5;
-  top: 0;
-  display: grid;
-  grid-template-columns: max-content max-content minmax(0, 1fr);
-  gap: var(--s5);
-  align-items: center;
-  border-top: 1px solid var(--ink);
-  border-bottom: 1px solid var(--line);
-  background: var(--bg);
-  font-size: var(--text-sm);
-}
-.pg-bar p {
-  color: var(--muted);
-}
-.pg-bar p b {
-  color: var(--ink);
-  font: 700 1.375rem / 1 var(--display);
-}
-.pg-bar p span {
-  padding-left: var(--s2);
-  color: var(--ink);
-  font-weight: 600;
-}
-.pg-bar > svg {
-  width: 9.8125rem;
-  height: 0.75rem;
-  fill: none;
-  stroke: var(--tick);
-}
-.pg-bar .past {
-  fill: var(--tick);
-}
-.pg-bar .on {
-  fill: var(--accent);
-  stroke: var(--accent);
-}
-.pg-bar-links {
-  display: flex;
-  justify-content: flex-end;
-  gap: var(--s5);
-}
-.pg-bar a {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--s2);
-  min-height: var(--control);
-  color: var(--accent);
-  font-weight: 600;
-  text-decoration: none;
-}
-.pg-bar a:hover {
-  text-decoration: underline;
-}
-.pg-bar a svg {
-  width: 1rem;
-  height: 1rem;
-}
-.pg-bar .is-back svg {
-  transform: rotate(180deg);
-}
-
-/* Nothing reached with the keyboard hides under the bar. */
+/* A source opened from a link stands clear of the top of the window. */
 .pg-decision :is(a, button, summary) {
   scroll-margin-top: var(--s7);
 }
@@ -272,11 +156,6 @@
   display: flex;
   flex-direction: column;
   gap: var(--s3);
-}
-.pg-ask h2 {
-  max-width: 42ch;
-  font-size: clamp(1.5rem, 2.6vw, 2rem);
-  line-height: 1.12;
 }
 .pg-ask p {
   max-width: 70ch;
@@ -683,7 +562,6 @@
   }
 }
 @media screen and (max-width: 54rem) {
-  .pg-head,
   .pg-start,
   .pg-after,
   .pg-rules {
@@ -698,11 +576,6 @@
   .pg-glance-top h2 {
     grid-column: 1 / -1;
   }
-  .pg-glance-top,
-  .pg-glance-body {
-    padding-right: var(--s4);
-    padding-left: var(--s4);
-  }
   .pg-glance a {
     grid-template-columns: var(--s5) minmax(0, 1fr);
     gap: var(--s1) var(--s2);
@@ -711,23 +584,6 @@
   }
   .pg-glance a > .pg-pick {
     grid-column: 2;
-  }
-  .pg-bar {
-    grid-template-columns: minmax(0, 1fr) max-content;
-    gap: var(--s3);
-  }
-  .pg-bar > svg {
-    display: none;
-  }
-  .pg-bar-links {
-    gap: var(--s4);
-  }
-  .pg-bar a:not([href='#decisions']) {
-    justify-content: center;
-    min-width: var(--control);
-  }
-  .pg-bar a:not([href='#decisions']) span {
-    display: none;
   }
   .pg-rules > section {
     display: flex;
@@ -797,9 +653,10 @@
   }
   .site-header,
   .site-footer,
-  .pg-head .kicker,
-  .pg-bar,
-  .pg-head button,
+  .k-back,
+  .k-next,
+  .k-details-head,
+  .pg-key button,
   .pg-decision button,
   .pg-start button,
   .pg-see,
@@ -830,19 +687,22 @@
     max-width: none;
     padding: 0;
   }
-  .k-page:has(.pg-glance),
-  .k-main {
+  .k-main,
+  .k-details,
+  .k-folds {
     display: block;
   }
   /* Each decision starts a page: that page is for the meeting, and its sources follow for the lawyer. */
   .pg-decision {
     display: block;
+  }
+  .k-folds > .k-fold:has(.pg-decision) {
     break-before: page;
   }
   .pg-decision > * + * {
     margin-top: var(--s5);
   }
-  .k-main > .k-section {
+  .k-folds > .k-fold {
     margin-top: var(--s6);
     padding-top: var(--s5);
     border-top: 2px solid var(--ink);
@@ -895,11 +755,12 @@
   }
   .pg-ask,
   .pg-law h4,
-  .k-section-head,
+  .k-fold > summary,
   .k-more > summary {
     break-after: avoid;
   }
   /* Opened by the script before printing. Where no script runs, this opens them. */
+  .k-fold::details-content,
   .k-more::details-content {
     display: block;
     content-visibility: visible;

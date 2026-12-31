@@ -6,7 +6,8 @@
 import KPage from '../../components/kit/KPage.astro';
 import KHead from '../../components/kit/KHead.astro';
 import KSplit from '../../components/kit/KSplit.astro';
-import KLinks from '../../components/kit/KLinks.astro';
+import KEvidence from '../../components/kit/KEvidence.astro';
+import KSteps from '../../components/kit/KSteps.astro';
 import KCode from '../../components/kit/KCode.astro';
 import KNoted from '../../components/kit/KNoted.astro';
 import { pictureDoc, pictureFacts, plainName } from '../../lib/clinic-picture';
@@ -35,25 +36,24 @@ const request = `Hi, could you add ClinX to our Microsoft Copilot? It looks up p
     slot="head"
     title={COPILOT_NAME}
     trail={[{ label: 'ClinX', href: '/' }, { label: COPILOT_NAME }]}
-    answer="ClinX finds the figures and does the arithmetic. Copilot writes the words."
+    answer="Paste ClinX figures into Copilot today, or ask your IT team to add ClinX so Copilot can look them up. ClinX does the arithmetic; Copilot writes the words."
   />
 
-  <KSplit id="today" title="Today: copy and paste">
-    <Fragment slot="say">
-      <p>Nothing to set up. Press “Copy for Copilot” on one of these pages, paste into Copilot and send. Any other AI assistant works too.</p>
-      <KLinks
-        label="Pages with the button"
-        rows={[
-          { href: '/tools/rebate-cash/', title: REBATE_CASH, say: 'The cash a 340B rebate ties up, from your own numbers.' },
-          { href: PICTURE_PATH, title: PICTURE_NAME, say: 'Where a health center’s patients live and what changed.' },
-        ]}
-      />
-    </Fragment>
-    <KNoted>
-      <KCode label="What it copies, from one Clinic Picture" code={example} />
-      <Fragment slot="note">The last line says what to write. Change it to what you need.</Fragment>
-    </KNoted>
-  </KSplit>
+  <KEvidence slot="evidence">
+    <KCode label="What it copies, from one Clinic Picture" code={example} />
+    <Fragment slot="note">The last line says what to write. Change it to what you need.</Fragment>
+  </KEvidence>
+
+  <KSteps
+    slot="next"
+    id="today"
+    title="What to do next"
+    items={[
+      { title: REBATE_CASH, say: 'The cash a 340B rebate ties up, from your own numbers. Nothing to set up. Press “Copy for Copilot”, paste into Copilot and send.', href: '/tools/rebate-cash/', action: 'Work it out' },
+      { title: PICTURE_NAME, say: 'Where a health center’s patients live and what changed. Any other AI assistant works too.', href: PICTURE_PATH, action: 'Find a health center' },
+      { title: 'Ask in your own words', say: 'Your IT team can add ClinX to Copilot.', href: '#ask', action: 'The message to send' },
+    ]}
+  />
 
   <KSplit id="ask" title="Next: ask in your own words">
     <Fragment slot="say">

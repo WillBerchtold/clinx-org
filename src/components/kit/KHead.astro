@@ -26,14 +26,16 @@ const { title, trail = [], answer, caveat, updated, source, lead } = Astro.props
 must(lead === undefined || (lead.rest.length >= 2 && lead.rest.length <= 4), `${Astro.url.pathname}: a lead holds one large figure and two to four beside it`);
 must(answer.trim().length > 0, `${Astro.url.pathname}: the head needs the page's answer`);
 const back = trail.findLast((t) => t.href);
+// The front page is "Home" on every page that leads back to it.
+const backTo = back?.href === '/' ? 'Home' : back?.label;
 const later = Astro.locals.kFold === true;
 if (later) Astro.locals.kMeta = { updated, source };
 const dated = !later && (updated !== undefined || source !== undefined);
 ---
 
 <header class="k-head" data-k-part="head">
-  {back && <a class="k-back" href={back.href}><span aria-hidden="true">←</span> {back.label}</a>}
-  <h1><slot name="title">{title}</slot></h1>
+  {back && <a class="k-back" href={back.href}><span aria-hidden="true">←</span> {backTo}</a>}
+  <h1 class:list={{ 'is-long': title.length > 64 }}><slot name="title">{title}</slot></h1>
   <div class="k-head-say">
     <p class="k-answer" data-k-answer>{answer}</p>
     {caveat && <p class="k-caveat">{caveat}</p>}

@@ -4,7 +4,8 @@ import '../../../../styles/ai.css';
 import KPage from '../../../../components/kit/KPage.astro';
 import KHead from '../../../../components/kit/KHead.astro';
 import KLinks from '../../../../components/kit/KLinks.astro';
-import KNoted from '../../../../components/kit/KNoted.astro';
+import KEvidence from '../../../../components/kit/KEvidence.astro';
+import KSteps from '../../../../components/kit/KSteps.astro';
 import KSection from '../../../../components/kit/KSection.astro';
 import KSplit from '../../../../components/kit/KSplit.astro';
 import Onward from '../../../../components/ai/Onward.astro';
@@ -35,23 +36,37 @@ const rows: readonly { name: string; a: string; b: string }[] = [
     slot="head"
     title="Note-taking in Texas"
     trail={[{ label: 'AI in Healthcare', href: FRONT }, { label: 'Taking notes', href: `${FRONT}#uses` }, { label: 'Texas' }]}
-    answer="Two Texas laws touch AI in the exam room. One is clear about AI that helps diagnose. The other may reach AI that only writes the note. No court ruling or attorney general guidance we have read addresses it."
+    answer="A practitioner who uses AI to diagnose must tell the patient. If AI only writes the note, a second law may apply; no ruling or attorney general guidance we have read addresses it."
   />
 
-  <KNoted>
-    <section class="ai-answer" aria-labelledby="answer">
-      <div class="ai-answer-top">
-        <h2 id="answer">Does the law say to tell the patient?</h2>
-        <div><p>{cases[0]}</p><p class="ai-says">Yes</p><p>A practitioner who uses AI for diagnostic purposes “must disclose” it to patients.</p></div>
-        <div><p>{cases[1]}</p><p class="ai-says">It may; untested</p><p>A second law covers AI used “in relation to health care service or treatment”. The notice it calls for says the person “is interacting with” AI, and a patient does not plainly interact with a note-taker.</p><p>The law does not name note-takers.</p></div>
-      </div>
+  <KEvidence slot="evidence" title="Does the law say to tell the patient?">
+    <div class="ai-answer-top">
+      <div><p>{cases[0]}</p><p class="ai-says">Yes</p><p>A practitioner who uses AI for diagnostic purposes “must disclose” it to patients.</p></div>
+      <div><p>{cases[1]}</p><p class="ai-says">It may; untested</p><p>A second law covers AI used “in relation to health care service or treatment”. The notice it calls for says the person “is interacting with” AI, and a patient does not plainly interact with a note-taker.</p><p>The law does not name note-takers.</p></div>
+    </div>
+    <Fragment slot="note">What the law says, as we read it on 17 December 2026.</Fragment>
+  </KEvidence>
+
+  <KSteps
+    slot="next"
+    id="do"
+    title="What to do next"
+    items={[
+      { title: 'Write down how patients are told', say: 'The policy guide has sample wording for staff.', href: '/ai/policy/#d-patients', action: 'Open that decision' },
+      { title: 'Check your contract', say: 'A maker’s terms can put duties on a clinic that the law does not.', href: '#contract', action: 'See what contracts say' },
+      { title: 'Ask before recording', say: 'Our view, which the law we read does not settle.', href: '#view', action: 'Read why' },
+    ]}
+  />
+
+  <KSection id="side" title="The two cases side by side" meta={`${rows.length + 1} points`}>
+    <section class="ai-answer" aria-label="The two cases side by side">
+      <div class="ai-answer-head" aria-hidden="true"><span /><b>{cases[0]}</b><b>{cases[1]}</b></div>
       <dl class="ai-answer-rows">
         {rows.map((r) => <div><dt>{r.name}</dt><dd><b>{cases[0]}</b>{r.a}</dd><dd><b>{cases[1]}</b>{r.b}</dd></div>)}
         <div><dt>The law</dt><dd><b>{cases[0]}</b><a href={DIAGNOSE}>Health and Safety Code 183.005</a></dd><dd><b>{cases[1]}</b><a href={DISCLOSE}>Business and Commerce Code 552.051</a></dd></div>
       </dl>
     </section>
-    <Fragment slot="note">What the law says, as we read it on 17 December 2026.</Fragment>
-  </KNoted>
+  </KSection>
 
   <KSection id="open" title="Why it may, and why it may not" point="The law can be read both ways, and we do not pick one.">
     <div class="ai-paper">
@@ -93,7 +108,7 @@ const rows: readonly { name: string; a: string; b: string }[] = [
     <KLinks label="What contracts say" rows={[{ ...PIECES.labels }, { href: `${PIECES.pays.href}#owed`, title: 'Nine contracts, side by side', say: 'Each leaves any patient consent to the clinic or its clinicians. Six of the nine say the clinic or its clinician must check what the AI writes.' }]} />
   </KSplit>
 
-  <KSplit id="view" label="Our view" title="Patients should be asked first">
+  <KSplit id="view" title="Our view: patients should be asked first">
     <Fragment slot="say"><p>This is opinion. The law we read does not settle it.</p></Fragment>
     <div class="ai-view">
       <p>We think a patient should be asked before an AI records the visit. We also think a chart should say the patient agreed only if someone asked.</p>
@@ -101,5 +116,5 @@ const rows: readonly { name: string; a: string; b: string }[] = [
     </div>
   </KSplit>
 
-  <Onward next={['policy', 'pays']} />
+  <Onward slot="after" next={['policy', 'pays']} />
 </KPage>

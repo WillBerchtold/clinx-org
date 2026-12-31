@@ -7,6 +7,9 @@
 import '../../styles/ai.css';
 import KPage from '../kit/KPage.astro';
 import KNoted from '../kit/KNoted.astro';
+import KHead from '../kit/KHead.astro';
+import KEvidence from '../kit/KEvidence.astro';
+import KSteps from '../kit/KSteps.astro';
 import KSection from '../kit/KSection.astro';
 import Effect from './Effect.astro';
 import FiveContracts from './FiveContracts.astro';
@@ -28,11 +31,19 @@ const { label: l } = Astro.props;
 const back = { href: '#label', label: 'Back to the label' };
 const named = namedMaker(l.slug);
 const title = l.title ?? `${l.name}: what its public terms say`;
+const company = l.by ?? l.name;
+const quoted = l.contract.groups.reduce((n, g) => n + g.rows.length, 0);
 ---
 
 <KPage type="record" alone title={title} crumbs={[{ name: 'AI in Healthcare', path: '/ai/' }, { name: title, path: labelHref(l.slug) }]} description={l.description}>
-  <div slot="head" class="ai-head">
-    <nav class="kicker" aria-label="You are here"><span class="dot" aria-hidden="true"></span><a href="/ai/">AI in Healthcare</a><span class="sep" aria-hidden="true">/</span><a href="/ai/#labels">Tool labels</a><span class="sep" aria-hidden="true">/</span><span>{l.name}</span></nav>
+  <KHead
+    slot="head"
+    title={l.name}
+    trail={[{ label: 'AI in Healthcare', href: '/ai/' }, { label: 'Tool labels', href: '/ai/#labels' }, { label: l.name }]}
+    answer={`Limit on liability in ${company}’s public terms: ${l.head.lead.figure}.`}
+  />
+
+  <KEvidence slot="evidence">
     <ToolLabel
       name={l.name}
       kind={l.kind}
@@ -50,13 +61,24 @@ const title = l.title ?? `${l.name}: what its public terms say`;
       makes={l.makes}
       ask={l.ask}
     />
-  </div>
+  </KEvidence>
 
-  <KSection id="five" title="Nine public contracts, the same questions" point="Choose a name to read its sentence. Each answer is from the document its label names first; athenaAmbient’s come from two county copies of athenahealth’s agreement or its service description, as marked.">
+  <KSteps
+    slot="next"
+    id="do"
+    title="Before you sign"
+    items={[
+      { title: 'Read the exact words', say: `What the public terms ask of ${l.party === 'Your clinic' ? 'your clinic' : l.party.toLowerCase()}, in their own words.`, href: '#contract', action: 'See the clauses' },
+      { title: 'Set it beside the others', say: 'Nine public contracts, asked the same questions.', href: '#five', action: 'Compare them' },
+      { title: 'Ask the maker and your insurers', say: 'Four steps a clinic can start without a lawyer.', href: '/ai/who-pays/#week', action: 'See this week’s steps' },
+    ]}
+  />
+
+  <KSection id="five" meta="9 contracts" title="Nine public contracts, the same questions" point="Choose a name to read its sentence. Each answer is from the document its label names first; athenaAmbient’s come from two county copies of athenahealth’s agreement or its service description, as marked.">
     <div class="k-noted"><FiveContracts first={l.name} /></div>
   </KSection>
 
-  <KSection id="contract" title="The contract, in its own words" point={`What the public terms ask of ${l.party === 'Your clinic' ? 'your clinic' : l.party.toLowerCase()}, and what they promise back.`}>
+  <KSection id="contract" meta={`${quoted} clauses`} title="The contract, in its own words" point={`What the public terms ask of ${l.party === 'Your clinic' ? 'your clinic' : l.party.toLowerCase()}, and what they promise back.`}>
     <KNoted>
       <div class="ai-paper">
         {l.contract.groups.map((g) => (
@@ -117,7 +139,7 @@ const title = l.title ?? `${l.name}: what its public terms say`;
     {named && <div class="k-prose"><p>{count(named.centers)} health centers <a href={OWN_HREF}>named this company</a> for their record system in their {named.year} report to HRSA. That says nothing about how many use {l.name}.</p></div>}
   </KSection>
 
-  <KSection id="record" title="This label’s record">
+  <KSection id="record" meta={`rechecked ${dayOf(l.record.rechecked)}`} title="This label’s record">
     <div class="ai-data">
       <section aria-labelledby="record-a">
         <h3 id="record-a">Dates</h3>
@@ -141,5 +163,5 @@ const title = l.title ?? `${l.name}: what its public terms say`;
 
   <Upkeep />
 
-  <Onward next={['pays', 'policy']}> ClinX is built by Will Berchtold, who works at a health center and makes ReferralFinderX, a directory for referral teams. ClinX takes no money from any company named here. {l.tie} <a href="/about/#independence">How ClinX stays independent</a>.</Onward>
+  <Onward slot="after" next={['pays', 'policy']}> ClinX is built by Will Berchtold, who works at a health center and makes ReferralFinderX, a directory for referral teams. ClinX takes no money from any company named here. {l.tie} <a href="/about/#independence">How ClinX stays independent</a>.</Onward>
 </KPage>

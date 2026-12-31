@@ -7,7 +7,7 @@
  * in every decision, so each part names its decision for a screen reader.
  */
 import KMore from '../kit/KMore.astro';
-import PolicyBar from './PolicyBar.astro';
+import KSection from '../kit/KSection.astro';
 import PolicyWording from './PolicyWording.astro';
 import { QUESTIONS, anchorOf, factOf, factsOf, type Decision, type Fact } from '../../lib/ai-policy';
 import { LABELS, labelHref } from '../../lib/ai-labels';
@@ -30,10 +30,9 @@ const labelOf = (f: Fact) => (f.kind === 'contract' ? labels.find((l) => l.name 
 const since = (f: Fact): string => (!f.from ? '' : f.from > READ_ON ? `From ${dayOf(f.from)}` : `In force since ${dayOf(f.from)}`);
 ---
 
-<section class="pg-decision" id={id} tabindex="-1" aria-labelledby={`${id}-h`} data-k-part="section">
-  <PolicyBar decision={d} />
+<KSection id={id} title={`${d.n}. ${d.question}`} meta={d.name}>
+ <div class="pg-decision">
   <div class="pg-ask">
-    <h2 id={`${id}-h`}><span class="pg-print">{d.n}. </span>{d.question}</h2>
     <p>{d.point}</p>
     <p class="pg-room"><b>In the room</b> {d.room}</p>
   </div>
@@ -126,4 +125,5 @@ const since = (f: Fact): string => (!f.from ? '' : f.from > READ_ON ? `From ${da
       ))}
     </ol>
   </KMore>
-</section>
+ </div>
+</KSection>

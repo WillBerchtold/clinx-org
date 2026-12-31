@@ -500,7 +500,8 @@ export function pageProblems(html) {
     });
   }
   const tables = (main.match(/<table\b/g) ?? []).length;
-  const kitTables = (main.match(/data-k-part="table"/g) ?? []).length;
+  // A grid of answers and a row of blocks are tables too; their key and their source stand in the picture that holds them.
+  const kitTables = (main.match(/data-k-part="(?:table|grid|blocks)"/g) ?? []).length;
   const sources = (main.match(/data-k-source/g) ?? []).length;
   const legacy = /data-k-legacy/.test(main);
   if (tables > kitTables && !legacy) problems.push(`${tables - kitTables} table(s) are not drawn by KTable, so they carry no key or source line`);

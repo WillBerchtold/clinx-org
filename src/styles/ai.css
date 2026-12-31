@@ -222,46 +222,30 @@
 
 /* ---------- The label of one tool ---------- */
 
-.ai-head {
-  display: flex;
-  flex-direction: column;
-  gap: var(--s4);
-}
 .ai-label {
-  border-radius: var(--r-lg);
-  scroll-margin-top: var(--s5);
-}
-.ai-label-top {
-  --focus: var(--band-accent);
   display: flex;
   flex-direction: column;
   gap: var(--s6);
-  padding: var(--s6);
-  border-radius: var(--r-lg) var(--r-lg) 0 0;
-  background: var(--band);
-  color: var(--band-muted);
+  scroll-margin-top: var(--s5);
+}
+.ai-label-top {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s5);
 }
 .ai-label-id {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) max-content;
-  gap: var(--s1) var(--s5);
-  align-items: end;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--s2) var(--s5);
+  color: var(--muted);
   font-size: var(--text-sm);
-}
-.ai-label-kind {
-  grid-column: 1 / -1;
 }
 .ai-label-kind span + span::before {
   content: '·';
   padding-right: var(--s2);
   padding-left: var(--s1);
-}
-.ai-label h1 {
-  color: var(--band-ink);
-  font-size: 2.5rem;
-  font-weight: 700;
-  line-height: 1.12;
-  letter-spacing: -0.025em;
 }
 .ai-label-by {
   display: flex;
@@ -270,17 +254,12 @@
 }
 .ai-label-by .wordmark {
   height: 1rem;
-  color: var(--band-ink);
-}
-.ai-label-by .wordmark-dot {
-  fill: var(--band-accent);
+  color: var(--ink);
 }
 .ai-label-figs {
   display: grid;
   grid-template-columns: 1fr 1.05fr 1.05fr;
   gap: var(--s6);
-  padding-top: var(--s5);
-  border-top: 1px solid var(--band-line);
 }
 .ai-label-figs > div,
 .ai-label-found > div {
@@ -292,7 +271,7 @@
 }
 .ai-label-figs > div + div {
   padding-left: var(--s4);
-  border-left: 1px solid var(--band-line);
+  border-left: 1px solid var(--line);
 }
 .ai-label-figs p:first-child {
   font: 600 1.625rem / 1.2 var(--display);
@@ -303,7 +282,7 @@
   text-wrap: pretty;
 }
 .ai-label-figs a {
-  color: var(--band-ink);
+  color: var(--ink);
   text-decoration: none;
 }
 .ai-label-figs a:hover {
@@ -311,7 +290,7 @@
   text-decoration-color: currentColor;
 }
 .ai-label-figs .ai-label-big p:first-child {
-  font-size: 3.25rem;
+  font-size: 3rem;
   font-weight: 650;
   line-height: 1;
   letter-spacing: -0.03em;
@@ -319,8 +298,8 @@
 .ai-label-figs .ai-label-found {
   gap: var(--s4);
 }
-.ai-label-big a {
-  color: var(--band-accent);
+.ai-label-figs .ai-label-big a {
+  color: var(--accent);
 }
 .ai-label-figs .ai-label-big p + p {
   font-size: var(--text-base);
@@ -329,11 +308,8 @@
   display: flex;
   flex-direction: column;
   gap: var(--s6);
-  padding: var(--s6);
-  border: 1px solid var(--line);
-  border-top: 0;
-  border-radius: 0 0 var(--r-lg) var(--r-lg);
-  background: var(--surface);
+  padding-top: var(--s5);
+  border-top: 1px solid var(--line);
 }
 .ai-label h2 {
   font-size: 1.375rem;
@@ -862,44 +838,41 @@ h3 + .ai-term,
 .ai-answer {
   --cols: minmax(0, 13rem) minmax(0, 1fr) minmax(0, 1fr);
 }
-.ai-answer-top {
+.ai-answer-top,
+.ai-answer-head {
   display: grid;
-  grid-template-columns: var(--cols);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--s6);
-  padding: var(--s6);
-  border-radius: var(--r-lg) var(--r-lg) 0 0;
-  background: var(--band);
-  color: var(--band-muted);
-}
-.ai-answer-top h2 {
-  color: var(--band-ink);
-  font-size: 1.375rem;
-  line-height: 1.25;
-  letter-spacing: -0.02em;
 }
 .ai-answer-top > div {
   display: flex;
   flex-direction: column;
   gap: var(--s2);
-  padding-left: var(--s4);
-  border-left: 1px solid var(--band-line);
+  max-width: 62ch;
+}
+.ai-answer-top > div + div {
+  padding-left: var(--s5);
+  border-left: 1px solid var(--line);
 }
 .ai-answer-top > div > p:first-child {
-  color: var(--band-ink);
   font-weight: 600;
 }
 .ai-answer-top .ai-says {
-  color: var(--band-accent);
+  color: var(--accent);
   font: 650 1.625rem / 1.2 var(--display);
   letter-spacing: -0.02em;
 }
+.ai-answer-head {
+  grid-template-columns: var(--cols);
+  font-weight: 600;
+  font-size: var(--text-sm);
+}
+.ai-answer-head b {
+  padding-left: var(--s4);
+}
 .ai-answer-rows {
   margin: 0;
-  padding: var(--s2) var(--s6);
-  border: 1px solid var(--line);
-  border-top: 0;
-  border-radius: 0 0 var(--r-lg) var(--r-lg);
-  background: var(--surface);
+  border-top: 1px solid var(--ink);
 }
 .ai-answer-rows > div {
   display: grid;
@@ -995,13 +968,8 @@ h3 + .ai-term,
   }
   .ai-label-figs > div + div {
     padding: var(--s4) 0 0;
-    border-top: 1px solid var(--band-line);
+    border-top: 1px solid var(--line);
     border-left: 0;
-  }
-  .ai-label-top,
-  .ai-label-body,
-  .ai-answer-top {
-    padding: var(--s5) var(--s4);
   }
   .ai-paper,
   .ai-five {
@@ -1035,15 +1003,15 @@ h3 + .ai-term,
     grid-column: 1;
   }
   .ai-answer-top {
-    gap: var(--s5);
+    gap: var(--s4);
   }
-  .ai-answer-top > div {
+  .ai-answer-top > div + div {
     padding: var(--s4) 0 0;
-    border-top: 1px solid var(--band-line);
+    border-top: 1px solid var(--line);
     border-left: 0;
   }
-  .ai-answer-rows {
-    padding: var(--s1) var(--s4);
+  .ai-answer-head {
+    display: none;
   }
   .ai-answer-rows > div {
     grid-template-columns: minmax(0, 1fr);
@@ -1070,9 +1038,6 @@ h3 + .ai-term,
   }
   .ai-q label {
     font-size: var(--text-xs);
-  }
-  .ai-label-id {
-    grid-template-columns: minmax(0, 1fr);
   }
   .ai-label-kind span {
     display: block;

@@ -212,7 +212,7 @@ export const NEXTGEN: Label = {
       {
         id: 'nextgen-trials', name: 'No independent study found', about: 'Searched on 18 December 2026',
         says: [{ text: 'On 18 December 2026 we searched PubMed, Europe PMC (which includes medRxiv preprints), and ClinicalTrials.gov, and ran one web search limited to the sites of JAMA Network, NEJM AI and JAMIA. We looked for NextGen Ambient Assist, NextGen ambient and NextGen Healthcare, and found no study. HIT Consultant (28 November 2023) reported that Nabla’s technology “powers” it. A Nabla blog post (5 June 2024) says Nabla “has been integrated with” it since October 2023. A 2025 trial of Nabla’s own scribe is not a study of NextGen’s product. The only NextGen figures we found are the maker’s own, in an undated case study and a press release of 24 June 2024. We read all four on 18 December 2026.' }],
-        quiet: 'We found no 2026 source that confirms NextGen Ambient Assist still runs on Nabla’s engine. Studies of Nabla’s own scribe are not counted here. PubMed and ClinicalTrials.gov were searched again on 31 December 2026, and neither holds a study that names it.',
+        quiet: 'We found no 2026 source that confirms NextGen Ambient Assist still runs on Nabla’s engine. Studies of Nabla’s own scribe are not counted here. PubMed and ClinicalTrials.gov were searched again on 31 December 2026, and neither holds a study that names it. One preprint on Research Square that lists the product was not read.',
       },
     ],
   },

@@ -19,7 +19,7 @@ export interface LetterEntry {
   /** Later acts on the same section that left the quoted words alone, and the saved text of the section after them. */
   stands?: { after: string; file: string; sha256: string }[];
 }
-type LawRow = Pick<Law, 'lawId' | 'state' | 'sessionYear' | 'effectiveDate' | 'citation'>;
+type LawRow = Pick<Law, 'lawId' | 'state' | 'sessionYear' | 'effectiveDate' | 'citation' | 'act' | 'limits'>;
 
 /** What stands in front of a section and holds a number of its own: a title, a chapter of a compilation, a year. */
 const NAMES = /\b\d+(?:-[A-Z])? (?:V\.S\.A\.|M\.R\.S\.|ILCS \d+\/)|\bNMSA 1978,|\b\d{4} PA \d+,/g;
@@ -60,6 +60,10 @@ const isLater = (law: LawRow, than: LawRow): boolean =>
 const plainly = (words: string): string => words.replace(/§\s*/g, '§').replace(/\s+/g, ' ').trim();
 const rulesOf = (entry: LetterEntry): QuotedRule[] => [entry.maker, entry.payer].filter((r): r is QuotedRule => r !== undefined);
 
+/** Whether a law's own row says that a later act of the state, by its name, wrote its rule again. That act may have put the rule in another chapter. */
+const namedAsLater = (own: LawRow, later: LawRow | undefined): boolean =>
+  later !== undefined && isLater(later, own) && new RegExp(`\\b${later.act.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}, which is listed, wrote the rule again`).test(own.limits);
+
 /** What is wrong with the letters: a line for each one that quotes words a later act on the same section may have written again. */
 export function rewriteProblems(letters: readonly LetterEntry[], laws: readonly LawRow[]): string[] {
   const law = new Map(laws.map((l) => [l.lawId, l]));
@@ -82,7 +86,7 @@ export function rewriteProblems(letters: readonly LetterEntry[], laws: readonly 
     for (const s of letter.stands ?? []) if (!settled.has(s.after)) problems.push(`the letter of ${letter.id} says its words still stand after ${s.after}, which is no later act on that section`);
     if (letter.rewrittenBy === undefined) {
       for (const id of open) problems.push(`the letter of ${letter.id} quotes a section that ${id} set later in other words`);
-    } else if (!open.has(letter.rewrittenBy)) problems.push(`${letter.id} is not rewritten by ${letter.rewrittenBy}, by the sections in the laws table`);
+    } else if (!open.has(letter.rewrittenBy) && !namedAsLater(own, law.get(letter.rewrittenBy))) problems.push(`${letter.id} is not rewritten by ${letter.rewrittenBy}, by the sections in the laws table`);
     else if (!entry.has(letter.rewrittenBy) || entry.get(letter.rewrittenBy)!.rewrittenBy !== undefined) problems.push(`${letter.id} sends the reader to the letter of ${letter.rewrittenBy}, which has none`);
   }
   return problems;

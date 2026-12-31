@@ -189,7 +189,7 @@ const ALL: readonly Fact[] = [
     id: 'L29', who: 'Federal', cite: '91 FR 74848', href: 'https://www.federalregister.gov/d/2026-23429', from: '2027-01-19',
     say: 'Changes to the HIPAA Privacy Rule take effect. Clinics have until 19 July 2027 to comply. The official summary does not mention AI.',
     words: 'The modifications in this final rule promote the essential sharing of individuals’ protected health information (PHI) for care coordination and individual engagement while continuing to protect its privacy and security. … Persons subject to this regulation must comply with the applicable requirements of this final rule by July 19, 2027.',
-    note: 'None of the HIPAA words quoted in this guide are on the rule’s list of sections it changes. The rule rewrites the section on a patient’s right to see records (164.524), so read the new text before 19 July 2027.',
+    note: 'The rule changes parts of two sections this guide quotes (164.502 and 164.514), but none of the words quoted here. It rewrites the section on a patient’s right to see records (164.524), so read the new text before 19 July 2027.',
   }),
   law({
     id: 'L32', who: 'Federal', cite: '45 CFR 164.402, “Breach” (2)', href: cfr(45, '164.402'),

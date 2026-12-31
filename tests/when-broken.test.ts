@@ -245,7 +245,7 @@ describe('the letters', () => {
     'or-2019-hb2185': 'HB 4149 (2024)',
     'sd-2019-hb1137': 'SL 2024, ch. 203',
     'ut-2025-sb69': 'HB 356 (2026)',
-    'vt-2021-h439': 'H.353 (2022)',
+    'vt-2021-h439': 'H.233 (2024)',
     'wv-2019-sb489': 'HB 4112 (2022)',
     'wv-2021-hb2263': 'HB 4112 (2022)',
   };
@@ -278,6 +278,8 @@ describe('the letters', () => {
     const bare = rewriteProblems(entries.map(({ rewrittenBy: _, stands: __, ...rest }) => rest), laws);
     for (const id of [...Object.keys(REWRITTEN), ...LEFT_ALONE]) expect(bare.some((p) => p.startsWith(`the letter of ${id} quotes a section that `)), id).toBe(true);
     expect(new Set(bare.map((p) => p.split(' ')[3])).size).toBe(Object.keys(REWRITTEN).length + LEFT_ALONE.length);
+    // An act that put the rule in another chapter counts only where the law's own row names it.
+    expect(rewriteProblems(entries, laws.map((l) => (l.lawId === 'vt-2021-h439' ? { ...l, limits: '' } : l)))).toEqual(['vt-2021-h439 is not rewritten by vt-2024-h233, by the sections in the laws table']);
     // A note that names the wrong act, or an act with no letter, is a fault too.
     const swap = (id: string, by: string): string[] => rewriteProblems(entries.map((e) => (e.id === id ? { ...e, rewrittenBy: by } : e)), laws);
     expect(swap('wv-2019-sb489', 'wv-2024-sb325')).toEqual(['wv-2019-sb489 is not rewritten by wv-2024-sb325, by the sections in the laws table']);

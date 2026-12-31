@@ -145,7 +145,7 @@ export const GREENWAY: Label = {
           {
             id: 'warrant', title: 'Promises that it works as documented for 90 days', at: '12',
             words: ['The warranties, remedies, exclusions, third-party product terms, and disclaimers applicable to the Greenway Clinical Assist Services ', { mark: 'are governed by the Subscription Services Attachment and the Master Agreement' }, '.'],
-            note: 'The Subscription Services Attachment promises that hosted Greenway software will work largely as its documents describe for 90 days from first access (4.1). If it does not, the only remedy is a fix or a plan for one within 30 days of written notice, or else ending the service with a refund of prepaid fees (4.2). Third-party products come “AS IS, AS AVAILABLE” (4.4).',
+            note: 'The Subscription Services Attachment promises that hosted Greenway software will work largely as its documents describe for 90 days from first access (4.1). If it does not, the only remedy is a fix or a plan for one within 30 days of written notice, or else ending the service with a refund of prepaid fees (4.2). The promise leaves out services bought under an earlier agreement and modules added after the first purchase (4.1). Third-party products come “AS IS, AS AVAILABLE” (4.4).',
           },
           {
             id: 'fees', title: 'Gives 30 days’ notice of fee changes', at: '5.3',
@@ -243,7 +243,7 @@ export const GREENWAY: Label = {
       {
         id: 'greenway-trials', name: 'No independent study found', about: 'Searched on 18 December 2026',
         says: [{ text: 'On 18 December 2026 we searched PubMed, Europe PMC (which includes medRxiv preprints), and ClinicalTrials.gov, and ran one web search limited to the sites of JAMA Network, NEJM AI and JAMIA. We looked for Greenway Clinical Assist, Greenway Health, Intergy, Prime Suite and Novare, and found no study. A trade report in Hospital Management (10 April 2024, read 18 December 2026) says it “integrates Nabla’s ambient AI assistant with Greenway’s Prime Suite and Intergy EHR”. A 2025 trial of Nabla’s own scribe is not a study of Greenway’s product. The only Greenway figures we found are the maker’s own, up to 2.5 hours a day on its product page (read 18 December 2026), reported without a method.' }],
-        quiet: 'Greenway’s 2026 attachment says the product “may be supported by or include” technology from partners, “including Nabla Technologies, Inc.” (section 7). We found no 2026 source that says Nabla is the engine. Studies of Nabla’s own scribe are not counted here. PubMed and ClinicalTrials.gov were searched again on 31 December 2026, and neither holds a study that names it.',
+        quiet: 'Greenway’s 2026 attachment says the product “may be supported by or include” technology from partners, “including Nabla Technologies, Inc.” (section 7). We found no 2026 source that says Nabla is the engine. Studies of Nabla’s own scribe are not counted here. PubMed and ClinicalTrials.gov were searched again on 31 December 2026, and neither holds a study that names it. The Clinical Assist PDF overview and the gated part of the Novare case study were not read.',
       },
     ],
   },

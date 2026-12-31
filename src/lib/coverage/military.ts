@@ -248,8 +248,8 @@ const tricareDoctor = one('tricare', {
 const tricareLeft = moved(LEFT, 'tricare', {
   clock: {
     figure: '6 months',
-    say: 'Did this doctor treat you in the last 6 months? Then ask your region for “continuity of care”: more visits with the same doctor so treatment isn’t cut off. For some conditions it can last up to a year. Your region decides, so call before the doctor’s last day.',
-    staff: 'Did this doctor treat the patient in the last 6 months? Then ask the region for “continuity of care” with the same doctor. For some conditions it can last up to a year. The region decides, so call before the doctor’s last day.',
+    say: 'Have Prime? If this doctor gave you a procedure or service in the last 6 months, ask for a referral that keeps you there for the follow-up. It’s called “continuity of care.” For some conditions it can last up to a year. Your region decides and can say no, so ask before the doctor’s last day.',
+    staff: 'With Prime, if this doctor gave the procedure or service in the last 6 months, send a referral back to the same doctor for follow-up, with “continuity of care” as the reason. For some conditions it can last up to a year. The region decides, so send it before the doctor’s last day.',
     rules: triSameDoctor,
   },
   facts: {
@@ -261,24 +261,24 @@ const tricareLeft = moved(LEFT, 'tricare', {
   },
   steps: [
     { do: 'Ask the office two things', say: '“What is the last day you’ll take my TRICARE? Will you still be TRICARE-authorized after that?”' },
-    { do: 'Call your region’s contractor', say: 'Say: “I’m in the middle of treatment with Dr. ____, who last saw me on ____. I’m asking for continuity of care. Please approve my visits with this doctor, and tell me until what date.” Ask for the answer in writing.', rules: triSameDoctor },
+    { do: 'Prime: ask to stay for follow-up', say: 'Tell your primary care manager: “I’m in the middle of treatment with Dr. ____, who last saw me on ____. Please send a referral to the same doctor for continuity of care.” Then call your region. Ask for the answer, the end date and your cost in writing.', rules: triSameDoctor },
     { do: 'Prime: line up the next doctor too', say: 'Ask your primary care manager for a new referral. Is that the doctor who is leaving? Then choose a new one first.', rules: [triReferrals, triNetwork] },
     { do: 'Cover the gap', say: 'Refill your medicines, and ask for your records to go to the new office before the last visit.' },
     triNo,
   ],
   calls: [...TRICARE_CALLS, CRISIS],
   staff: {
-    say: ['“When did this doctor last treat you? If it’s within 6 months, let’s ask for continuity of care today.”', '“How many days of medicine do you have left?”'],
-    who: [{ ask: 'Continuity of care', can: 'Send the regional contractor the last visit date, the treatment under way and what a break would do. For a Prime patient, put the reason on the referral.', rules: triSameDoctor }, { ask: 'The handover', can: 'Send the records and the treatment plan to the new provider. For Prime, the primary care manager asks for the new referral.', rules: [triReferrals] }],
-    dont: ['Don’t promise a yes. Continuity of care is a reason the region can approve, not a guarantee.'],
+    say: ['“Do you have Prime? When did this doctor last treat you? If it’s within 6 months, let’s ask for continuity of care today.”', '“How many days of medicine do you have left?”'],
+    who: [{ ask: 'Continuity of care', can: 'For a Prime patient, the referral names the doctor, the last visit, the treatment under way and why a change would harm it. The region wants the reason in writing when the doctor is outside the network.', rules: triSameDoctor }, { ask: 'The handover', can: 'Send the records and the treatment plan to the new provider. For Prime, the primary care manager asks for the new referral.', rules: [triReferrals] }],
+    dont: ['Don’t promise a yes. Continuity of care is a reason the region can approve, not a guarantee.', 'Don’t promise the patient can stay at network cost.'],
   },
 });
 
 const tricareChange = moved(CHANGE, 'tricare', {
   clock: {
     figure: 'Referrals move too',
-    say: 'With Prime, an approved referral stays good when you move to another Prime area. The new region can’t make you get another one. Don’t drop your plan before you go. It covers you on the way.',
-    staff: 'With Prime, an approved referral stays good when the patient moves to another Prime area. The new region can’t require another one. They shouldn’t drop the plan before they go. It covers them on the way.',
+    say: 'With Prime, an approved referral stays good when you move to another Prime area in the United States. The new region can’t make you get another one. Don’t drop your plan before you go. It covers you on the way.',
+    staff: 'With Prime, an approved referral stays good when the patient moves to another Prime area in the United States. The new region can’t require another one. They shouldn’t drop the plan before they go. It covers them on the way.',
     rules: [triMoveReferral, triMoving],
   },
   facts: {

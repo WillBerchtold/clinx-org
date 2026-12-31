@@ -144,7 +144,7 @@ export const QUESTIONS: readonly Question[] = [
     id: 'pays', ask: 'Who pays when it goes wrong?', short: 'Who pays for mistakes?',
     answer: 'We read the public documents of nine makers of AI note-takers, and the second agreement three of them post. None promises to defend or repay a clinic over a wrong note.',
     say: `Five are Abridge, Freed, Heidi, Nabla and Suki. Three of them post a second agreement for clinics, and we read those too, with the privacy policy of each of the five and the privacy agreement (BAA) of four of them. Four more are athenaAmbient, Greenway Clinical Assist, NextGen Ambient Assist and Sunoh.ai; each label states the limit of the documents we read. The label pages quote ${QUOTED} clauses, each matched to a saved copy.${CHOSEN ? ` ${CHOSEN}` : ''} This is a finding about these nine makers’ public documents, not about the market. A negotiated contract may differ, and the facts, state law or a court can still shift the cost.`,
-    facts: ['Q15', 'Q16'], gap: `We searched court opinions and dockets open to the public, and read ${COURT_PAPERS} court documents. None is a decided U.S. malpractice case in which AI caused the harm.`,
+    facts: ['Q15', 'Q16'], gap: `We searched court opinions and dockets open to the public, and read ${COURT_PAPERS} court documents. None is a decided U.S. malpractice case in which AI caused the harm. We did not search every state court.`,
     more: { label: 'Read the investigation', href: '/ai/who-pays/' }, exhibit: 'five',
   },
   {
@@ -160,7 +160,7 @@ export const QUESTIONS: readonly Question[] = [
     say: [
       'Congress had passed no bill mainly about AI in health care, in bill files to 14 November 2026.',
       'A 2025 budget law lets rural health grants pay for AI.',
-      `We have read ${LAWS.length} state laws with AI rules.`,
+      `We have read ${LAWS.length - 1} state laws with AI rules, and the state’s guidance on one more, California’s SB 1120.`,
       `${WORDS[waiting]![0]!.toUpperCase()}${WORDS[waiting]!.slice(1)} of those state laws are not in force yet.`,
       'A federal rule has programs funded by the federal health department check some care decision tools for discrimination.',
     ],

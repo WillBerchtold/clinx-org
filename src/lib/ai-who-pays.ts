@@ -387,7 +387,7 @@ export interface Suit {
 export const SUITS: readonly Suit[] = [
   {
     id: 'sutter', name: 'Washington v. Sutter Health', court: 'Federal court, Northern California, 4:26-cv-03012', href: SOURCES['sutter-docket'].href,
-    sued: 'Sutter Health', also: 'The first complaint also named Memorial Health Services and MemorialCare Medical Foundation. In August 2026, on a stipulation, the judge set a deadline to file the claims against them as a separate case.',
+    sued: 'Sutter Health', also: 'The first complaint also named Memorial Health Services and MemorialCare Medical Foundation. In August 2026, on a stipulation, the judge set a deadline to file the claims against them as a separate case. We have not found that case.',
     alleged: 'Patient visits were recorded with an AI scribe made by Abridge, without valid consent. Abridge is not a defendant.',
     stands: 'Filed April 2026. Sutter asked the judge to dismiss the case. The judge has had the request since 6 October 2026, with no ruling on the docket we read.',
     facts: ['K1', 'K2', 'K8', 'K9'],

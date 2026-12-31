@@ -54,8 +54,8 @@ const released = one(site, /^export const SCHEDULE_DESIGNER_RELEASED = '([0-9]{1
 let body = one(page, /<main id="main"[^>]*>([\s\S]*)<\/main>/g, '<main>')[1];
 // The page's script is a file on the site. Here it is written into the copy, below.
 body = body.replace(one(body, /<script type="module" src="\/_astro\/[^"]+\.js"><\/script>/g, 'script tag')[0], '');
-// The trail back to the site's Tools page.
-body = body.replace(one(body, /<nav class="kicker"[\s\S]*?<\/nav>/g, 'trail')[0], '');
+// The way back to the site's Tools page.
+body = body.replace(one(body, /<a class="k-back"[\s\S]*?<\/a>/g, 'way back')[0], '');
 // A copy read on a website cannot run there: the site lets only its own script files run.
 body = body.replace(
   one(body, /<p id="sd-off" class="panel cc-off">[\s\S]*?<\/p>/g, 'scripts-off line')[0],

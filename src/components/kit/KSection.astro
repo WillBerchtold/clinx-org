@@ -22,7 +22,8 @@ interface Props {
 }
 const { id, title, point, label, meta, open = false } = Astro.props;
 const fold = Astro.locals.kFold === true && !open;
-const body = await Astro.slots.render('default');
+// A section whose blocks all have nothing to show for this page renders to nothing.
+const body = (await Astro.slots.render('default')) ?? '';
 // A row never opens onto more rows of its own kind: a section inside one is marked `open`.
 must(!fold || !body.includes('<details class="k-fold"'), `${Astro.url.pathname}: the section "${id}" holds another section; mark the inner one open`);
 ---

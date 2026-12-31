@@ -10,7 +10,7 @@
     {
       "id": "C1",
       "page": "/data/assistants/",
-      "text": "An AI assistant such as Claude or ChatGPT can look things up in the ClinX open data while you talk to it. You ask in plain words, and it reads the same files this site is built from and gives you the rows and where each one came from.",
+      "text": "Add one address to an AI assistant such as Claude or ChatGPT, then ask about the ClinX open data in plain words.",
       "source": "worker/mcp/tools.js, health-center-tools.js (each answer names its source: an official link, or its ClinX page)",
       "check": "Bills, laws, notices, filings and funding rows carry an official URL; health center and shortage rows carry their ClinX page; one health center's report and one state's shortage answer also carry the file they were read from. Corrected 3 Dec 2026 from \"each with its official link\", which a health center search row does not carry."
     },
@@ -87,7 +87,7 @@
     {
       "id": "C12",
       "page": "/data/assistants/",
-      "text": "Each one reads a table and changes nothing.",
+      "text": "Each lookup reads a table and changes nothing.",
       "source": "worker/mcp/tools.js, health-center-tools.js, medicare-tools.js",
       "check": "No lookup writes."
     },
@@ -475,6 +475,27 @@
       "text": "One law: who it binds, what it limits, how it is enforced, its dates, the link to the official text and, for most contract pharmacy laws, the texts closest to it in wording.",
       "source": "src/lib/assistant-tools.ts; worker/mcp/tools.js get_law; src/data/bill-family/340b-bill-family.json",
       "check": "get_law returns those parts; shares_wording_with is there only for the laws compared at /bills/family/."
+    },
+    {
+      "id": "C70",
+      "page": "/data/assistants/",
+      "text": "It reads the same files this site is built from and gives you the rows and where each one came from.",
+      "source": "worker/assistants.ts and the modules it imports",
+      "check": "Each lookup reads the site's own data files and returns rows with their source."
+    },
+    {
+      "id": "C71",
+      "page": "/data/assistants/",
+      "text": "Steps for Claude, ChatGPT, VS Code and any other assistant.",
+      "source": "src/pages/data/assistants/index.astro (section add)",
+      "check": "The section linked holds steps for each one named."
+    },
+    {
+      "id": "C72",
+      "page": "/data/assistants/",
+      "text": "Questions the lookups can answer today.",
+      "source": "src/pages/data/assistants/index.astro (section questions); tests/assistant-example.test.ts",
+      "check": "The linked section lists the questions."
     }
   ]
 }

@@ -3,8 +3,8 @@ import KPage from '../../components/kit/KPage.astro';
 import KHead from '../../components/kit/KHead.astro';
 import KSection from '../../components/kit/KSection.astro';
 import KSideNav from '../../components/kit/KSideNav.astro';
+import KSteps from '../../components/kit/KSteps.astro';
 import KTable from '../../components/kit/KTable.astro';
-import KActions from '../../components/kit/KActions.astro';
 import KDoc from '../../components/kit/KDoc.astro';
 import { buildViews, buildWorkbookViews, compareNames, formatDate, formatFigure, getDataset } from '../../lib/data';
 import { anyFormSpec } from '../../lib/forms';
@@ -182,7 +182,7 @@ const side = {
     { label: 'All ClinX data', links: [{ href: '#fetching', label: 'How ClinX fetches public files' }] },
   ],
 };
-// The twelve parts the first paragraph names, in its order, for the bar on a narrow window.
+// The twelve parts the opening paragraph names, in its order, for the bar on a narrow window.
 const parts = [
   { id: numbered[0]?.id ?? '', label: '340B Scorecard' },
   { id: 'ohio', label: "Ohio's workbooks" },
@@ -205,6 +205,7 @@ const ohioEstimates = estimates(ohioFilers());
 
 <KPage
   type="story"
+  fold
   parts={parts}
   title="Methods: how ClinX sources and checks its data"
   crumbs={[{ name: 'Methods', path: '/methods/' }]}
@@ -215,26 +216,31 @@ const ohioEstimates = estimates(ohioFilers());
     title="Methods"
     trail={[{ label: 'ClinX', href: '/' }, { label: 'Methods' }]}
     answer="Where the figures come from, how they were checked, and how each measure is calculated."
-  >
-    <KActions
-      actions={[
-        ...(numbered[0] ? [{ href: `#${numbered[0].id}`, label: '340B methods', kind: 'ghost' as const }] : []),
-        { href: '#health-centers', label: 'Health centers methods', kind: 'ghost' },
-        { href: '#all-differences', label: 'All differences, by filing', kind: 'ghost' },
-      ]}
-    />
-  </KHead>
+  />
 
+  <KSteps
+    slot="next"
+    id="start"
+    title="Go to"
+    items={[
+      { title: '340B', say: 'How each figure from a filing is read and measured.', href: `#${numbered[0]!.id}`, action: '340B methods' },
+      { title: 'Health centers', say: 'How the health center pages are made.', href: '#health-centers', action: 'Health centers methods' },
+      { title: 'Differences', say: 'Where two figures of one filing or report do not agree.', href: '#all-differences', action: 'All differences, by filing' },
+    ]}
+  />
+
+  <KSection id="parts" title="What is on this page">
   <div class="k-prose">
     <p>
       This page has twelve parts. The first is the 340B dataset's methods file, drawn from <a href={docSource.href}>{docSource.label}</a> when the site is built; its words are the dataset's. The second says how ClinX adds up Ohio's workbooks, the third how it reads Indiana's report, the fourth how it sets Minnesota's two years side by side, the fifth what ClinX counts as a penalty in a reporting law, the sixth how it sorts states by two kinds of law, the seventh how it tells where a contract pharmacy is, the eighth how the health centers pages are made, the ninth how the AI tool labels are made, the tenth how the bills of the 119th Congress are counted, the eleventh how Pharmacy Payments compares a claims file with Medicaid's public price, and the last how ClinX fetches public files.
     </p>
   </div>
   {intro && <KDoc id="doc-intro" blocks={intro.blocks} file={DOC_FILE} source={docSource} />}
+  </KSection>
 
   {
-    numbered.map((s, i) => (
-      <KSection id={s.id} title={s.title} {...(i === 0 ? { label: '340B Scorecard' } : {})}>
+    numbered.map((s) => (
+      <KSection id={s.id} title={s.title} meta="340B">
         {notComparable(s.blocks) > 0 ? (
           <Fragment>
             <KDoc id={`doc-${s.id}`} blocks={s.blocks.slice(0, notComparable(s.blocks))} file={DOC_FILE} source={docSource} />
@@ -270,7 +276,7 @@ const ohioEstimates = estimates(ohioFilers());
     ))
   }
 
-  <KSection id="ohio" title="How ClinX adds up Ohio's workbooks" label="340B Scorecard">
+  <KSection id="ohio" title="How ClinX adds up Ohio's workbooks" meta="340B">
     <div class="k-prose">
       <h3 id="ohio-money">Payments less drug cost</h3>
       <p>
@@ -343,7 +349,7 @@ const ohioEstimates = estimates(ohioFilers());
     </div>
   </KSection>
 
-  <KSection id="indiana-report" title="How ClinX reads Indiana's report" label="340B Scorecard">
+  <KSection id="indiana-report" title="How ClinX reads Indiana's report" meta="340B">
     <div class="k-prose">
       <p>
         <a href="/scorecard/in/">Indiana's report</a> gives totals for groups of hospitals and names none. ClinX copied every figure from the PDF, then read each one a second time from pictures of the pages, without sight of the first copy. When the site is built, each column is added up again and held against the total the report prints. The {indiana().differences.length} places that do not agree are listed on the page, and nothing was changed.
@@ -360,7 +366,7 @@ const ohioEstimates = estimates(ohioFilers());
     </div>
   </KSection>
 
-  <KSection id="minnesota-two-years" title="How ClinX sets Minnesota's two years side by side" label="340B Scorecard">
+  <KSection id="minnesota-two-years" title="How ClinX sets Minnesota's two years side by side" meta="340B">
     <div class="k-prose">
       <p>
         <a href={TWO_YEARS_PATH}>2023 beside 2024</a> rests on two kinds of figures. The <a href="/scorecard/mn/">2024 page</a> and the <a href="/scorecard/mn/2023/">2023 page</a> hold the amounts of named entities. The {minnesotaCells} other figures, such as payments by kind of entity, were copied from the two PDFs into one file, each with its table and page, and the tables were then read again from pictures of the pages.
@@ -377,7 +383,7 @@ const ohioEstimates = estimates(ohioFilers());
     </div>
   </KSection>
 
-  <KSection id="late-reports" title="What counts as a penalty for a late report" label="340B Scorecard">
+  <KSection id="late-reports" title="What counts as a penalty for a late report" meta="340B">
     <div class="k-prose">
       <p>
         <a href={REPORTING_LAWS_PATH}>Report due dates and penalties</a> sorts {reportingLaws().length} state laws by one question: does the law's own text say that a late or missing 340B report can bring a fine or the loss of a license? ClinX read each law in full, from the copy saved with the dataset, and kept the words and the section.
@@ -391,7 +397,7 @@ const ohioEstimates = estimates(ohioFilers());
     </div>
   </KSection>
 
-  <KSection id="law-pairs" title="How ClinX sorts states by delivery and payment rules" label="State laws">
+  <KSection id="law-pairs" title="How ClinX sorts states by delivery and payment rules" meta="State laws">
     <div class="k-prose">
       <p>
         <a href={PAIRS_PATH}>Delivery and payment rules</a> takes two kinds from the laws table: contract pharmacy access, and payer and PBM non-discrimination. A state has a rule when at least one of its laws is of that kind, whatever the law leaves out. A rule under a court order still counts, and the table marks it. ClinX does not track every case. {pairLaws().length} laws are of one kind or both.
@@ -405,7 +411,7 @@ const ohioEstimates = estimates(ohioFilers());
     </div>
   </KSection>
 
-  <KSection id="pharmacy-reach" title="How ClinX tells where a contract pharmacy is" label="The 340B registry">
+  <KSection id="pharmacy-reach" title="How ClinX tells where a contract pharmacy is" meta="340B">
     <div class="k-prose">
       <p>
         <a href={REACH_PATH}>Where 340B contract pharmacies are</a> compares two addresses in the federal registry: the site’s street address and its pharmacy’s address. Each arrangement goes in one of four groups. The pharmacy has the site’s first three ZIP code digits and is in its state, or it is elsewhere in the state, in a state that shares a border, or in any other state.
@@ -422,7 +428,7 @@ const ohioEstimates = estimates(ohioFilers());
     </div>
   </KSection>
 
-  <KSection id="health-centers" title="How the health centers pages are made" label="Health centers">
+  <KSection id="health-centers" title="How the health centers pages are made" meta="Health centers">
     <div class="k-prose">
       <p>
         The <a href={HC_HOME}>health centers pages</a> are built from files that federal agencies offer for download. A separate program saves each file unchanged, keeps only the fields on a written list for each part, and writes plain tables from what it kept. A field that is not on the list is dropped when the file is read, so nothing that names a person is kept. Each part has a check that rebuilds its tables from the kept files and compares them with the tables on file.
@@ -539,7 +545,7 @@ const ohioEstimates = estimates(ohioFilers());
     </div>
   </KSection>
 
-  <KSection id="ai-labels" title="How the AI tool labels are made" label="AI in Healthcare">
+  <KSection id="ai-labels" title="How the AI tool labels are made" meta="AI">
     <div class="k-prose">
       <p>
         A <a href={PIECES.labels.href}>tool label</a> sets out what one AI product's public documents ask of a clinic or clinician, what its maker agrees to, and what trials found. Every label has the same form. The labels so far cover AI note-takers, which listen to a visit and draft the note.
@@ -572,7 +578,7 @@ const ohioEstimates = estimates(ohioFilers());
     </div>
   </KSection>
 
-  <KSection id="congress-119" title="How the bills of the 119th Congress are counted" label="Federal bills">
+  <KSection id="congress-119" title="How the bills of the 119th Congress are counted" meta="Bills">
     <div class="k-prose">
       <p>
         <a href="/bills/congress-119/">The page on the 119th Congress</a> takes every federal bill of that Congress from the bills table and puts it at the furthest step the table shows. A committee's vote to send a bill on counts as a committee vote from that day. The official status stays “Introduced” until the report is filed, so the vote is read from the latest step. The table keeps one latest step for each bill and no hearings.
@@ -589,7 +595,7 @@ const ohioEstimates = estimates(ohioFilers());
     </div>
   </KSection>
 
-  <KSection id="pharmacy-payments" title="How Pharmacy Payments compares a claims file" label="Tools">
+  <KSection id="pharmacy-payments" title="How Pharmacy Payments compares a claims file" meta="Tools">
     <div class="k-prose">
       <p>
         <a href="/tools/pharmacy-payments/">Pharmacy Payments</a> compares the payments in a person's own file, in their browser. The public price beside them is NADAC, which Medicaid publishes at <a href={nadac.catalog}>data.medicaid.gov</a>. ClinX holds a copy with the drug's code, name and unit and its price on each of {nadac.lists} weekly lists, {formatDate(nadac.first)} to {formatDate(nadac.last)}. It was made from one file of {nadac.files.reduce((sum, file) => sum + file.rows, 0).toLocaleString('en-US')} rows. No price in the copy is rounded or changed.
@@ -609,7 +615,7 @@ const ohioEstimates = estimates(ohioFilers());
     </div>
   </KSection>
 
-  <KSection id="fetching" title="How ClinX fetches public files" label="All ClinX data">
+  <KSection id="fetching" title="How ClinX fetches public files" meta="All data">
     <div class="k-prose">
       <p>
         Small programs fetch many of the public files ClinX uses. Each of them introduces itself by name, <code>ClinX Open Data Reader (+https://clinx.org/methods/)</code>, with a link back to this page, so the people who run a site can see who is asking and why.

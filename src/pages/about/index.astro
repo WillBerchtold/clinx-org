@@ -5,10 +5,12 @@ import KSection from '../../components/kit/KSection.astro';
 import KSideNav from '../../components/kit/KSideNav.astro';
 import KLinks from '../../components/kit/KLinks.astro';
 import KActions from '../../components/kit/KActions.astro';
+import KSteps from '../../components/kit/KSteps.astro';
 import KPerson from '../../components/kit/KPerson.astro';
 import KCode from '../../components/kit/KCode.astro';
 import { CITE_SITE, LINKEDIN_URL, MAKER_NAME, REPOSITORIES, TOOL_LINKS, X_URL, citeLine } from '../../lib/site';
 import { NAV, pagesOf, type NavGroup } from '../../lib/nav';
+import type { NavLink } from '../../lib/site';
 import { aboutPageNode, founderNode, organizationNode } from '../../lib/structured-data';
 
 /**
@@ -18,6 +20,8 @@ import { aboutPageNode, founderNode, organizationNode } from '../../lib/structur
 const groups: { label: string; home: string | undefined; items: readonly { href: string; label: string; note?: string }[] }[] = [
   ...NAV.filter((entry): entry is NavGroup => 'items' in entry).map((g) => ({ label: g.label, home: g.home, items: pagesOf(g) })),
   { label: 'Tools', home: '/tools/', items: TOOL_LINKS },
+  // The plain pages of the menu, this one aside: each entry with an address of its own.
+  { label: 'Also in the menu', home: undefined, items: NAV.filter((entry): entry is NavLink => 'href' in entry && entry.href !== '/about/') },
 ];
 // A tool page with no line in TOOL_LINKS stops the build here.
 const toolPages = Object.keys(import.meta.glob('../tools/*/index.astro')).length;
@@ -42,6 +46,7 @@ const side = {
 
 <KPage
   type="story"
+  fold
   title="About ClinX and its founder, Will Berchtold"
   description="Why ClinX exists, what it publishes, how it works and who builds it: Will Berchtold. How it stays independent and how to report a correction."
   crumbs={[{ name: 'About', path: '/about/' }]}
@@ -52,9 +57,18 @@ const side = {
     title="About ClinX"
     trail={[{ label: 'ClinX', href: '/' }, { label: 'About' }]}
     answer="ClinX publishes open 340B and health-center data, reports what contracts, laws and trials say about AI in health care, and builds tools a clinic can run on its own files."
-  >
-    <KActions slot="next" label="Next steps" actions={[{ href: '/reporters/', label: 'For reporters', kind: 'ghost' }]} />
-  </KHead>
+  />
+
+  <KSteps
+    slot="next"
+    id="start"
+    title="Go to"
+    items={[
+      { title: 'Check a figure', say: 'Where the figures come from and how they were checked.', href: '/methods/', action: 'Read the methods' },
+      { title: 'Report a mistake', say: 'What to send when a figure does not match its source.', href: '#corrections', action: 'How to report it' },
+      { title: 'Working on a story', say: 'A credit line, a state lookup and what the figures cannot say.', href: '/reporters/', action: 'For reporters' },
+    ]}
+  />
 
   <KSection id="why" title={title('why')}>
     <div class="k-prose">

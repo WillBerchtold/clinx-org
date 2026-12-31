@@ -140,7 +140,7 @@ for (const file of walk(dist, (p) => p.endsWith('.html')).sort()) {
   if (type === undefined) continue;
   pages.push({ url, type, side: hasSidePanel(html), wide: isWidePage(html) });
   // The bar of parts: read from the sections, read from the side panel, and kept off the page with its own bar.
-  const bar = { '/search/': true, '/methods/': true, '/ai/policy/': false }[url];
+  const bar = { '/search/': true, '/methods/': false, '/ai/policy/': false }[url];
   if (bar !== undefined && html.includes('data-k-part="parts"') !== bar) fail(url, bar ? 'the bar of parts is missing (KParts)' : 'has its own sticky bar, so it takes no bar of parts');
   for (const message of pageProblems(html)) fail(url, message);
   // An outside document is held to its file: the two rules it is spared apply to the file's own words only.

@@ -2,7 +2,6 @@
 import KPage from '../../../components/kit/KPage.astro';
 import KHead from '../../../components/kit/KHead.astro';
 import KSection from '../../../components/kit/KSection.astro';
-import KFacts from '../../../components/kit/KFacts.astro';
 import KActions from '../../../components/kit/KActions.astro';
 import WritingSide from '../../../components/writing/WritingSide.astro';
 import { ARTICLE_TITLE, CLEANER_COPY, CLEANER_COPY_ARTICLE_PUBLISHED, CLEANER_COPY_ARTICLE_TITLE, MAKER_NAME } from '../../../lib/site';
@@ -41,12 +40,10 @@ const title = (id: (typeof PARTS)[number]['id']): string => PARTS.find((p) => p.
     trail={[{ label: 'Writing', href: '/writing/' }, { label: 'Article' }]}
     answer="A clinic report mixes the clinic's operations with its patients, and the work on it is mostly about the operations."
   >
-    <KFacts
-      rows={[
-        { label: 'Author', value: MAKER_NAME },
-        { label: 'Length', value: '5 minute read' },
-      ]}
-    />
+    <ul class="k-meta">
+      <li>{MAKER_NAME}</li>
+      <li>5 minute read</li>
+    </ul>
   </KHead>
 
   <div class="k-prose">

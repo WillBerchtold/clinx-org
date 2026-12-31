@@ -5,6 +5,8 @@
  * published, its money fields as published, who can apply, HRSA's own description, why ClinX flagged it,
  * and the way to its page on Grants.gov. Everything shown comes from src/lib/hc-funding.ts.
  */
+import KEvidence from '../../../../components/kit/KEvidence.astro';
+import KSteps from '../../../../components/kit/KSteps.astro';
 import KPage from '../../../../components/kit/KPage.astro';
 import KHead from '../../../../components/kit/KHead.astro';
 import KSection from '../../../../components/kit/KSection.astro';
@@ -14,7 +16,6 @@ import KNoted from '../../../../components/kit/KNoted.astro';
 import KTagKey from '../../../../components/kit/KTagKey.astro';
 import KQuote from '../../../../components/kit/KQuote.astro';
 import KLinks from '../../../../components/kit/KLinks.astro';
-import KActions from '../../../../components/kit/KActions.astro';
 import KPager from '../../../../components/kit/KPager.astro';
 import KSideNav from '../../../../components/kit/KSideNav.astro';
 import StaleNote from '../../../../components/hc/StaleNote.astro';
@@ -139,10 +140,22 @@ const side = [
   >
     <Fragment slot="next">
       <StaleNote fileDay={data.day} dayText={day} since={`HRSA may have moved a date${forecast ? ', posted this opportunity or closed it' : ' or closed this opportunity'} since then. Check its Grants.gov page before you rely on a date.`} source={source} />
-      <KFacts rows={facts} />
-      <KActions actions={[{ href: o.grantsGovUrl, label: `Grants.gov page of ${o.number}` }]} />
     </Fragment>
   </KHead>
+
+  <KEvidence slot="evidence">
+    <KFacts rows={facts} />
+  </KEvidence>
+
+  <KSteps
+    slot="next"
+    id="further"
+    title="What to do next"
+    items={[
+      { title: 'Read the notice', say: 'The agency’s own page, with the current dates and the files.', href: o.grantsGovUrl, action: `Grants.gov page of ${o.number}` },
+      { title: 'Check who can apply', say: 'HRSA’s list of applicant types and its own words.', href: '#who-heading', action: 'Read who can apply' },
+    ]}
+  />
 
   <KSection
     id="dates-heading"

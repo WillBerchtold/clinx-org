@@ -8,20 +8,6 @@
   ],
   "claims": [
     {
-      "id": "C1",
-      "page": "/health-centers/peers/",
-      "text": "Pick a federally qualified health center (FQHC) with a HRSA grant to see its peers among the 1,356 that reported for 2025. Two are peers here when both are urban or both are rural, each has between half and twice the other’s patients, and their shares of patients with no insurance and of patients on Medicaid are within 10 percentage points.",
-      "source": "RULES, \"page\", in src/lib/hc-peers.ts",
-      "check": "The four tests of the rule in code, in the same order. tests/hc-peers.test.ts tries each limit: exactly twice the patients and exactly ten points are inside, one more is outside. 1,356 reports of 2025 are in the file."
-    },
-    {
-      "id": "C2",
-      "page": "/health-centers/peers/",
-      "text": "use this page to find a health center’s peers and see where its published figures fall among them. It does not say who does better.",
-      "source": "the pages under /health-centers/peers/",
-      "check": "Every name opens a page of its peers. No page and no column of the file holds a rank, a grade or a score; a test holds that."
-    },
-    {
       "id": "C3",
       "page": "/health-centers/peers/",
       "text": "1,199 of 1,356 health centers have ten or more peers. Their pages show where each figure falls.",
@@ -115,7 +101,7 @@
     {
       "id": "C16",
       "page": "/health-centers/peers/",
-      "text": "In the tables used here, HRSA hides any count of 1 to 15 patients. For 65 health centers that hides a part of an insurance count, and the rule uses the rest. Counting every hidden part as 15 gives the same three totals as at the head of this page, but changes the list of peers at 63 health centers, by 1 to 4 names. At 12 health centers one of these lines, or a part of it, is empty, and the rule counts that as none.",
+      "text": "In the tables used here, HRSA hides any count of 1 to 15 patients. For 65 health centers that hides a part of an insurance count, and the rule uses the rest. Counting every hidden part as 15 gives the same three totals as above, but changes the list of peers at 63 health centers, by 1 to 4 names. At 12 health centers one of these lines, or a part of it, is empty, and the rule counts that as none.",
       "source": "src/lib/hc-peers.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, 2025), Table 4, lines 7 and 8; the cover sheet’s key to its marks",
       "check": "The figures here come from Tables 3B, 4, 6A and 9E. HRSA’s Table 5 for 2021 and 2022 prints some small counts, so the sentence is not about every table. The cover sheet: \"suppressed patient counts between 1-15 to protect patient privacy\". 65 health centers have such a mark in one of the four cells. reachAtMost() repeats the match with 15 for each hidden cell: 1,199, 144 and 13 again. The build stops if that changes. 63 lists then gain or lose a name. 12 health centers have a dash in one or more of the four cells: 6 of them in both columns of a line, 6 in the children’s column only. The test repeats all of these counts."
     },
@@ -314,6 +300,20 @@
       "text": "Every health center with its number of peers under three rules, and for each measure its own figure, the middle half of its peers, how many peers published it, and where it falls. Where fewer than ten peers published a measure, its middle half is left empty. Where a part of an insurance count is hidden, the count the rule used is marked withheld",
       "source": "PEER_FILES in src/lib/hc-peers.ts; /data/health-centers/peers/centers.csv",
       "check": "1,356 rows. tests/hc-peers.test.ts compares every row with the pages. Another test fails if a count with a hidden part is given as a number."
+    },
+    {
+      "id": "C45",
+      "page": "/health-centers/peers/",
+      "text": "Pick a health center (FQHC) with a HRSA grant to see its peers among the 1,356 that reported for 2025: same setting, similar size, similar shares of uninsured and Medicaid patients.",
+      "source": "src/lib/hc-peers.ts",
+      "check": "The count is peerCenters(); the four points are the page’s rule."
+    },
+    {
+      "id": "C46",
+      "page": "/health-centers/peers/",
+      "text": "It does not say who does better.",
+      "source": "ClinX’s statement",
+      "check": "A place among peers is said in words; there is no rank and no grade."
     }
   ]
 }

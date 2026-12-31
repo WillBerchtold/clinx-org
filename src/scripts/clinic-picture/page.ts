@@ -34,7 +34,7 @@ if (root && map) {
     if (prompt) prompt.disabled = d.zips.length === 0 || (d.own && !d.ready);
     if (since && since.value !== String(d.fromPlace)) since.value = String(d.fromPlace);
     // The line under the title names the same year.
-    const lead = document.querySelector('.k-head .k-why');
+    const lead = document.querySelector('.k-head .k-answer');
     if (lead) lead.textContent = (lead.textContent ?? '').replace(/since \d{4}/, `since ${d.from}`);
     const n = d.zips.length;
     if (say) say.replaceChildren('Your service area: ', Object.assign(document.createElement('b'), { textContent: `${n} ZIP code${n === 1 ? '' : 's'}` }));

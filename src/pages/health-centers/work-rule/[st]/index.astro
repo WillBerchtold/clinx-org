@@ -7,9 +7,9 @@
  * No center is ranked or set against another; a reader may sort the table. Every count and every sentence
  * on where the state stands comes from src/lib/hc-work-rule.ts.
  */
+import KSteps from '../../../../components/kit/KSteps.astro';
 import KPage from '../../../../components/kit/KPage.astro';
 import KHead from '../../../../components/kit/KHead.astro';
-import KActions from '../../../../components/kit/KActions.astro';
 import KSection from '../../../../components/kit/KSection.astro';
 import KBar from '../../../../components/kit/KBar.astro';
 import KFilter from '../../../../components/kit/KFilter.astro';
@@ -150,19 +150,24 @@ const others = statePages(code).filter((p) => p.href !== here);
     source={records}
     lead={lead}
   >
-    <Fragment slot="next">
-      <p class="k-note">{checkSentence()}</p>
-      <KActions
-        label="Next steps"
-        actions={[
-          { href: '#centers', label: one ? 'See the health center' : 'Find your health center' },
-          ...(reached ? [{ href: '#who', label: 'Who the rule leaves out' }] : []),
-          ...(own ? [{ href: own.url, label: ownLabel }] : []),
-        ]}
-      />
-      <p class="k-note wr-prints">This page prints as a sheet for the front desk.</p>
-    </Fragment>
+    <p class="k-note" slot="next">{checkSentence()}</p>
+    <p class="k-note wr-prints" slot="next">This page prints as a sheet for the front desk.</p>
   </KHead>
+
+  <KSteps
+    slot="next"
+    id="further"
+    title="What to do next"
+    items={[
+      { title: one ? 'See the health center' : 'Find your health center', say: 'Its adult Medicaid patients, as it reported them.', href: '#centers', action: one ? 'See the health center' : 'Find your health center' },
+      reached
+        ? { title: 'See who is left out', say: 'Parents of young children, pregnancy, medical frailty and others.', href: '#who', action: 'Who the rule leaves out' }
+        : { title: 'See every state', say: 'Where the rule applies, on one map.', href: WORK_RULE_PATH, action: 'Open the work rule' },
+      own
+        ? { title: ownLabel, say: 'Check the current dates before acting.', href: own.url, action: ownLabel }
+        : { title: 'Read the count with care', say: 'What the figures for each health center hold.', href: '#count', action: 'Read about the count' },
+    ]}
+  />
 
   <KSection id="rule" title={stands}>
     <KFacts rows={facts} />

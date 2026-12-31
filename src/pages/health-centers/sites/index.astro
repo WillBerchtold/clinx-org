@@ -6,12 +6,12 @@
  * it, so nothing here says evening or weekend, and nothing tells a patient when to go. No health center is named here;
  * the list under this page has them A to Z.
  */
+import KEvidence from '../../../components/kit/KEvidence.astro';
+import KSteps from '../../../components/kit/KSteps.astro';
 import KPage from '../../../components/kit/KPage.astro';
 import KHead from '../../../components/kit/KHead.astro';
-import KActions from '../../../components/kit/KActions.astro';
 import KFindings from '../../../components/kit/KFindings.astro';
 import KSection from '../../../components/kit/KSection.astro';
-import KFigure from '../../../components/kit/KFigure.astro';
 import KBars from '../../../components/kit/KBars.astro';
 import KMultiples from '../../../components/kit/KMultiples.astro';
 import KTable from '../../../components/kit/KTable.astro';
@@ -204,19 +204,29 @@ const TITLE = sitesHeadline();
     slot="head"
     title={TITLE}
     trail={[{ label: 'ClinX', href: '/' }, { label: HC_NAME, href: HC_HOME }, { label: SITES_NAME }]}
-    answer={`HRSA, the federal agency behind the health center program, lists ${count(now.all.sites)} sites where federally qualified health centers (FQHCs) and look-alikes see patients, ${count(clinic.sites)} of them clinics and ${count(school.sites)} at schools. The list gives each site one number: its hours in a week. It is not a guide to when a site is open. A health center’s own website has today’s hours.`}
+    answer={`Of the ${count(clinic.sites)} health center and look-alike clinics on HRSA’s list, ${shareOf(over40(clinic), clinic)} give more than 40 hours a week. Among sites at schools, ${shareOf(over40(school), school)} do.`}
     updated={day}
     source={{ href: LIST_ADDRESS, label: 'HRSA’s list of service sites (CSV file)' }}
-  >
-    <KActions slot="next" actions={[{ href: SITES_LIST, label: 'Find one health center', kind: 'ghost' }, { href: '#states', label: 'See every state', kind: 'ghost' }]} />
-  </KHead>
+  />
 
-  <KFindings slot="findings" items={findings} />
+  <KEvidence slot="evidence" title="Sites over 40 hours a week" point="Each bar is a share of the sites of that kind." source={list}>
+    <KBars rows={bars} max={1} />
+    <Fragment slot="note">The list gives each site one number, its hours in a week. It is not a guide to when a site is open: a health center’s own website has today’s hours.</Fragment>
+  </KEvidence>
+
+  <KSteps
+    slot="next"
+    id="further"
+    title="Look further"
+    items={[
+      { title: 'Find one health center', say: 'Its sites by kind, and its clinics over 40 hours.', href: SITES_LIST, action: 'Search the list' },
+      { title: 'See your state', say: 'Every state, with its clinics’ weekly hours.', href: '#states', action: 'See every state' },
+      { title: 'Know the limits', say: 'What one number of weekly hours cannot tell you.', href: '#limits', action: 'Read the limits' },
+    ]}
+  />
 
   <KSection id="hours" title="Weekly hours, by kind of place" point={`Of all ${count(now.all.sites)} sites, ${shareOf(over40(now.all), now.all)} are over 40 hours, ${shareOf(now.all.bands.at40, now.all)} are at exactly 40 and ${shareOf(under40, now.all)} are under it.`}>
-    <KFigure title="Sites over 40 hours a week" point="Each bar is a share of the sites of that kind." source={list}>
-      <KBars rows={bars} max={1} />
-    </KFigure>
+    <KFindings items={findings} />
     <KTable
       id="hours-table"
       title="Hours in a week"

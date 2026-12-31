@@ -6,9 +6,12 @@
  * and what a clinic can do, a list of the counties with a health center site that a change names, what the
  * files cannot say, how it was counted, and the files. Every figure comes from src/lib/hc-area-changes.ts.
  */
+import KEvidence from '../../../../components/kit/KEvidence.astro';
+import KSteps from '../../../../components/kit/KSteps.astro';
+import KBars from '../../../../components/kit/KBars.astro';
+import KFindings from '../../../../components/kit/KFindings.astro';
 import KPage from '../../../../components/kit/KPage.astro';
 import KHead from '../../../../components/kit/KHead.astro';
-import KActions from '../../../../components/kit/KActions.astro';
 import KSection from '../../../../components/kit/KSection.astro';
 import KTable from '../../../../components/kit/KTable.astro';
 import KMore from '../../../../components/kit/KMore.astro';
@@ -201,18 +204,33 @@ const files = CHANGE_FILES.map((f) => ({ href: `${CHANGES_DATA}${f.name}`, file:
     slot="head"
     title="Shortage area changes and health centers"
     trail={[{ label: HC_NAME, href: HC_HOME }, { label: 'Shortage areas', href: AREAS_PATH }, { label: CHANGES_NAME }]}
-    answer={`HRSA’s file marks ${num(designations)} shortage designations Proposed For Withdrawal. They are not withdrawn: HRSA has said that marked areas stay designated until it withdraws them. But some programs may stop using an area once it is marked. Almost every health center also has a designation of its own, and ${ownProposed === 0 ? 'none of those has the mark' : `${num(ownProposed)} of those have the mark`}. Medicare’s bonus to physicians depends on the area, and only some kinds of area count.`}
+    answer={`HRSA’s file marks ${num(designations)} shortage designations Proposed For Withdrawal. They are not withdrawn, but some programs may stop using an area once it is marked.`}
     updated={when}
     source={source}
-    lead={lead}
   >
     <Fragment slot="next">
       <StaleNote fileDay={index.snapshot_day} dayText={when} since={STALE_SINCE} source={source} />
-      <KActions actions={[{ href: '#counties', label: 'Find your county', kind: 'ghost' }, { href: '#sites', label: 'Counts by state', kind: 'ghost' }, { href: '#next', label: 'What a clinic can do', kind: 'ghost' }]} />
     </Fragment>
   </KHead>
 
+  <KEvidence slot="evidence" title="Designations marked, by kind of care" source={source}>
+    <KBars rows={counts.filter((c) => c.care !== 'all').map((c) => ({ name: c.care === 'all' ? '' : CARE_NAMES[c.care], value: c.proposed, shown: num(c.proposed) }))} />
+    <Fragment slot="note">HRSA has said that marked areas stay designated until it withdraws them. Almost every health center also has a designation of its own, and {ownProposed === 0 ? 'none of those has the mark' : `${num(ownProposed)} of those have the mark`}. Medicare’s bonus to physicians depends on the area, and only some kinds of area count.</Fragment>
+  </KEvidence>
+
+  <KSteps
+    slot="next"
+    id="do"
+    title="Look further"
+    items={[
+      { title: 'Find your county', say: 'Counties with health center sites where a designation is marked or withdrawn.', href: '#counties', action: 'Find your county' },
+      { title: 'Before HRSA decides', say: 'What happens next, and what a clinic can do.', href: '#next', action: 'See what to do' },
+      { title: 'Counts by state', say: 'Marked designations and the sites in them.', href: '#sites', action: 'See the counts' },
+    ]}
+  />
+
   <KSection id="own" title="A health center’s own designation" point="The law gives it, so it does not depend on the area around the health center.">
+    <KFindings items={[lead.main, ...lead.rest]} label="The designations in figures" />
     <div class="k-prose">
       <p>Federal law says that all Federally qualified health centers that meet its conditions “shall be automatically designated” as having a shortage (<a href={LAW}>42 U.S.C. 254e(a)(1)</a>). <a href={NOTICE}>HRSA’s notice of 1 July 2026</a> says this covers health centers funded under section 330, look-alikes, and tribal and urban Indian clinics. In HRSA’s list it is a line of its own, with its own number and score.</p>
       {

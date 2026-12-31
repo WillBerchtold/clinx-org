@@ -4,11 +4,11 @@
  * map or in a table, then the counts of every state together, the changes between copies, and the source.
  * No state is ranked; the list is A to Z.
  */
+import KEvidence from '../../../components/kit/KEvidence.astro';
+import KSteps from '../../../components/kit/KSteps.astro';
 import KPage from '../../../components/kit/KPage.astro';
 import KHead from '../../../components/kit/KHead.astro';
-import KSplit from '../../../components/kit/KSplit.astro';
 import KSection from '../../../components/kit/KSection.astro';
-import KNoted from '../../../components/kit/KNoted.astro';
 import KAtlasMap from '../../../components/kit/KAtlasMap.astro';
 import KFilter from '../../../components/kit/KFilter.astro';
 import KTable from '../../../components/kit/KTable.astro';
@@ -35,7 +35,6 @@ const source = hrsaSource(when);
 /** The designations in force on the day of the files, in every state and territory together. */
 /** Those with the status Designated. The ones marked Proposed For Withdrawal stay in force until HRSA withdraws them and are counted beside them. */
 const inForce = (series: (typeof SERIES)[number]): string => num(national.designations[series].Designated.designations);
-const marked = num(SERIES.reduce((sum, s) => sum + national.designations[s]['Proposed For Withdrawal'].designations, 0));
 
 // The changes of every state together: the administrative sites HRSA's file no longer lists and the service sites
 // before and after the latest copy. Then the designations HRSA's file gives no state, which are counted under no state.
@@ -65,7 +64,7 @@ const side = [
   {
     label: 'On this page',
     links: [
-      { href: '#states-heading', label: 'Pick a state' },
+      { href: '#states-list', label: 'Pick a state' },
       { href: '#states-list', label: 'The states as a table' },
       { href: '#national-heading', label: 'All states and territories' },
       { href: '#changes-heading', label: 'Changes between copies' },
@@ -91,22 +90,28 @@ const side = [
     slot="head"
     title="Shortage areas and health center sites"
     trail={[{ label: 'ClinX', href: '/' }, { label: HC_NAME, href: HC_HOME }, { label: 'Shortage areas' }]}
-    answer={`HRSA lists the places that are short of care. Its files of ${when} give the status Designated to ${inForce('hpsa-pc')} health professional shortage areas (HPSAs) for primary care, ${inForce('hpsa-dh')} for dental health and ${inForce('hpsa-mh')} for mental health, and to ${inForce('mua')} medically underserved areas (MUAs) or populations. Another ${marked} designations are marked Proposed For Withdrawal.`}
+    answer="Pick your state to see the places HRSA lists as short of care, and which are marked Proposed For Withdrawal."
     updated={when}
     source={source}
   >
     <StaleNote slot="next" fileDay={index.snapshot_day} dayText={when} since={STALE_SINCE} source={source} />
   </KHead>
 
-  <KSplit id="states-heading" title="Pick a state">
-    <p slot="say">Select a state on the map, or a name in the table under it. Each page lists every designation HRSA marks Proposed For Withdrawal and every one its dates touch in the last 365 days. <a href={CHANGES_PATH}>What a withdrawal means for a health center</a> has a page of its own.</p>
-    <KNoted>
-      <KAtlasMap svg={mapSvg} legend={[{ tone: 'has', label: 'Has a page. Select it to open it' }]} rest={`${num(onMap.length)} states and territories are in HRSA’s files, and each has a page.`} cards={cards} />
-      <Fragment slot="note">Source: <a href={source.href}>{source.label}</a>, {source.date}.</Fragment>
-    </KNoted>
-  </KSplit>
+  <KEvidence slot="evidence" source={source}>
+    <KAtlasMap svg={mapSvg} legend={[{ tone: 'has', label: 'Has a page. Select it to open it' }]} rest={`${num(onMap.length)} states and territories are in HRSA’s files, and each has a page.`} cards={cards} />
+  </KEvidence>
 
-  <KSection id="states-list" title="The states as a table" point="The large figure is the number of designations with the status Designated and that state as primary state. Under it is the number marked Proposed For Withdrawal. HRSA writes the code XX where a row gives no state, and those rows are the last line of the list.">
+  <KSteps
+    slot="next"
+    id="further"
+    title="Look further"
+    items={[
+      { title: 'A withdrawal is proposed', say: 'What it means for a health center and what a clinic can do.', href: CHANGES_PATH, action: 'Read the changes' },
+      { title: 'Compare states', say: 'Every state and territory in one table, with its counts.', href: '#states-list', action: 'Open the table' },
+    ]}
+  />
+
+  <KSection id="states-list" title="The states as a table" point="Each state’s page lists every designation HRSA marks Proposed For Withdrawal and every one its dates touch in the last 365 days. The large figure is the number of designations with the status Designated and that state as primary state. Under it is the number marked Proposed For Withdrawal. HRSA writes the code XX where a row gives no state, and those rows are the last line of the list.">
     <KFilter list="states-table-rows" label="Find a state or territory" placeholder="A name or a two-letter code" things="rows" />
     <KTable id="states-table" title="Designated, and under it proposed for withdrawal, by state and territory" columns={STATE_COLUMNS} rows={stateRows()} source={source} sorted={{ key: 'name', dir: 'ascending' }}>
       <Fragment slot="note">The page of each state also counts Withdrawn designations and the rows HRSA publishes for each count. </Fragment>

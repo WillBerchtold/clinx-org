@@ -7,6 +7,7 @@
 import KPage from '../../../../components/kit/KPage.astro';
 import KHead from '../../../../components/kit/KHead.astro';
 import KSection from '../../../../components/kit/KSection.astro';
+import KSteps from '../../../../components/kit/KSteps.astro';
 import KFacts from '../../../../components/kit/KFacts.astro';
 import KTable from '../../../../components/kit/KTable.astro';
 import KSideNav from '../../../../components/kit/KSideNav.astro';
@@ -79,11 +80,12 @@ const holds = (rule: RuleId): string => {
 };
 const otherRows = RULES.map((r) => ({ rule: { text: r.label, sub: r.say }, peers: count(peersOf(centerKey, r.id).length), holds: holds(r.id) }));
 
+const rule = 'setting, size, and share of patients with no insurance and on Medicaid';
 const why = enough
-  ? `${place}. ${centersWord(peers.length)} are close to this one on four points: setting, number of patients, share with no insurance and share on Medicaid. This page puts its published figures for ${year} beside theirs.`
+  ? `${place}. ${centersWord(peers.length)} are close to this one on ${rule}. Its figures for ${year} stand beside theirs.`
   : peers.length > 0
-    ? `${place}. Only ${centersWord(peers.length)} ${peers.length === 1 ? 'is' : 'are'} close to this one on four points: setting, number of patients, share with no insurance and share on Medicaid. That is too few to compare figures with, so this page names ${peers.length === 1 ? 'it' : 'them'} and compares nothing.`
-    : `${place}. No other health center is close to this one on all four points of the rule: setting, number of patients, share with no insurance and share on Medicaid. So it has no peers here, and its figures stand alone.`;
+    ? `${place}. Only ${centersWord(peers.length)} ${peers.length === 1 ? 'is' : 'are'} close to this one on ${rule}. Its own figures are below.`
+    : `${place}. No other health center is close to this one on all of ${rule}. Its figures stand alone.`;
 const list = { href: '#peers', label: peers.length === 1 ? 'Its one peer' : `Its ${count(peers.length)} peers` };
 const parts = [
   ...(peers.length > 0 && !enough ? [list] : []),
@@ -110,13 +112,15 @@ const parts = [
     title={`Health centers like ${name}`}
     trail={[{ label: 'ClinX', href: '/' }, { label: HC_NAME, href: HC_HOME }, { label: PEERS_NAME, href: PEERS_PATH }, { label: name }]}
     answer={why}
+    caveat={enough ? 'It does not say who does better.' : 'The rule finds too few health centers to compare them with. It does not say who does better.'}
     updated={day}
     source={{ href: recordsSource().workbooks[String(year)]!.url, label: `HRSA’s health center reports for ${year} (Excel file)` }}
   />
 
-  {peers.length > 0 && !enough && <PeersList centerKey={centerKey} source={file} />}
+  {peers.length > 0 && !enough && <PeersList slot="next" centerKey={centerKey} source={file} />}
 
   <KSection
+    slot="next"
     id="figures"
     title={enough ? 'Where its figures fall' : 'Its own figures'}
     point={enough ? 'About a quarter of the peers lie below the middle half and a quarter above it, or fewer where many have the same figure. A place is not a grade. Many things the rule does not look at move a figure up or down.' : `A middle half needs ten or more peers, so none is shown.`}
@@ -145,6 +149,17 @@ const parts = [
       source={file}
     />
   </KSection>
+
+  <KSteps
+    slot="next"
+    id="further"
+    title="Look further"
+    items={[
+      { title: 'Its report to HRSA', say: `Every table of its ${year} report.`, href: centerPath(centerKey, year), action: 'Read the report' },
+      ...(hasPicture(centerKey) ? [{ title: 'Where its patients live', say: 'A map by ZIP code.', href: picturePath(centerKey), action: 'Open the map' }] : []),
+      { title: 'Its federal grants', say: 'What it reported drawing, year by year.', href: grantsCenterPath(centerKey), action: 'See the grants' },
+    ]}
+  />
 
   <KSection id="other-rules" title="If the rule were different" point={enough ? 'If a place changes with the rule, do not rest a case on it.' : 'The other rules are shown for comparison. This page does not use them.'}>
     <KTable

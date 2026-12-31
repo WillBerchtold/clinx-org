@@ -79,10 +79,27 @@ const here = statePath(code);
     slot="head"
     title={`${name} health centers`}
     trail={[{ label: 'ClinX', href: '/' }, { label: HC_NAME, href: HC_HOME }, { label: 'Records', href: RECORDS_PATH }, { label: name }]}
-    answer={`HRSA's Uniform Data System (UDS) files for ${span} list ${listed} in ${place}. ${one ? 'Its reports are' : 'They are'} here, ${one ? 'one page for each year' : 'A to Z by name, with one page for each health center and year'}.`}
+    answer={`HRSA’s Uniform Data System (UDS) files for ${span} list ${listed} in ${place}. Open ${one ? 'it' : 'one'} to read its reports.`}
     updated={dayOf(latest)}
     source={{ href: book.url, label: `HRSA, Uniform Data System workbook for ${latest}`, date: `retrieved ${dayOf(latest)}` }}
   />
+
+  <KSection id="list" title={one ? 'The health center' : 'The health centers'} point={`A name is as the latest file that lists the health center gives it, and opens its latest report.${earlierSentence}`}>
+    <div class="k-block">
+      {withFilter && <KFilter list="centers-rows" label="Name or city" things="health centers" />}
+      <KTable
+        id="centers"
+        title={`${name}: health centers with a report on ClinX`}
+        quiet
+        columns={[
+          { key: 'name', label: 'Health center' },
+          { key: 'years', label: 'Reports', kind: 'words' },
+        ]}
+        rows={rows.map((r) => ({ name: { text: r.name, href: r.path, sub: r.city }, years: yearsWords(r.years) }))}
+        source={{ href: DOWNLOADS.centers, label: 'Health centers listed (health-centers.csv)', date: dayOf(latest) }}
+      />
+    </div>
+  </KSection>
 
   {
     totals && (
@@ -101,23 +118,6 @@ const here = statePath(code);
       </KSection>
     )
   }
-
-  <KSection id="list" title={one ? 'The health center' : 'The health centers'} point={`A name is as the latest file that lists the health center gives it, and opens its latest report.${earlierSentence}`}>
-    <div class="k-block">
-      {withFilter && <KFilter list="centers-rows" label="Name or city" things="health centers" />}
-      <KTable
-        id="centers"
-        title={`${name}: health centers with a report on ClinX`}
-        quiet
-        columns={[
-          { key: 'name', label: 'Health center' },
-          { key: 'years', label: 'Reports', kind: 'words' },
-        ]}
-        rows={rows.map((r) => ({ name: { text: r.name, href: r.path, sub: r.city }, years: yearsWords(r.years) }))}
-        source={{ href: DOWNLOADS.centers, label: 'Health centers listed (health-centers.csv)', date: dayOf(latest) }}
-      />
-    </div>
-  </KSection>
 
   <KSection id="years" title="By report year" point={`The health centers HRSA's file of each year lists for ${place}, named as that file names them. A name opens the report for that year.`}>
     <KMoreList label={`Health centers HRSA's file lists for ${place}, by year`}>
@@ -164,8 +164,8 @@ const here = statePath(code);
       {
         label: 'On this page',
         links: [
-          ...(totals ? [{ href: '#totals', label: `Grants and cost tables, ${latest}` }] : []),
           { href: '#list', label: one ? 'The health center' : 'The health centers' },
+          ...(totals ? [{ href: '#totals', label: `Grants and cost tables, ${latest}` }] : []),
           { href: '#years', label: 'By report year' },
           { href: '#places', label: 'Other states and territories' },
           { href: '#downloads', label: 'Downloads' },

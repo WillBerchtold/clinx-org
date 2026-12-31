@@ -8,6 +8,7 @@
  * compared with the later of that day and the day of the build. Everything shown comes from
  * src/lib/hc-funding.ts.
  */
+import KFindings from '../../../components/kit/KFindings.astro';
 import KPage from '../../../components/kit/KPage.astro';
 import KHead from '../../../components/kit/KHead.astro';
 import KSection from '../../../components/kit/KSection.astro';
@@ -127,10 +128,9 @@ const side = [
     slot="head"
     title="Health center funding and deadlines"
     trail={[{ label: 'ClinX', href: '/' }, { label: HC_NAME, href: HC_HOME }, { label: 'Funding' }]}
-    answer={`${soonest} This calendar has ${count(data.opportunities.length)} HRSA funding opportunities, open and forecast, and marks the ${count(marked)} that name federally qualified health centers (FQHCs) or the health center program. It also has the Federal Register documents that name them. Each estimated date is marked.`}
+    answer={`${soonest} Here is what HRSA has open and forecast for health centers, and the dates ahead.`}
     updated={day}
     source={grants}
-    lead={lead}
   >
     <StaleNote slot="next" fileDay={data.day} dayText={day} since="An agency may have moved a date, posted a new opportunity or closed one since then. Check the agency’s page, linked on each row, before you rely on a date." source={grants} />
   </KHead>
@@ -250,6 +250,10 @@ const side = [
         sorted={{ key: 'published', dir: 'descending' }}
       />
     </KMore>
+  </KSection>
+
+  <KSection id="counted" title="The calendar in figures">
+    <KFindings items={[lead.main, ...lead.rest]} label="The calendar in figures" />
   </KSection>
 
   <KSection id="read-with-care" title="Read with care">

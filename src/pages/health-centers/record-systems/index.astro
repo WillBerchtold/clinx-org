@@ -5,9 +5,10 @@
  * the rule that groups names, what the answers cannot say, and the files. The list of every health
  * center is on its own page (centers/). Every figure comes from src/lib/hc-systems.ts. No system is ranked or praised.
  */
+import KEvidence from '../../../components/kit/KEvidence.astro';
+import KSteps from '../../../components/kit/KSteps.astro';
 import KPage from '../../../components/kit/KPage.astro';
 import KHead from '../../../components/kit/KHead.astro';
-import KActions from '../../../components/kit/KActions.astro';
 import KFindings from '../../../components/kit/KFindings.astro';
 import KSection from '../../../components/kit/KSection.astro';
 import KMultiples from '../../../components/kit/KMultiples.astro';
@@ -169,16 +170,12 @@ const files = SYSTEM_FILES.map((f) => ({ href: `${SYSTEMS_DATA}${f.name}`, file:
     slot="head"
     title="Which record system each health center names"
     trail={[{ label: 'ClinX', href: '/' }, { label: HC_NAME, href: HC_HOME }, { label: SYSTEMS_NAME }]}
-    answer={`The electronic health record (EHR) systems that the most federally qualified health centers (FQHCs) with a HRSA grant named in their ${to.year} reports were ${leading}. This page puts five years of those answers in one place, so anyone can look up a health center, see its state and see what changed.`}
+    answer={`In their ${to.year} reports, the record systems health centers (FQHCs) with a HRSA grant named most were ${leading}.`}
     updated={day}
     source={{ href: books[String(to.year)]!.url, label: `HRSA’s health center reports for ${to.year} (Excel file)` }}
-  >
-    <KActions slot="next" actions={[{ href: SYSTEMS_LIST, label: 'Find a health center', kind: 'ghost' }, { href: '#states', label: 'See each state', kind: 'ghost' }]} />
-  </KHead>
+  />
 
-  <KFindings slot="findings" items={findings} />
-
-  <KSection id="years" title="Year by year" point={`Each health center counts once a year, under the one main system it named. ${count(latestCenters().length)} health centers reported for ${to.year}.`}>
+  <KEvidence slot="evidence" title={`Health centers that named each system, ${from.year} to ${to.year}`}>
     <KMultiples
       id="years-chart"
       label="Health centers that named each system, by year"
@@ -187,6 +184,22 @@ const files = SYSTEM_FILES.map((f) => ({ href: `${SYSTEMS_DATA}${f.name}`, file:
       ends={[String(from.year), String(to.year)]}
       source={yearsFile}
     />
+    <Fragment slot="note">Each health center counts once a year, under the one main system it named.</Fragment>
+  </KEvidence>
+
+  <KSteps
+    slot="next"
+    id="further"
+    title="Look further"
+    items={[
+      { title: 'Find a health center', say: 'The system it named, beside the one it named before.', href: SYSTEMS_LIST, action: 'Search the list' },
+      { title: 'See your state', say: 'The system named most in each state.', href: '#states', action: 'See each state' },
+      { title: 'See who changed', say: 'Where the answer moved from one system to another.', href: '#moves', action: 'See the changes' },
+    ]}
+  />
+
+  <KSection id="years" title="Year by year" point={`Each health center counts once a year, under the one main system it named. ${count(latestCenters().length)} health centers reported for ${to.year}.`}>
+    <KFindings items={findings} />
     <KMoreList>
       <KMore title={`Every system, ${from.year} to ${to.year}`}>
         <div class="k-prose">

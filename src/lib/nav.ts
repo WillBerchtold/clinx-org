@@ -41,7 +41,7 @@ export const pagesOf = (group: NavGroup): readonly NavLink[] => group.pages?.fla
 /** The name the menu gives a section's front page, at the head of the section's list. */
 export const FRONT_LABEL = 'Overview';
 
-/** The front page of 340B: every page of the section, under its four subjects. */
+/** The front page of 340B: the main pages of the section, under its four subjects. */
 export const P340B_PATH = '/340b/';
 
 /** Every page on 340B, by subject. The front page draws them all; the menu lists the six in SHORT_340B. */
@@ -102,8 +102,8 @@ export const NAV: readonly (NavLink | NavGroup)[] = [
   {
     label: '340B',
     home: P340B_PATH,
-    front: 'Every 340B page, by subject',
-    frontLabel: 'All 340B pages',
+    front: 'The main 340B pages, by subject',
+    frontLabel: '340B overview',
     items: SHORT_340B.map((href) => PAGES_340B.flatMap((part) => part.items).find((link) => link.href === href)!),
     pages: PAGES_340B,
   },

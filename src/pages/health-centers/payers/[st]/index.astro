@@ -121,7 +121,7 @@ const whose = (agency: string, center: string, table: string): string =>
       : `${agency} published ${table} for ${count(published)} of the ${count(reports)} ${center}s (FQHCs) with a HRSA grant in ${name} that reported for ${latest}, and withholds ${others === 1 ? 'the other one' : `the other ${count(others)}`}.`;
 const middle = (id: PayerId): string => forOne(middleIn(here.centers, latest, id)!.middle);
 const short = whose('HRSA', 'federally qualified health center', 'charges and payments');
-const answer = showState ? `${short} The middle one collected ${middle('medicaid')} for each $1 charged to Medicaid.` : short;
+const answer = showState ? `${short} The middle one of those published collected ${middle('medicaid')} for each $1 charged to Medicaid.` : short;
 const bars = PAYERS.flatMap((p) => {
   const m = middleIn(here.centers, latest, p.id);
   return m ? [{ name: p.name, value: m.middle, shown: forOne(m.middle) }] : [];

@@ -71,7 +71,7 @@ const CARE = 'The cost covers all patients, and one above the rate does not prov
 const middle = now && `In ${to}, the middle federally qualified health center (FQHC) report in ${name} put a visit at ${whole(now.middle)}.`;
 const few = `${reports === 0 ? 'No year-long report' : reports === 1 ? 'One year-long report' : `${count(reports)} year-long reports`} for ${to} gave a cost per visit at a federally qualified health center (FQHC) in ${name}, too few to describe as a group.`;
 const answer = now
-  ? `${middle} ${now.above === reports ? 'All' : `${count(now.above)} of ${count(reports)}`} year-long reports were above Medicare’s rate.`
+  ? `${middle} ${now.above === reports ? `All ${count(reports)}` : `${count(now.above)} of ${count(reports)}`} year-long reports for ${to} were above Medicare’s rate.`
   : `${few} Medicare’s rate there was up to ${rate}.`;
 
 const FEW = 'Too few';

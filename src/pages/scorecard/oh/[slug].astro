@@ -276,6 +276,7 @@ const paid = spec.sections.flatMap((section): Finding[] => {
 // With two payments totals or more the page opens on them, as bars; what each leaves out stands under the picture.
 // With fewer there is nothing to set side by side, so it says what the workbook holds and draws no picture.
 const WAY_NAMES: Readonly<Record<string, string>> = { 'in-house': 'Dispensed in house', contract: 'Contract pharmacies', administered: 'Drugs administered' };
+const NOT_GIVEN: Readonly<Record<string, string>> = { 'in-house': 'on drugs dispensed in house', contract: 'through contract pharmacies', administered: 'on drugs administered' };
 const paidBars = spec.sections.flatMap((section) => {
   const last = section.tables.filter((t) => t.unit === 'usd').at(-1);
   if (!last) return [];
@@ -286,6 +287,15 @@ const paidBars = spec.sections.flatMap((section) => {
   }
   const shown = showCell(at(last.schedule, 'total'), 'usd');
   return shown.kind === 'figure' ? [{ name: WAY_NAMES[section.id]!, value: Number(shown.sort), shown: shown.text, note: beside(last.schedule).trim() }] : [];
+});
+// A total the opening cannot give is said beside it, so what it does give is not read as the whole.
+const notGiven = spec.sections.flatMap((section) => {
+  const last = section.tables.filter((t) => t.unit === 'usd').at(-1);
+  if (!last || blocksOf(view, last.schedule).length > 1) return [];
+  const shown = showCell(at(last.schedule, 'total'), 'usd');
+  if (shown.kind === 'figure' || shown.kind === 'withheld' || (section.id === 'administered' && errorTotal !== '')) return [];
+  const cell = `The Total cell for payments ${NOT_GIVEN[section.id]}`;
+  return isDash(shown.text) ? [`${cell} is blank.`] : [`${cell} holds ${shown.text}, which cannot be read as a number, so it is not shown here.`];
 });
 // A row of nothing but zeros is not a picture.
 const totalled = paid.length >= 2;
@@ -350,15 +360,16 @@ const amountColumn = { key: 'amount', label: 'Amount' };
         <Fragment slot="note">
           {paidBars.filter((b) => b.note !== '').map((b) => <>{b.name}: {b.note} </>)}
           {errorTotal !== '' && <>{errorTotal} </>}
+          {notGiven.map((t) => <>{t} </>)}
           {nameNote}
         </Fragment>
       </KEvidence>
     ) : (
       <KFindings slot="findings" items={sparse}>
-        {(errorTotal !== '' || (totalled && paidBars.some((b) => b.note !== ''))) && (
+        {(errorTotal !== '' || (totalled && (notGiven.length > 0 || paidBars.some((b) => b.note !== '')))) && (
           <Fragment slot="note">
             {totalled && paidBars.filter((b) => b.note !== '').map((b) => <>{b.name}: {b.note} </>)}
-            {errorTotal}
+            {errorTotal}{totalled && notGiven.map((t) => <> {t}</>)}
           </Fragment>
         )}
       </KFindings>

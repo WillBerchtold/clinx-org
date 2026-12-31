@@ -54,7 +54,10 @@ export const COURT_SAYS: Record<SueAnswer, { one: string; both: string }> = {
 export const NO_AGENCY = 'This law names none.';
 /** Under the name of an office that has a part in the law, where the law does not say who enforces it. */
 export const NO_ENFORCER = 'The law does not say who enforces it.';
-export const NO_COMPLAINT = 'We found no page for a complaint about this law.';
+/** Where no page of the office is listed for complaints: whom to ask, or that the law names nobody. */
+export const NO_COMPLAINT = 'The law names no office to send one to.';
+export const ASK_OFFICE = 'Ask the office named in the law where to send one.';
+export const noComplaint = (b: Broken): string => (b.law.whoCanAct.agencies.length > 0 ? ASK_OFFICE : NO_COMPLAINT);
 const AMOUNTS = ['The amount', 'A second amount', 'A third amount', 'A fourth amount', 'A fifth amount'];
 /** How the line on who sets an amount opens where the law names a crime. It is a row of its own, not an amount. */
 const CRIME = 'A crime.';
@@ -109,7 +112,7 @@ export function lawRows(b: Broken, first?: Broken): { who: Cell; says: Cell }[] 
     who: 'Where a complaint goes',
     says: w.complaint
       ? { text: w.complaint.to, href: w.complaint.url, label: `${w.complaint.to}, its page for complaints`, ...(w.complaint.note ? { sub: w.complaint.note } : {}) }
-      : asks ? { text: `The ${asks} may look into one.`, sub: 'We found no page for sending it.' } : NO_COMPLAINT,
+      : asks ? { text: `The ${asks} may look into one.`, sub: 'Ask that office where to send it.' } : noComplaint(b),
   });
   return rows;
 }

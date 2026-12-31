@@ -476,6 +476,17 @@
 .k-details-head h2 {
   flex: 1 0 auto;
 }
+@media (min-width: 1001px) {
+  .k-details-head {
+    flex-wrap: nowrap;
+  }
+  .k-details-head p {
+    text-wrap: balance;
+  }
+  .k-details-head .k-all {
+    flex: none;
+  }
+}
 .k-details-head p {
   color: var(--muted);
   font-size: var(--text-sm);
@@ -612,6 +623,15 @@
   font-weight: 600;
 }
 .k-side > .k-go {
+  grid-column: 1 / -1;
+}
+/* One long list of the section's pages runs across the page in columns, down each one. */
+.k-side-group:only-of-type ul {
+  display: block;
+  columns: 13rem;
+  column-gap: var(--s6);
+}
+.k-side-group:only-of-type {
   grid-column: 1 / -1;
 }
 
@@ -1329,6 +1349,13 @@
   border-top: 1px solid var(--rule);
   border-bottom: 1px solid var(--line);
   list-style: none;
+}
+/* As the page's picture, a few charts share the whole width and stand taller. */
+.k-evidence .k-multiples > ul {
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+}
+.k-evidence .k-multiples svg {
+  height: 8rem;
 }
 .k-multiples li {
   display: flex;

@@ -34,6 +34,12 @@ const triReferrals = page('TRICARE: referrals', 'https://tricare.mil/referrals')
 const triUrgent = page('TRICARE: urgent care', 'https://tricare.mil/urgentcare');
 const triAccess = page('TRICARE: access to care', 'https://tricare.mil/GettingCare/TRICARE-Access-to-Care-Standards');
 const triNetwork = page('TRICARE: network providers', 'https://tricare.mil/networkproviders');
+const triManual = 'https://manuals.dha.mil/View-Publication';
+const triSameDoctor: readonly Rule[] = [
+  page('TRICARE Operations Manual, ch. 7, sec. 5, para. 4.2.6 and 4.5.2.4', `${triManual}/TOT5/Revision/72/FileName/C7S5`),
+  page('TRICARE definitions: continuity of care', `${triManual}/AD25/Revision/3/FileName/C2S1`),
+];
+const triMoveReferral = page('TRICARE Operations Manual, ch. 7, sec. 5, para. 4.9', `${triManual}/TOT5/Revision/72/FileName/C7S5`);
 const triTransfer = page('Defense Health Agency: referrals when you move', 'https://dha.mil/News/2025/08/26/16/22/Unlock-Your-Health-by-Understanding-the-TRICARE-Prime-Referral-Process');
 const triMoving = page('TRICARE: moving', 'https://tricare.mil/LifeEvents/Moving');
 const triEquipment = page('TRICARE: medical equipment', 'https://tricare.mil/CoveredServices/IsItCovered/DurableMedicalEquipment');
@@ -241,40 +247,39 @@ const tricareDoctor = one('tricare', {
 
 const tricareLeft = moved(LEFT, 'tricare', {
   clock: {
-    figure: 'Call today',
-    say: 'so your next referral is ready before your doctor’s last day. TRICARE’s own advice when a provider leaves the network is to find a new network provider.',
-    staff: 'so the next referral is ready before the doctor’s last day. TRICARE’s own advice when a provider leaves the network is to find a new network provider.',
-    rules: [triNetwork],
+    figure: '6 months',
+    say: 'Did this doctor treat you in the last 6 months? Then ask your region for “continuity of care”: more visits with the same doctor so treatment isn’t cut off. For some conditions it can last up to a year. Your region decides, so call before the doctor’s last day.',
+    staff: 'Did this doctor treat the patient in the last 6 months? Then ask the region for “continuity of care” with the same doctor. For some conditions it can last up to a year. The region decides, so call before the doctor’s last day.',
+    rules: triSameDoctor,
   },
   facts: {
     title: 'Can you stay with this doctor?',
     lines: [
       { say: 'Select: yes, if the doctor stays TRICARE-authorized. You’ll pay more outside the network.', rules: [triNetwork] },
       { say: 'Prime: only with an approval. Without one you may pay the first $300 ($600 for a family), then half the bill. On active duty, you pay the whole bill.', rules: [pointOfService, triReferrals] },
-      { say: 'TRICARE promises network cost only with a network doctor. So ask your region to approve the visits you have left, or to change the doctor on your referral.', rules: [triNetwork, triReferrals] },
     ],
   },
   steps: [
     { do: 'Ask the office two things', say: '“What is the last day you’ll take my TRICARE? Will you still be TRICARE-authorized after that?”' },
-    { do: 'Call your region’s contractor', say: 'Say: “I’m in the middle of treatment. Please help me move it without a gap.” Ask if it will approve the visits you have left with this doctor.' },
-    { do: 'Prime: get a new referral', say: 'Ask your primary care manager. Is that the doctor who is leaving? Then choose a new one first.', rules: [triReferrals, triNetwork] },
+    { do: 'Call your region’s contractor', say: 'Say: “I’m in the middle of treatment with Dr. ____, who last saw me on ____. I’m asking for continuity of care. Please approve my visits with this doctor, and tell me until what date.” Ask for the answer in writing.', rules: triSameDoctor },
+    { do: 'Prime: line up the next doctor too', say: 'Ask your primary care manager for a new referral. Is that the doctor who is leaving? Then choose a new one first.', rules: [triReferrals, triNetwork] },
     { do: 'Cover the gap', say: 'Refill your medicines, and ask for your records to go to the new office before the last visit.' },
     triNo,
   ],
   calls: [...TRICARE_CALLS, CRISIS],
   staff: {
-    say: ['“Let’s ask for your new referral today, while your doctor is still here.”', '“How many days of medicine do you have left?”'],
-    who: [{ ask: 'The handover', can: 'Send the records and the treatment plan to the new provider. For Prime, the primary care manager asks for the new referral.', rules: [triReferrals] }],
-    dont: ['Don’t promise the patient can stay at network cost.'],
+    say: ['“When did this doctor last treat you? If it’s within 6 months, let’s ask for continuity of care today.”', '“How many days of medicine do you have left?”'],
+    who: [{ ask: 'Continuity of care', can: 'Send the regional contractor the last visit date, the treatment under way and what a break would do. For a Prime patient, put the reason on the referral.', rules: triSameDoctor }, { ask: 'The handover', can: 'Send the records and the treatment plan to the new provider. For Prime, the primary care manager asks for the new referral.', rules: [triReferrals] }],
+    dont: ['Don’t promise a yes. Continuity of care is a reason the region can approve, not a guarantee.'],
   },
 });
 
 const tricareChange = moved(CHANGE, 'tricare', {
   clock: {
-    figure: 'Before you move',
-    say: 'or switch, ask for your new referrals. If you’re moving, don’t drop your plan first. It covers you on the way.',
-    staff: 'or switches, the patient should ask for new referrals. If they’re moving, they shouldn’t drop the plan first. It covers them on the way.',
-    rules: [triMoving],
+    figure: 'Referrals move too',
+    say: 'With Prime, an approved referral stays good when you move to another Prime area. The new region can’t make you get another one. Don’t drop your plan before you go. It covers you on the way.',
+    staff: 'With Prime, an approved referral stays good when the patient moves to another Prime area. The new region can’t require another one. They shouldn’t drop the plan before they go. It covers them on the way.',
+    rules: [triMoveReferral, triMoving],
   },
   facts: {
     title: 'What changes',
@@ -287,7 +292,7 @@ const tricareChange = moved(CHANGE, 'tricare', {
   steps: [
     { do: 'Tell the new contractor about your treatment', say: 'Say: “I’m in the middle of treatment for ____. My next visit is ____. What do you need so there’s no gap?” New to US Family Health Plan? Call that plan.' },
     { do: 'Ask your doctor’s office', say: '“Do you take TRICARE? Are you in its network?”' },
-    { do: 'Moving? Ask for a handoff', say: 'Before you go, call your current region and ask it to transfer your active referrals. Have a case manager? Ask them to set up care at the new place. After the move, update your address in DEERS, and ask your new region for new referrals near you. You have 90 days from the address change to change plans.', rules: [triTransfer, triMoving] },
+    { do: 'Moving? Ask for a handoff', say: 'Before you go, call your current region and ask it to send your approved referrals to the new one. Then ask the new region to find you a doctor there and set up the visit. It has to help, even before you move. Update your address in DEERS after the move. You have 90 days from that change to switch plans.', rules: [triMoveReferral, triTransfer, triMoving] },
     { do: 'Cover the gap', say: 'Fill your prescriptions and get copies of your records before the change.' },
     triNo,
   ],
@@ -295,7 +300,7 @@ const tricareChange = moved(CHANGE, 'tricare', {
   staff: {
     say: ['“Are you moving, switching plans, or losing TRICARE? Each has its own next step.”'],
     who: [
-      { ask: 'New referrals', can: 'A patient with a military primary care manager asks them. Others ask the regional contractor.', rules: [triMoving] },
+      { ask: 'Approved referrals', can: 'The patient or the new region asks the current regional contractor to send them on, by phone or in writing. The new region then finds a provider and helps arrange the visit.', rules: [triMoveReferral] },
       { ask: 'Case management', can: 'The care team or the contractor arranges the handoff.', rules: [triMoving] },
     ],
     dont: ['Don’t tell a patient who is moving to disenroll first.', 'Don’t let a patient move without asking the current contractor to transfer active referrals.'],

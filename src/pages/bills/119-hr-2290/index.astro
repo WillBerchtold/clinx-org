@@ -103,7 +103,7 @@ const parts = [
 
   <KEvidence slot="evidence" title="The money in sections 401 and 405" point="Each bar adds the section’s two periods, to 31 December 2027. Calculated by ClinX." source={source}>
     <KBars rows={bars} />
-    <Fragment slot="note">{now.old ? `${now.old} ` : ''}{now.ahead ? `${now.ahead} ` : ''}These are amounts for the whole country, not for each health center. The first two replace {bigDollars(fundBefore + corpsBefore)} that earlier laws gave for October 2026 to March 2027. The last two are new. {now.law ? 'The pay limit starts with contracts that take effect 18 months or more after it became law.' : 'The pay limit would start with contracts that take effect 18 months or more after it becomes law.'} A clinic’s own pharmacy may be outside the 340B rule.</Fragment>
+    <Fragment slot="note">{now.old ? `${now.old} ` : ''}{now.ahead ? `${now.ahead} ` : ''}These are amounts for the whole country, not for each health center. The first two replace {bigDollars(fundBefore + corpsBefore)} that earlier laws gave for October 2026 to March 2027. The last two are new. The pay limit {now.law ? 'starts' : 'would start'} with contracts that take effect 18 months or more {now.after}. A clinic’s own pharmacy may be outside the 340B rule.</Fragment>
   </KEvidence>
 
   <KSteps
@@ -127,7 +127,7 @@ const parts = [
         { label: 'Its name', value: bill.title },
         { label: 'The part read here', value: `${bill.division}, the ${bill.act}`, href: text.url },
         { label: 'Passed by both chambers', value: formatDay(bill.senate) },
-        { label: 'Law', value: now.short, href: act.state.url },
+        { label: 'Law', value: now.law ? now.short : 'No public law number shown', href: act.state.url },
       ]}
     />
     {!now.law && (

@@ -133,11 +133,11 @@ export const BUDGETS = {
   '/methods/': { kb: 390, requests: 10 }, // 371 KB: how every part is made, on one page that reads with no script; each new part adds a section (22 December 2026)
   '/notices/': { kb: 140, requests: 11 }, // main 111 KB, 7 files; this build 111 KB, 9 files
   '/preview/*/': { kb: 170, requests: 17 }, // main 125 KB, 12 files; this build 134 KB, 15 files
-  '/preview/*/*/': { kb: 74, requests: 12 }, // main 44 KB, 7 files; this build 45 KB, 10 files; the menu and the footer gain a link with each new page (22 December 2026)
+  '/preview/*/*/': { kb: 80, requests: 12 }, // 76 KB, 11 files: the sample tool page shows every part of the kit (30 December 2026); the menu and the footer gain a link with each new page (22 December 2026)
   '/preview/*/*/*/': { kb: 33, requests: 11 }, // main 22 KB, 6 files; this build 30 KB, 9 files; the menu and the footer gain a link with each new page (22 December 2026)
   '/privacy/': { kb: 35, requests: 9 }, // main 21 KB, 5 files; this build 22 KB, 7 files; the menu and the footer gain a link with each new page (22 December 2026)
   '/products/': { kb: 25, requests: 10 }, // main 15 KB, 6 files; this build 16 KB, 8 files; the menu and the footer gain a link with each new page (22 December 2026)
-  '/rebate-pilot/': { kb: 54, requests: 10 }, // main 39 KB, 6 files; this build 40 KB, 8 files; the menu and the footer gain a link with each new page (22 December 2026)
+  '/rebate-pilot/': { kb: 58, requests: 10 }, // main 39 KB, 6 files; 54 KB with the page's opening and the patient links (30 December 2026); the menu and the footer gain a link with each new page (22 December 2026)
   '/registry/': { kb: 750, requests: 10 }, // main 621 KB, 6 files; this build 621 KB, 8 files
   '/reporters/': { kb: 105, requests: 13 }, // 89 KB, 11 files: a row of links for each of 59 states and territories, read with no script
   '/registry/*/': { kb: 140, requests: 12 }, // 120 KB: five figures for each of 54 places, the 27 pharmacies and the words of 22 laws, read with no script; one page today, and a second page of this kind should be measured before it uses this

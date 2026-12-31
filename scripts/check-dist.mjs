@@ -651,11 +651,12 @@ else {
     if (JSON.stringify(groupIds) !== JSON.stringify(REPORTING_GROUP_IDS)) fail(where, `the groups are not ${REPORTING_GROUP_IDS.join(', ')}`);
     for (const g of doc.groups ?? []) if (!text(g.label) || !text(g.description)) fail(where, `group ${g.id} has no label or description`);
     const scorecard = existsSync(join(dist, 'scorecard', 'index.html')) ? readFileSync(join(dist, 'scorecard', 'index.html'), 'utf8') : '';
-    // The page's kind sections: <section id="<group>"> holds one row per state, its title the state's name.
+    // The page's kind sections: a <section id="<group>">, or the <details> of a row that opens, holds one row per
+    // state, its title the state's name. The rows come before anything else that opens inside it.
     const unescape = (t) => t.replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
     const kindRows = new Map();
     const kindMeta = new Map();
-    for (const m of scorecard.matchAll(/<section\b[^>]*\bid="([a-z-]+)"[^>]*>([\s\S]*?)<\/section>/g)) {
+    for (const m of scorecard.matchAll(/<(?:section|details)\b[^>]*\bid="([a-z-]+)"[^>]*>([\s\S]*?)<\/(?:section|details)>/g)) {
       if (!REPORTING_GROUP_IDS.includes(m[1])) continue;
       const rows = /<ul class="k-rows"[^>]*>([\s\S]*?)<\/ul>/.exec(m[2])?.[1] ?? '';
       kindRows.set(m[1], [...rows.matchAll(/<span class="k-row-main"><strong>([^<]+)<\/strong>/g)].map((r) => unescape(r[1])));

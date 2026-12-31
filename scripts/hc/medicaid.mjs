@@ -60,8 +60,9 @@ export function csvRows(text) {
 }
 
 const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/;
-// A section of the Washington Administrative Code ("WAC 182-548-1450") has the shape of a phone number and is not one.
-const PHONE = /(?<!WAC )(?<![-.\d])(?:\(\d{3}\)\s?|\b\d{3}[-.\s])\d{3}[-.\s]\d{4}\b/;
+// A section of the Washington Administrative Code ("WAC 182-548-1450") has the shape of a phone number and is not one;
+// nor is an Oregon rule ("410-147-0360"): the middle three digits of a phone number never start with 0 or 1.
+const PHONE = /(?<!WAC )(?<![-.\d])(?:\(\d{3}\)\s?|\b\d{3}[-.\s])[2-9]\d{2}[-.\s]\d{4}\b/;
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
 /** Straight quotes and apostrophes of our own words as curly ones. A document's quoted words are never passed here. */

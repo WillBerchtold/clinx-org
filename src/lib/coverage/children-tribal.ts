@@ -82,7 +82,7 @@ const firstYes: readonly Rule[] = [prc('24', '(a), (b)')];
 const lastPayer: readonly Rule[] = [prc('61', '(b), (c)'), law('1623', '(b)')];
 
 const TRIBAL: Fact = { say: 'A Tribe may run your clinic or its outside care program, with its own steps. Ask: “What are your deadlines, and where do I appeal?” At an urban Indian clinic, ask which office handles outside care for you.' };
-const OTHER_RIGHTS: Fact = { say: 'IHS isn’t insurance. If you also have Medicaid, Medicare or private insurance, you have all the rights that come with it. Pick that coverage at the top of this page too.' };
+const OTHER_RIGHTS: Fact = { say: 'IHS isn’t insurance. If you also have Medicaid, Medicare or private insurance, you have all the rights that come with it. Pick that coverage on this page too.' };
 const ihsFacts = (...lines: readonly Fact[]) => ({ title: 'Good to know', lines: [...lines, OTHER_RIGHTS, TRIBAL] });
 
 const ihsAsk: Step = {
@@ -305,7 +305,7 @@ export const CHILDREN_AND_TRIBAL: Family = {
         { do: 'Ask your clinic for the first opening', say: 'Ask: “Is there an earlier visit, a video visit, or another IHS or tribal clinic? If not, will you refer me outside?”' },
         { do: 'Call the PRC office before you go anywhere', say: 'Ask: “Is my referral approved? What priority did it get? Has a purchase order gone out?” A referral alone doesn’t mean PRC will pay.', rules: firstYes },
         { do: 'Ranked too low? Send more facts', say: 'Ask your doctor to tell the PRC office what has changed, how bad it is, and what waiting could do.', rules: [prc('23', '(e)')] },
-        { do: 'Use other coverage in the meantime', say: 'With Medicaid, Medicare or insurance, you can also look for a doctor who takes it. Pick it at the top of this page. If you have none, apply. PRC expects you to use what you can get.', rules: lastPayer },
+        { do: 'Use other coverage in the meantime', say: 'With Medicaid, Medicare or insurance, you can also look for a doctor who takes it. Pick it on this page. If you have none, apply. PRC expects you to use what you can get.', rules: lastPayer },
         ihsNo,
       ],
       calls: IHS_CALLS,
@@ -412,7 +412,7 @@ export const CHILDREN_AND_TRIBAL: Family = {
         { do: 'Lost your insurance? Apply for new coverage now', say: 'IHS care doesn’t replace insurance, and PRC pays last. See if you can get Medicaid, Medicare, CHIP or a marketplace plan.', rules: lastPayer },
         { do: 'In treatment with an outside doctor?', say: 'Call the PRC office before your next visit. Ask it to approve the care and send that doctor a purchase order. Without one, PRC won’t pay.', rules: firstYes },
         { do: 'Moving?', say: 'Ask your PRC office: “What is my last day here? Which office covers my new address?” Off a reservation, you also need ties to a local Tribe there.', rules: [prc('23', '(a), (c)')] },
-        { do: 'Got new insurance too?', say: 'Tell your clinic and the PRC office, because the new coverage pays first. Then pick that coverage at the top of this page to see if you can keep your doctor.', rules: lastPayer },
+        { do: 'Got new insurance too?', say: 'Tell your clinic and the PRC office, because the new coverage pays first. Then pick that coverage on this page to see if you can keep your doctor.', rules: lastPayer },
         ihsNo,
       ],
       calls: IHS_CALLS,
@@ -466,7 +466,7 @@ export const CHILDREN_AND_TRIBAL: Family = {
       steps: [
         { do: 'Ask your clinic if it has the item', say: 'Ask: “Can I get this here, or borrow one while I wait? If not, did you send the order to the PRC office?”' },
         { do: 'Call the PRC office', say: 'Ask: “Did you get the request? Is it approved? Has the purchase order gone to the supplier? What is missing?” If you buy it yourself first, PRC may not pay you back.', rules: firstYes },
-        { do: 'Use other coverage first', say: 'PRC pays last. If you have Medicaid, Medicare or insurance, the supplier should bill it first. Pick that coverage at the top of this page for its steps and deadlines.', rules: lastPayer },
+        { do: 'Use other coverage first', say: 'PRC pays last. If you have Medicaid, Medicare or insurance, the supplier should bill it first. Pick that coverage on this page for its steps and deadlines.', rules: lastPayer },
         { do: 'Still waiting because money is short?', say: 'Ask what priority you have. Ask your doctor to write what happens without the item, like falls or a hospital stay.', rules: [prc('23', '(e)')] },
         ihsNo,
       ],

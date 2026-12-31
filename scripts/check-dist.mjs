@@ -153,6 +153,9 @@ const PRINTED_WORKBOOK_WORDS = existsSync(filedPath)
 const PRINTED_HC_WORDS = printedHcWords(root);
 // The site's own way back to the start of a page. It is a navigation label on every page, never a word about a filer.
 const NAV_LABELS = ['Back to top'];
+// The two federal offices that take a patient's complaint by email, shown only on the help pages for patients and staff.
+const AGENCY_ADDRESSES = ['FEHB@opm.gov', 'NonFed@cms.hhs.gov'];
+const HELP_PAGES = /^\/(patients|for-clinics)\//;
 const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g;
 // The one address the site prints: ClinX's own contact address. Any other address on a page is a failure.
 const CONTACT_ADDRESS = 'will@clinx.org';
@@ -357,7 +360,7 @@ for (const file of htmlFiles) {
   if (!sawDescription) fail(page, 'no meta description');
   if (!sawLang) fail(page, 'html lang is not "en"');
   if (tables !== captions) fail(page, `${tables} tables but ${captions} captions`);
-  const strayAddresses = (source.match(EMAIL) ?? []).filter((address) => address !== CONTACT_ADDRESS);
+  const strayAddresses = (source.match(EMAIL) ?? []).filter((address) => address !== CONTACT_ADDRESS && !(HELP_PAGES.test(page) && AGENCY_ADDRESSES.includes(address)));
   if (strayAddresses.length > 0) fail(page, `contains an email address other than ${CONTACT_ADDRESS}`);
 
   const text = noComments

@@ -392,7 +392,7 @@ const lifeBefore = refused('before', 'tricare-life', {
     rules: [life('pp. 38–39')],
   },
   steps: [
-    { do: 'Look at the top of the letter', say: 'Medicare pays first for most care. TRICARE goes first when Medicare doesn’t cover the service, or when you’ve used up your Medicare benefit. Not sure? Call WPS and ask, “Who is the first payer for this?”', rules: [life('p. 14')] },
+    { do: 'Look at whose name is on the letter', say: 'Medicare pays first for most care. TRICARE goes first when Medicare doesn’t cover the service, or when you’ve used up your Medicare benefit. Not sure? Call WPS and ask, “Who is the first payer for this?”', rules: [life('p. 14')] },
     { do: 'Medicare said no', say: 'Use the Medicare steps. If Medicare then pays, TRICARE looks again. Did Medicare say no because your days ran out, or because it never covers this? TRICARE may pay first, so call WPS too. Is your Medicare through a private plan? Go back and pick “Medicare Advantage.”', rules: lifeFirst, link: appeal('medicare-before', 'Medicare’s steps') },
     { do: 'TRICARE said no, and you can’t safely wait', say: 'Ask WPS for an “expedited” review within 3 days of getting the letter. Call to ask how to send it today.', rules: [life('p. 39')] },
     { do: 'TRICARE said no, and it can wait', say: 'Write to WPS within 90 days. Sign it, and add a copy of the denial and a letter from your doctor. Still no? There are two more levels, and each has its own deadline.', rules: [life('pp. 38–40'), triAppeals, tri('10', '(c), (d)')], link: appeal('tricare-before', 'See the next levels') },

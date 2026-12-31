@@ -103,10 +103,10 @@ export const AHEAD_MARK = '[data-fetch-ahead]';
  */
 export const BUDGET_DEFAULT = { kb: 70, requests: 10 };
 export const BUDGETS = {
-  '/': { kb: 58, requests: 10 }, // main 60 KB, 8 files; this build 55 KB, 8 files, a third of it the menu and the footer, which gain a link with each new page (22 December 2026)
+  '/': { kb: 94, requests: 10 }, // 78 KB, 24 KB as sent: the drawn map and the two charts are 60 KB of it, read with no script; the dots are a picture of their own (31 December 2026)
   '/about/': { kb: 55, requests: 11 }, // 45 KB, 9 files, a third of it the menu and the footer, which gain a link with each new page (22 December 2026)
-  '/for-clinics/*/': { kb: 80, requests: 11 }, // each sheet's words for staff, with its sources: 61 KB
-  '/patients/*/': { kb: 115, requests: 11 }, // every answer for every kind of coverage is in the page, so it works with no script and prints: 93 KB
+  '/for-clinics/*/': { kb: 200, requests: 11 }, // each sheet's words for staff, with its sources, for 23 kinds of coverage: 163 KB, 24 KB as sent (31 December 2026)
+  '/patients/*/': { kb: 350, requests: 11 }, // every answer for every kind of coverage is in the page, so it works with no script and prints: 23 kinds and up to 69 sheets, 288 KB, 38 KB as sent (31 December 2026)
   '/ai/': { kb: 170, requests: 17 }, // the section's front page holds its answers, the grid of states and every source with no script
   '/ai/*/': { kb: 165, requests: 12 }, // the policy guide is one page so that it prints as one handout, sources and all, with no script: 151 KB; the investigation is 58 KB
   '/ai/*/*/': { kb: 90, requests: 11 }, // a tool's label holds the sentences of its contracts and its record, so none waits on a script (Greenway's 84 KB with nine contracts side by side and the corrections of 22 December 2026); the Texas answer 22 KB

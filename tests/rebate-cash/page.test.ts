@@ -8,14 +8,14 @@ const claims = JSON.parse(readFileSync('reviews/claims-tables/tools-rebate-cash.
 const says = (words: string): boolean => claims.some((c) => c.text.includes(words));
 
 describe('where the pilot stands', () => {
-  // Written out again by hand from the two associations' pages, not read from the site's table.
+  // Written out again by hand from HRSA's page, not read from the site's table.
   const makers = 'AbbVie, Amgen, Astellas, AstraZeneca, Boehringer Ingelheim, Bristol Myers Squibb, GSK, Merck, Pfizer, Teva'.split(', ');
   const without = ['Entresto', 'Novo', 'Stelara', 'Xarelto', 'Calquence', 'Ozempic', 'Xifaxan'];
 
   it('names ten makers and 18 of the 25 drugs, and the seven others have no plan', () => {
     expect(PILOT_STATUS.plans.map((p) => p.maker)).toEqual(makers);
     const listed = SELECTED_DRUGS.flatMap((g) => g.drugs.map((d) => d.name as string));
-    const planned = PILOT_STATUS.plans.flatMap((p) => p.drugs as readonly string[]);
+    const planned = PILOT_STATUS.plans.flatMap((p) => p.drugs);
     expect(listed).toHaveLength(25);
     expect(new Set(planned).size).toBe(18);
     expect(planned.filter((name) => !listed.includes(name))).toEqual([]);

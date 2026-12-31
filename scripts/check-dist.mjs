@@ -159,6 +159,12 @@ const NAV_LABELS = ['Back to top'];
 // Three federal offices that take a patient's complaint or request by email, shown only on the help pages for patients and staff.
 const AGENCY_ADDRESSES = ['FEHB@opm.gov', 'NonFed@cms.hhs.gov', 'VHAHAC.preauthorizationFM@va.gov'];
 const HELP_PAGES = /^\/(patients|for-clinics)\//;
+// The mailboxes HRSA's page on the 340B rebate pilot gives for each approved plan and for a denial, shown only on the
+// page about the pilot. tests/rebate-pilot.test.ts holds this list to the plans in src/lib/pilot.ts.
+const PILOT_ADDRESSES = [
+  '340BPricing@hrsa.gov', '340BRebateModel@abbvie.com', '340BRelations@amgen.com', 'PHSInquiries-sm@astellas.com', '340B@astrazeneca.com', '340brebatemodel.rdg@boehringer-ingelheim.com',
+  'BMSRebateModel@bms.com', 'US.340B@gsk.com', '340Brebate@merck.com', 'Pfizer340BRebates@pfizer.com', 'Teva340B@tevapharm.com',
+];
 const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g;
 // The one address the site prints: ClinX's own contact address. Any other address on a page is a failure.
 const CONTACT_ADDRESS = 'will@clinx.org';
@@ -363,7 +369,7 @@ for (const file of htmlFiles) {
   if (!sawDescription) fail(page, 'no meta description');
   if (!sawLang) fail(page, 'html lang is not "en"');
   if (tables !== captions) fail(page, `${tables} tables but ${captions} captions`);
-  const strayAddresses = (source.match(EMAIL) ?? []).filter((address) => address !== CONTACT_ADDRESS && !(HELP_PAGES.test(page) && AGENCY_ADDRESSES.includes(address)));
+  const strayAddresses = (source.match(EMAIL) ?? []).filter((address) => address !== CONTACT_ADDRESS && !(HELP_PAGES.test(page) && AGENCY_ADDRESSES.includes(address)) && !(page === '/rebate-pilot/index.html' && PILOT_ADDRESSES.includes(address)));
   if (strayAddresses.length > 0) fail(page, `contains an email address other than ${CONTACT_ADDRESS}`);
 
   const text = noComments

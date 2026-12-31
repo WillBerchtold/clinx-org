@@ -137,7 +137,7 @@ export const BUDGETS = {
   '/preview/*/*/*/': { kb: 33, requests: 11 }, // main 22 KB, 6 files; this build 30 KB, 9 files; the menu and the footer gain a link with each new page (22 December 2026)
   '/privacy/': { kb: 35, requests: 9 }, // main 21 KB, 5 files; this build 22 KB, 7 files; the menu and the footer gain a link with each new page (22 December 2026)
   '/products/': { kb: 25, requests: 10 }, // main 15 KB, 6 files; this build 16 KB, 8 files; the menu and the footer gain a link with each new page (22 December 2026)
-  '/rebate-pilot/': { kb: 58, requests: 10 }, // main 39 KB, 6 files; 54 KB with the page's opening and the patient links (30 December 2026); the menu and the footer gain a link with each new page (22 December 2026)
+  '/rebate-pilot/': { kb: 66, requests: 10 }, // main 39 KB, 6 files; 54 KB with the page's opening and the patient links (30 December 2026); about 63 KB with each maker's plan, its mailbox and what HRSA's page adds (31 December 2026); the menu and the footer gain a link with each new page (22 December 2026)
   '/registry/': { kb: 750, requests: 10 }, // main 621 KB, 6 files; this build 621 KB, 8 files
   '/reporters/': { kb: 105, requests: 13 }, // 89 KB, 11 files: a row of links for each of 59 states and territories, read with no script
   '/registry/*/': { kb: 140, requests: 12 }, // 120 KB: five figures for each of 54 places, the 27 pharmacies and the words of 22 laws, read with no script; one page today, and a second page of this kind should be measured before it uses this

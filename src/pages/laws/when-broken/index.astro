@@ -7,8 +7,8 @@
 import KPage from '../../../components/kit/KPage.astro';
 import KHead from '../../../components/kit/KHead.astro';
 import KSection from '../../../components/kit/KSection.astro';
-import KSplit from '../../../components/kit/KSplit.astro';
-import KNoted from '../../../components/kit/KNoted.astro';
+import KEvidence from '../../../components/kit/KEvidence.astro';
+import KSteps from '../../../components/kit/KSteps.astro';
 import KAtlasMap from '../../../components/kit/KAtlasMap.astro';
 import KBar from '../../../components/kit/KBar.astro';
 import KFilter from '../../../components/kit/KFilter.astro';
@@ -67,8 +67,8 @@ const downloads: Download[] = [
 ];
 
 const parts = [
-  { id: 'map', label: 'Pick a state' },
   { id: 'laws', label: 'Every law' },
+  { id: 'names', label: 'Every state by name' },
   { id: 'federal', label: 'The federal dispute process' },
   { id: 'how', label: 'How we read them' },
   { id: 'downloads', label: 'Downloads' },
@@ -77,6 +77,7 @@ const parts = [
 
 <KPage
   type="directory"
+  fold
   title="When a 340B law is broken: who can act, state by state"
   crumbs={[{ name: 'State laws', path: LAWS_HOME }, { name: 'When a law is broken', path: BROKEN_PATH }]}
   description={`A drug maker or an insurer has broken a state’s 340B law. For ${total} laws: whether the clinic may go to court, which agency can act, where the courts stand and where a complaint goes.`}
@@ -85,31 +86,33 @@ const parts = [
     slot="head"
     title="When a 340B law is broken"
     trail={[{ label: 'State laws', href: LAWS_HOME }, { label: 'When a law is broken' }]}
-    answer="A drug maker or an insurer can break a state’s 340B law. Under most of these laws an agency can act. Most do not say whether the clinic may go to court, and that does not mean that it cannot."
+    answer="Under most state 340B laws, an agency can act. Most do not say whether the clinic may go to court, and that does not mean that it cannot."
     updated={date}
     source={source}
   />
 
-  <KSplit id="map" label="Pick a state" title="Who can act where you are">
-    <Fragment slot="say">
-      <p>A state opens at its own laws: the clinic, the pharmacy, the agency, the amounts, the place for a complaint, and a Word letter for each law on drug makers or payers, unless a later act rewrote it.</p>
-      <p>No law is in our table for {placesWith(places, 'none')}. A clinic there still has <a href="#federal">the federal dispute process</a>.</p>
-      <KMore title="Every state by name" meta={`${count(byName.length)} places`}>
-        <KLinks rows={byName} label="States, A to Z" />
-      </KMore>
-    </Fragment>
-    <KNoted>
-      <KAtlasMap
-        svg={brokenMapSvg(places, 'broken-map')}
-        legend={REACH_KEY}
-        rest="Pick a state to see who can act there."
-        cards={brokenCards(places)}
-      />
-      <Fragment slot="note">Source: <a href={source.href}>{source.label}</a>, {date}.</Fragment>
-    </KNoted>
-  </KSplit>
+  <KEvidence slot="evidence" title="Who can act where you are" point="Select a state for the agency, the amounts and where a complaint goes." source={source}>
+    <KAtlasMap
+      svg={brokenMapSvg(places, 'broken-map')}
+      legend={REACH_KEY}
+      rest="Pick a state to see who can act there."
+      cards={brokenCards(places)}
+    />
+    <Fragment slot="note">Each state is shaded by the most that any one of its laws gives a clinic. A court may have ruled against a law: the state’s own part says so.</Fragment>
+  </KEvidence>
 
-  <KSection id="laws" title="Every law, by state" point="A state’s name opens the law’s own part, with the words it rests on.">
+  <KSteps
+    slot="next"
+    id="next"
+    title="Where a complaint goes"
+    items={[
+      { title: 'Find your state’s law', say: 'It names the agency that can act, if any, and the place for a complaint.', href: '#laws', action: 'Every law by state' },
+      { title: 'Start from a letter', say: 'Each law on drug makers or payers has one in Word, unless a later act rewrote it.' },
+      { title: 'An overcharge on price', say: 'A 340B clinic can take it to a panel at HRSA, in any state.', href: '#federal', action: 'The federal process' },
+    ]}
+  />
+
+  <KSection id="laws" title="Every law, by state" meta={`${count(total)} laws`} point="A state’s name opens the law’s own part, with the words it rests on.">
     <KBar label="Find a law">
       <KFilter
         list="every-law-rows"
@@ -141,6 +144,13 @@ const parts = [
     </KTable>
   </KSection>
 
+  <KSection id="names" title="Every state by name" meta={`${count(byName.length)} places`} point="A state opens at its own laws: the clinic, the pharmacy, the agency, the amounts, the place for a complaint, and a Word letter for each law on drug makers or payers, unless a later act rewrote it.">
+    <div class="k-prose">
+      <p>No law is in our table for {placesWith(places, 'none')}. A clinic there still has <a href="#federal">the federal dispute process</a>.</p>
+    </div>
+    <KLinks rows={byName} label="States, A to Z" />
+  </KSection>
+
   <KSection id="federal" title="The federal dispute process, in any state" point="A clinic in the 340B program can bring a drug maker’s overcharge to a panel at HRSA.">
     <KTable
       id="dispute-process"
@@ -167,6 +177,9 @@ const parts = [
   </KSection>
 
   <KSection id="how" title="How we read them">
+    <div class="k-prose">
+      <p>A drug maker or an insurer can break a state’s 340B law. This page sets out, law by law, who can act then.</p>
+    </div>
     <div class="k-prose">
       <p>Of {count(total)} laws, {clinicCount('yes')} let the clinic go to court. Another {clinicCount('no')} say that they give it no right to sue. In {clinicCount('not settled')} the answer is not settled, and {clinicCount('not said')} do not say. A “yes” or a “no” rests on words that name a lawsuit. “Not settled” means that the words can be read two ways, or that a general law of the state may give a suit.</p>
       <p><strong>Silence is not a “no”.</strong> A law that does not name a lawsuit or an agency may still be enforced under another law of the state.</p>

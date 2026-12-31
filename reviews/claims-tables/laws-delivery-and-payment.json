@@ -15,60 +15,11 @@
       "check": "It says what 340B and a contract pharmacy are, and claims no number."
     },
     {
-      "id": "C2",
-      "page": "/laws/delivery-and-payment/",
-      "text": "Pharmacy and 340B leads at clinics and hospitals, and people who work on these laws,",
-      "source": "ClinX's statement",
-      "check": "Purpose; no figure."
-    },
-    {
-      "id": "C3",
-      "page": "/laws/delivery-and-payment/",
-      "text": "of the 50 states and the District of Columbia have both rules in our table. A law listed here may not protect you today: courts have blocked the delivery rules of two of these states for some drug makers, and we do not track every case. Minnesota's delivery rule ends on 1 July 2027. Rules in Missouri, New Mexico and Tennessee leave much out, and the table marks each.",
-      "source": "src/data/dataset/state-laws.csv, column kinds; src/data/law-pairs/law-pairs.json, read by hand from the saved text of each law and from the two court orders",
-      "check": "20: 22 states have a contract-pharmacy law, 37 a payer-nondiscrimination law, and 39 at least one, so 22 + 37 - 39 = 20. tests/law-pairs.test.ts counts them from the CSV as text. The two under a court order: Oklahoma and West Virginia. The limits: Minn. Stat. 62J.96, subdivision 3; RSMo 376.417.1(2); HB 78 (2025), section 1(A)(4); Tenn. Code Ann. 47-18-136(c)."
-    },
-    {
-      "id": "C4",
-      "page": "/laws/delivery-and-payment/",
-      "text": "have a payment rule only. We list no law there on drug makers' deliveries to contract pharmacies.",
-      "source": "src/data/dataset/state-laws.csv, column kinds",
-      "check": "17 = 37 - 20."
-    },
-    {
-      "id": "C5",
-      "page": "/laws/delivery-and-payment/",
-      "text": "have a delivery rule only: Hawaii and Washington. We list no law there on what insurers pay a 340B pharmacy.",
-      "source": "src/data/dataset/state-laws.csv, column kinds",
-      "check": "2 = 22 - 20. Hawaii: hi-2025-hb712. Washington: wa-2026-sb5981."
-    },
-    {
-      "id": "C6",
-      "page": "/laws/delivery-and-payment/",
-      "text": "have neither that we list. That does not prove that they have none.",
-      "source": "src/data/dataset/state-laws.csv, column kinds; src/data/dataset/METHODS.md, section 10",
-      "check": "12 = 51 - 39: AK, DC, FL, ID, KS, MA, NJ, NY, SC, TX, WI, WY. The methods say that a state with no row is one where no such law was found and saved word for word."
-    },
-    {
-      "id": "C7",
-      "page": "/laws/delivery-and-payment/",
-      "text": "of the states that got both did so in 2025, when 13 states passed their first delivery rule.",
-      "source": "src/data/dataset/state-laws.csv, columns kinds and session_year",
-      "check": "12 of 20: the later of a state's two first session years is 2025 for CO, ME, NE, NM, ND, OK, OR, RI, SD, TN, UT, VT. First delivery law of 2025: those 12 and Hawaii."
-    },
-    {
       "id": "C8",
       "page": "/laws/delivery-and-payment/",
       "text": "A \"delivery rule\" says that a drug maker may not deny or restrict 340B drugs going to a pharmacy under contract with a hospital or clinic. A \"payment rule\" says that an insurer, a pharmacy benefit manager (PBM) or both may not pay a pharmacy less or treat it differently because of 340B. In some states it binds only the PBM.",
       "source": "src/data/dataset/340b-state-laws.json, the kinds contract-pharmacy and payer-nondiscrimination; src/data/dataset/state-laws.csv, column binds",
       "check": "Short forms of the dataset's two descriptions, which the page prints in full under How we sorted the laws. The binds column names benefit managers alone in, for example, Alabama, Georgia, Maryland, Nebraska, North Dakota, Pennsylvania and South Dakota."
-    },
-    {
-      "id": "C9",
-      "page": "/laws/delivery-and-payment/",
-      "text": "\"Neither listed\" means that our table has no law of either kind for the state. It does not mean that the state has none.",
-      "source": "src/data/dataset/METHODS.md, section 10",
-      "check": "The method's own limit on a state with no row."
     },
     {
       "id": "C10",
@@ -382,9 +333,9 @@
     {
       "id": "C54",
       "page": "/laws/delivery-and-payment/",
-      "text": "In 20 states, laws in our table set limits both on drug makers that hold back 340B drugs from contract pharmacies and on insurers or pharmacy benefit managers (PBMs) that pay a 340B clinic or pharmacy less. 17 states have only the second kind, and two only the first.",
-      "source": "src/data/dataset/state-laws.csv, column kinds; the kinds list of src/data/dataset/340b-state-laws.json",
-      "check": "20 with both kinds, 17 with a payer rule only and 2 with a delivery rule only, the same counts as the findings. tests/law-pairs.test.ts counts them from the CSV as text."
+      "text": "In our table, 20 states have both a delivery rule and a payment rule, 17 only a payment rule and 2 only a delivery rule.",
+      "source": "src/data/dataset/state-laws.csv and src/data/law-pairs/law-pairs.json, through src/lib/law-pairs.ts",
+      "check": "tests/law-pairs.test.ts counts 20, 17, 2 and 12 from the table."
     },
     {
       "id": "C55",
@@ -399,6 +350,41 @@
       "text": "Delivery rule blocked by a court for some drug makers",
       "source": "src/data/when-broken/when-broken.json, the orders on ok-2025-hb2048 and wv-2024-sb325",
       "check": "The key of the striped states on the map: Oklahoma and West Virginia, taken from the orders (src/lib/law-pairs.ts, mapKey). The map's description names both and says why they are striped."
+    },
+    {
+      "id": "C57",
+      "page": "/laws/delivery-and-payment/",
+      "text": "A delivery rule limits drug makers. A payment rule limits insurers or the firms that run their drug benefits (PBMs).",
+      "source": "src/data/dataset/state-laws.csv and src/data/law-pairs/law-pairs.json, through src/lib/law-pairs.ts",
+      "check": "Short form of the two definitions printed in the 'Find your state' row."
+    },
+    {
+      "id": "C58",
+      "page": "/laws/delivery-and-payment/",
+      "text": "A law listed here may not protect you today. Courts have blocked the delivery rules of Oklahoma and West Virginia for some drug makers. We do not track every case.",
+      "source": "src/data/when-broken/when-broken.json",
+      "check": "The two delivery rules under a court order in the table."
+    },
+    {
+      "id": "C59",
+      "page": "/laws/delivery-and-payment/",
+      "text": "Minnesota's delivery rule ends on 1 July 2027.",
+      "source": "src/data/dataset/state-laws.csv and src/data/law-pairs/law-pairs.json, through src/lib/law-pairs.ts",
+      "check": "The end date written in the law, as in the end-dates table."
+    },
+    {
+      "id": "C60",
+      "page": "/laws/delivery-and-payment/",
+      "text": "“Neither listed” means that our table has no law of either kind; it does not mean that the state has none.",
+      "source": "src/data/dataset/state-laws.csv and src/data/law-pairs/law-pairs.json, through src/lib/law-pairs.ts",
+      "check": "Describes the map key; the table holds only laws that were found."
+    },
+    {
+      "id": "C61",
+      "page": "/laws/delivery-and-payment/",
+      "text": "12 of the 20 states with both got both in 2025, when 13 states passed their first delivery rule.",
+      "source": "src/data/dataset/state-laws.csv and src/data/law-pairs/law-pairs.json, through src/lib/law-pairs.ts",
+      "check": "Computed by the page from the year-by-year table on the same page."
     }
   ]
 }

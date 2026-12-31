@@ -7,6 +7,9 @@
  */
 import KPage from '../../components/kit/KPage.astro';
 import KHead from '../../components/kit/KHead.astro';
+import KEvidence from '../../components/kit/KEvidence.astro';
+import KBars from '../../components/kit/KBars.astro';
+import KSteps from '../../components/kit/KSteps.astro';
 import KSection from '../../components/kit/KSection.astro';
 import KEvents from '../../components/kit/KEvents.astro';
 import KEntries from '../../components/kit/KEntries.astro';
@@ -24,6 +27,7 @@ import { datedEvents } from '../../lib/kit-calendar';
 import { noticeEntries, noticeTagKey } from '../../lib/kit-notices';
 import { AGENCIES, NOTICE_TYPES, TYPE_NOTES, getNotices, openForComment, pilotStart, typeLabel } from '../../lib/notices';
 import { PILOT_HOME } from '../../lib/pilot';
+import { P340B_PATH } from '../../lib/nav';
 import { numberWordCap } from '../../lib/site';
 
 const data = getNotices();
@@ -60,15 +64,7 @@ const docs = (n: number): string => `${n === 1 ? 'document' : 'documents'}`;
 const unread = inGroup('unread');
 const order = `The ${inGroup('main')} ${docs(inGroup('main'))} about 340B come first, then the ${inGroup('part')} with a part on it, then the ${inGroup('mention')} that mention it${unread > 0 ? `, then ${unread === 1 ? 'one' : unread} published since ClinX last sorted the list` : ''}; each group newest first.`;
 
-const lead = {
-  main: { figure: String(data.notices.length), say: `rules, proposed rules and notices in the Federal Register since ${since} name the 340B program.`, source },
-  rest: [
-    { figure: String(inGroup('main')), say: `${inGroup('main') === 1 ? 'is' : 'are'} about the program itself.`, source },
-    { figure: String(inGroup('part')), say: `${inGroup('part') === 1 ? 'has' : 'have'} a part on it.`, source },
-    { figure: String(inGroup('mention')), say: `${inGroup('mention') === 1 ? 'mentions' : 'mention'} it in passing.`, source },
-    ...(open > 0 ? [{ figure: String(open), say: `${open === 1 ? 'is' : 'are'} still open for comment.`, source }] : []),
-  ],
-};
+const bars = groupsShown.map((g) => ({ name: g === 'main' ? 'About the program' : g === 'part' ? 'Have a part on it' : g === 'mention' ? 'Mention it in passing' : 'Not yet sorted', value: inGroup(g), shown: String(inGroup(g)) }));
 
 // A document's title is shown on its first row in the dates ahead only; later rows name it by its link.
 const titled = new Set<string>();
@@ -87,22 +83,39 @@ const rowsOf = (list: readonly CalendarEvent[]) =>
 
 <KPage
   type="directory"
+  fold
   title={`340B rules and notices in the Federal Register since ${since}`}
   description={`${data.notices.length} rules, proposed rules and notices in the Federal Register since ${since} that name the 340B program: what each one does in a sentence, its comment deadline and the day it takes effect.`}
 >
   <KHead
     slot="head"
     title="Federal rules and notices on 340B"
-    trail={[{ label: 'ClinX', href: '/' }, { label: 'Federal notices' }]}
-    answer={`${numberWordCap(data.notices.length)} rules, proposed rules and notices published in the Federal Register since ${since} name the 340B program. A rule can change what a covered entity is paid or how it buys drugs, and a proposed rule can be commented on until its deadline.`}
+    trail={[{ label: '340B', href: P340B_PATH }, { label: 'Federal notices' }]}
+    answer={`${numberWordCap(data.notices.length)} federal rules, proposed rules and notices published since ${since} name the 340B program.${open > 0 ? ` ${numberWordCap(open)} ${open === 1 ? 'is' : 'are'} still open for comment.` : ''}`}
     updated={read}
     source={source}
-    lead={lead}
+  />
+
+  <KEvidence slot="evidence" title="How much each one is about 340B" source={source}>
+    <KBars rows={bars} />
+  </KEvidence>
+
+  <KSteps
+    slot="next"
+    id="next"
+    title="What next"
+    items={[
+      ahead.length > 0
+        ? { title: 'Check the dates ahead', say: 'Comment deadlines and the days rules take effect.', href: '#ahead', action: 'Dates ahead' }
+        : { title: 'Read the documents', say: 'Each with a sentence on what it does about 340B.', href: '#documents', action: 'Every document' },
+      { title: 'The rebate pilot', say: 'What changes, which drugs, and by when.', href: PILOT_HOME, action: 'Rebate pilot' },
+      { title: 'In your calendar', say: 'One file of the federal dates.', href: calendarFilePath(AGENCIES), action: 'Calendar file (.ics)' },
+    ]}
   />
 
   {
     ahead.length > 0 && (
-      <KSection id="ahead" title="Dates ahead" point="Comment deadlines and the days rules take effect, for the documents about 340B or with a part on it, from the federal agencies calendar. A comment deadline still open is here for every document. Every document’s own dates are in its entry below.">
+      <KSection id="ahead" title="Dates ahead" meta={`${ahead.length} dates`} point="Comment deadlines and the days rules take effect, for the documents about 340B or with a part on it, from the federal agencies calendar. A comment deadline still open is here for every document. Every document’s own dates are in its entry below.">
         {byMonth(ahead).map((group) => (
           <KEvents id={`ahead-${group.month}`} title={group.label} events={rowsOf(group.events)} />
         ))}
@@ -110,7 +123,7 @@ const rowsOf = (list: readonly CalendarEvent[]) =>
     )
   }
 
-  <KSection id="documents" title="Every document" point={order}>
+  <KSection id="documents" title="Every document" meta={`${data.notices.length} documents`} point={order}>
     <KFilter
       list="documents-list"
       label="Search the documents"
@@ -133,6 +146,7 @@ const rowsOf = (list: readonly CalendarEvent[]) =>
 
   <KSection id="authority" title="The Federal Register is the authority">
     <div class="k-prose">
+      <p>A rule can change what a covered entity is paid or how it buys drugs, and a proposed rule can be commented on until its deadline.</p>
       <p>The sentence on each document is ours, written after reading it, and covers only what it does about 340B. Titles, agencies and dates are the Federal Register’s own. Read the document before you rely on it.</p>
       <p>See something missing or out of date? <a href="/contact/">Tell us</a>.</p>
     </div>

@@ -11,6 +11,9 @@
  */
 import KPage from '../../components/kit/KPage.astro';
 import KHead from '../../components/kit/KHead.astro';
+import KEvidence from '../../components/kit/KEvidence.astro';
+import KBars from '../../components/kit/KBars.astro';
+import KSteps from '../../components/kit/KSteps.astro';
 import KSection from '../../components/kit/KSection.astro';
 import KFacts from '../../components/kit/KFacts.astro';
 import KNoted from '../../components/kit/KNoted.astro';
@@ -72,6 +75,7 @@ const drugSource = { href: DRUG_LIST.url, label: `CMS, ${DRUG_LIST.name}`, date:
 
 <KPage
   type="story"
+  fold
   title={`340B rebate pilot from ${start}: the ${drugCount} drugs on its list`}
   crumbs={[{ name: 'Rebate pilot', path: PILOT_HOME }]}
   description={`From ${start}, drug makers with an approved plan may give the 340B price on ${drugCount} selected drugs as a rebate after the sale. Which drugs, what a covered entity does and by when, and the limits on a drug maker, from the federal notice.`}
@@ -80,9 +84,25 @@ const drugSource = { href: DRUG_LIST.url, label: `CMS, ${DRUG_LIST.name}`, date:
     slot="head"
     title="The 340B rebate pilot"
     trail={[{ label: 'ClinX', href: '/' }, { label: 'Federal notices', href: NOTICES_HOME }, { label: 'Rebate pilot' }]}
-    answer={`From ${start}, a drug maker with an approved plan may give the 340B price on ${drugCount} selected drugs as a rebate after the sale, instead of a discount at the time of purchase. Hospitals are in court against the pilot: a federal court declined to block it on ${formatDate(PILOT_STATUS.court.refused)}, and an appeals court declined to halt it on ${formatDate(PILOT_STATUS.court.denied)}. When ClinX last checked, on ${formatDate(PILOT_STATUS.checked)}, their appeal was still open and ${numberWord(PILOT_STATUS.plans.length)} makers had an approved plan, for ${planned} of the ${drugCount} drugs. This page sets out what the federal notice says: which drugs, what a covered entity does and by when, and the limits on a drug maker.`}
+    answer={`From ${start}, a drug maker with an approved plan may give the 340B price on ${drugCount} selected drugs as a rebate after the sale, not a discount up front.`}
     updated={formatDate(notices.retrieved)}
     source={source}
+  />
+
+  <KEvidence slot="evidence" title="The clocks in the notice" point="Calendar days." source={source}>
+    <KBars rows={clock.map((c, i) => ({ name: ['A maker’s notice before it starts', 'Least time to send claim data', 'Time to pay or deny a rebate', 'Grace period before the start'][i]!, value: c.days, shown: `${c.days} days` }))} />
+    <Fragment slot="note">Hospitals are in court against the pilot: a federal court declined to block it on {formatDate(PILOT_STATUS.court.refused)}, and an appeals court declined to halt it on {formatDate(PILOT_STATUS.court.denied)}. When ClinX last checked, on {formatDate(PILOT_STATUS.checked)}, their appeal was still open and {numberWord(PILOT_STATUS.plans.length)} makers had an approved plan, for {planned} of the {drugCount} drugs.</Fragment>
+  </KEvidence>
+
+  <KSteps
+    slot="next"
+    id="next"
+    title="What next"
+    items={[
+      { title: 'Check your drugs', say: 'The list, each maker and whether it has a plan.', href: '#drugs', action: 'Which drugs' },
+      { title: 'Know your part', say: 'What a covered entity does, step by step.', href: '#entity', action: 'The steps' },
+      { title: 'Work out the cash', say: 'What paying full price first ties up.', href: '/tools/rebate-cash/', action: REBATE_CASH },
+    ]}
   />
 
   <KSection id="change" title="What changes">
@@ -109,6 +129,7 @@ const drugSource = { href: DRUG_LIST.url, label: `CMS, ${DRUG_LIST.name}`, date:
   <KSection
     id="drugs"
     title="Which drugs"
+    meta={`${drugCount} drugs`}
     point="The pilot covers the drugs selected for Medicare price negotiation for 2026 and 2027, whoever pays for the prescription and whatever it is prescribed for. A drug is in the pilot only while its negotiated Medicare price is in effect, only for the package codes (NDC-11) on the list below, and only where its maker has an approved plan."
   >
     <KTable
@@ -244,7 +265,7 @@ const drugSource = { href: DRUG_LIST.url, label: `CMS, ${DRUG_LIST.name}`, date:
 
   <KSection id="authority" title="The notice is the authority, and it can be changed">
     <div class="k-prose">
-      <p>This page says what the notice says, and <a href="#drugs">which makers had an approved plan</a> when ClinX last checked. It does not follow the court case past the line at its top: a court stopped the first pilot days before its start. <a href="/tools/rebate-cash/#pilot">{REBATE_CASH} says where the court case stood on the day it was checked</a>. Read the notice, and check with HRSA, before you plan around a date.</p>
+      <p>This page says what the notice says, and <a href="#drugs">which makers had an approved plan</a> when ClinX last checked. It does not follow the court case past the note at its top: a court stopped the first pilot days before its start. <a href="/tools/rebate-cash/#pilot">{REBATE_CASH} says where the court case stood on the day it was checked</a>. Read the notice, and check with HRSA, before you plan around a date.</p>
       <p>See something missing or out of date? <a href="/contact/">Tell us</a>.</p>
     </div>
   </KSection>

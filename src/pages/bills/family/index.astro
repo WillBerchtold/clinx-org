@@ -12,7 +12,9 @@
  */
 import KPage from '../../../components/kit/KPage.astro';
 import KHead from '../../../components/kit/KHead.astro';
-import KFindings from '../../../components/kit/KFindings.astro';
+import KEvidence from '../../../components/kit/KEvidence.astro';
+import KSteps from '../../../components/kit/KSteps.astro';
+import KAtlasMap from '../../../components/kit/KAtlasMap.astro';
 import KSection from '../../../components/kit/KSection.astro';
 import KLinks from '../../../components/kit/KLinks.astro';
 import KDownloads from '../../../components/kit/KDownloads.astro';
@@ -21,6 +23,7 @@ import FamilyMapStory from '../../../components/bill-family/FamilyMapStory.astro
 import FamilyClause from '../../../components/bill-family/FamilyClause.astro';
 import FamilyExplorer from '../../../components/bill-family/FamilyExplorer.astro';
 import FamilyMultiples from '../../../components/bill-family/FamilyMultiples.astro';
+import { atlasMapSvg } from '../../../lib/atlas-map';
 import { formatDate } from '../../../lib/data';
 import { BILLS_HOME, CONGRESS, billsPath, getBills } from '../../../lib/bills';
 import { LAWS_HOME } from '../../../lib/laws';
@@ -214,13 +217,20 @@ const compared = formatDate(data.built);
 // The day of the bill texts themselves: a recount of the same texts does not make them newer.
 const textsOf = formatDate(data.billsRetrieved);
 const texts = { href: '#how', label: 'Official bill and law texts', date: `compared ${compared}` };
-const csv = { href: '/data/340b-bill-links.csv', label: 'The links table', date: `compared ${compared}` };
-const findings = [
-  { figure: String(big.states.length), say: `states hold a bill or law in the largest family`, source: { ...texts, href: '#family', label: 'Every text in the family' }, calculated: true },
-  { figure: String(bigLawStates), say: `of those states have a text in it that is law`, source: { ...texts, href: '#spread', label: 'The family on the map' }, calculated: true },
-  { figure: fmt(acrossPairs), say: `pairs of texts in different states share enough wording to link`, source: csv, calculated: true },
-  { figure: fmt(members.length), say: `bills and laws compared, in ${states.size} states`, source: texts, calculated: true },
-];
+// The picture: the states of the largest family, and whether a text there is law.
+const bigStates = new Set(big.states);
+const lawStatesBig = new Set(bigM.filter(isLaw).map((m) => m.state));
+const familyStatesSvg = atlasMapSvg({
+  id: 'bf-states',
+  title: 'States with a bill or law in the largest family',
+  desc: `A map of the 50 states and the District of Columbia. A text in the family is law in: ${names([...lawStatesBig])}. Bills only: ${names(big.states.filter((s) => !lawStatesBig.has(s)))}.`,
+  tile: (s) => {
+    if (!bigStates.has(s.code)) return { tone: 'none' };
+    const n = bigM.filter((m) => m.state === s.code).length;
+    return { tone: lawStatesBig.has(s.code) ? 'has' : 'next', href: '#family', label: `${words(n, 'text', 'texts')} in the family`, card: true };
+  },
+});
+const familyStateCards = big.states.map((code) => ({ code, name: stateName(code), note: `${words(bigM.filter((m) => m.state === code).length, 'text', 'texts')} in the family; ${lawStatesBig.has(code) ? 'at least one is law' : 'none is law'}.` }));
 const parts = [
   { id: 'spread', label: 'The family, month by month' },
   { id: 'words', label: 'The phrase that recurs' },
@@ -249,6 +259,7 @@ const side = {
 
 <KPage
   type="story"
+  fold
   title="The 340B bill family tree"
   crumbs={[{ name: 'Bills', path: BILLS_HOME }, { name: 'Family tree', path: FAMILY_HOME }]}
   description={`${fmt(members.length)} state texts on 340B contract pharmacies, compared word for word. ${fmt(big.members.length)} in ${big.states.length} states form one family, with ${fullName(root)} at the root of its tree. Each link shows the words.`}
@@ -257,13 +268,32 @@ const side = {
     slot="head"
     title="The 340B bill family tree"
     trail={[{ label: 'Bills', href: BILLS_HOME }, { label: 'Family tree' }]}
-    answer={`Many state bills on 340B contract pharmacies share whole passages, word for word. Compared side by side, ${fmt(big.members.length)} bills and laws form one family, with ${rootName} at the root of its tree: the earliest text in the family, not the first bill filed, as the record holds bills only from the ${firstBillYear} sessions on, and earlier years only as laws that passed. A shared passage does not show who wrote a text or who copied whom: two texts can both draw on a draft from outside this record.`}
+    answer={`Many state bills on 340B contract pharmacies share whole passages, word for word. ${fmt(big.members.length)} bills and laws form one family, with ${rootName} at its root.`}
     updated={textsOf}
     source={{ href: BILLS_HOME, label: 'the official texts, as saved by the ClinX bills and laws tables', date: `retrieved ${textsOf}` }}
   />
-  <KFindings slot="findings" items={findings} label="What the comparison found" />
+  <KEvidence slot="evidence" title={`The largest family is in ${big.states.length} states; ${bigLawStates} of them have a text that is law`} source={texts}>
+    <KAtlasMap
+      svg={familyStatesSvg}
+      legend={[{ tone: 'has', label: 'A text in the family is law' }, { tone: 'next', label: 'Bills only' }, { tone: 'none', label: 'Not in the family' }]}
+      rest="Point at a state to see how many of its texts are in the family."
+      cards={familyStateCards}
+    />
+    <Fragment slot="note">A shared passage does not show who wrote a text or who copied whom. The root is the earliest text in the family, not the first bill filed.</Fragment>
+  </KEvidence>
 
-  <KSection id="spread" title="The family, month by month" point={`From ${stateName(root.state)}'s text in ${yearOf(root)}, the family grows most in ${peakYear}: ${fmt(peakCount)} of its ${fmt(bigM.length)} texts are dated that year.`}>
+  <KSteps
+    slot="next"
+    id="next"
+    title="What next"
+    items={[
+      { title: 'Watch it spread', say: 'The family on the map, month by month.', href: '#spread', action: 'Month by month' },
+      { title: 'Read the shared words', say: 'The phrase that turns up again and again.', href: '#words', action: 'The phrase' },
+      { title: 'Find a state’s text', say: 'Each sits under its closest earlier wording.', href: '#family', action: 'Every text' },
+    ]}
+  />
+
+  <KSection id="spread" title="The family, month by month" meta={`${yearOf(root)} to ${lastDay.slice(0, 4)}`} point={`From ${stateName(root.state)}'s text in ${yearOf(root)}, the family grows most in ${peakYear}: ${fmt(peakCount)} of its ${fmt(bigM.length)} texts are dated that year.`}>
     <div data-k-legacy="family-map">
       <FamilyMapStory
         svg={map.svg}
@@ -278,7 +308,7 @@ const side = {
     </div>
   </KSection>
 
-  <KSection id="words" title="The phrase that recurs" point={`One phrase turns up again and again: \u201c${P.words}\u201d. Some texts use it to bar a drug maker from denying or restricting delivery to a contract pharmacy; others, to bar it from requiring claims data as a condition of acquisition or delivery. Some reach further than drug makers, to any person or to distributors. ${fmt(phraseIn.length)} of the ${fmt(big.members.length)} texts in this family hold it word for word somewhere in their saved text, in ${phraseStates.length} states${phraseOut.length ? `, and so ${phraseOut.length === 1 ? 'does one text' : `do ${fmt(phraseOut.length)} texts`} outside it, in ${names(phraseOut.map((m) => m.state).sort((a, b) => stateName(a).localeCompare(stateName(b))))}` : ''}. In all, ${fmt(phraseIn.length + phraseOut.length)} texts in ${phraseAll.size} states hold it.`}>
+  <KSection id="words" title="The phrase that recurs" meta={`${fmt(phraseIn.length + phraseOut.length)} texts`} point={`One phrase turns up again and again: \u201c${P.words}\u201d. Some texts use it to bar a drug maker from denying or restricting delivery to a contract pharmacy; others, to bar it from requiring claims data as a condition of acquisition or delivery. Some reach further than drug makers, to any person or to distributors. ${fmt(phraseIn.length)} of the ${fmt(big.members.length)} texts in this family hold it word for word somewhere in their saved text, in ${phraseStates.length} states${phraseOut.length ? `, and so ${phraseOut.length === 1 ? 'does one text' : `do ${fmt(phraseOut.length)} texts`} outside it, in ${names(phraseOut.map((m) => m.state).sort((a, b) => stateName(a).localeCompare(stateName(b))))}` : ''}. In all, ${fmt(phraseIn.length + phraseOut.length)} texts in ${phraseAll.size} states hold it.`}>
     <div data-k-legacy="family-clause">
       <FamilyClause
         quote={[quoteParts[0] ?? '', quoteParts[1] ?? '', quoteParts[2] ?? '']}
@@ -290,24 +320,25 @@ const side = {
     </div>
   </KSection>
 
-  <KSection id="family" title="Every text in the family" point={`Each text sits under its closest earlier wording, and ${fmt(acrossKids)} of the ${fmt(bigM.length)} sit under a text from another state; the other ${fmt(homeKids)} below the root sit under one from their own.`}>
+  <KSection id="family" title="Every text in the family" meta={`${fmt(big.members.length)} texts`} point={`Each text sits under its closest earlier wording, and ${fmt(acrossKids)} of the ${fmt(bigM.length)} sit under a text from another state; the other ${fmt(homeKids)} below the root sit under one from their own.`}>
     <div data-k-legacy="family-tree">
       <FamilyExplorer data={data} root={big.root} panel={panel} chips={chips} wide={treeWide} narrow={treeNarrow} />
     </div>
   </KSection>
 
-  <KSection id="home" title="Smaller families" point={`${small.length} smaller families, ${homeOnly === small.length ? (small.length === 2 ? 'both' : 'all') : `${homeOnly} of them`} inside one state: most often companion bills in both chambers; others join separate bills on the same subject${homeOnly < small.length ? ', in one state or two' : ''}.`}>
+  <KSection id="home" title="Smaller families" meta={`${small.length} families`} point={`${small.length} smaller families, ${homeOnly === small.length ? (small.length === 2 ? 'both' : 'all') : `${homeOnly} of them`} inside one state: most often companion bills in both chambers; others join separate bills on the same subject${homeOnly < small.length ? ', in one state or two' : ''}.`}>
     <div data-k-legacy="family-multiples">
       <FamilyMultiples data={data} cards={smallCards} />
     </div>
   </KSection>
 
-  <KSection id="apart" title="Texts that stand apart" point={`${fmt(data.alone.length)} texts have no link to an earlier text (${data.rules.minShared} shared words, one run of ${data.rules.minLongest}), and no later text sits under them. ${apartKin.length ? `${apartKin.length === 1 ? 'One' : fmt(apartKin.length)}, ${apartKin.map((m) => olderName(m).replace(/,$/, '')).join(' and ')}, ${apartKin.length > 1 ? 'share' : 'shares'} words with later texts that each sit under a closer one. ` : ''}${apartPhrase.length ? `${apartPhrase.length === 1 ? 'One more text' : apartPhrase.length < 10 ? `${['Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'][apartPhrase.length - 2]} more texts` : `${fmt(apartPhrase.length)} more texts`} ${apartPhrase.length === 1 ? 'holds' : 'hold'} the phrase above but ${apartPhrase.length === 1 ? 'shares' : 'share'} too few other words to link: ${apartPhrase.map((m) => olderName(m).replace(/,$/, '')).join('; and ')}.` : ''}`}>
+  <KSection id="apart" title="Texts that stand apart" meta={`${fmt(data.alone.length)} texts`} point={`${fmt(data.alone.length)} texts have no link to an earlier text (${data.rules.minShared} shared words, one run of ${data.rules.minLongest}), and no later text sits under them. ${apartKin.length ? `${apartKin.length === 1 ? 'One' : fmt(apartKin.length)}, ${apartKin.map((m) => olderName(m).replace(/,$/, '')).join(' and ')}, ${apartKin.length > 1 ? 'share' : 'shares'} words with later texts that each sit under a closer one. ` : ''}${apartPhrase.length ? `${apartPhrase.length === 1 ? 'One more text' : apartPhrase.length < 10 ? `${['Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'][apartPhrase.length - 2]} more texts` : `${fmt(apartPhrase.length)} more texts`} ${apartPhrase.length === 1 ? 'holds' : 'hold'} the phrase above but ${apartPhrase.length === 1 ? 'shares' : 'share'} too few other words to link: ${apartPhrase.map((m) => olderName(m).replace(/,$/, '')).join('; and ')}.` : ''}`}>
     <KLinks rows={aloneRows} label="Texts that stand apart" />
   </KSection>
 
   <KSection id="how" title="How the links are found" point="A link means two official texts hold the same long passages, word for word.">
     <div class="k-prose">
+      <p>{fmt(members.length)} bills and laws were compared, in {states.size} states. {fmt(acrossPairs)} pairs of texts in different states share enough wording to link. The root of the largest family, {rootName}, is the earliest text in it, not the first bill filed, as the record holds bills only from the {firstBillYear} sessions on, and earlier years only as laws that passed. A shared passage does not show who wrote a text or who copied whom: two texts can both draw on a draft from outside this record.</p>
       <ol>
         <li><strong>The official texts.</strong> Every state bill on contract pharmacies in the <a href={BILLS_HOME}>bills table</a>, in the text the bills table saved for it, and every state contract pharmacy law in the <a href="/laws/contract-pharmacy/">laws table</a>; {fmt(laws)} of the texts compared are law. A bill is compared in the version the bills table saved, which for a bill that passed is often its final or enacted text. A law the bills table also lists is compared in that bill's saved text, or in the law's own text where the saved one is not the enacted version; a law it does not list, in the text the laws table holds. A text counts as law when the laws table holds it or the bills table records that it became law.</li>
         <li><strong>Word for word.</strong> A shared passage is a run of at least {data.rules.minRun} words in the same order in both texts. It counts only if it holds one of these words: {data.rules.subjectWords.join(', ')}. That leaves out the common frame of any bill (dates, severability, definitions of health records), but not every piece of boilerplate: a severability or preemption clause that names a drug or a pharmacy still counts, and so do clauses on health insurers and pharmacy benefit managers, which some of the longest links share, and definitions quoted from federal law.</li>

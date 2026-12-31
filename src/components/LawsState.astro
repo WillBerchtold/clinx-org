@@ -10,15 +10,13 @@ import KSection from './kit/KSection.astro';
 import KEntries from './kit/KEntries.astro';
 import KTable from './kit/KTable.astro';
 import KLinks from './kit/KLinks.astro';
-import KNoted from './kit/KNoted.astro';
-import KAtlasMap from './kit/KAtlasMap.astro';
 import LawsBroken from './LawsBroken.astro';
 import LawsRely from './LawsRely.astro';
 import { billsPath, getBills } from '../lib/bills';
 import type { LinkRow } from '../lib/kit';
-import { NOT_NOTED, kindRows, lawCell, lawEntries, lawsSource, limitRows } from '../lib/kit-laws';
+import { NOT_NOTED, kindRows, lawCell, lawEntries, lawsInWords, lawsSource, limitRows } from '../lib/kit-laws';
 import { shortName } from '../lib/kit-when-broken';
-import { buildDay, getLaws, lawName, lawsMapCards, lawsMapSvg, lawsOf, savedTextUrl } from '../lib/laws';
+import { buildDay, getLaws, lawName, lawsOf, savedTextUrl } from '../lib/laws';
 import { numberWordCap } from '../lib/site';
 import { STATE_REGISTRY, type StateTile } from '../lib/states';
 import { brokenId, brokenIn } from '../lib/when-broken';
@@ -31,6 +29,7 @@ const laws = getLaws();
 const own = lawsOf(laws, state.code);
 const one = own.length === 1;
 const source = lawsSource(laws);
+const words = lawsInWords(laws, state.code);
 const entries = lawEntries(own, laws, buildDay());
 const broken = brokenIn(state.code);
 /** The laws of this state that a court has ruled against. */
@@ -54,7 +53,10 @@ const related: LinkRow[] = [
 ];
 ---
 
-<KSection id="laws" title={one ? 'The law' : 'The laws'} {...(one ? {} : { point: 'Oldest session first.' })}>
+<KSection id="laws" title={one ? 'The law' : 'The laws'} meta={`${own.length} ${one ? 'law' : 'laws'}`} {...(one ? {} : { point: 'Oldest session first.' })}>
+  <div class="k-prose">
+    <p>{words.laws}</p>
+  </div>
   {
     ordered.map((b) => (
       <div class="k-prose">
@@ -105,16 +107,4 @@ const related: LinkRow[] = [
 
 <KSection id="related" title="Related on ClinX">
   <KLinks rows={related} label="Related on ClinX" />
-</KSection>
-
-<KSection id="states" title="Other states">
-  <KNoted>
-    <KAtlasMap
-      svg={lawsMapSvg(laws, 'state-laws-map', { current: state.code })}
-      legend={[{ tone: 'has', label: 'Has a 340B law' }, { tone: 'none', label: 'No law listed' }]}
-      rest="Point at a state to see how many laws it has."
-      cards={lawsMapCards(laws)}
-    />
-    <Fragment slot="note">Source: <a href={source.href}>{source.label}</a>, {source.date}. <a href="/laws/#states">Every state in a list</a>.</Fragment>
-  </KNoted>
 </KSection>

@@ -8,7 +8,9 @@
  */
 import KPage from '../../../components/kit/KPage.astro';
 import KHead from '../../../components/kit/KHead.astro';
-import KActions from '../../../components/kit/KActions.astro';
+import KEvidence from '../../../components/kit/KEvidence.astro';
+import KBars from '../../../components/kit/KBars.astro';
+import KSteps from '../../../components/kit/KSteps.astro';
 import KSection from '../../../components/kit/KSection.astro';
 import KTable from '../../../components/kit/KTable.astro';
 import KFilter from '../../../components/kit/KFilter.astro';
@@ -19,7 +21,7 @@ import KDownloads from '../../../components/kit/KDownloads.astro';
 import KSideNav from '../../../components/kit/KSideNav.astro';
 import { formatDate } from '../../../lib/data';
 import { sizeOf } from '../../../lib/hc-hub';
-import { count, percent, type Cell, type Lead, type Source } from '../../../lib/kit';
+import { count, percent, type Cell, type Source } from '../../../lib/kit';
 import { LAWS_HOME, kindPath } from '../../../lib/laws';
 import { REGISTRY_HOME, REGISTRY_REPO } from '../../../lib/registry';
 import {
@@ -55,19 +57,6 @@ const lastYear = years.at(-1)!;
 const halves = years.map((y) => y.half);
 
 const registry: Source = { href: REGISTRY_REPO, label: 'HRSA’s 340B registry, from ClinX’s daily record', date: day };
-
-const lead: Lead = {
-  main: {
-    figure: count(large.length),
-    say: `pharmacies hold half of the ${count(across)} arrangements that cross a state line. By their names, ${owned} belong to companies that also own a health insurer or a pharmacy benefit manager, and ${walmart} are Walmart’s. Such a pharmacy may ship to patients in many states, so its distance is not a sign of anything wrong. The registry gives addresses and dates, not prescriptions, money or patients.`,
-    source: { href: '#few', label: `The ${count(large.length)} pharmacies` },
-    calculated: true,
-  },
-  rest: [
-    { figure: share(sites.inside, sites.n), say: `of the hospital and clinic sites with a contract pharmacy have at least one in their own state: ${count(sites.inside)} of ${count(sites.n)}. The other ${count(sites.onlyOut)} have them only in other states.`, source: { href: '#states', label: 'State by state' }, calculated: true },
-    { figure: `${inside.length} of ${fifty.length}`, say: `states have most of their arrangements inside the state once insurer-owned mail, specialty and infusion pharmacies are left out. ${list(notInside.map((s) => s.name))} is the exception. Count every pharmacy and it is ${insideAll.length} of ${fifty.length}.`, source: { href: '#states', label: 'State by state' }, calculated: true },
-  ],
-};
 
 // ---- How near the pharmacies are ----
 const bandCells = (s: Split): Record<string, Cell> => ({
@@ -180,15 +169,28 @@ const parts = [
     slot="head"
     title="Where 340B contract pharmacies are, state by state"
     trail={[{ label: 'ClinX', href: '/' }, { label: 'Registry history', href: REGISTRY_HOME }, { label: 'Where the pharmacies are' }]}
-    answer="Hospitals and clinics in the federal 340B drug discount program can contract with outside pharmacies to dispense for them. Most of those contracts are with a pharmacy in the hospital’s or clinic’s own state. This page counts the ones that are not, and names the pharmacies that hold half of them."
+    answer={`Most 340B contract pharmacy arrangements are with a pharmacy in the clinic’s or hospital’s own state. ${count(large.length)} pharmacies hold half of those that cross a state line.`}
     updated={day}
     source={{ href: REGISTRY_REPO, label: 'ClinX’s daily record of HRSA’s 340B registry' }}
-    lead={lead}
-  >
-    <KActions slot="next" actions={[{ href: '#states', label: 'Find a state', kind: 'ghost' }, { href: '#limits', label: 'What it cannot tell you', kind: 'ghost' }]} />
-  </KHead>
+  />
 
-  <KSection id="where" title="How near the pharmacies are" point={`An arrangement is one site’s contract with one pharmacy, as registered with HRSA. ${count(all.n)} were in force on ${day}. In ${share(all.zip, all.n)} of them the pharmacy is in the site’s own ZIP code area, and in ${share(all.elsewhere, all.n)} more it is elsewhere in the state.`}>
+  <KEvidence slot="evidence" title="Where the pharmacy is" point={`Share of the ${count(all.n)} arrangements in force on ${day}.`} source={registry}>
+    <KBars rows={[['Same ZIP area', all.zip], ['Elsewhere in the state', all.elsewhere], ['State next door', all.next], ['Farther', all.far]].map(([name, n]) => ({ name: name as string, value: n as number, shown: share(n as number, all.n) }))} max={all.n} />
+    <Fragment slot="note">A pharmacy that ships can serve many states, so distance is not a sign of anything wrong. The registry gives addresses and dates, not prescriptions, money or patients.</Fragment>
+  </KEvidence>
+
+  <KSteps
+    slot="next"
+    id="next"
+    title="What next"
+    items={[
+      { title: 'Find a state', say: 'How much of each state’s arrangements stays inside it.', href: '#states', action: 'State by state' },
+      { title: 'Read the laws', say: 'What each contract pharmacy law says about place.', href: '#laws', action: 'The laws’ words' },
+      { title: 'Know the limits', say: 'What a registry record cannot show.', href: '#limits', action: 'What it cannot tell' },
+    ]}
+  />
+
+  <KSection id="where" title="How near the pharmacies are" meta={day} point={`An arrangement is one site’s contract with one pharmacy, as registered with HRSA. ${count(all.n)} were in force on ${day}. In ${share(all.zip, all.n)} of them the pharmacy is in the site’s own ZIP code area, and in ${share(all.elsewhere, all.n)} more it is elsewhere in the state.`}>
     <KTable
       id="far-all"
       title="Every arrangement, by where the pharmacy is"
@@ -210,7 +212,7 @@ const parts = [
     </KNoted>
   </KSection>
 
-  <KSection id="few" title={`${count(large.length)} pharmacies hold half of what crosses a state line`} point={`${count(REACH.pharmacies.across)} pharmacies have an arrangement with a site in another state. The ${count(large.length)} listed here have ${count(held)} of the ${count(across)}. Each has contracts with sites in ${Math.min(...large.map((p) => p.places))} or more other states and territories.`}>
+  <KSection id="few" title={`${count(large.length)} pharmacies hold half of what crosses a state line`} meta={`${count(large.length)} pharmacies`} point={`${count(REACH.pharmacies.across)} pharmacies have an arrangement with a site in another state. The ${count(large.length)} listed here have ${count(held)} of the ${count(across)}. Each has contracts with sites in ${Math.min(...large.map((p) => p.places))} or more other states and territories.`}>
     <KTable
       id="large"
       title={`The ${count(large.length)} pharmacies with the most arrangements in other states`}
@@ -227,6 +229,7 @@ const parts = [
       source={registry}
     />
     <KNoted>
+      <p>By their names, {owned} of the {count(large.length)} belong to companies that also own a health insurer or a pharmacy benefit manager, and {walmart} are Walmart’s.</p>
       <p><strong>Our reading is that most of these ship by mail.</strong> The registry does not say so. What points that way: each has contracts in at least {Math.min(...large.map((p) => p.places))} other states and territories, and more than eight in ten of its contracts are outside its own state.</p>
       <p>A pharmacy that ships can fill prescriptions for clinics in many states from one building, and the registry lists it at that building’s address. The registry shows the contract. It does not show who chose the pharmacy: the clinic, the patient or the patient’s insurer.</p>
       <p>{list(byCompany.map((c, i) => `${c.name} ${i === 0 ? 'has ' : ''}${c.n}`))} of the {count(large.length)}. {count(REACH.filers_with_large)} sites have a contract with at least one of them across a state line.</p>
@@ -267,7 +270,7 @@ const parts = [
     </div>
   </KSection>
 
-  <KSection id="states" title="State by state" point={`Leave insurer-owned pharmacies out, and more than half of the arrangements stay inside the state in ${inside.length} of the ${fifty.length} states. The exception is ${list(notInside.map((s) => `${s.name}, at ${share(s.rest.inside, s.rest.n)}`))}. In the District of Columbia it is ${share(dc.rest.inside, dc.rest.n)}, and another ${share(dc.rest.next, dc.rest.n)} are in Maryland or Virginia.`}>
+  <KSection id="states" title="State by state" meta={`${states.length} places`} point={`Leave insurer-owned pharmacies out, and more than half of the arrangements stay inside the state in ${inside.length} of the ${fifty.length} states. The exception is ${list(notInside.map((s) => `${s.name}, at ${share(s.rest.inside, s.rest.n)}`))}. In the District of Columbia it is ${share(dc.rest.inside, dc.rest.n)}, and another ${share(dc.rest.next, dc.rest.n)} are in Maryland or Virginia.`}>
     <KFilter
       list="by-state-rows"
       label="Find a state"
@@ -291,13 +294,16 @@ const parts = [
       facets={facets}
       source={registry}
     />
+    <div class="k-prose">
+      <p>{share(sites.inside, sites.n)} of the hospital and clinic sites with a contract pharmacy have at least one in their own state: {count(sites.inside)} of {count(sites.n)}. The other {count(sites.onlyOut)} have them only in other states. Count every pharmacy, insurer-owned ones too, and most arrangements stay inside the state in {insideAll.length} of the {fifty.length} states.</p>
+    </div>
     <KNoted>
       <p>A low share inside a state is not a sign of misuse. A small state with a city across its border, or a state with few pharmacies, can have more of its contract pharmacies over a line.</p>
       <Fragment slot="note">The table gives counts, not shares, for places with fewer than {FEW} arrangements: {list(fewStates.map((s) => s.name))}. Alaska, Hawaii and the territories border no state. A territory with no arrangement in force is not listed. Shares are rounded, so a row can add up to 99% or 101%.{justUnder.length > 0 && ` ${list(justUnder.map((s) => `${s.name}’s`))} 50% is just under half.`}</Fragment>
     </KNoted>
   </KSection>
 
-  <KSection id="laws" title="What state laws say about where a pharmacy is" point={`${laws.length} states have a law on what drug makers may do about contract pharmacies. We read each for one thing: does its text say where the pharmacy is? In their own text, ${numberWord(says('outside').length)} speak of pharmacies outside the state: ${named('outside')}. ${list(defined.outside.map((l) => l.name))} do so through a definition they point to. ${numberWordCap(says('tied').length)} tie the arrangement to the state in some way, ${numberWord(says('any').length)} say any place the hospital or clinic authorizes, and ${numberWord(says('silent').length)} do not say. Some laws do more than one of these. Each is listed once, by its most direct words about place.`}>
+  <KSection id="laws" title="What state laws say about where a pharmacy is" meta={`${laws.length} laws`} point={`${laws.length} states have a law on what drug makers may do about contract pharmacies. We read each for one thing: does its text say where the pharmacy is? In their own text, ${numberWord(says('outside').length)} speak of pharmacies outside the state: ${named('outside')}. ${list(defined.outside.map((l) => l.name))} do so through a definition they point to. ${numberWordCap(says('tied').length)} tie the arrangement to the state in some way, ${numberWord(says('any').length)} say any place the hospital or clinic authorizes, and ${numberWord(says('silent').length)} do not say. Some laws do more than one of these. Each is listed once, by its most direct words about place.`}>
     <KTable
       id="law-place"
       title="The words of each law, beside the state’s own figure"

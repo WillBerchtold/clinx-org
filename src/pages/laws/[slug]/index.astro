@@ -7,10 +7,12 @@
  */
 import KPage from '../../../components/kit/KPage.astro';
 import KHead from '../../../components/kit/KHead.astro';
+import KEvidence from '../../../components/kit/KEvidence.astro';
+import KAtlasMap from '../../../components/kit/KAtlasMap.astro';
 import KSideNav from '../../../components/kit/KSideNav.astro';
 import LawsKind from '../../../components/LawsKind.astro';
 import LawsState from '../../../components/LawsState.astro';
-import { KIND_PAGES, LAWS_HOME, getLaws, kindCounts, kindOpening, kindPath, lawsOf, lawsPath, statesByLaws, type KindInfo } from '../../../lib/laws';
+import { KIND_PAGES, LAWS_HOME, getLaws, kindCounts, kindOpening, kindPath, lawsMapCards, lawsMapSvg, lawsOf, lawsPath, statesByLaws, type KindInfo } from '../../../lib/laws';
 import { billsAndLawsLinks, lawsInWords, lawsSource } from '../../../lib/kit-laws';
 import { listWords } from '../../../lib/hc-records';
 import { statePages } from '../../../lib/state-pages';
@@ -50,8 +52,8 @@ const stateView = (s: StateTile) => {
     // A court order, a ruling or an end date comes before the list of kinds where the two do not fit a search result.
     description: words.brief === '' ? `${listed} See what ${one ? 'it does, who it applies' : 'each one does, who each applies'} to and the official text.` : `${`${listed} ${words.brief}`.length > 160 ? words.count : listed} ${words.brief}`,
     heading: `${s.name} 340B laws`,
-    why: [words.count, words.laws, words.limits].filter(Boolean).join(' '),
-    use: `use this page to see what ${one ? 'it' : 'each one'} does, who it applies to and where to read it.`,
+    why: listed,
+    note: words.limits,
     parts: [
       { href: '#laws', label: one ? 'The law' : 'The laws' },
       { href: '#when-broken', label: 'When a law is broken' },
@@ -59,7 +61,6 @@ const stateView = (s: StateTile) => {
       { href: '#saved', label: 'Saved copies' },
       { href: '#rely', label: 'Before you rely on a law' },
       { href: '#related', label: 'Related on ClinX' },
-      { href: '#states', label: 'Other states' },
     ],
     more: pages.length > 1 ? [{ label: `${s.name} on ClinX`, links: pages.map((p) => ({ ...p, current: p.href === here })) }] : [],
   };
@@ -73,11 +74,10 @@ const kindView = (k: KindInfo & { laws: number; states: number }) => {
     description: `${words} See each state's law, what it does and where to read it.`,
     heading: KIND_PAGES[k.kind].heading,
     why: words,
-    use: 'use this page to see each state’s law, what it does and where to read it.',
+    note: '',
     parts: [
       { href: '#laws', label: 'The laws' },
       { href: '#rely', label: 'Before you rely on a law' },
-      { href: '#states', label: 'Where these laws are' },
       { href: '#kinds', label: 'Other kinds of law' },
     ],
     more: [{ label: 'Kinds of law', links: kindCounts(laws).map((o) => ({ href: kindPath(o.kind), label: o.label, current: o.kind === k.kind })) }],
@@ -103,6 +103,16 @@ const view = state ? stateView(state) : kindView(kind);
     updated={source.date!}
     source={source}
   />
+
+  <KEvidence slot="evidence" source={source}>
+    <KAtlasMap
+      svg={state ? lawsMapSvg(laws, 'state-laws-map', { current: state.code }) : lawsMapSvg(laws, 'kind-laws-map', { kind: kind.kind })}
+      legend={state ? [{ tone: 'has', label: 'Has a 340B law' }, { tone: 'none', label: 'No law listed' }] : [{ tone: 'has', label: 'Has a law of this kind' }, { tone: 'none', label: 'None listed' }]}
+      rest={state ? 'Select another state to read its laws.' : 'Select a state to read its law.'}
+      cards={state ? lawsMapCards(laws) : lawsMapCards(laws, { kind: kind.kind })}
+    />
+    <Fragment slot="note">{view.note}{view.note ? ' ' : ''}<a href="/laws/#states">Every state in a list</a>.</Fragment>
+  </KEvidence>
 
   {state ? <LawsState state={state} /> : <LawsKind kind={kind} />}
 

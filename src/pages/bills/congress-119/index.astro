@@ -8,6 +8,9 @@
  */
 import KPage from '../../../components/kit/KPage.astro';
 import KHead from '../../../components/kit/KHead.astro';
+import KEvidence from '../../../components/kit/KEvidence.astro';
+import KBars from '../../../components/kit/KBars.astro';
+import KSteps from '../../../components/kit/KSteps.astro';
 import KSection from '../../../components/kit/KSection.astro';
 import KNoted from '../../../components/kit/KNoted.astro';
 import KFilter from '../../../components/kit/KFilter.astro';
@@ -42,7 +45,7 @@ import {
 } from '../../../lib/congress-bills';
 import { formatDate } from '../../../lib/data';
 import { calendarPath } from '../../../lib/calendar';
-import { count, facetValues, type Cell, type Lead, type Source, type Tag } from '../../../lib/kit';
+import { count, facetValues, type Cell, type Source, type Tag } from '../../../lib/kit';
 import { billEntries, billTagKey } from '../../../lib/kit-bills';
 import { LAWS_HOME, LAW_KINDS, getLaws } from '../../../lib/laws';
 import { numberWord, numberWordCap } from '../../../lib/site';
@@ -58,21 +61,8 @@ const source: Source = table.saved ? { href: CONGRESS_119_CSV, label: 'A saved c
 // ---- The headline: how many bills end, and how far all of them got ----
 const laws = withReach(table, 'law');
 const ending = unfinished(table);
-const voted = withReach(table, 'voted');
-const oneChamber = withReach(table, 'one');
-const sent = withReach(table, 'sent');
 const passedNone = laws.length > 0 && ['both', 'vetoed', 'one'].every((r) => withReach(table, r as (typeof REACHES)[number]).length === 0);
 const aside = lawsAnd340B(laws);
-const lead: Lead = {
-  main: { figure: `${ending.length} of ${bills.length}`, say: now.bills, source, calculated: true },
-  rest: [
-    { figure: count(laws.length), say: `became law${laws.length > 0 ? `: ${numbersOf(laws)}` : ''}.${aside && ` ${aside}`}`, source, calculated: true },
-    { figure: count(oneChamber.length), say: `passed one chamber and not the other.${passedNone && laws.length > 1 ? ` The ${numberWord(laws.length)} laws are the only bills that either chamber passed.` : ''}`, source, calculated: true },
-    { figure: count(voted.length), say: `got a committee vote and no vote of a chamber${voted.length === 1 ? `: ${voted[0]!.bill.bill}, on ${formatDate(voted[0]!.bill.latestActionDate)}` : voted.length > 1 ? `: ${numbersOf(voted)}` : ''}.`, source, calculated: true },
-    { figure: count(sent.length), say: 'went no further than being sent to a committee.', source, calculated: true },
-  ],
-};
-
 // ---- What the count leaves out: an idea that passed inside another law, and how few bills are about 340B ----
 const roles = (role: string): number => bills.filter((b) => b.bill.role === role).length;
 const PLAN_REPORT = /Medicare Part D pharmacy benefit manager/;
@@ -85,6 +75,7 @@ const dropped = laws.filter((b) => /text that became law does not name the progr
 // ---- How far the bills got ----
 /** In a narrow cell a bill's number stays on one line. */
 const which = (list: readonly CongressBill[]): string => numbersOf(list).replace(/\. (?=\d)/g, '.\u00a0');
+const bars = REACHES.filter((r) => withReach(table, r).length > 0).map((r) => ({ name: REACH_LABELS[r], value: withReach(table, r).length, shown: count(withReach(table, r).length) }));
 const farRows = REACHES.filter((r) => withReach(table, r).length > 0).map((r) => {
   const here = withReach(table, r);
   return {
@@ -156,7 +147,7 @@ const facets = bills.map((b) => ({ topic: facetValues(...shownTopics.filter((r) 
 
 const parts = [
   { id: 'leaves-out', label: 'What the count leaves out' },
-  { id: 'how-far', label: 'How far the bills got' },
+  { id: 'how-far', label: 'Bills and proposals by step' },
   { id: 'every-bill', label: 'Every bill' },
   { id: 'change', label: 'What they would change' },
   { id: 'stays', label: 'What does not end' },
@@ -177,14 +168,30 @@ const parts = [
     slot="head"
     title={`How far each 340B bill got in the ${CONGRESS_SESSION}`}
     trail={[{ label: 'ClinX', href: '/' }, { label: 'Bills', href: BILLS_HOME }, { label: CONGRESS_SESSION }]}
-    answer={now.rule}
+    answer={`${ending.length} of ${bills.length} ${now.bills}`}
     updated={read}
     source={source}
-    lead={lead}
   />
 
-  <KSection id="leaves-out" title="What the count leaves out" point="A bill can end while its idea passes inside another law.">
+  <KEvidence slot="evidence" title="How far the bills got" point="Each bill by the furthest step it reached." source={source}>
+    <KBars rows={bars} />
+    {(laws.length > 0 && aside) && <Fragment slot="note">Became law: {numbersOf(laws)}. {aside}</Fragment>}
+  </KEvidence>
+
+  <KSteps
+    slot="next"
+    id="next"
+    title="What next"
+    items={[
+      { title: 'Find a bill', say: 'What each would do, and its furthest step.', href: '#every-bill', action: 'Every bill' },
+      { title: 'What comes after', say: 'A bill that does not pass must be introduced again.', href: '#after', action: 'After the end' },
+      { title: 'One act of its own', say: `${actFile().bill.number} added a health care act. Read it section by section.`, href: ACT_PATH, action: actFile().bill.number },
+    ]}
+  />
+
+  <KSection id="leaves-out" title="What the count leaves out" meta={`${bills.length} bills`} point="A bill can end while its idea passes inside another law.">
     <div class="k-prose">
+      <p>{now.rule}</p>
       {now.waiting && <p>{now.waiting}</p>}
       {now.lag && <p>{now.lag}</p>}
       {bills.some((b) => b.bill.billId === actFile().bill.id) && <p><a href={ACT_PATH}>{actFile().bill.number} has a page of its own</a>, because a health care act was added to it: what each section says for 340B clinics and health centers, and when it starts.</p>}
@@ -207,7 +214,8 @@ const parts = [
     </div>
   </KSection>
 
-  <KSection id="how-far" title="How far the bills got" point={`Congress often gets one idea as two bills, one in each chamber. Counted once, the ${bills.length} bills are ${proposals.length} proposals.`}>
+  <KSection id="how-far" title="Bills and proposals by step" meta={`${proposals.length} proposals`} point={`Congress often gets one idea as two bills, one in each chamber. Counted once, the ${bills.length} bills are ${proposals.length} proposals.`}>
+    {passedNone && laws.length > 1 && <div class="k-prose"><p>The {numberWord(laws.length)} laws are the only bills that either chamber passed.</p></div>}
     <KTable
       id="table-far"
       title="Bills and proposals, by the furthest step"
@@ -227,7 +235,7 @@ const parts = [
     </KTable>
   </KSection>
 
-  <KSection id="every-bill" title="Every bill" point="The furthest along come first, then the bills about 340B itself. A House bill and its Senate twin stand together.">
+  <KSection id="every-bill" title="Every bill" meta={`${bills.length} bills`} point="The furthest along come first, then the bills about 340B itself. A House bill and its Senate twin stand together.">
     <KFilter
       list="bills-119-rows"
       label="Find a bill"

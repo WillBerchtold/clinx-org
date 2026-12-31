@@ -8,6 +8,9 @@
  */
 import KPage from '../../../components/kit/KPage.astro';
 import KHead from '../../../components/kit/KHead.astro';
+import KEvidence from '../../../components/kit/KEvidence.astro';
+import KBars from '../../../components/kit/KBars.astro';
+import KSteps from '../../../components/kit/KSteps.astro';
 import KSection from '../../../components/kit/KSection.astro';
 import KFacts from '../../../components/kit/KFacts.astro';
 import KTable from '../../../components/kit/KTable.astro';
@@ -20,7 +23,7 @@ import { BILLS_HOME, CONGRESS, billsPath } from '../../../lib/bills';
 import { CONGRESS_119_PATH, CONGRESS_SESSION } from '../../../lib/congress-bills';
 import { GRANTS_PATH, bigDollars, dollars } from '../../../lib/hc-grants';
 import { formatDay } from '../../../lib/hc-records';
-import type { Lead, Source } from '../../../lib/kit';
+import type { Source } from '../../../lib/kit';
 import { LAWS_HOME } from '../../../lib/laws';
 import { HC_HOME, HC_NAME } from '../../../lib/site';
 
@@ -33,19 +36,6 @@ const care = section('405, new paragraph (3)');
 const food = section('405, new paragraph (4)');
 /** What section 401 takes the place of: the amounts earlier laws gave for the first six months of the fiscal year. */
 const [fundBefore, corpsBefore] = [sum(earlier.fund), sum(earlier.corps)];
-
-const lead: Lead = {
-  main: {
-    figure: `${ceilingMonths()} months`,
-    say: `${now.after}, the rule starts. Medicaid managed care contracts that take effect from then on may pay a retail, mail or specialty pharmacy no more than a federal survey price for a 340B drug, plus a dispensing fee. A clinic's own pharmacy may be outside the rule.`,
-    source,
-  },
-  rest: [
-    { figure: bigDollars(sum(care.money)), say: 'is in the act for behavioral health care at health centers in calendar year 2027. The act makes that care a required service.', source, calculated: true },
-    { figure: bigDollars(sum(food.money)), say: 'is in it for nutrition education and the prevention of chronic disease at health centers in the same year.', source, calculated: true },
-    { figure: bigDollars(fund.money![0]!.dollars), say: `is in it for health centers from the Community Health Center Fund in fiscal year 2027, the same as the year before. It replaces ${bigDollars(fundBefore)} from earlier laws for October 2026 to March 2027.`, source, calculated: true },
-  ],
-};
 
 const rows = act.sections.map((s) => {
   const start = startOf(s);
@@ -68,6 +58,14 @@ const moneyRows = [
   second: { text: dollars(s.money![1]!.dollars), sub: `from ${formatDay(s.money![1]!.from)}` },
   both: dollars(sum(s.money)),
 }));
+
+/** The same amounts, both periods of each added together, for the picture. */
+const bars = [
+  { s: fund, name: 'Health center fund' },
+  { s: section('401(b)'), name: 'National Health Service Corps' },
+  { s: care, name: 'Behavioral health at health centers' },
+  { s: food, name: 'Nutrition and chronic disease at health centers' },
+].map(({ s, name }) => ({ name, value: sum(s.money), shown: bigDollars(sum(s.money)) }));
 
 /** The new paragraph on 340B, word for word (act-text.txt holds the section; a test compares them). */
 const ON_340B = [
@@ -98,13 +96,31 @@ const parts = [
     slot="head"
     title={`What ${bill.number} means for 340B clinics and health centers`}
     trail={[{ label: 'ClinX', href: '/' }, { label: 'Bills', href: BILLS_HOME }, { label: bill.number }]}
-    answer={`The bill is named for a memorial, but its Division A is a health care act. ${now.stands}`}
+    answer={`${now.law ? 'The act limits' : 'The bill would limit'} what Medicaid managed care plans pay retail, mail and specialty pharmacies for 340B drugs, and ${now.law ? 'makes' : 'make'} behavioral health a required health center service. ${now.law ? `It is law: ${now.short}` : now.short}.`}
     updated={now.checked}
     source={source}
-    lead={lead}
   />
 
-  <KSection id="stands" title="Where the act stands">
+  <KEvidence slot="evidence" title="The money in sections 401 and 405" point="Each bar adds the section’s two periods, to 31 December 2027. Calculated by ClinX." source={source}>
+    <KBars rows={bars} />
+    <Fragment slot="note">{now.old ? `${now.old} ` : ''}{now.ahead ? `${now.ahead} ` : ''}These are amounts for the whole country, not for each health center. Part of the first two takes the place of money earlier laws gave; the last two are new. A clinic’s own pharmacy may be outside the 340B rule.</Fragment>
+  </KEvidence>
+
+  <KSteps
+    slot="next"
+    id="next"
+    title="What to read next"
+    items={[
+      { title: 'Your part of it', say: 'Each section, whom it reaches and when it starts.', href: '#sections', action: 'Section by section' },
+      { title: 'The 340B paragraph', say: 'Its own words, and what they mean for a pharmacy’s payment.', href: '#drugs', action: 'Read the paragraph' },
+      { title: 'Other 340B bills', say: 'How far each bill of this Congress got.', href: CONGRESS_119_PATH, action: `The ${CONGRESS_SESSION}` },
+    ]}
+  />
+
+  <KSection id="stands" title="Where the act stands" meta={now.checked}>
+    <div class="k-prose">
+      <p>The bill is named for a memorial, but its Division A is a health care act. {now.stands}</p>
+    </div>
     <KFacts
       rows={[
         { label: 'Bill', value: `${bill.number}, ${CONGRESS_SESSION}`, href: bill.url },
@@ -119,12 +135,11 @@ const parts = [
         <p>
           {now.later} {now.old} The page on <a href={CONGRESS_119_PATH}>the {CONGRESS_SESSION}</a> has the other 340B bills.
         </p>
-        {now.ahead && <p>{now.ahead}</p>}
       </div>
     )}
   </KSection>
 
-  <KSection id="sections" title="Section by section" point={`The ${howMany()} of the act that reach a 340B clinic or a health center.`}>
+  <KSection id="sections" title="Section by section" meta={`${act.sections.length} parts`} point={`The ${howMany()} of the act that reach a 340B clinic or a health center.`}>
     <KTable
       id="table-sections"
       title="What each part does, whom it reaches and when it starts"
@@ -146,6 +161,9 @@ const parts = [
   <KSection id="drugs" title="What it says about 340B" {...(text.times_340b === 1 ? { point: 'Division A names 340B once, in this paragraph.' } : {})}>
     <KQuote words={[{ text: ON_340B[0]!, title: true }, ON_340B[1]!]} source={{ href: text.url, label: text.label, date: formatDay(text.date), at: 'section 113(b), new paragraph (6)(D)' }} />
     <div class="k-prose">
+      <p>
+        The rule starts {ceilingMonths()} months {now.after}. Medicaid managed care contracts that take effect from then on may pay a retail, mail or specialty pharmacy no more than a federal survey price for a 340B drug, plus a dispensing fee.
+      </p>
       <p>
         The paragraph belongs to a rule on Medicaid managed care. A plan, or the firm that runs its drug benefit, pays the pharmacy a set price for the drug and the dispensing fee the state itself would pay. If a plan charges the state more than the pharmacy got, beyond a fee for running the benefit, federal Medicaid money may not cover the difference.
       </p>
@@ -190,7 +208,7 @@ const parts = [
       source={{ ...source, label: 'H.R. 2290, sections 401 and 405' }}
     >
       <Fragment slot="note">
-        In the first two rows, the amount to 30 September 2027 takes the place of what earlier laws gave for October 2026 to March 2027, and is not added to it: {dollars(fundBefore)} for health centers and {dollars(corpsBefore)} for the corps (<a href={before.fund}>42 U.S.C. 254b-2(b)</a> and <a href={earlier.url}>{earlier.law}</a>, {earlier.section}). The last two rows are new. <a href={`${GRANTS_PATH}#law`}>Federal grants</a> has the earlier amounts for health centers, and what each one drew.
+        For fiscal year 2027 the Community Health Center Fund gives health centers {bigDollars(fund.money![0]!.dollars)}, the same as the year before. It replaces {bigDollars(fundBefore)} from earlier laws for October 2026 to March 2027. The behavioral health money, {bigDollars(sum(care.money))}, is for calendar year 2027, as is the {bigDollars(sum(food.money))} for nutrition education and the prevention of chronic disease. In the first two rows, the amount to 30 September 2027 takes the place of what earlier laws gave for October 2026 to March 2027, and is not added to it: {dollars(fundBefore)} for health centers and {dollars(corpsBefore)} for the corps (<a href={before.fund}>42 U.S.C. 254b-2(b)</a> and <a href={earlier.url}>{earlier.law}</a>, {earlier.section}). The last two rows are new. <a href={`${GRANTS_PATH}#law`}>Federal grants</a> has the earlier amounts for health centers, and what each one drew.
       </Fragment>
     </KTable>
   </KSection>

@@ -6,12 +6,12 @@
  */
 import KPage from '../../components/kit/KPage.astro';
 import KHead from '../../components/kit/KHead.astro';
-import KSplit from '../../components/kit/KSplit.astro';
+import KEvidence from '../../components/kit/KEvidence.astro';
+import KSteps from '../../components/kit/KSteps.astro';
 import KSection from '../../components/kit/KSection.astro';
 import KLinks from '../../components/kit/KLinks.astro';
 import KMore from '../../components/kit/KMore.astro';
 import KAtlasMap from '../../components/kit/KAtlasMap.astro';
-import KNoted from '../../components/kit/KNoted.astro';
 import KEvents from '../../components/kit/KEvents.astro';
 import KActions from '../../components/kit/KActions.astro';
 import KSideNav from '../../components/kit/KSideNav.astro';
@@ -23,6 +23,7 @@ import { calendarAtlasCards, calendarAtlasSvg } from '../../lib/calendar-map';
 import { datedEvents } from '../../lib/kit-calendar';
 import { AGENCIES, NOTICES_HOME } from '../../lib/notices';
 import { PILOT_HOME } from '../../lib/pilot';
+import { P340B_PATH } from '../../lib/nav';
 import ReportYear from '../../components/ReportYear.astro';
 import { reportYear } from '../../lib/report-year';
 
@@ -78,41 +79,52 @@ const rowsOf = (list: readonly CalendarEvent[], options: { showPlace?: boolean }
 
 <KPage
   type="directory"
+  fold
   title="340B calendar: bill steps, hearings, session days and federal deadlines"
   description={`The dated steps of ${bills} of the ${allBills} bills that name the 340B program, in Congress and the state legislatures, with the days each session starts and ends and the dates of federal rules and notices. Pick a state to see its dates.`}
 >
   <KHead
     slot="head"
     title="340B calendar"
-    trail={[{ label: 'ClinX', href: '/' }, { label: 'Calendar' }]}
-    answer={`${steps.length.toLocaleString('en-US')} dated steps of ${bills} of the ${allBills} bills that name the 340B program, in Congress and the state legislatures, with the days each session starts and ends and the dates of federal rules and notices.`}
+    trail={[{ label: '340B', href: P340B_PATH }, { label: 'Calendar' }]}
+    answer="See when each 340B bill took a step, when legislatures meet, when state reports are due and when federal comment deadlines fall."
     updated={read}
     source={source}
   />
 
-  <KSplit id="places" label="Pick a place" title="Congress, federal agencies or a state">
-    <Fragment slot="say">
-      <KLinks rows={doors} label="National calendars" />
-      <KMore title="Every state in a list">
-        <p class="k-prose">{states.map((code, i) => <>{i > 0 && ', '}<a href={calendarPath(code)}>{calendarPlaceName(code)}</a></>)}</p>
-      </KMore>
-    </Fragment>
-    <KNoted>
-      <KAtlasMap
-        svg={calendarAtlasSvg(data, 'calendar-map')}
-        legend={[{ tone: 'has', label: 'Has dates on the calendar' }, { tone: 'none', label: 'No dates listed' }]}
-        rest="Point at a state to see how many dated steps it has."
-        cards={calendarAtlasCards(data)}
-      />
-      <Fragment slot="note">Source: <a href={source.href}>{source.label}</a>, read {read}.</Fragment>
-    </KNoted>
-  </KSplit>
+  <KEvidence slot="evidence" title="Pick a state" source={source}>
+    <KAtlasMap
+      svg={calendarAtlasSvg(data, 'calendar-map')}
+      legend={[{ tone: 'has', label: 'Has dates on the calendar' }, { tone: 'none', label: 'No dates listed' }]}
+      rest="Point at a state to see how many dated steps it has."
+      cards={calendarAtlasCards(data)}
+    />
+    <Fragment slot="note">A legislature can change a session day or move a hearing. Check its own page before you plan around a date.</Fragment>
+  </KEvidence>
+
+  <KSteps
+    slot="next"
+    id="next"
+    title="What next"
+    items={[
+      { title: 'Congress', say: 'The dated steps of its 340B bills.', href: calendarPath(CONGRESS), action: 'Congress’s calendar' },
+      { title: 'Federal deadlines', say: 'When comments close and when rules take effect.', href: calendarPath(AGENCIES), action: 'Federal agencies' },
+      { title: 'In your calendar', say: 'One file to open or subscribe to.', href: calendarFilePath(), action: 'Calendar file (.ics)' },
+    ]}
+  />
+
+  <KSection id="places" title="Congress, federal agencies and every state" meta={`${states.length} states`} point={`${steps.length.toLocaleString('en-US')} dated steps of ${bills} of the ${allBills} bills that name the 340B program, in Congress and the state legislatures, with the days each session starts and ends and the dates of federal rules and notices.`}>
+    <KLinks rows={doors} label="National calendars" />
+    <KMore title="Every state in a list">
+      <p class="k-prose">{states.map((code, i) => <>{i > 0 && ', '}<a href={calendarPath(code)}>{calendarPlaceName(code)}</a></>)}</p>
+    </KMore>
+  </KSection>
 
   <KSection id="reports-due" title="State reports due, month by month" point={`Each day a state law sets for a 340B report, from ${read} to ${formatDate(dueYear.to)}, as listed on this calendar.`}>
     <ReportYear id="due-year" year={dueYear} stateHref={(code) => calendarPath(code)} />
   </KSection>
 
-  <KSection id="coming" title="Coming up">
+  <KSection id="coming" title="Coming up" meta={`${ahead.length} dates`}>
     {byMonth(ahead).map((group) => <KEvents id={`coming-${group.month}`} title={group.label} events={rowsOf(group.events, { showPlace: true })} />)}
   </KSection>
 
@@ -140,7 +152,7 @@ const rowsOf = (list: readonly CalendarEvent[], options: { showPlace?: boolean }
     slot="aside"
     back={{ href: '/', label: 'ClinX' }}
     groups={[
-      { label: 'On this page', links: [{ href: '#places', label: 'Pick a place' }, { href: '#reports-due', label: 'State reports due' }, { href: '#coming', label: 'Coming up' }, { href: '#latest', label: 'Latest steps' }, { href: '#use', label: 'In your own calendar' }] },
+      { label: 'On this page', links: [{ href: '#places', label: 'Every place' }, { href: '#reports-due', label: 'State reports due' }, { href: '#coming', label: 'Coming up' }, { href: '#latest', label: 'Latest steps' }, { href: '#use', label: 'In your own calendar' }] },
       { label: 'Related', links: [{ href: BILLS_HOME, label: '340B bills' }, { href: NOTICES_HOME, label: 'Federal rules and notices' }, { href: PILOT_HOME, label: 'The 340B rebate pilot' }] },
     ]}
   />

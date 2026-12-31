@@ -46,6 +46,7 @@ function drawn(note: string): Array<string | { href: string; file: string }> {
     // The id in brackets after a file name adds nothing a reader can use.
     .replace(/(\.xlsx) \(oh-\d{4}-[a-z0-9]+\)/g, '$1')
     .replace(/"([^"]*)"/g, '“$1”')
+    .replace(/(^|[\s(“])'/g, '$1‘')
     .replaceAll("'", '’')
     .replace('It names no amount', 'The typed words name no amount');
   return text.split(/(oh-\d{4}-[a-z0-9]+)/).map((part) => {

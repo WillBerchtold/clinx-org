@@ -1,85 +1,13 @@
 ---
 /** For patients: what to do when an insurer refuses care or a bill. Two questions, then one sheet. */
-import Base from '../../../layouts/Base.astro';
-import NoPicker from '../../../components/patients/NoPicker.astro';
+import PatientPage from '../../../components/patients/PatientPage.astro';
 import Rules from '../../../components/patients/Rules.astro';
-import '../../../styles/insurer-no.css';
-import { COVERS, WHENS, hasLetter, letter } from '../../../lib/insurer-no';
+import { INSURER } from '../../../lib/patient-insurer';
 ---
 
-<Base bleed title="If an insurer says no" description="What to do when a health plan refuses care or a bill: your deadline, the steps and who to call, for your kind of coverage.">
-  <div class="wrap no-page">
-    <header class="no-head">
-      <h1>If an insurer says no</h1>
-      <p class="no-lead">You can usually appeal. Answer two questions to see your deadline and what to do next.</p>
-      <p class="no-911"><b>In an emergency, call 911.</b> Don’t wait for your plan.</p>
-    </header>
-    <NoPicker />
-    <p class="no-go"><a class="btn" href="#steps">See your steps</a></p>
-
-    <div class="no-result" id="steps" tabindex="-1">
-      <p class="no-wait">Your steps will show here once you’ve answered both.</p>
-      <div class="no-bar">
-        <h2>Your steps</h2>
-        <div class="no-tools">
-          <label class="switch"><input type="checkbox" role="switch" id="show-sources" autocomplete="off" /><span aria-hidden="true"></span> Show sources</label>
-          <button class="btn ghost" type="button" data-no-print hidden>Print</button>
-        </div>
-      </div>
-      {COVERS.flatMap((c) => WHENS.map((w) => {
-        const s = c.sheets[w.id];
-        const key = `${c.id}-${w.id}`;
-        return (
-          <section class={`no-sheet c-${c.id} w-${w.id}`} id={key} aria-labelledby={`${key}-h`}>
-            <h3 class="no-which" id={`${key}-h`}>{c.name}. {w.name.replace('I’m', 'you’re').replace('I ', 'you ')}.</h3>
-            <div class="no-clock">
-              <p class="no-figure">{s.clock.figure}</p>
-              <p class="no-figure-say">{s.clock.say} <Rules rules={s.clock.rules} /></p>
-            </div>
-            <div class="no-cols">
-              <ol class="no-steps">
-                {s.steps.map((step) => (
-                  <li>
-                    <h4>{step.do}</h4>
-                    <p>{step.say} <Rules rules={step.rules} own /></p>
-                  </li>
-                ))}
-              </ol>
-              <div class="no-aside">
-                <h4>Who can help</h4>
-                <ul class="no-calls">
-                  {c.calls.map((call) => (
-                    <li>
-                      <span>{call.who}</span>
-                      {call.tel ? <a class="no-tel" href={`tel:+${call.tel.replaceAll('-', '')}`}>{call.tel}</a> : call.href ? <a href={call.href}>{call.say}</a> : call.say && <span class="no-hint">{call.say}</span>}
-                      {call.tel && call.say && <span class="no-hint">{call.say}</span>}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-            {hasLetter(c, w.id) && (
-              <details class="no-letter no-open">
-                <summary>Words you can send</summary>
-                <div>
-                  <pre>{letter(c, w.id)}</pre>
-                  <button class="btn ghost" type="button" data-no-copy hidden>Copy</button>
-                </div>
-              </details>
-            )}
-          </section>
-        );
-      }))}
-      <div class="no-honest">
-        <h3>If the answer is still no</h3>
-        <p>An appeal can fail, and sometimes there’s no good answer. Ask your doctor what else could work, and ask for the price before you go ahead. Community health centers must offer discounts based on income. <a href="/health-centers/zip-codes/">Find one near you</a><span class="no-paper">: clinx.org/health-centers/zip-codes</span> <Rules rules={[{ label: '42 U.S.C. 254b(k)(3)(G)', href: 'https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap6A-subchapII-partD-subparti-sec254b.htm' }]} /></p>
-      </div>
-    </div>
-
-    <footer class="no-foot">
-      <p>If the letter gives a different deadline, follow the letter. This is general information, not legal or medical advice. <span class="no-screen">Your answers stay on this page: nothing is saved or sent.</span></p>
-      <p>Helping a patient at a clinic? <a href="/for-clinics/insurer-says-no/">Open the staff page</a></p>
-    </footer>
+<PatientPage section={INSURER}>
+  <div class="pt-honest">
+    <h3>If the answer is still no</h3>
+    <p>An appeal can fail, and sometimes there’s no good answer. Ask your doctor what else could work, and ask for the price before you go ahead. Community health centers must offer discounts based on income. <a href="/health-centers/zip-codes/">Find one near you</a><span class="pt-paper">: clinx.org/health-centers/zip-codes</span> <Rules rules={[{ label: '42 U.S.C. 254b(k)(3)(G)', href: 'https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap6A-subchapII-partD-subparti-sec254b.htm' }]} /></p>
   </div>
-  <script>import '../../../scripts/insurer-no';</script>
-</Base>
+</PatientPage>

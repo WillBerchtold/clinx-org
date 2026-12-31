@@ -1,0 +1,82 @@
+---
+/** A section's page for clinic staff: what to say, who may ask, what not to promise, and the patient's sheet to print. */
+import Base from '../../layouts/Base.astro';
+import Head from './Head.astro';
+import Picker from './Picker.astro';
+import Rules from './Rules.astro';
+import { positions, type Section } from '../../lib/patient-types';
+interface Props {
+  section: Section;
+  /** An emergency line, on the pages where care may be urgent. */
+  urgent?: Section['urgent'];
+  advice?: string;
+}
+const { section, urgent, advice = 'not legal or medical advice' } = Astro.props;
+const asked = section.questions.length;
+---
+
+<Base bleed title={section.staffTitle} description={section.staffDescription}>
+  <div class={`wrap pt-page is-staff q-${asked}`}>
+    <Head title={section.staffTitle} answer={section.staffLead} back={{ label: 'For clinic staff', href: '/for-clinics/' }} urgent={urgent} notCovered={section.notCovered} />
+    <Picker questions={section.questions} staff />
+    <p class="pt-go"><a class="btn" href="#steps">See what to do</a></p>
+
+    <div class="pt-result" id="steps" tabindex="-1">
+      <p class="pt-wait">What to say and do will show here once you’ve {asked > 1 ? 'answered both' : 'picked one above'}.</p>
+      <div class="pt-bar">
+        <h2>With the patient</h2>
+        <div class="pt-tools">
+          <label class="switch"><input type="checkbox" role="switch" id="show-sources" autocomplete="off" /><span aria-hidden="true"></span> Show sources</label>
+        </div>
+      </div>
+      {section.sheets.map((s) => (
+        <section class:list={['pt-sheet', ...positions(section, s)]} aria-labelledby={`${s.id}-h`}>
+          <h3 class="pt-which" id={`${s.id}-h`}>{s.staffWhich}</h3>
+          <div class="pt-clock">
+            <p class="pt-figure">{s.clock.figure}</p>
+            <p class="pt-figure-say">{s.clock.staff} <Rules rules={s.clock.rules} /></p>
+          </div>
+          <div class="pt-staff">
+            <div class="pt-say">
+              <h4>Say</h4>
+              {s.staff.say.map((line) => <p>{line}</p>)}
+            </div>
+            <div class="pt-who">
+              <h4>Who can ask</h4>
+              <dl>
+                {s.staff.who.map((row) => (
+                  <div><dt>{row.ask}</dt><dd>{row.can} <Rules rules={row.rules} own /></dd></div>
+                ))}
+              </dl>
+            </div>
+            <div class="pt-dont">
+              <h4>Avoid</h4>
+              <ul>{s.staff.dont.map((line) => <li>{line}</li>)}</ul>
+            </div>
+          </div>
+          <p class="pt-hand"><a class="btn" href={`/patients/${section.slug}/#${s.id}`}>Open the patient’s sheet to print</a></p>
+        </section>
+      ))}
+    </div>
+
+    <section class="pt-leave" aria-labelledby="leave">
+      <h2 id="leave">Before they leave</h2>
+      <ol>{section.leave.map((line) => <li>{line}</li>)}</ol>
+    </section>
+
+    {section.hard.length > 0 && (
+      <section class="pt-hard" aria-labelledby="hard">
+        <h2 id="hard">Hard questions</h2>
+        <div>
+          {section.hard.map((h) => <details class="pt-open"><summary>{h.q}</summary><p>{h.a}</p></details>)}
+        </div>
+      </section>
+    )}
+
+    <footer class="pt-foot">
+      <p>If the letter gives a different deadline, follow the letter. This is general information, {advice}. Your answers stay on this page: nothing is saved or sent.</p>
+      <p><a href={`/patients/${section.slug}/`}>Open the patient page</a></p>
+    </footer>
+  </div>
+  <script>import '../../scripts/patients';</script>
+</Base>

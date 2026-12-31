@@ -155,7 +155,7 @@ export const NAV: readonly (NavLink | NavGroup)[] = [
       },
     ]),
   },
-  { href: '/patients/insurer-says-no/', label: 'For patients' },
+  { href: '/patients/', label: 'For patients' },
   { href: '/tools/', label: 'Tools' },
   { href: '/writing/', label: 'Writing' },
   { href: '/about/', label: 'About' },
@@ -197,7 +197,7 @@ const FOOT_SECTIONS: Readonly<Record<string, { note: string }>> = {
 };
 
 /** The pages of the work, set beside the sections. Every other plain link of the menu goes with the maker. */
-const FOOT_WORK: readonly string[] = ['/data/', '/methods/', '/patients/insurer-says-no/', '/tools/', '/writing/'];
+const FOOT_WORK: readonly string[] = ['/data/', '/methods/', '/patients/', '/tools/', '/writing/'];
 
 /**
  * The foot of every page. It names the sections of the menu and never their pages, so it is the same size

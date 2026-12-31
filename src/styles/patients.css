@@ -1,60 +1,88 @@
-/* "If an insurer says no": the patient page and the staff page (src/lib/insurer-no.ts holds the words).
+/* The patient pages and the staff pages (src/lib/patient-*.ts hold the words, src/components/patients draws them).
    Every sheet is in the page. Where the browser can tell which answers are picked, only that sheet shows. */
 
-.no-page {
-  padding-block: clamp(var(--s6), 6vw, var(--s8)) var(--s8);
+.pt-page {
+  padding-block: var(--s6) var(--s8);
   font-size: 1.125rem;
 }
-.no-head {
-  max-width: 50rem;
-}
-.no-head h1 {
-  font-size: clamp(2.5rem, 5.4vw, 4rem);
-}
-.no-lead {
-  margin-top: var(--s5);
-  max-width: 34em;
-  font-size: clamp(1.1875rem, 1.9vw, 1.375rem);
-  line-height: 1.45;
-}
-.no-hint {
+.pt-hint {
   color: var(--muted);
   font-size: 1rem;
   line-height: 1.4;
 }
-
-.no-911 {
-  margin-top: var(--s4);
+.pt-warning {
+  font-weight: 600;
+}
+.pt-not {
+  color: var(--muted);
+  font-size: var(--text-sm);
 }
 
-/* The two questions */
-.no-pick {
+/* The front pages: each situation is a door */
+.pt-doors {
+  display: grid;
+  gap: var(--s3);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: var(--s7) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.pt-doors li:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+.pt-doors a {
+  display: grid;
+  align-content: start;
+  gap: var(--s1);
+  height: 100%;
+  padding: var(--s5);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 0.15s;
+}
+.pt-doors a:hover {
+  border-color: var(--accent);
+}
+.pt-door-say {
+  color: var(--accent);
+  font: 700 1.375rem/1.25 var(--display);
+  letter-spacing: -0.015em;
+}
+
+/* The questions */
+.pt-pick {
   display: grid;
   gap: var(--s6);
   margin-top: var(--s7);
 }
-.no-pick fieldset {
+.pt-pick fieldset {
   min-width: 0;
   margin: 0;
   padding: 0;
   border: 0;
 }
-.no-pick legend {
+.pt-pick legend {
   padding: 0;
   margin-bottom: var(--s4);
   font: 700 1.5rem/1.2 var(--display);
   letter-spacing: -0.015em;
 }
-.no-n {
+.pt-n {
   margin-right: 0.35em;
   color: var(--accent);
 }
-.no-options {
+.pt-options {
   display: grid;
   gap: var(--s3);
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
-.no-option {
+.pt-options.of-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.pt-option {
   position: relative;
   display: grid;
   align-content: start;
@@ -66,13 +94,13 @@
   cursor: pointer;
   transition: border-color 0.15s;
 }
-.is-cover .no-option:last-child {
+.pt-option:last-child:nth-child(3n + 1) {
   grid-column: 1 / -1;
 }
-.no-option:hover {
+.pt-option:hover {
   border-color: var(--muted);
 }
-.no-option input {
+.pt-option input {
   position: absolute;
   top: 1.25rem;
   left: 1.125rem;
@@ -81,67 +109,67 @@
   margin: 0;
   accent-color: var(--accent);
 }
-.no-option:has(input:checked) {
+.pt-option:has(input:checked) {
   border-color: var(--accent);
   box-shadow: inset 0 0 0 1px var(--accent);
 }
-.no-option:has(input:focus-visible) {
+.pt-option:has(input:focus-visible) {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
-.no-option input:focus-visible {
+.pt-option input:focus-visible {
   outline: 0;
 }
-.no-name {
+.pt-name {
   font-weight: 700;
   line-height: 1.4;
 }
-.no-go {
+.pt-go {
   display: none;
 }
 
 /* The sheet */
-.no-result {
+.pt-result {
   margin-top: var(--s7);
   scroll-margin-top: var(--s4);
 }
-.no-result:focus {
+.pt-result:focus {
   outline: 0;
 }
-.no-wait {
+.pt-wait {
   display: none;
   padding-top: var(--s5);
   border-top: 1px solid var(--line);
   color: var(--muted);
 }
-.no-bar {
+.pt-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--s3) var(--s5);
 }
-.no-tools {
+.pt-tools {
   display: flex;
   align-items: center;
   gap: var(--s5);
 }
-.no-tools .switch {
+.pt-tools .switch {
   font-size: 1rem;
 }
-.no-sheet {
+.pt-sheet {
   margin-top: var(--s5);
   padding: clamp(var(--s5), 4vw, 3rem);
   border: 1px solid var(--line);
   border-radius: var(--r-lg);
   background: var(--surface);
 }
-.no-which {
+.pt-which {
   color: var(--muted);
   font: 600 1rem/1.4 var(--body);
   letter-spacing: 0;
 }
-.no-clock {
+.pt-clock {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
@@ -150,29 +178,45 @@
   padding-bottom: var(--s6);
   border-bottom: 1px solid var(--line);
 }
-.no-figure {
+.pt-figure {
   max-width: 11ch;
   color: var(--accent);
   font: 800 clamp(2.75rem, 6vw, 4.5rem)/0.98 var(--display);
   letter-spacing: -0.035em;
 }
-.no-figure-say {
+.pt-figure-say {
   max-width: 27em;
   font-size: 1.25rem;
   line-height: 1.4;
 }
-.no-cols {
+.pt-facts {
+  margin-top: var(--s5);
+  padding-bottom: var(--s5);
+  border-bottom: 1px solid var(--line);
+}
+.pt-facts ul {
+  display: grid;
+  gap: var(--s2);
+  max-width: 42em;
+  margin: var(--s3) 0 0;
+  padding-left: 1.2em;
+}
+.pt-step-go {
+  font-weight: 600;
+  white-space: nowrap;
+}
+.pt-cols {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 17rem;
   gap: var(--s6) var(--s7);
   margin-top: var(--s6);
 }
-.no-sheet h4 {
+.pt-sheet h4 {
   margin: 0;
   font: 700 1.1875rem/1.3 var(--body);
   letter-spacing: -0.005em;
 }
-.no-steps {
+.pt-steps {
   display: grid;
   gap: var(--s5);
   margin: 0;
@@ -180,12 +224,12 @@
   list-style: none;
   counter-reset: step;
 }
-.no-steps li {
+.pt-steps li {
   position: relative;
   padding-left: 2.5rem;
   counter-increment: step;
 }
-.no-steps li::before {
+.pt-steps li::before {
   content: counter(step);
   position: absolute;
   left: 0;
@@ -193,11 +237,11 @@
   color: var(--accent);
   font: 800 1.5rem/1.1 var(--display);
 }
-.no-steps p {
+.pt-steps p {
   max-width: 34em;
   margin-top: var(--s1);
 }
-.no-calls {
+.pt-calls {
   display: grid;
   gap: var(--s4);
   margin: var(--s4) 0 0;
@@ -205,38 +249,38 @@
   list-style: none;
   font-size: 1.0625rem;
 }
-.no-calls li {
+.pt-calls li {
   display: grid;
   justify-items: start;
   gap: 0.125rem;
   line-height: 1.4;
 }
-.no-tel {
+.pt-tel {
   font-size: 1.25rem;
   font-weight: 700;
   white-space: nowrap;
 }
-.no-letter {
+.pt-letter {
   margin-top: var(--s6);
   border-top: 1px solid var(--line);
 }
-.no-letter summary,
-.no-hard summary {
+.pt-letter summary,
+.pt-hard summary {
   padding-block: var(--s4);
   font-weight: 700;
   cursor: pointer;
 }
-.no-open summary {
+.pt-open summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--s4);
   list-style: none;
 }
-.no-open summary::-webkit-details-marker {
+.pt-open summary::-webkit-details-marker {
   display: none;
 }
-.no-open summary::after {
+.pt-open summary::after {
   content: '';
   flex: none;
   width: 0.5625rem;
@@ -246,14 +290,14 @@
   border-width: 0 2.5px 2.5px 0;
   transform: rotate(45deg);
 }
-.no-open[open] summary::after {
+.pt-open[open] summary::after {
   margin-top: 0.25rem;
   transform: rotate(225deg);
 }
-.no-letter:not([open]) {
+.pt-letter:not([open]) {
   margin-bottom: calc(-1 * var(--s5));
 }
-.no-letter pre {
+.pt-letter pre {
   max-width: 42rem;
   margin: 0 0 var(--s4);
   padding: var(--s5);
@@ -262,14 +306,14 @@
   font: 400 1.0625rem/1.55 var(--body);
   white-space: pre-wrap;
 }
-.no-honest {
+.pt-honest {
   margin-top: var(--s7);
 }
-.no-honest p {
+.pt-honest p {
   max-width: 40em;
   margin-top: var(--s3);
 }
-.no-foot {
+.pt-foot {
   display: grid;
   gap: var(--s3);
   max-width: 44em;
@@ -280,62 +324,62 @@
 }
 
 /* Sources: in the page for everyone, on show when the switch is on */
-.no-src {
+.pt-src {
   display: none;
   margin-top: 0.25rem;
   color: var(--muted);
   font-size: 0.9375rem;
   font-weight: 400;
 }
-.no-page:has(#show-sources:checked) .no-src {
+.pt-page:has(#show-sources:checked) .pt-src {
   display: block;
 }
 
 /* The staff page */
-.no-staff {
+.pt-staff {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
   gap: var(--s6) var(--s7);
   margin-top: var(--s6);
 }
-.no-say p {
+.pt-say p {
   margin-top: var(--s4);
   font: 600 1.375rem/1.35 var(--display);
   letter-spacing: -0.01em;
 }
-.no-who dl {
+.pt-who dl {
   margin: 0;
 }
-.no-who dl > div {
+.pt-who dl > div {
   padding-block: var(--s4);
   border-bottom: 1px solid var(--line);
 }
-.no-who dl > div:last-child {
+.pt-who dl > div:last-child {
   border-bottom: 0;
   padding-bottom: 0;
 }
-.no-who dt {
+.pt-who dt {
   font-weight: 700;
 }
-.no-who dd {
+.pt-who dd {
   margin: 0.125rem 0 0;
 }
-.no-dont {
+.pt-dont {
   grid-column: 1 / -1;
   padding-top: var(--s5);
   border-top: 1px solid var(--line);
 }
-.no-dont ul {
+.pt-dont ul {
   display: grid;
   gap: var(--s2);
   margin: var(--s3) 0 0;
   padding-left: 1.2em;
 }
-.no-hand {
+.pt-hand {
   margin-top: var(--s6);
 }
-.no-leave,
-.no-hard {
+.pt-leave,
+.pt-hard {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
   gap: var(--s4) var(--s7);
@@ -343,205 +387,224 @@
   padding-top: var(--s6);
   border-top: 1px solid var(--line);
 }
-.no-page h2 {
+.pt-page h2 {
   font-size: clamp(1.625rem, 2.6vw, 2.125rem);
 }
-.no-leave ol {
+.pt-leave ol {
   display: grid;
   gap: var(--s3);
   margin: 0;
   padding-left: 1.3em;
 }
-.no-leave li::marker {
+.pt-leave li::marker {
   color: var(--accent);
   font-weight: 700;
 }
-.no-hard details {
+.pt-hard details {
   border-bottom: 1px solid var(--line);
 }
-.no-hard details:first-child summary {
+.pt-hard details:first-child summary {
   padding-top: 0;
 }
-.no-hard details p {
+.pt-hard details p {
   max-width: 36em;
   padding-bottom: var(--s5);
 }
 
-/* One sheet at a time, where the browser can see what is picked */
+/* One sheet at a time, where the browser can see what is picked.
+   A radio button's id is its place: a1 to a7 answer the first question, b1 to b7 the second, and a sheet
+   carries the places that show it. Once every question has an answer (q-1 or q-2 on the page) the sheets
+   are on, and each picked place takes away the sheets that do not carry it. So a new choice needs no new rule. */
 @supports selector(:has(*)) {
-  .no-sheet,
-  .no-bar,
-  .no-honest,
-  .no-page:has(input[name='cover']:checked):has(input[name='when']:checked) .no-wait {
+  .pt-sheet,
+  .pt-bar,
+  .pt-honest,
+  .q-1:has(input[name='a']:checked) .pt-wait,
+  .q-2:has(input[name='a']:checked):has(input[name='b']:checked) .pt-wait {
     display: none;
   }
-  .no-wait,
-  .no-page:has(#cover-private:checked):has(#when-before:checked) .no-sheet.c-private.w-before,
-  .no-page:has(#cover-private:checked):has(#when-after:checked) .no-sheet.c-private.w-after,
-  .no-page:has(#cover-private:checked):has(#when-ending:checked) .no-sheet.c-private.w-ending,
-  .no-page:has(#cover-medicare-advantage:checked):has(#when-before:checked) .no-sheet.c-medicare-advantage.w-before,
-  .no-page:has(#cover-medicare-advantage:checked):has(#when-after:checked) .no-sheet.c-medicare-advantage.w-after,
-  .no-page:has(#cover-medicare-advantage:checked):has(#when-ending:checked) .no-sheet.c-medicare-advantage.w-ending,
-  .no-page:has(#cover-medicare:checked):has(#when-before:checked) .no-sheet.c-medicare.w-before,
-  .no-page:has(#cover-medicare:checked):has(#when-after:checked) .no-sheet.c-medicare.w-after,
-  .no-page:has(#cover-medicare:checked):has(#when-ending:checked) .no-sheet.c-medicare.w-ending,
-  .no-page:has(#cover-medicare-drugs:checked):has(#when-before:checked) .no-sheet.c-medicare-drugs.w-before,
-  .no-page:has(#cover-medicare-drugs:checked):has(#when-after:checked) .no-sheet.c-medicare-drugs.w-after,
-  .no-page:has(#cover-medicare-drugs:checked):has(#when-ending:checked) .no-sheet.c-medicare-drugs.w-ending,
-  .no-page:has(#cover-medicaid-plan:checked):has(#when-before:checked) .no-sheet.c-medicaid-plan.w-before,
-  .no-page:has(#cover-medicaid-plan:checked):has(#when-after:checked) .no-sheet.c-medicaid-plan.w-after,
-  .no-page:has(#cover-medicaid-plan:checked):has(#when-ending:checked) .no-sheet.c-medicaid-plan.w-ending,
-  .no-page:has(#cover-medicaid-state:checked):has(#when-before:checked) .no-sheet.c-medicaid-state.w-before,
-  .no-page:has(#cover-medicaid-state:checked):has(#when-after:checked) .no-sheet.c-medicaid-state.w-after,
-  .no-page:has(#cover-medicaid-state:checked):has(#when-ending:checked) .no-sheet.c-medicaid-state.w-ending,
-  .no-page:has(#cover-other:checked):has(#when-before:checked) .no-sheet.c-other.w-before,
-  .no-page:has(#cover-other:checked):has(#when-after:checked) .no-sheet.c-other.w-after,
-  .no-page:has(#cover-other:checked):has(#when-ending:checked) .no-sheet.c-other.w-ending,
+  .pt-wait,
+  .q-1:has(input[name='a']:checked) :is(.pt-sheet, .pt-honest),
+  .q-2:has(input[name='a']:checked):has(input[name='b']:checked) :is(.pt-sheet, .pt-honest),
   /* A link to one sheet shows it with scripts off too, until an answer is picked. */
-  .no-page:not(:has(input[type='radio']:checked)) .no-sheet:target {
+  .pt-page:not(:has(input[type='radio']:checked)) .pt-sheet:target {
     display: block;
   }
-  .no-page:has(input[name='cover']:checked):has(input[name='when']:checked) .no-honest {
-    display: block;
-  }
-  .no-page:has(input[name='cover']:checked):has(input[name='when']:checked) .no-bar {
+  .q-1:has(input[name='a']:checked) .pt-bar,
+  .q-2:has(input[name='a']:checked):has(input[name='b']:checked) .pt-bar {
     display: flex;
+  }
+  .pt-page:has(#a1:checked) .pt-sheet:not(.a1),
+  .pt-page:has(#a2:checked) .pt-sheet:not(.a2),
+  .pt-page:has(#a3:checked) .pt-sheet:not(.a3),
+  .pt-page:has(#a4:checked) .pt-sheet:not(.a4),
+  .pt-page:has(#a5:checked) .pt-sheet:not(.a5),
+  .pt-page:has(#a6:checked) .pt-sheet:not(.a6),
+  .pt-page:has(#a7:checked) .pt-sheet:not(.a7),
+  .pt-page:has(#b1:checked) .pt-sheet:not(.b1),
+  .pt-page:has(#b2:checked) .pt-sheet:not(.b2),
+  .pt-page:has(#b3:checked) .pt-sheet:not(.b3),
+  .pt-page:has(#b4:checked) .pt-sheet:not(.b4),
+  .pt-page:has(#b5:checked) .pt-sheet:not(.b5),
+  .pt-page:has(#b6:checked) .pt-sheet:not(.b6),
+  .pt-page:has(#b7:checked) .pt-sheet:not(.b7) {
+    display: none;
   }
 }
 
 @media (max-width: 60rem) {
-  .no-options {
+  .pt-options {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .no-cols,
-  .no-staff {
+  .pt-cols,
+  .pt-staff {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 @media (max-width: 40rem) {
-  .no-options,
-  .no-clock,
-  .no-leave,
-  .no-hard {
+  .pt-doors,
+  .pt-options.of-2,
+  .pt-options,
+  .pt-clock,
+  .pt-leave,
+  .pt-hard {
     grid-template-columns: minmax(0, 1fr);
   }
-  .no-options {
+  .pt-options {
     gap: var(--s2);
   }
-  .no-option {
+  .pt-option {
     padding-block: var(--s3);
   }
-  .no-option input {
+  .pt-option input {
     top: 1rem;
   }
-  .no-pick {
+  .pt-pick {
     margin-top: var(--s6);
   }
-  .no-result {
+  .pt-result {
     margin-top: var(--s6);
   }
-  .no-page:has(input[name='cover']:checked):has(input[name='when']:checked) .no-go {
+  .q-1:has(input[name='a']:checked) .pt-go,
+  .q-2:has(input[name='a']:checked):has(input[name='b']:checked) .pt-go {
     display: block;
     margin-top: var(--s5);
   }
-  .no-go .btn,
-  .no-hand .btn {
+  .pt-go .btn,
+  .pt-hand .btn {
     width: 100%;
     justify-content: center;
   }
 }
 
 /* On paper: the title, the sheet and the lines that keep a person safe */
-.no-paper {
+.pt-paper {
   display: none;
 }
 @media print {
-  .no-paper {
+  .pt-paper {
     display: inline;
   }
-  .no-head h1 {
+  .k-head h1 {
     font-size: 20pt;
   }
-  .no-911 {
+  .pt-911 {
     margin-top: var(--s2);
   }
-  .no-sheet {
+  .pt-sheet {
     margin-top: var(--s4) !important;
   }
-  .no-screen,
-  .no-lead,
-  .is-staff .no-head,
+  .pt-screen,
+  .k-answer,
+  .k-back,
+  .is-staff .k-head,
   .site-header,
   .site-footer,
   .to-top,
-  .no-pick,
-  .no-go,
-  .no-bar,
-  .no-leave,
-  .no-hard,
-  .no-hand,
-  .no-letter,
-  .no-foot p:last-child {
+  .pt-pick,
+  .pt-go,
+  .pt-bar,
+  .pt-leave,
+  .pt-hard,
+  .pt-hand,
+  .pt-letter,
+  .pt-foot p:last-child {
     display: none !important;
   }
-  .no-page {
+  .pt-page {
     padding: 0;
     font-size: 10.5pt;
     line-height: 1.32;
   }
-  .no-result,
-  .no-sheet {
+  .pt-result,
+  .pt-sheet {
     margin: 0;
     padding: 0;
     border: 0;
   }
-  .no-cols {
+  .pt-cols {
     margin-top: var(--s4);
     padding-top: 0;
     grid-template-columns: minmax(0, 1fr) 12rem;
     gap: var(--s5);
   }
-  .no-steps {
+  .pt-steps {
     gap: var(--s2);
     margin: 0;
     padding-top: 0;
   }
-  .no-steps p,
-  .no-aside,
-  .no-aside * {
+  .pt-steps p,
+  .pt-aside,
+  .pt-aside * {
     font-size: 10.5pt;
     line-height: 1.32;
   }
-  .no-steps h4,
-  .no-aside h4 {
+  .pt-steps h4,
+  .pt-aside h4 {
     font-size: 11.5pt;
   }
-  .no-clock {
+  .pt-clock {
     padding-block: var(--s2) var(--s4);
     margin: 0;
   }
-  .no-figure {
+  .pt-figure {
     font-size: 28pt;
   }
-  .no-figure-say {
+  .pt-figure-say {
     font-size: 12pt;
     line-height: 1.35;
   }
-  .no-honest,
-  .no-honest p,
-  .no-foot,
-  .no-foot p {
+  .pt-honest,
+  .pt-honest p,
+  .pt-foot,
+  .pt-foot p {
     max-width: none;
   }
-  .no-honest,
-  .no-foot {
+  .pt-honest,
+  .pt-foot {
     margin-top: var(--s4);
     padding-top: var(--s3);
     font-size: 10pt;
   }
-  .no-calls a[href^='http']::after {
+  .pt-calls a[href^='http']::after {
     content: ' (' attr(href) ')';
     font-size: 9pt;
     overflow-wrap: anywhere;
+  }
+}
+@media print {
+  .k-head {
+    display: block;
+  }
+  .pt-facts {
+    margin-top: var(--s3);
+    padding-bottom: var(--s3);
+    font-size: 10.5pt;
+  }
+  .pt-facts h4 {
+    font-size: 11.5pt;
+  }
+  .pt-not {
+    font-size: 9pt;
   }
 }

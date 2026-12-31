@@ -272,6 +272,16 @@ heading level is skipped.
 | Template | Type |
 |---|---|
 | `340b/index` | hub |
+| `for-clinics/care-interrupted/index` | tool |
+| `for-clinics/equipment-stuck/index` | tool |
+| `for-clinics/index` | hub |
+| `for-clinics/no-doctor-in-time/index` | tool |
+| `for-clinics/plan-rules/index` | tool |
+| `patients/care-interrupted/index` | tool |
+| `patients/equipment-stuck/index` | tool |
+| `patients/index` | hub |
+| `patients/no-doctor-in-time/index` | tool |
+| `patients/plan-rules/index` | tool |
 | `404` | story |
 | `about/index` | story |
 | `ai/index` | hub |

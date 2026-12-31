@@ -1,0 +1,26 @@
+---
+/**
+ * The questions a page opens with, at most two. Plain radio buttons: the sheet they pick is shown by the
+ * stylesheet, so nothing here needs a script. A button's id is its place (a1, b4), which is all the stylesheet knows.
+ */
+import { AXES, type Question } from '../../lib/patient-types';
+interface Props { questions: readonly Question[]; staff?: boolean }
+const { questions, staff = false } = Astro.props;
+---
+
+<div class="pt-pick">
+  {questions.map((q, i) => (
+    <fieldset>
+      <legend>{questions.length > 1 && <span class="pt-n" aria-hidden="true">{i + 1}</span>} {staff ? q.staffLegend : q.legend}</legend>
+      <div class:list={['pt-options', `of-${q.choices.length}`]}>
+        {q.choices.map((c, n) => (
+          <label class="pt-option">
+            <input type="radio" name={AXES[i]} value={c.id} id={`${AXES[i]}${n + 1}`} autocomplete="off" />
+            <span class="pt-name">{staff ? (c.staffName ?? c.name) : c.name}</span>
+            <span class="pt-hint">{staff ? (c.staffHint ?? c.hint) : c.hint}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  ))}
+</div>

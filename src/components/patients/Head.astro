@@ -1,0 +1,24 @@
+---
+/**
+ * The opening of a patient or staff page: the way back, the title, the answer beside it, the emergency
+ * line and the coverage the page does not cover.
+ */
+import KHead from '../kit/KHead.astro';
+import '../../styles/kit.css';
+import '../../styles/patients.css';
+interface Props {
+  title: string;
+  answer: string;
+  back: { label: string; href: string };
+  urgent?: { strong: string; rest: string } | undefined;
+  warning?: string | undefined;
+  notCovered: string;
+}
+const { title, answer, back, urgent, warning, notCovered } = Astro.props;
+---
+
+<KHead title={title} trail={[back]} answer={answer}>
+  {urgent && <p class="pt-911"><b>{urgent.strong}</b> {urgent.rest}</p>}
+  {warning && <p class="pt-warning">{warning}</p>}
+  <p class="pt-not">Not covered here: {notCovered}</p>
+</KHead>

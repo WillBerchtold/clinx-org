@@ -16,6 +16,8 @@ import { count, usd, type Cell } from '../../lib/kit';
 import { drawFigure } from '../../lib/money';
 
 export const DRUG_LISTS_PART = 'drug-lists';
+/** Each list's name as shown. */
+export const DRUG_LIST_NAMES: Readonly<Record<string, string>> = { walgreens: 'Walgreens', wellpartner: 'Wellpartner' };
 
 interface Props {
   lines: readonly DrugListLine[];
@@ -26,11 +28,10 @@ interface Props {
 }
 const { lines, filing, scheduleName, noun, scheduleRows } = Astro.props;
 
-const NAMES: Readonly<Record<string, string>> = { walgreens: 'Walgreens', wellpartner: 'Wellpartner' };
 const size = (cents: number): number => Math.abs(cents);
 
 const lists = [...new Set(lines.map((l) => l.list))].map((id) => {
-  const name = NAMES[id];
+  const name = DRUG_LIST_NAMES[id];
   if (!name) throw new Error(`${filing.filingId}: no name for the drug list "${id}"`);
   const own = lines.filter((l) => l.list === id);
   // A list prints its own grand total first.

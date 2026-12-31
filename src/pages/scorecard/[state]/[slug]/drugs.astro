@@ -12,7 +12,7 @@ import KPager from '../../../../components/kit/KPager.astro';
 import LongFigures from '../../../../components/scorecard/LongFigures.astro';
 import RowsSum from '../../../../components/scorecard/RowsSum.astro';
 import ScorecardSide from '../../../../components/scorecard/ScorecardSide.astro';
-import DrugLists, { DRUG_LISTS_PART } from '../../../../components/scorecard/DrugLists.astro';
+import DrugLists, { DRUG_LISTS_PART, DRUG_LIST_NAMES } from '../../../../components/scorecard/DrugLists.astro';
 import { buildDrugViews, compareNames, formatDate, getDataset, pdfHref, printedNote, type DrugRow, type DrugView } from '../../../../lib/data';
 import { drawFigure } from '../../../../lib/money';
 import { filedDrugShown } from '../../../../lib/filed-drug-display';
@@ -94,7 +94,14 @@ const lists = noDrugs?.lists ?? null;
 // The filer's own drug lists, where the dataset holds them line by line.
 const listLines = getDataset().drugListLines.filter((l) => l.filingId === filing.filingId);
 const copied = listLines.length > 0;
-const why = noDrugs
+const listDrugs = listLines.filter((l) => l.rowKind === 'drug' && l.amountCents !== null);
+const listIds = [...new Set(listLines.map((l) => l.list))];
+// A list can print its costs in parentheses: the largest are taken by size.
+const listLargest = [...listDrugs].sort((a, b) => Math.abs(b.amountCents!) - Math.abs(a.amountCents!)).slice(0, 5);
+const listsOfLargest = [...new Set(listLargest.map((l) => DRUG_LIST_NAMES[l.list]))];
+const why = noDrugs && copied
+  ? `The ${numberWord(listIds.length)} ${drug.noun} lists behind ${drug.scheduleName} of this filer's ${spec.noun} for ${spec.periodWord} ${year} hold ${listIds.map((id) => `${count(listDrugs.filter((l) => l.list === id).length)} ${drug.noun} rows from ${DRUG_LIST_NAMES[id]}`).join(' and ')}. ${drug.scheduleName} totals $${money(total)} and ${drawFigure(total.claimsAsFiled)} claims, as filed.`
+  : noDrugs
   ? `${drug.scheduleName} of this filer's ${spec.noun} for ${spec.periodWord} ${year} names no ${drug.noun}: its ${numberWord(rows.length)} ${rows.length === 1 ? 'row is' : 'rows are'} ${noDrugs.names}, marked “${noDrugs.marked}”.`
   : `${drug.scheduleName} of this filer's ${spec.noun} for ${spec.periodWord} ${year} lists ${listed} ${rows.length === 1 ? 'row' : 'rows'}, with a total of $${money(total)} and ${drawFigure(total.claimsAsFiled)} claims, as filed.`;
 
@@ -123,12 +130,21 @@ const parts = [
     source={{ href: pdf(view.firstPage), label: `${drug.scheduleName} (PDF)` }}
   />
 
+  {copied ? (
+  <KEvidence slot="evidence" title={`The ${numberWord(listLargest.length)} largest costs on the lists, as filed`}>
+    <KBars rows={listLargest.map((l) => ({ name: filedDrugShown(l.drugNameAsFiled), value: Math.abs(l.amountCents!), shown: l.amountAsFiled, href: pdf(l.page) }))} />
+    <Fragment slot="note">
+      {listsOfLargest.length === 1 ? `All ${numberWord(listLargest.length)} are on the ${listsOfLargest[0]} list. ` : ''}Both lists are in full further down this page.
+    </Fragment>
+  </KEvidence>
+  ) : (
   <KEvidence slot="evidence" title={noDrugs ? `The rows of ${drug.scheduleName}` : largest.length === 1 ? 'The one amount, as filed' : `The ${numberWord(largest.length)} largest amounts, as filed`}>
     <KBars rows={largest.map((r) => ({ name: r.nameAsFiled === '' ? '(no name printed)' : filedDrugShown(r.nameAsFiled), value: r.amountCents, shown: money(r), href: pdf(r.page) }))} />
     <Fragment slot="note">
-      {noDrugs ? `These rows are not ${drug.nounPlural}.${copied ? ` The filer’s ${drug.noun} lists are further down this page.` : lists ? ` The ${drug.noun} lists are on pages ${lists.firstPage} to ${lists.lastPage} of the PDF.` : ''}` :`${listed === '1' ? 'One row' : `${listed} rows`} in all. The filings describe the amounts in more than one way.`}
+      {noDrugs ? `These rows are not ${drug.nounPlural}.${lists ? ` The ${drug.noun} lists are on pages ${lists.firstPage} to ${lists.lastPage} of the PDF.` : ''}` :`${listed === '1' ? 'One row' : `${listed} rows`} in all. The filings describe the amounts in more than one way.`}
     </Fragment>
   </KEvidence>
+  )}
 
   <KSteps
     slot="next"

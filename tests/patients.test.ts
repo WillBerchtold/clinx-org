@@ -81,9 +81,8 @@ describe('the emergency line', () => {
     expect(FRONT_NOT_COVERED).toContain('military');
   });
 
-  // "If an insurer says no" keeps the words its staff page was published with.
-  it('is on each other staff page where care may be urgent', () => {
-    for (const s of URGENT.filter((s) => s !== INSURER)) {
+  it('is on each staff page where care may be urgent', () => {
+    for (const s of URGENT) {
       expect(source(`pages/for-clinics/${s.slug}/index.astro`), s.slug).toMatch(/urgent=\{[A-Z_]+\.urgent\}/);
     }
   });

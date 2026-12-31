@@ -72,6 +72,7 @@ export const TEMPLATE_TYPES: Readonly<Record<string, PageType>> = {
   'ai/who-pays/index': 'record',
   'health-centers/picture/[key]': 'tool',
   'health-centers/picture/index': 'tool',
+  'patients/index': 'hub',
   'patients/insurer-says-no/index': 'tool',
   'for-clinics/care-interrupted/index': 'tool',
   'for-clinics/equipment-stuck/index': 'tool',

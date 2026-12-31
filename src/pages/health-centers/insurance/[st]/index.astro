@@ -14,6 +14,8 @@ import KTable from '../../../../components/kit/KTable.astro';
 import KMore from '../../../../components/kit/KMore.astro';
 import KMoreList from '../../../../components/kit/KMoreList.astro';
 import KPager from '../../../../components/kit/KPager.astro';
+import KEvidence from '../../../../components/kit/KEvidence.astro';
+import KBars from '../../../../components/kit/KBars.astro';
 import KSideNav from '../../../../components/kit/KSideNav.astro';
 import { count } from '../../../../lib/kit';
 import { centerAnchor, change, grantsStatePath } from '../../../../lib/hc-grants';
@@ -93,7 +95,18 @@ const nowInWords = `In ${latest}, ${inWords(said.map((s, i) => `${s.b} ${i === 0
 const answer =
   said.length === 0
     ? `The patients of federally qualified health centers (FQHCs) with a HRSA grant in ${name} by kind of insurance, from ${first} to ${latest}. There are too few to give shares, so this page has the counts as HRSA published them.`
-    : `${nowInWords}.${said.every((s) => s.a !== null) ? ` In ${first}, ${inWords(said.map((s) => `${s.a} ${s.words}`))}.` : ''}`;
+    : `${nowInWords}.`;
+const BARS = [
+  { kind: 'private', name: 'Private insurance' },
+  { kind: 'none', name: 'No insurance' },
+  { kind: 'medicaid', name: 'Medicaid' },
+] as const;
+const bars = BARS.flatMap(({ kind, name: what }) =>
+  [first, latest].flatMap((year) => {
+    const share = stateShare(here.centers, year, kind);
+    return share.value === undefined ? [] : [{ name: `${what}, ${year}`, value: share.value, shown: share.text }];
+  }),
+);
 
 const source = { href: `${INSURANCE_DATA}centers.csv`, label: 'Reports to HRSA, by health center (centers.csv)', date: `copied ${day}` };
 const stateSource = { href: `${INSURANCE_DATA}states.csv`, label: 'Reports to HRSA, by state (states.csv)', date: `copied ${day}` };
@@ -114,6 +127,14 @@ const filtered = centers.length >= 8;
     updated={day}
     source={{ href: books[String(latest)]!.url, label: `HRSA’s health center reports for ${latest} (Excel file)` }}
   />
+  {
+    said.length > 0 && bars.length >= 2 && (
+      <KEvidence slot="evidence" title={`Share of patients, ${first} and ${latest}`} point="By the main insurance at the last visit of the year." source={stateSource}>
+        <KBars rows={bars} max={100} />
+        <Fragment slot="note">These are patients seen, not everyone who lives nearby, and the totals also move when health centers open, merge or leave.</Fragment>
+      </KEvidence>
+    )
+  }
   {/* The state's tables and the bar stand in the page's own order, not in KPage's findings and bar slots: a table drawn in a slot that KPage looks into first loses its sort script. */}
   {
     showState && (

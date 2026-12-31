@@ -7,7 +7,6 @@
  */
 import KPage from '../../../components/kit/KPage.astro';
 import KHead from '../../../components/kit/KHead.astro';
-import KActions from '../../../components/kit/KActions.astro';
 import KSection from '../../../components/kit/KSection.astro';
 import KSplit from '../../../components/kit/KSplit.astro';
 import KNoted from '../../../components/kit/KNoted.astro';
@@ -15,9 +14,12 @@ import KAtlasMap from '../../../components/kit/KAtlasMap.astro';
 import KMultiples from '../../../components/kit/KMultiples.astro';
 import KTable from '../../../components/kit/KTable.astro';
 import KDownloads from '../../../components/kit/KDownloads.astro';
+import KEvidence from '../../../components/kit/KEvidence.astro';
+import KSteps from '../../../components/kit/KSteps.astro';
+import KFindings from '../../../components/kit/KFindings.astro';
 import KSideNav from '../../../components/kit/KSideNav.astro';
 import { atlasMapSvg } from '../../../lib/atlas-map';
-import { count, type Source } from '../../../lib/kit';
+import { count, type Finding, type Source } from '../../../lib/kit';
 import {
   COST_DATA,
   COST_FILES,
@@ -117,19 +119,18 @@ if (
 
 const TITLE = 'Most health centers that report a cost per visit put it above Medicare’s rate';
 const PAGE_TITLE = `FQHC cost per visit in ${to}: what Medicare cost reports show`;
-const lead = {
-  main: {
+const figures: Finding[] = [
+  {
     figure: percent(now.above, now.reports),
     say: `of the year-long cost reports for ${to}, ${count(now.above)} of ${count(now.reports)}, show an average visit costing more than Medicare’s rate. Each was held to the largest area adjustment in its state.`,
     source: nationalFile,
     calculated: true,
   },
-  rest: [
     { figure: whole(now.middle), say: `is the average cost of a visit at the middle report for ${to}. Half of the reports are between ${whole(now.quarter)} and ${whole(now.threeQuarters)}. Medicare’s national base rate in ${to} was ${exact(baseRate(to))}.`, source: nationalFile, calculated: true },
     { figure: whole(paid.middle), say: `is what Medicare and the patient together owed for a Medicare visit at the middle report. In ${count(paid.costAbove)} of the ${count(paid.reports)} reports with both figures, the cost is above that center’s own payment.`, source: nationalFile, calculated: true },
     { figure: grew(sameFrom, sameTo), say: `is how much the middle cost rose from ${from} to ${to} at the ${count(same.numbers)} Medicare numbers with a year-long report every time. Medicare’s base rate rose ${grew(baseRate(from), baseRate(to))}.`, source: cms, calculated: true },
-  ],
-};
+  
+];
 
 const onMap = new Map(states.map((s) => [s.code, s]));
 const mapSvg = atlasMapSvg({
@@ -218,13 +219,29 @@ const california = areaFactor('CA', to);
     slot="head"
     title={TITLE}
     trail={[{ label: 'ClinX', href: '/' }, { label: HC_NAME, href: HC_HOME }, { label: COST_NAME }]}
-    answer={`The middle Medicare cost report of a federally qualified health center (FQHC) put a visit at ${whole(now.middle)} for ${to}, when Medicare’s base rate was ${exact(baseRate(to))}. The cost is each center’s own figure for all its patients, not only those with Medicare. A cost above the rate does not prove a loss, and it does not prove waste.`}
+    answer={`In ${to}, ${percent(now.above, now.reports)} of year-long Medicare cost reports from federally qualified health centers (FQHCs) put the average visit above Medicare’s rate.`}
     updated={day}
     source={cms}
-    lead={lead}
-  >
-    <KActions slot="next" actions={[{ href: '#find', label: 'Find your health center', kind: 'ghost' }]} />
-  </KHead>
+  />
+
+  <KEvidence slot="evidence" title="Cost per visit and Medicare’s base rate">
+    <KMultiples id="years-chart" label="The middle cost per visit and Medicare’s base rate" items={charts} scale="shared" ends={[String(from), String(to)]} source={nationalFile} />
+    <Fragment slot="note">The cost is each center’s own figure for all its patients, not only those with Medicare. A cost above the rate does not prove a loss, and it does not prove waste. The chart shows the national base rate. A report counts as above only past the rate with the largest area adjustment in its state.</Fragment>
+  </KEvidence>
+
+  <KSteps
+    slot="next"
+    id="next"
+    title="What to look at next"
+    items={[
+      { title: 'Find your health center', say: 'Pick a state to see the cost per visit each one filed.', href: '#find', action: 'Pick a state' },
+      { title: 'Check what is compared', say: 'The cost and Medicare’s rate do not count the same things.', href: '#compared', action: 'Compare the two' },
+    ]}
+  />
+
+  <KSection id="figures" title="The main figures" meta={`${figures.length} figures`}>
+    <KFindings items={figures} />
+  </KSection>
 
   <KSplit id="find" label="Pick a state" title="Find your health center">
     <Fragment slot="say">
@@ -238,7 +255,6 @@ const california = areaFactor('CA', to);
   </KSplit>
 
   <KSection id="years" title="Year by year" point={yearsInWords()}>
-    <KMultiples id="years-chart" label="The middle cost per visit and Medicare’s base rate" items={charts} scale="shared" ends={[String(from), String(to)]} source={nationalFile} />
     <KTable
       id="years-table"
       title={`All year-long reports, ${from} to ${to}`}
@@ -355,6 +371,7 @@ const california = areaFactor('CA', to);
       {
         label: 'On this page',
         links: [
+          { href: '#figures', label: 'The main figures' },
           { href: '#find', label: 'Find your health center' },
           { href: '#years', label: 'Year by year' },
           { href: '#compared', label: 'What is compared' },

@@ -16,6 +16,8 @@ import KTable from '../../../../components/kit/KTable.astro';
 import KMore from '../../../../components/kit/KMore.astro';
 import KMoreList from '../../../../components/kit/KMoreList.astro';
 import KPager from '../../../../components/kit/KPager.astro';
+import KEvidence from '../../../../components/kit/KEvidence.astro';
+import KBars from '../../../../components/kit/KBars.astro';
 import KSideNav from '../../../../components/kit/KSideNav.astro';
 import { count } from '../../../../lib/kit';
 import { centerAnchor, grantsStatePath } from '../../../../lib/hc-grants';
@@ -117,9 +119,13 @@ const whose = (agency: string, center: string, table: string): string =>
     : others === 0
       ? `${agency} published ${table} for ${reports === 1 ? `the one ${center} (FQHC) with a HRSA grant in ${name}` : `all ${count(reports)} ${center}s (FQHCs) with a HRSA grant in ${name}`} that reported for ${latest}.`
       : `${agency} published ${table} for ${count(published)} of the ${count(reports)} ${center}s (FQHCs) with a HRSA grant in ${name} that reported for ${latest}, and withholds ${others === 1 ? 'the other one' : `the other ${count(others)}`}.`;
-const who = whose('HRSA, the federal agency that funds health centers,', 'federally qualified health center', 'what each payer was charged and paid (Table 9D)');
 const middle = (id: PayerId): string => forOne(middleIn(here.centers, latest, id)!.middle);
-const answer = showState ? `${who} The middle one of those published collected ${middle('medicaid')} for each $1 charged to Medicaid, and ${middle('patients')} for each $1 charged to patients.` : who;
+const short = whose('HRSA', 'federally qualified health center', 'charges and payments');
+const answer = showState ? `${short} The middle one collected ${middle('medicaid')} for each $1 charged to Medicaid.` : short;
+const bars = PAYERS.flatMap((p) => {
+  const m = middleIn(here.centers, latest, p.id);
+  return m ? [{ name: p.name, value: m.middle, shown: forOne(m.middle) }] : [];
+});
 
 const source = { href: `${PAYERS_DATA}centers.csv`, label: 'Reports to HRSA, by health center (centers.csv)', date: `copied ${day}` };
 const stateSource = { href: `${PAYERS_DATA}states.csv`, label: 'Reports to HRSA, by state (states.csv)', date: `copied ${day}` };
@@ -140,6 +146,16 @@ const filtered = centers.length >= 8;
     updated={day}
     source={{ href: books[String(latest)]!.url, label: `HRSA’s health center reports for ${latest} (Excel file)` }}
   />
+  {
+    showState && (
+      <KEvidence slot="evidence" title={`Collected for each $1 charged, ${latest}`} point={`The middle of the published health centers in ${name}.`}>
+        <KBars rows={bars} max={Math.max(1, ...bars.map((b) => b.value))} />
+        <Fragment slot="note">
+          A charge is a health center’s own list price, not what a payer agreed to pay. Withheld health centers are not in these figures. Source: <a href={stateSource.href}>{stateSource.label}</a>, {stateSource.date}.
+        </Fragment>
+      </KEvidence>
+    )
+  }
   {
     showState && (
       <KSection id="state" title={`The middle health center, ${latest}`} point={`These stand on the published health centers only. A middle needs ${ENOUGH} or more of them.`}>

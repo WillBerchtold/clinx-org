@@ -9,7 +9,6 @@
  */
 import KPage from '../../../components/kit/KPage.astro';
 import KHead from '../../../components/kit/KHead.astro';
-import KActions from '../../../components/kit/KActions.astro';
 import KFindings from '../../../components/kit/KFindings.astro';
 import KSection from '../../../components/kit/KSection.astro';
 import KTable from '../../../components/kit/KTable.astro';
@@ -17,6 +16,9 @@ import KMore from '../../../components/kit/KMore.astro';
 import KMoreList from '../../../components/kit/KMoreList.astro';
 import KQuote from '../../../components/kit/KQuote.astro';
 import KDownloads from '../../../components/kit/KDownloads.astro';
+import KEvidence from '../../../components/kit/KEvidence.astro';
+import KSteps from '../../../components/kit/KSteps.astro';
+import KBars from '../../../components/kit/KBars.astro';
 import KSideNav from '../../../components/kit/KSideNav.astro';
 import { count, type Cell, type Finding, type Source } from '../../../lib/kit';
 import { OPIOID_DATA, OPIOID_FILES, OPIOID_NAME, OPIOID_PATH, WHOSE, opioidDay, opioidFile, opioidHeadline, opioidStates, opioidYears, places, questions, ruralWithinSize, statesByPatients, steps } from '../../../lib/hc-opioid';
@@ -90,6 +92,8 @@ const placeRows = all.map((p) => ({
   share: { text: share(p.none, p.reports), value: (p.none / p.reports) * 100 },
 }));
 
+const zeroBars = all.map((p) => ({ name: p.name, value: (p.none / p.reports) * 100, shown: share(p.none, p.reports) }));
+
 // The states.
 const states = opioidStates();
 const shown = states.filter((s) => s.shown);
@@ -123,14 +127,32 @@ const TITLE = `About five in six health centers reported patients on medication 
     slot="head"
     title={TITLE}
     trail={[{ label: 'ClinX', href: '/' }, { label: HC_NAME, href: HC_HOME }, { label: OPIOID_NAME }]}
-    answer={`In ${last.year}, ${count(last.some)} of ${count(last.reports)} federally qualified health centers (FQHCs) with a HRSA grant reported patients on buprenorphine, methadone or naltrexone for opioid use disorder. New words changed which patients count in 2023, 2024 and 2025, and a federal law ended the waiver that prescribers of buprenorphine had needed. So the years cannot be compared fairly. This page starts with ${last.year} alone, then shows what holds under any of the wordings.`}
+    answer={`In ${last.year}, ${count(last.some)} of ${count(last.reports)} federally qualified health centers (FQHCs) with a HRSA grant reported patients on buprenorphine, methadone or naltrexone for opioid use disorder.`}
     updated={day}
     source={{ href: books[String(last.year)]!.url, label: `HRSA’s health center reports for ${last.year} (Excel file)` }}
-  >
-    <KActions slot="next" actions={[{ href: '#zero', label: 'What a 0 does not mean', kind: 'ghost' }, { href: RECORDS_PATH, label: 'Find one health center', kind: 'ghost' }]} />
-  </KHead>
+  />
 
-  <KFindings slot="findings" items={findings} />
+  <KEvidence slot="evidence" title={`Share that reported 0 patients in ${last.year}`} point="By setting, and by size in patients of all kinds.">
+    <KBars rows={zeroBars} max={100} />
+    <Fragment slot="note">
+      A 0 is an answer on a form, not a finding that care is missing. The years cannot be compared fairly: HRSA changed which patients count in 2023, 2024 and 2025, and a federal law ended the waiver that prescribers of buprenorphine had needed. Source: <a href={placesFile.href}>{placesFile.label}</a>, {placesFile.date}.
+    </Fragment>
+  </KEvidence>
+
+  <KSteps
+    slot="next"
+    id="next"
+    title="What to look at next"
+    items={[
+      { title: 'Read what a 0 means', say: 'It does not show that people were turned away.', href: '#zero', action: 'What a 0 does not mean' },
+      { title: 'See your state', say: 'Health centers that reported 0, state by state.', href: '#states', action: 'State by state' },
+      { title: 'Look up one health center', say: 'What it reported in each year, as HRSA printed it.', href: RECORDS_PATH, action: 'Health center records' },
+    ]}
+  />
+
+  <KSection id="figures" title="The main figures" meta={`${findings.length} figures`}>
+    <KFindings items={findings} />
+  </KSection>
 
   <KSection id="zero" title="What a 0 does not mean" point={`A 0 is what a health center entered on the form for ${last.year}. It is not a finding that people there went without treatment.`}>
     <div class="k-prose">
@@ -297,6 +319,7 @@ const TITLE = `About five in six health centers reported patients on medication 
       {
         label: 'On this page',
         links: [
+          { href: '#figures', label: 'The main figures' },
           { href: '#zero', label: 'What a 0 does not mean' },
           { href: '#where', label: 'Setting and size' },
           { href: '#states', label: 'State by state' },

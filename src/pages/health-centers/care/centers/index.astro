@@ -64,7 +64,8 @@ const added = all.filter(({ center }) => !inYear(center, from.year)).length;
     slot="head"
     title="Every health center and the care it reported"
     trail={[{ label: HC_NAME, href: HC_HOME }, { label: CARE_NAME, href: CARE_PATH }, { label: 'All health centers' }]}
-    answer={`This list has the patients each of ${centersWord(all.length)} reported for ${to.year} in dental care, at schools and on opioid medication, with an earlier year beside the first two.`}
+    answer={`See what each of ${centersWord(all.length)} reported for ${to.year}: dental care, care at schools, prenatal care by referral and opioid medication.`}
+    caveat={`These counts are for ${to.year}, not a list of what is open today, so call before you send a patient.`}
     updated={day}
     source={{ href: recordsSource().workbooks[String(to.year)]!.url, label: `HRSA’s health center reports for ${to.year} (Excel file)` }}
   />
@@ -105,7 +106,7 @@ const added = all.filter(({ center }) => !inYear(center, from.year)).length;
 
   <KSection id="care" title="Read with care">
     <div class="k-prose">
-      <p>These counts are for {to.year}, not a list of what is open today, so call before you send a patient. Choosing a change, such as “Dental: 0 in {dental.from}, some in {dental.to}”, shows only the health centers where a second figure in the reports agrees. Others may show the same figures in their row. See <a href={`${CARE_PATH}#rule`}>how ClinX counted</a> and <a href={`${CARE_PATH}#limits`}>what the reports cannot tell you</a>.</p>
+      <p>Choosing a change, such as “Dental: 0 in {dental.from}, some in {dental.to}”, shows only the health centers where a second figure in the reports agrees. Others may show the same figures in their row. See <a href={`${CARE_PATH}#rule`}>how ClinX counted</a> and <a href={`${CARE_PATH}#limits`}>what the reports cannot tell you</a>.</p>
     </div>
   </KSection>
 

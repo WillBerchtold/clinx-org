@@ -290,8 +290,8 @@ describe('the words', () => {
     expect(page).toContain('does not prove a loss, and it does not prove waste');
     expect(page).toContain('HRSA withholds many centers’ costs there');
     expect(page).toContain('are not HRSA’s figure');
-    // Both openings of a state's page end with the limit of the comparison.
-    expect(statePage.match(/\$\{CARE\}`/g)).toHaveLength(2);
+    // A state's page opens with the limit of the comparison, in view under either answer.
+    expect(statePage).toContain('caveat={CARE}');
   });
   it('read a cell with a quoted comma', () => {
     expect(cellsOf('"1","A, B ""C""",2')).toEqual(['1', 'A, B "C"', '2']);

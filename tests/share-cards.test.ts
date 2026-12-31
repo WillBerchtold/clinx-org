@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import list from '../scripts/brand/share-cards.json';
 import drawn from '../scripts/brand/share-drawn.json';
-import { panels, proof } from '../scripts/brand/share-proof.mjs';
+import { national, panels, proof } from '../scripts/brand/share-proof.mjs';
 import { COUNTS } from '../src/lib/ai-front';
 import { LABELS } from '../src/lib/ai-labels';
 import { COURT_PAPERS, SOURCES } from '../src/lib/ai-who-pays';
+import { millions, nationalPatients } from '../src/lib/hc-national';
 import { SHARE_CARDS, shareCard, shareCardFor } from '../src/lib/share-cards';
 import { STATE_REGISTRY } from '../src/lib/states';
+import homePage from '../src/pages/index.astro?raw';
 
 // The pictures are read as they are kept in the repository, as base64 text, and turned back into bytes.
 const pictures = import.meta.glob('../public/brand/**/*.png', { query: '?inline', import: 'default', eager: true }) as Record<string, string>;
@@ -27,7 +29,8 @@ describe('share cards', () => {
       expect([...bytes.subarray(0, 8)]).toEqual([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
       expect([word(bytes, 16), word(bytes, 20)]).toEqual([1200, 630]);
       expect([card.width, card.height]).toEqual([1200, 630]);
-      expect(bytes.length).toBeLessThan(120 * 1024);
+      // The home card's map weighs about 195 KB when it is drawn where ImageMagick is missing (the daily bills refresh).
+      expect(bytes.length).toBeLessThan((card.id === 'home' ? 240 : 120) * 1024);
       expect(card.alt.length).toBeGreaterThan(10);
     }
   });
@@ -69,6 +72,15 @@ describe('share cards', () => {
     // If this fails, a figure moved. Draw the cards again: node scripts/brand/make-share-cards.mjs <playwright-core>.
     expect(drawn.cards).toEqual(panels());
     for (const card of list.cards) expect(drawn.cards).toHaveProperty(card.id);
+  });
+
+  it('says on the home card what the top of the home page says', () => {
+    const page = nationalPatients().at(-1)!;
+    const card = national();
+    expect([card.year, card.centers, card.patients]).toEqual([page.year, page.centers, page.patients]);
+    const line = `${page.centers.toLocaleString('en-US')} health centers saw ${millions(page.patients)} million patients in ${page.year}. Find yours.`;
+    expect(drawn.cards.home.line.replaceAll('\u00a0', ' ')).toBe(line);
+    expect(homePage).toContain(`<h1 data-k-answer>${list.cards.find((c) => c.id === 'home')!.title}</h1>`);
   });
 
   it('counts the AI in Healthcare figures as the pages do', () => {

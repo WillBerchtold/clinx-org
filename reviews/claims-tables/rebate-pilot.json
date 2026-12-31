@@ -220,9 +220,9 @@
     {
       "id": "C31",
       "page": "/rebate-pilot/",
-      "text": "HRSA also says it will publish summaries of what it finds as the pilot runs, and that it expects each maker to give it a copy of its approved plan to post on its website",
-      "source": "91 FR 48883 (HRSA, Notice Regarding 340B Rebate Model Pilot Program, 3 August 2026; federalregister.gov document 2026-15633), sections VII, p. 48900, and VIII.A.2, p. 48902",
-      "check": "Interim periodic summaries of findings; manufacturers expected to provide a copy of the approved plan for public posting."
+      "text": "HRSA also says it will publish summaries of what it finds as the pilot runs",
+      "source": "91 FR 48883 (HRSA, Notice Regarding 340B Rebate Model Pilot Program, 3 August 2026; federalregister.gov document 2026-15633), section VII, p. 48900; HRSA, 340B Rebate Model Pilot Program, https://www.hrsa.gov/opa/340b-model-pilot-program, last reviewed November 2026, saved 31 December 2026, How the pilot will be evaluated",
+      "check": "Interim periodic summaries of findings, in the notice and on HRSA's page."
     },
     {
       "id": "C32",
@@ -307,38 +307,171 @@
     {
       "id": "C43",
       "page": "/rebate-pilot/",
-      "text": "Hospitals are in court against the pilot: a federal court declined to block it on 4 December 2026, and an appeals court declined to halt it on 28 December 2026. When ClinX last checked, on 29 December 2026, their appeal was still open and ten makers had an approved plan, for 18 of the 25 drugs.",
-      "source": "PILOT_STATUS in src/lib/pilot.ts, court and checked; https://litigationtracker.law.georgetown.edu/litigation/american-hospital-association-et-al-v-kennedy-et-al-aha-ii/",
-      "check": "The same days as on /tools/rebate-cash/#pilot. The appeals court is the First Circuit, No. 26-2383: its order of 28 December 2026 denies the hospitals' emergency motion for an injunction or postponement while the appeal is heard, and leaves the appeal itself open. The ten makers and their 18 drugs are PILOT_STATUS.plans, from the American Hospital Association (makers) and the National Association of Community Health Centers (drugs), both read again on 29 December 2026; HRSA's own list could not be opened. https://litigationtracker.law.georgetown.edu/wp-content/uploads/2026/12/AHA_2026.12.28_ORDER-ON-MOTION-FOR-INJUNCTION-OR-STAY-PENDING-APPEAL.pdf",
+      "text": "Hospitals are in court against the pilot: a federal court declined to block it on 4 December 2026, and an appeals court declined to halt it on 28 December 2026. When ClinX last checked, on 29 December 2026, their appeal was still open. HRSA lists approved plans from ten makers, for 18 of the 25 drugs.",
+      "source": "PILOT_STATUS in src/lib/pilot.ts, court and checked; https://litigationtracker.law.georgetown.edu/litigation/american-hospital-association-et-al-v-kennedy-et-al-aha-ii/; HRSA, 340B Rebate Model Pilot Program, https://www.hrsa.gov/opa/340b-model-pilot-program, last reviewed November 2026, saved 31 December 2026",
+      "check": "The same days as on /tools/rebate-cash/#pilot. The appeals court is the First Circuit, No. 26-2383: its order of 28 December 2026 denies the hospitals' emergency motion for an injunction or postponement while the appeal is heard, and leaves the appeal itself open. The ten makers and their 18 drugs are PILOT_STATUS.plans, from the table on HRSA's page. tests/rebate-pilot.test.ts holds them to a copy of that table. https://litigationtracker.law.georgetown.edu/wp-content/uploads/2026/12/AHA_2026.12.28_ORDER-ON-MOTION-FOR-INJUNCTION-OR-STAY-PENDING-APPEAL.pdf",
       "live": true
     },
     {
       "id": "C44",
       "page": "/rebate-pilot/",
-      "text": "Makers and approved plans as ClinX found them on 29 December 2026.",
-      "source": "PILOT_STATUS in src/lib/pilot.ts (drugPlan), the one table this page and /tools/rebate-cash/#pilot both read",
-      "check": "18 rows of the 25 say Yes, each with its maker; 7 say None found: Entresto, the NovoLog group, Stelara, Xarelto, Calquence, the Ozempic group and Xifaxan. The association of community health centers says AstraZeneca left Calquence out of its plan. The makers of the other six are in OTHER_MAKERS in src/lib/pilot.ts: Novartis, Novo Nordisk (two), Janssen (two) and Salix. tests/rebate-pilot.test.ts counts them."
+      "text": "Approved plans as HRSA’s page listed them on 31 December 2026.",
+      "source": "HRSA, 340B Rebate Model Pilot Program, https://www.hrsa.gov/opa/340b-model-pilot-program, last reviewed November 2026, saved 31 December 2026; PILOT_STATUS.plans in src/lib/pilot.ts (drugPlan), the one table this page and /tools/rebate-cash/#pilot both read",
+      "check": "18 rows of the 25 say Yes, each with its maker; 7 say No plan on HRSA’s list: Entresto, the NovoLog group, Stelara, Xarelto, Calquence, the Ozempic group and Xifaxan. The makers of those are in OTHER_MAKERS in src/lib/pilot.ts: Novartis, Novo Nordisk (two), Janssen (two) and Salix, and AstraZeneca for Calquence. tests/rebate-pilot.test.ts counts them."
     },
     {
       "id": "C45",
       "page": "/rebate-pilot/",
-      "text": "The makers with a plan are as the American Hospital Association names them, and the drugs in each plan are as the National Association of Community Health Centers gives them. That association also says that Novo Nordisk decided not to take part and that AstraZeneca left Calquence out of its plan. The makers with no plan found are as CMS’s fact sheets for 2026 and 2027 name them.",
+      "text": "The National Association of Community Health Centers says that Novo Nordisk decided not to take part and that AstraZeneca left Calquence out of its plan. The makers with no plan on HRSA’s list are as CMS’s fact sheets for 2026 and 2027 name them.",
       "source": "PILOT_STATUS.sources and OTHER_MAKERS.sources in src/lib/pilot.ts",
-      "check": "The same two sources as on /tools/rebate-cash/#pilot, both read again on 29 December 2026. They give the makers of drugs with a plan, and AstraZeneca for Calquence, which its plan leaves out. The second says that Novo Nordisk decided not to take part, and it is not among the ten makers the first names. The fact sheets are the tables on page 2 of each, column Participating Drug Company. 2026: Entresto, Novartis Pharms Corp; Fiasp and NovoLog, Novo Nordisk Inc; Stelara, Janssen Biotech, Inc.; Xarelto, Janssen Pharms. 2027: Ozempic, Rybelsus and Wegovy, Novo Nordisk Inc.; Xifaxan, Salix Pharmaceuticals Inc. The page gives the short names."
+      "check": "The association's page on the pilot, read on 29 December 2026, says both; HRSA's list agrees, with no Novo Nordisk row and Farxiga alone for AstraZeneca. The fact sheets are the tables on page 2 of each, column Participating Drug Company. 2026: Entresto, Novartis Pharms Corp; Fiasp and NovoLog, Novo Nordisk Inc; Stelara, Janssen Biotech, Inc.; Xarelto, Janssen Pharms. 2027: Ozempic, Rybelsus and Wegovy, Novo Nordisk Inc.; Xifaxan, Salix Pharmaceuticals Inc. The page gives the short names."
     },
     {
       "id": "C46",
       "page": "/rebate-pilot/",
-      "text": "This page says what the notice says, and which makers had an approved plan when ClinX last checked.",
-      "source": "src/pages/rebate-pilot/index.astro, the table under Which drugs",
-      "check": "The table names the maker of each drug with an approved plan and gives the day checked above it."
+      "text": "This page says what the notice and HRSA’s page on the pilot say, and which makers had an approved plan on 31 December 2026.",
+      "source": "src/pages/rebate-pilot/index.astro, the tables under Which drugs and Each maker’s plan; HRSA_PILOT in src/lib/pilot.ts",
+      "check": "The tables give each maker with an approved plan, and the day HRSA's page was read stands above the first."
     },
     {
       "id": "C47",
       "page": "/rebate-pilot/",
-      "text": "HRSA expects each maker to give it the approved plan to post on its 340B site",
-      "source": "https://www.hrsa.gov/opa",
-      "check": "The notice (91 FR 48883) says that makers will be expected to give HRSA a copy of the approved plan for public posting on its site; the link opens the Office of Pharmacy Affairs."
+      "text": "Every plan starts on 1 January 2027 and takes claims on one data platform, the Beacon Rebate Model Platform (Beacon).",
+      "source": "HRSA, 340B Rebate Model Pilot Program, https://www.hrsa.gov/opa/340b-model-pilot-program, last reviewed November 2026, saved 31 December 2026, table of approved plans, columns IT Platform and Start Date",
+      "check": "All ten rows say Beacon Rebate Model Platform (Beacon) and January 1, 2027. The page stops the build if that day is not the notice's effective day."
+    },
+    {
+      "id": "C48",
+      "page": "/rebate-pilot/",
+      "text": "The approved plans, and where to write",
+      "source": "HRSA, 340B Rebate Model Pilot Program, https://www.hrsa.gov/opa/340b-model-pilot-program, last reviewed November 2026, saved 31 December 2026, table of approved plans; PILOT_STATUS.plans in src/lib/pilot.ts",
+      "check": "12 rows for ten makers: AbbVie has a file for each of its three drugs, each marked revised 10/30/26. The mailbox and the file's address are the links in HRSA's table. tests/rebate-pilot.test.ts compares makers, drugs, mailboxes and files with a copy of that table. HRSA prints Bristol Meyers Squibb; the maker's name is Bristol Myers Squibb."
+    },
+    {
+      "id": "C49",
+      "page": "/rebate-pilot/",
+      "text": "HRSA lets a maker make exceptions for some kinds of covered entity, so look for yours in each plan.",
+      "source": "HRSA, 340B Rebate Model Pilot Program, https://www.hrsa.gov/opa/340b-model-pilot-program, last reviewed November 2026, saved 31 December 2026, FAQ: Which entity types are subject to the rebate model pilot program?; 91 FR 48883 (HRSA, Notice Regarding 340B Rebate Model Pilot Program, 3 August 2026; federalregister.gov document 2026-15633), section VIII.A.7, p. 48902",
+      "check": "Makers may include all covered entity types or provide exceptions to certain covered entities, and the approved plan says which."
+    },
+    {
+      "id": "C50",
+      "page": "/rebate-pilot/",
+      "text": "HRSA says that where a maker has no approved plan, the 340B ceiling price, not WAC, should be loaded in the 340B wholesaler account.",
+      "source": "HRSA, 340B Rebate Model Pilot Program, https://www.hrsa.gov/opa/340b-model-pilot-program, last reviewed November 2026, saved 31 December 2026, FAQ: How should covered entities order 340B drugs subject to rebates?",
+      "check": "The answer's note: with no approved plan, WAC should not be loaded into the 340B wholesale account; the 340B ceiling price should be."
+    },
+    {
+      "id": "C51",
+      "page": "/rebate-pilot/",
+      "text": "HRSA says the pilot also covers these drugs when a clinic or physician gives them, not only when a pharmacy dispenses them.",
+      "source": "HRSA, 340B Rebate Model Pilot Program, https://www.hrsa.gov/opa/340b-model-pilot-program, last reviewed November 2026, saved 31 December 2026, FAQ: Is the rebate model only for drugs dispensed in a retail setting?",
+      "check": "The answer is no: it includes physician- or clinic-administered drugs, to the extent they are covered outpatient drugs."
+    },
+    {
+      "id": "C52",
+      "page": "/rebate-pilot/",
+      "text": "The notice’s example of the grace period is up to 2 packages dispensed on 16 December, for a start on 1 January. Those claims, too, are due within 45 days of dispense.",
+      "source": "91 FR 48883 (HRSA, Notice Regarding 340B Rebate Model Pilot Program, 3 August 2026; federalregister.gov document 2026-15633), section VIII.C.3, p. 48902; HRSA, 340B Rebate Model Pilot Program, https://www.hrsa.gov/opa/340b-model-pilot-program, last reviewed November 2026, saved 31 December 2026, Transition accommodation",
+      "check": "The notice's own example, dates included, and its line that the request should still be made within 45 days of dispense."
+    },
+    {
+      "id": "C53",
+      "page": "/rebate-pilot/",
+      "text": "HRSA says not to order a pilot drug on any other account, such as a WAC or group purchasing (GPO) account, if you mean to ask for a rebate on it.",
+      "source": "HRSA, 340B Rebate Model Pilot Program, https://www.hrsa.gov/opa/340b-model-pilot-program, last reviewed November 2026, saved 31 December 2026, How the Pilot Works, and FAQ: How should covered entities order 340B drugs subject to rebates?",
+      "check": "Both places say so, with WAC-only and GPO accounts as the examples."
+    },
+    {
+      "id": "C54",
+      "page": "/rebate-pilot/",
+      "text": "HRSA says 45 days, so count on more only where the maker’s plan gives it.",
+      "source": "HRSA, 340B Rebate Model Pilot Program, https://www.hrsa.gov/opa/340b-model-pilot-program, last reviewed November 2026, saved 31 December 2026, Claims submission window; 91 FR 48883 (HRSA, Notice Regarding 340B Rebate Model Pilot Program, 3 August 2026; federalregister.gov document 2026-15633), section VIII.B.1, p. 48902",
+      "check": "HRSA's page says within 45 calendar days. The notice makes 45 the least a plan may allow."
+    },
+    {
+      "id": "C55",
+      "page": "/rebate-pilot/",
+      "text": "HRSA says to ask for a rebate only after the drug is bought in the 340B wholesaler account.",
+      "source": "HRSA, 340B Rebate Model Pilot Program, https://www.hrsa.gov/opa/340b-model-pilot-program, last reviewed November 2026, saved 31 December 2026, FAQ: How should covered entities order 340B drugs subject to rebates?",
+      "check": "Rebates should only be requested after a purchase is made in the 340B wholesale account. The grace period's 2 packages not yet replenished are the notice's allowance beside it."
+    },
+    {
+      "id": "C56",
+      "page": "/rebate-pilot/",
+      "text": "Rebates are paid by the unit, not once a full package has added up, and the platform must be able to show in real time where each claim stands.",
+      "source": "HRSA, 340B Rebate Model Pilot Program, https://www.hrsa.gov/opa/340b-model-pilot-program, last reviewed November 2026, saved 31 December 2026, Rebate calculation; 91 FR 48883 (HRSA, Notice Regarding 340B Rebate Model Pilot Program, 3 August 2026; federalregister.gov document 2026-15633), sections VIII.C.2 and VIII.B.3, p. 48902",
+      "check": "Paid at the unit level rather than by accumulation of a full package size; the platform must be able to provide real-time reconciliation reports on the status of submitted claims."
+    },
+    {
+      "id": "C57",
+      "page": "/rebate-pilot/",
+      "text": "HRSA says the file will be on the platform to download, and that its prices can be checked in OPAIS, HRSA’s 340B database.",
+      "source": "HRSA, 340B Rebate Model Pilot Program, https://www.hrsa.gov/opa/340b-model-pilot-program, last reviewed November 2026, saved 31 December 2026, FAQ: How will covered entities know what the 340B ceiling price is at the time of dispense?",
+      "check": "The file is available for download on the platform; the OPAIS pricing component verifies it."
+    },
+    {
+      "id": "C58",
+      "page": "/rebate-pilot/",
+      "text": "HRSA says to settle how to bill Medicaid with your state’s Medicaid agency.",
+      "source": "HRSA, 340B Rebate Model Pilot Program, https://www.hrsa.gov/opa/340b-model-pilot-program, last reviewed November 2026, saved 31 December 2026, FAQ: What acquisition cost should I use for Medicaid billing purposes?",
+      "check": "Covered entities should work with state Medicaid agencies to determine billing practices."
+    },
+    {
+      "id": "C59",
+      "page": "/rebate-pilot/",
+      "text": "HRSA says to go first to the maker and the platform, for a denial or for a rebate that has not come in 10 days. If that does not settle it, write to 340BPricing@hrsa.gov",
+      "source": "HRSA, 340B Rebate Model Pilot Program, https://www.hrsa.gov/opa/340b-model-pilot-program, last reviewed November 2026, saved 31 December 2026, FAQ: What should I do if I do not receive a rebate within 10 days of submitting claims data? and What is the process to resolve issues or denials?; 91 FR 48883 (HRSA, Notice Regarding 340B Rebate Model Pilot Program, 3 August 2026; federalregister.gov document 2026-15633), section VIII.C.5, p. 48903",
+      "check": "Both answers send the clinic to the maker and the platform's vendor first. The mailbox is on HRSA's page and in the notice."
+    },
+    {
+      "id": "C60",
+      "page": "/rebate-pilot/",
+      "text": "HRSA says its tools for reporting a denial will be ready no later than 30 days after the pilot starts, among them a “340B Rebate Unavailable” form.",
+      "source": "HRSA, 340B Rebate Model Pilot Program, https://www.hrsa.gov/opa/340b-model-pilot-program, last reviewed November 2026, saved 31 December 2026, FAQ: Will HRSA publish information on rebate denials and disputes? and What is the process to resolve issues or denials?",
+      "check": "Tools available no later than 30 days after implementation; the form's link was still to come when the page was saved."
+    },
+    {
+      "id": "C61",
+      "page": "/rebate-pilot/",
+      "text": "The form will ask for the claim’s identifier and the day it was sent, the 340B ID, the NDC-11, the day of dispense, the quantity, the WAC and the 340B price of a unit, the rebate amount, and the day and reason it was refused.",
+      "source": "HRSA, 340B Rebate Model Pilot Program, https://www.hrsa.gov/opa/340b-model-pilot-program, last reviewed November 2026, saved 31 December 2026, FAQ: What is the process to resolve issues or denials for 340B rebates under the Pilot?",
+      "check": "The eleven items of HRSA's list; it asks for the reason if there is one."
+    },
+    {
+      "id": "C62",
+      "page": "/rebate-pilot/",
+      "text": "HRSA says to keep records of purchases and rebate requests, and that its audits of covered entities and makers will take in the pilot.",
+      "source": "HRSA, 340B Rebate Model Pilot Program, https://www.hrsa.gov/opa/340b-model-pilot-program, last reviewed November 2026, saved 31 December 2026, FAQ: How will compliance be tracked in the 340B rebate model pilot program?",
+      "check": "Auditable records of purchases and rebate requests; HRSA will incorporate rebate-model compliance into audits of both."
+    },
+    {
+      "id": "C63",
+      "page": "/rebate-pilot/",
+      "text": "HRSA says a maker may confirm that the site that dispensed the drug is listed in OPAIS, HRSA’s 340B database.",
+      "source": "HRSA, 340B Rebate Model Pilot Program, https://www.hrsa.gov/opa/340b-model-pilot-program, last reviewed November 2026, saved 31 December 2026, FAQ: When evaluating rebate requests for eligibility, what criteria may manufacturers use?",
+      "check": "A manufacturer may confirm that the dispensing site is listed on 340B OPAIS."
+    },
+    {
+      "id": "C64",
+      "page": "/rebate-pilot/",
+      "text": "HRSA allows no other field.",
+      "source": "HRSA, 340B Rebate Model Pilot Program, https://www.hrsa.gov/opa/340b-model-pilot-program, last reviewed November 2026, saved 31 December 2026, FAQ: Are manufacturers permitted to request data fields other than the data elements described in the Federal Register Notice?",
+      "check": "Only the HRSA-approved data fields may be requested at this juncture. HRSA's two lists equal the notice's: 11 pharmacy and 12 medical fields."
+    },
+    {
+      "id": "C65",
+      "page": "/rebate-pilot/",
+      "text": "HRSA says that a field that takes only numbers, such as BIN, gets the number the maker’s plan sets for it, for example 99999.",
+      "source": "HRSA, 340B Rebate Model Pilot Program, https://www.hrsa.gov/opa/340b-model-pilot-program, last reviewed November 2026, saved 31 December 2026, FAQ: How should BIN, PCN, and Health Plan fields be marked for uninsured or cash-paying patients?",
+      "check": "CASH in fields that take letters; the designated value, e.g. 99999, in fields that take only numbers, from each plan's data definitions."
+    },
+    {
+      "id": "C66",
+      "page": "/rebate-pilot/",
+      "text": "Each plan must also say how to report units that were wasted or not dispensed.",
+      "source": "91 FR 48883 (HRSA, Notice Regarding 340B Rebate Model Pilot Program, 3 August 2026; federalregister.gov document 2026-15633), section VIII.D, p. 48903; HRSA, 340B Rebate Model Pilot Program, https://www.hrsa.gov/opa/340b-model-pilot-program, last reviewed November 2026, saved 31 December 2026, Additional data handling requirements",
+      "check": "Plans must include instructions for wasted or undispensed units."
     }
   ]
 }

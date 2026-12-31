@@ -24,7 +24,7 @@ import { OPIOID_PATH, WHOSE, opioidFile, questions } from './hc-opioid';
 import { recordsSource } from './hc-records';
 import { READINGS, REPORT_CHANGES_DATA, REPORT_CHANGES_PATH, ageDay, betweenWords, changeRows, endedLines, hiddenBreaks, otherCounts, reportYears, searchText, tableName, tally, whereWords, type Hidden } from './hc-report-changes';
 import { PILOT_NOTICE, getNotices, pilotStart } from './notices';
-import { CLOCKS, DRUG_LIST, HRSA_340B, PILOT_HOME, PILOT_STATUS, SELECTED_DRUGS, pilotInCourt } from './pilot';
+import { CLOCKS, DRUG_LIST, HRSA_PILOT, PILOT_HOME, PILOT_STATUS, SELECTED_DRUGS, pilotInCourt, planDrugs } from './pilot';
 import { BASIS_SAYS, COURTS_READ_ON, PAIRS_CSV, PAIRS_PATH, READ_ON, STANDINGS, neitherSays, places, type PairLaw, type Place, type StateRule } from './law-pairs';
 import { FEW, KINDS, LAWS_READ_ON, REACH_CSV, REACH_DAY, REACH_PATH, SAYS_LABEL, allSites, byKind, nation, reachStates, type Reach, type Sites } from './reach';
 
@@ -263,8 +263,8 @@ export function actSections() {
 export function pilotFacts() {
   const starts = pilotStart(getNotices());
   if (starts === '') throw new Error('The rebate pilot notice has no effective date in the notices table');
-  const plans = PILOT_STATUS.plans.map((p) => ({ maker: p.maker, drugs: p.drugs.map((name) => ('including' in p && p.including.drug === name ? `${name}, including ${p.including.form}` : name)) }));
-  const planned = new Set<string>(PILOT_STATUS.plans.flatMap((p) => [...p.drugs]));
+  const plans = PILOT_STATUS.plans.map((p) => ({ maker: p.maker, drugs: planDrugs(p), contact: p.contact, plan_files: p.files.map((f) => f.href) }));
+  const planned = new Set(PILOT_STATUS.plans.flatMap((p) => p.drugs));
   const drugs = SELECTED_DRUGS.flatMap((g) => g.drugs.map((d) => ({ name: d.name, ingredient: d.ingredient, selected_for: g.year, in_an_approved_plan: planned.has(d.name) })));
   return {
     about: 'What the federal notice of the 340B rebate pilot asks of a clinic and of a drug maker, which makers have an approved plan, and where the court case stood on the day in `checked`.',
@@ -280,13 +280,14 @@ export function pilotFacts() {
       maker_pays_or_denies_after_complete_data: CLOCKS.pay,
       grace_before_the_start_day: CLOCKS.grace,
     },
-    approved_plans: { announced: PILOT_STATUS.approved, makers: plans.length, drugs: planned.size, plans, source: PILOT_STATUS.sources.plans.href, drugs_source: PILOT_STATUS.sources.drugs.href },
+    approved_plans: { announced: PILOT_STATUS.approved, announced_source: PILOT_STATUS.sources.announced.href, makers: plans.length, drugs: planned.size, start: HRSA_PILOT.starts, data_platform: HRSA_PILOT.platform, plans, read_on: HRSA_PILOT.read, source: HRSA_PILOT.url },
+    denials_to: HRSA_PILOT.mailbox,
     drug_list: { drugs: drugs.length, version: DRUG_LIST.version, source: DRUG_LIST.program, list: drugs },
     in_court: pilotInCourt(),
     court_papers: PILOT_STATUS.sources.court.href,
     limits: [
-      `The makers and the court case are as ClinX found them on ${formatDate(PILOT_STATUS.checked)}. A federal court paused the first version of this pilot three days before its start, so look at HRSA’s own page before you move money: ${HRSA_340B}`,
-      `HRSA expects each maker to give it the approved plan to post at ${HRSA_340B}. The list here is not from that site: the makers are as the American Hospital Association names them; it is suing to stop the pilot. The drugs are as the National Association of Community Health Centers gives them.`,
+      `The court case is as ClinX found it on ${formatDate(PILOT_STATUS.checked)}, and the approved plans are as HRSA’s page listed them on ${formatDate(HRSA_PILOT.read)}. A federal court paused the first version of this pilot three days before its start, so look at HRSA’s own page before you move money: ${HRSA_PILOT.url}`,
+      'A maker may make exceptions for some kinds of covered entity, so look for yours in its plan. For a denied or late rebate HRSA says to go to the maker and the platform first, then to write to the address in `denials_to`.',
       'A drug is in the pilot only while its negotiated Medicare price is in effect, only for the package codes on the list, and only where its maker has an approved plan.',
       'The notice governs. This is not legal or financial advice.',
     ],

@@ -24,7 +24,7 @@ import KLinks from '../../../components/kit/KLinks.astro';
 import '../../../styles/rebate-cash.css';
 import { formatDate } from '../../../lib/data';
 import { PILOT_NOTICE, getNotices } from '../../../lib/notices';
-import { CLOCKS, HRSA_340B, PILOT_HOME, PILOT_STATUS, SELECTED_DRUGS, pilotInCourt } from '../../../lib/pilot';
+import { CLOCKS, HRSA_PILOT, PILOT_HOME, PILOT_STATUS, SELECTED_DRUGS, pilotInCourt, planDrugs } from '../../../lib/pilot';
 import { REBATE_CASH, numberWordCap } from '../../../lib/site';
 import { MONTH, answer, read } from '../../../scripts/rebate-cash/engine';
 import { usd } from '../../../scripts/rebate-cash/words';
@@ -37,7 +37,7 @@ const checked = formatDate(PILOT_STATUS.checked);
 
 // The drugs whose makers have an approved plan, each one of the drugs on the pilot's list.
 const listed = SELECTED_DRUGS.flatMap((g) => g.drugs.map((d) => d.name));
-const planned = PILOT_STATUS.plans.flatMap((p) => p.drugs as readonly string[]);
+const planned = PILOT_STATUS.plans.flatMap((p) => p.drugs);
 for (const name of planned) if (!listed.includes(name)) throw new Error(`${PATH}: ${name} is not on the pilot's drug list`);
 if (new Set(planned).size !== planned.length) throw new Error(`${PATH}: a drug is under two makers`);
 
@@ -117,7 +117,7 @@ const worked = answer(plan);
               <div class="k-form-field" data-first="dispense" hidden>
                 <label for="claim">From dispensing to sending the claim</label>
                 <span class="rc-box"><input class="k-control" id="claim" type="text" inputmode="numeric" autocomplete="off" aria-describedby="claim-unit claim-hint" /><span class="rc-unit" id="claim-unit">days</span></span>
-                <p class="k-form-hint" id="claim-hint">The claim can go in before you restock.</p>
+                <p class="k-form-hint" id="claim-hint">Count at least the days to your restocking order: HRSA says to ask for a rebate only after that purchase.</p>
               </div>
               <div class="k-form-field">
                 <label for="pay">From sending the claim to money in the bank</label>
@@ -225,20 +225,20 @@ const worked = answer(plan);
 
   <KSplit id="pilot" title="Where the federal pilot stands">
     <Fragment slot="say">
-      <p>Checked on {checked}. A federal court paused the first version of this pilot three days before its start, so look at <a href={HRSA_340B}>HRSA’s own page</a> before you move money.</p>
+      <p>The court case was checked on {checked}, and HRSA’s list of plans on {formatDate(HRSA_PILOT.read)}. A federal court paused the first version of this pilot three days before its start, so look at <a href={HRSA_PILOT.url}>HRSA’s own page</a> before you move money.</p>
       <p>The sum above holds for any drug you buy at full price and are paid back for later, whatever becomes of the pilot.</p>
     </Fragment>
     <KFacts
       rows={[
         { label: 'Start day', value: `${start}, as the notice sets it`, href: PILOT_HOME },
-        { label: 'Approved plans', value: `${numberWordCap(PILOT_STATUS.plans.length)} drug makers, announced ${formatDate(PILOT_STATUS.approved)}`, href: PILOT_STATUS.sources.plans.href },
-        { label: 'Drugs covered', value: `${planned.length} of the ${listed.length} on the pilot’s list`, href: PILOT_STATUS.sources.drugs.href },
+        { label: 'Approved plans', value: `${numberWordCap(PILOT_STATUS.plans.length)} drug makers`, href: HRSA_PILOT.url },
+        { label: 'Drugs covered', value: `${planned.length} of the ${listed.length} on the pilot’s list`, href: HRSA_PILOT.url },
       ]}
     />
     <p>{pilotInCourt()} Georgetown University keeps <a href={PILOT_STATUS.sources.court.href}>the court papers</a>.</p>
     <KMore title="The drugs, by maker" meta={`${planned.length} drugs`}>
-      <KFacts rows={PILOT_STATUS.plans.map((p) => ({ label: p.maker, value: p.drugs.map((name) => ('including' in p && p.including.drug === name ? `${name}, including ${p.including.form}` : name)).join('; ') }))} />
-      <p>HRSA expects each maker to give it the approved plan to post on <a href={HRSA_340B}>its 340B site</a>. The list here is not from that site: the makers are as the American Hospital Association names them; it is suing to stop the pilot. The drugs are as the National Association of Community Health Centers gives them.</p>
+      <KFacts rows={PILOT_STATUS.plans.map((p) => ({ label: p.maker, value: planDrugs(p).join('; ') }))} />
+      <p>The makers and drugs are as <a href={HRSA_PILOT.url}>HRSA’s page on the pilot</a> lists them. <a href={`${PILOT_HOME}#plans`}>Each maker’s plan and mailbox</a> are on the page about the pilot.</p>
     </KMore>
     <KLinks label="More on the pilot" rows={[{ href: PILOT_HOME, title: 'The 340B rebate pilot', say: 'What the notice asks of a clinic, by when, and the limits on a drug maker.' }]} />
   </KSplit>

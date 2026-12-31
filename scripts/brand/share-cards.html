@@ -5,8 +5,9 @@
   scripts/brand/share-cards.json. The figures on the right come from scripts/brand/share-proof.mjs,
   passed in as window.CARD.panel. scripts/brand/make-share-cards.mjs opens this file once for each
   card and saves a picture. You do not open this file by hand.
-  One wordmark. No map. A headline that says what the page is, and either proof figures read from
-  the repository or three lines that say what that page holds.
+  One wordmark. A headline that says what the page is, and either proof figures read from the
+  repository or three lines that say what that page holds. The home card is the exception: it is
+  the top of the home page, its dark band, its headline and its map, drawn by the page's own code.
 -->
 <html lang="en">
 <head>
@@ -57,6 +58,18 @@ p.line { margin-top: 18px; max-width: 34em; font: 500 22px/1.35 'Instrument Sans
 .large .where { font-size: 24px; }
 .large .stat b { font-size: 54px; }
 .large .stat span { font-size: 24px; line-height: 1.25; text-wrap: balance; }
+/* The home card. The colours are the band's in src/styles/tokens.css (light look). */
+.map { display: block; position: relative; padding: 0; background: #1c2048; color: #f1f2fb; }
+.map .panel { position: absolute; left: 388px; top: 60px; width: 816px; padding: 0; border: 0; background: none; }
+.map .panel svg { display: block; width: 100%; height: auto; }
+.map .panel svg + svg { position: absolute; inset: 0; }
+.map .panel .land { fill: #2f3358; stroke: #1c2048; stroke-width: 1.2; }
+.map .say { position: relative; z-index: 1; height: 100%; padding: 56px 48px 52px; }
+.map .mark { height: 42px; }
+.map .kicker { display: none; }
+.map .kicker + h1 { width: 400px; margin-top: 52px; font-size: 77px; line-height: 0.98; letter-spacing: -0.035em; }
+.map p.line { width: 400px; margin-top: 28px; color: #d3d6ee; font-size: 27px; line-height: 1.3; }
+.map .where { display: none; }
 .notes i { flex: none; width: 8px; height: 8px; margin-top: 0.45em; border-radius: 2px; background: #3437e6; }
 </style>
 </head>
@@ -80,7 +93,13 @@ document.getElementById('line').textContent = card.line;
 document.getElementById('where').textContent = card.where;
 const panel = document.getElementById('panel');
 const data = card.panel;
-if (data.kind === 'stats') {
+if (data.kind === 'map') {
+  const { frame, states, dots } = card.map;
+  document.body.classList.add('map');
+  document.querySelector('.mark').src = '../../public/brand/clinx-wordmark-on-dark.svg';
+  document.getElementById('line').textContent = data.line;
+  panel.innerHTML = `<svg viewBox="0 0 ${frame.width} ${frame.height}">${states.map((d) => `<path class="land" d="${d}"/>`).join('')}</svg>${dots}`;
+} else if (data.kind === 'stats') {
   panel.innerHTML = data.items.map((item) => {
     const long = item.figure.length > 8 ? ' class="long"' : '';
     return `<div class="stat"><b${long}>${item.figure}</b><span>${item.label}</span></div>`;

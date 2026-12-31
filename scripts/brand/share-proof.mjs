@@ -61,6 +61,31 @@ function part(path, from, to) {
   return text.slice(start, end);
 }
 
+/**
+ * What the home card says under its headline, and the places its map is drawn from: the health centers of the latest
+ * report year, the patients they reported (Table 3B, line 8, column d) and the places on HRSA's list that give care.
+ * tests/share-cards.test.ts compares them with the home page's own (src/lib/hc-national.ts, src/lib/home-pictures.ts).
+ */
+export function national() {
+  const year = json('src/data/health-centers/records/SOURCE.json').latest_year;
+  const folder = 'src/data/health-centers/records/centers';
+  let centers = 0;
+  let patients = 0;
+  for (const file of readdirSync(resolve(root, folder))) {
+    if (!file.endsWith('.json')) continue;
+    const report = json(`${folder}/${file}`).years[year];
+    if (!report) continue;
+    const value = report.values.T3b_L8_Cd;
+    if (!/^\d+$/.test(value ?? '')) throw new Error(`${file} has no total of patients for ${year}`);
+    centers += 1;
+    patients += Number(value);
+  }
+  const [head, ...rows] = parseCsv(read('src/data/health-centers/picture/sites.csv'));
+  const [role, lon] = [head.indexOf('role'), head.indexOf('lon')];
+  const places = rows.filter((r) => r.length === head.length && r[role] !== 'Administrative' && r[lon] !== '').length;
+  return { year, centers, patients, places };
+}
+
 /** The counts the cards draw, each from the file named beside it. */
 export function proof() {
   const history = json('src/data/registry/history.json');
@@ -169,6 +194,7 @@ const stat = (figure, label) => ({ figure, label });
 /** What the right-hand side of each card draws. */
 export function panels() {
   const p = proof();
+  const n = national();
   const site = {
     kind: 'stats',
     items: [
@@ -178,7 +204,11 @@ export function panels() {
     ],
   };
   return {
-    home: site,
+    home: {
+      kind: 'map',
+      line: `${num(n.centers)} health centers saw ${(Math.round(n.patients / 1e5) / 10).toFixed(1)}\u00a0million patients in\u00a0${n.year}. Find\u00a0yours.`,
+      places: n.places,
+    },
     support: site,
     scorecard: {
       kind: 'stats',

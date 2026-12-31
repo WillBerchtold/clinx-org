@@ -84,44 +84,87 @@ export const CLOCKS = {
 } as const;
 
 /**
- * Where the pilot stood on the day it was last checked, for the page of the Rebate Cash tool. It is copied by
- * hand and goes out of date: check it again when HRSA approves or ends a plan, or a court rules, and change
- * `checked` with it. HRSA's own list of approved plans could not be read (its site refused the request), so the
- * makers and drugs are as the hospitals' association, a law firm and the community health centers' association
- * give them, and the three agree.
+ * HRSA's own page on the pilot: the approved plans with their drugs, mailboxes, platform and start day, the rules
+ * in short, and answers to questions. The site refuses software, so a person saves the page and `read` is the day
+ * they did. `reviewed` is the day the page prints at its foot.
+ */
+export const HRSA_PILOT = {
+  url: 'https://www.hrsa.gov/opa/340b-model-pilot-program',
+  label: 'HRSA’s page on the pilot',
+  read: '2026-12-31',
+  reviewed: 'November 2026',
+  /** The one data platform every approved plan uses. */
+  platform: 'Beacon Rebate Model Platform (Beacon)',
+  /** The day every approved plan starts. */
+  starts: '2027-01-01',
+  /** Where HRSA takes a question, or a denial that the maker did not settle. */
+  mailbox: '340BPricing@hrsa.gov',
+} as const;
+const planFile = (name: string): string => `https://www.hrsa.gov/sites/default/files/hrsa/opa/${name}.pdf`;
+
+export interface PlanFile {
+  href: string;
+  /** The one drug of the plan the file is for, where a maker has a file for each. */
+  drug?: string;
+  /** The day HRSA's page says the file was revised. */
+  revised?: string;
+}
+export interface MakerPlan {
+  maker: string;
+  /** Its drugs under the names SELECTED_DRUGS gives them. */
+  drugs: readonly string[];
+  /** A form of a drug that HRSA's page names and the drug list does not; it is no drug of its own in a count. */
+  including?: { drug: string; form: string };
+  /** The mailbox HRSA's page gives for the plan. */
+  contact: string;
+  files: readonly PlanFile[];
+}
+/** Each maker with an approved plan, A to Z by the short name, as HRSA's page lists them. */
+const PLANS: readonly MakerPlan[] = [
+  {
+    maker: 'AbbVie',
+    drugs: ['Imbruvica', 'Linzess', 'Vraylar'],
+    contact: '340BRebateModel@abbvie.com',
+    files: ['Imbruvica', 'Linzess', 'Vraylar'].map((drug) => ({ drug, href: planFile(`${drug.toLowerCase()}-abbvie-340b-rebate-model-pilot-program-policy`), revised: '2026-10-30' })),
+  },
+  { maker: 'Amgen', drugs: ['Enbrel', 'Otezla'], including: { drug: 'Otezla', form: 'Otezla XR' }, contact: '340BRelations@amgen.com', files: [{ href: planFile('amgen-340b-rebate-model-pilot-program-policy') }] },
+  { maker: 'Astellas', drugs: ['Xtandi'], contact: 'PHSInquiries-sm@astellas.com', files: [{ href: planFile('astellas-340b-rebate-model-pilot-program-policy') }] },
+  { maker: 'AstraZeneca', drugs: ['Farxiga'], contact: '340B@astrazeneca.com', files: [{ href: planFile('astrazeneca-340b-rebate-model-pilot-program-policy') }] },
+  // HRSA's file name spells the maker "ingleheim".
+  { maker: 'Boehringer Ingelheim', drugs: ['Jardiance', 'Ofev', 'Tradjenta'], contact: '340brebatemodel.rdg@boehringer-ingelheim.com', files: [{ href: planFile('boehringer-ingleheim-340b-rebate-model-pilot-program-policy') }] },
+  { maker: 'Bristol Myers Squibb', drugs: ['Eliquis', 'Pomalyst'], contact: 'BMSRebateModel@bms.com', files: [{ href: planFile('bms-340b-rebate-model-pilot-program-policy') }] },
+  { maker: 'GSK', drugs: ['Breo Ellipta', 'Trelegy Ellipta'], contact: 'US.340B@gsk.com', files: [{ href: planFile('gsk-340b-rebate-model-pilot-program-policy') }] },
+  { maker: 'Merck', drugs: ['Januvia', 'Janumet, Janumet XR'], contact: '340Brebate@merck.com', files: [{ href: planFile('merck-340b-rebate-model-pilot-program-policy') }] },
+  { maker: 'Pfizer', drugs: ['Ibrance'], contact: 'Pfizer340BRebates@pfizer.com', files: [{ href: planFile('pfizer-340b-rebate-model-pilot-program-policy') }] },
+  { maker: 'Teva', drugs: ['Austedo, Austedo XR'], contact: 'Teva340B@tevapharm.com', files: [{ href: planFile('teva-340b-rebate-model-public-plan') }] },
+];
+/** The drugs of a plan, each with the form of it that HRSA's page also names. */
+export const planDrugs = (plan: MakerPlan): string[] => plan.drugs.map((name) => (plan.including?.drug === name ? `${name}, including ${plan.including.form}` : name));
+
+/**
+ * Where the pilot stood: the approved plans as HRSA's page gives them (HRSA_PILOT.read is their day), and the court
+ * case on the day in `checked`. Both are copied by hand and go out of date: look again when HRSA approves, changes or
+ * ends a plan, or a court rules, and change the day with it.
  */
 export const PILOT_STATUS = {
+  /** The day the court case was last checked. */
   checked: '2026-12-29',
+  /** The day the approvals were announced, as the hospitals' association reported it. HRSA's page gives no day. */
   approved: '2026-10-01',
-  /**
-   * Each maker with an approved plan, and its drugs under the names SELECTED_DRUGS gives them. `including` is a
-   * form of a drug that the plan's sources name and that list does not; it is no drug of its own in a count.
-   */
-  plans: [
-    { maker: 'AbbVie', drugs: ['Imbruvica', 'Linzess', 'Vraylar'] },
-    { maker: 'Amgen', drugs: ['Enbrel', 'Otezla'], including: { drug: 'Otezla', form: 'Otezla XR' } },
-    { maker: 'Astellas', drugs: ['Xtandi'] },
-    { maker: 'AstraZeneca', drugs: ['Farxiga'] },
-    { maker: 'Boehringer Ingelheim', drugs: ['Jardiance', 'Ofev', 'Tradjenta'] },
-    { maker: 'Bristol Myers Squibb', drugs: ['Eliquis', 'Pomalyst'] },
-    { maker: 'GSK', drugs: ['Breo Ellipta', 'Trelegy Ellipta'] },
-    { maker: 'Merck', drugs: ['Januvia', 'Janumet, Janumet XR'] },
-    { maker: 'Pfizer', drugs: ['Ibrance'] },
-    { maker: 'Teva', drugs: ['Austedo, Austedo XR'] },
-  ],
+  plans: PLANS,
   /** A drug on the list that a maker with an approved plan left out of it, as the community health centers' association says. */
   leftOut: [{ maker: 'AstraZeneca', drug: 'Calquence' }],
   /** The hospitals' case against this pilot: the federal court in Maine refused to block it, and the appeals court refused to halt it while the appeal is heard. */
   court: { refused: '2026-12-04', asked: '2026-12-18', denied: '2026-12-28' },
   sources: {
-    plans: { label: 'American Hospital Association, the ten makers', href: 'https://www.aha.org/news/headline/2026-10-01-hrsa-approves-10-drug-companies-participation-340b-rebate-model-pilot-program' },
-    drugs: { label: 'National Association of Community Health Centers, the drugs', href: 'https://www.nachc.org/policy-advocacy/policy-priorities/340b-drug-pricing-program/340b-rebate-model-pilot-program/' },
+    announced: { label: 'American Hospital Association, the day of the approvals', href: 'https://www.aha.org/news/headline/2026-10-01-hrsa-approves-10-drug-companies-participation-340b-rebate-model-pilot-program' },
+    notTaking: { label: 'National Association of Community Health Centers, who stayed out', href: 'https://www.nachc.org/policy-advocacy/policy-priorities/340b-drug-pricing-program/340b-rebate-model-pilot-program/' },
     court: { label: 'Georgetown University, the court papers', href: 'https://litigationtracker.law.georgetown.edu/litigation/american-hospital-association-et-al-v-kennedy-et-al-aha-ii/' },
   },
 } as const;
 
 /**
- * The makers with no approved plan found, and their drugs under the names SELECTED_DRUGS gives them. Each is the
+ * The makers with no plan on HRSA's list, and their drugs under the names SELECTED_DRUGS gives them. Each is the
  * "Participating Drug Company" of its row in the CMS fact sheet of its year, by its short name: Novartis Pharms Corp,
  * Janssen Pharms and Janssen Biotech, Inc., Novo Nordisk Inc, Salix Pharmaceuticals Inc.
  */
@@ -145,8 +188,8 @@ export interface DrugPlan {
   including?: string;
 }
 export function drugPlan(name: string): DrugPlan {
-  const plan = PILOT_STATUS.plans.find((p) => (p.drugs as readonly string[]).includes(name));
-  if (plan) return { maker: plan.maker, approved: true, ...('including' in plan && plan.including.drug === name ? { including: plan.including.form } : {}) };
+  const plan = PILOT_STATUS.plans.find((p) => p.drugs.includes(name));
+  if (plan) return { maker: plan.maker, approved: true, ...(plan.including?.drug === name ? { including: plan.including.form } : {}) };
   const maker = PILOT_STATUS.leftOut.find((d) => d.drug === name)?.maker ?? OTHER_MAKERS.makers.find((m) => (m.drugs as readonly string[]).includes(name))?.maker;
   if (!maker) throw new Error(`No maker is written down for ${name}`);
   return { maker, approved: false };
@@ -176,9 +219,6 @@ export const CLAIM_FIELDS = {
     'Health Plan ID Qualifier (if available)',
   ],
 } as const;
-
-/** Where the agency says it posts approved plans and its findings. This site cannot read that page for you. */
-export const HRSA_340B = 'https://www.hrsa.gov/opa';
 
 /** The bills on rebates of one Congress that ended with it. */
 export interface EndedBills {

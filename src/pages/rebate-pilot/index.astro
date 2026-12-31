@@ -4,8 +4,9 @@
  * what a covered entity does and by when, the limits on a drug maker, and the dates.
  *
  * In plain words: one federal notice (91 FR 48883) opened the pilot. What this page says of the
- * pilot's rules is taken from that notice; nothing here is advice or prediction. The court case, the makers and
- * the approved plans are PILOT_STATUS in src/lib/pilot.ts, with the day they were checked. The dates, the other federal
+ * pilot's rules is taken from that notice, and from HRSA's own page on the pilot where a line says so; nothing here
+ * is advice or prediction. The approved plans, from HRSA's page, and the court case are PILOT_STATUS in
+ * src/lib/pilot.ts, each with its day. The dates, the other federal
  * changes that start the same day and the bills in Congress come from the site's own tables, so they
  * stay current. Rebate Cash reads the same makers and plans. The drug list and the claim fields are copied by hand in src/lib/pilot.ts.
  */
@@ -27,7 +28,7 @@ import { CONGRESS, billHref, billsPath, getBills, stepOf, type Bill } from '../.
 import { byMonth, calendarFilePath, calendarPath, eventsOf, getCalendar } from '../../lib/calendar';
 import { datedEvents } from '../../lib/kit-calendar';
 import { AGENCIES, NOTICES_HOME, PILOT_NOTICE, getNotices, noticeHref, typeLabel } from '../../lib/notices';
-import { CLAIM_FIELDS, CLOCKS, DRUG_LIST, HRSA_340B, OTHER_MAKERS, PILOT_HOME, PILOT_STATUS, SELECTED_DRUGS, drugPlan, rebateBills } from '../../lib/pilot';
+import { CLAIM_FIELDS, CLOCKS, DRUG_LIST, HRSA_PILOT, OTHER_MAKERS, PILOT_HOME, PILOT_STATUS, SELECTED_DRUGS, drugPlan, planDrugs, rebateBills } from '../../lib/pilot';
 import { REBATE_CASH, numberWord, numberWordCap } from '../../lib/site';
 
 const notices = getNotices();
@@ -62,7 +63,8 @@ const lawSince = (bill: Bill): string => (stepOf(bill) === 5 ? `, law since ${fo
 const before = (i: number, all: readonly unknown[], comma: string): string => (i === 0 ? '' : i === all.length - 1 ? `${comma === ';' ? ';' : ''} and ` : `${comma} `);
 const drugCount = SELECTED_DRUGS.reduce((n, group) => n + group.drugs.length, 0);
 /** The drugs in an approved plan. */
-const planned = new Set<string>(PILOT_STATUS.plans.flatMap((p) => [...p.drugs])).size;
+const planned = new Set(PILOT_STATUS.plans.flatMap((p) => p.drugs)).size;
+if (HRSA_PILOT.starts !== notice.effective) throw new Error('The rebate pilot page says one start day for the notice and the plans, and they differ');
 const clock = [
   { days: CLOCKS.notice, what: 'Notice a drug maker’s plan must give covered entities before it starts, with instructions for registering on its data platform.' },
   { days: CLOCKS.claim, what: 'The least time a covered entity has, from the day a drug is dispensed, to send the claim data.' },
@@ -71,6 +73,7 @@ const clock = [
 ];
 const source = { href: notice.noticeUrl, label: `The notice, ${notice.citation}`, date: formatDate(notice.published) };
 const drugSource = { href: DRUG_LIST.url, label: `CMS, ${DRUG_LIST.name}`, date: formatDate(DRUG_LIST.version) };
+const planSource = { href: HRSA_PILOT.url, label: HRSA_PILOT.label, date: `last reviewed ${HRSA_PILOT.reviewed}` };
 ---
 
 <KPage
@@ -91,7 +94,7 @@ const drugSource = { href: DRUG_LIST.url, label: `CMS, ${DRUG_LIST.name}`, date:
 
   <KEvidence slot="evidence" title="The clocks in the notice" point="Calendar days." source={source}>
     <KBars rows={clock.map((c, i) => ({ name: ['A maker’s notice before it starts', 'Least time to send claim data', 'Time to pay or deny a rebate', 'Grace period before the start'][i]!, value: c.days, shown: `${c.days} days` }))} />
-    <Fragment slot="note">Hospitals are in court against the pilot: a federal court declined to block it on {formatDate(PILOT_STATUS.court.refused)}, and an appeals court declined to halt it on {formatDate(PILOT_STATUS.court.denied)}. When ClinX last checked, on {formatDate(PILOT_STATUS.checked)}, their appeal was still open and {numberWord(PILOT_STATUS.plans.length)} makers had an approved plan, for {planned} of the {drugCount} drugs.</Fragment>
+    <Fragment slot="note">Hospitals are in court against the pilot: a federal court declined to block it on {formatDate(PILOT_STATUS.court.refused)}, and an appeals court declined to halt it on {formatDate(PILOT_STATUS.court.denied)}. When ClinX last checked, on {formatDate(PILOT_STATUS.checked)}, their appeal was still open. HRSA lists approved plans from {numberWord(PILOT_STATUS.plans.length)} makers, for {planned} of the {drugCount} drugs.</Fragment>
   </KEvidence>
 
   <KSteps
@@ -99,7 +102,8 @@ const drugSource = { href: DRUG_LIST.url, label: `CMS, ${DRUG_LIST.name}`, date:
     id="next"
     title="What next"
     items={[
-      { title: 'Check your drugs', say: 'The list, each maker and whether we found an approved plan.', href: '#drugs', action: 'Which drugs' },
+      { title: 'Check your drugs', say: 'The list, each maker and whether it has an approved plan.', href: '#drugs', action: 'Which drugs' },
+      { title: 'Read the plans', say: 'Each maker’s plan as HRSA posts it, and where to write.', href: '#plans', action: 'The plans' },
       { title: 'Know your part', say: 'What a covered entity does, step by step.', href: '#entity', action: 'The steps' },
       { title: 'Work out the cash', say: 'What paying full price first ties up.', href: '/tools/rebate-cash/', action: REBATE_CASH },
     ]}
@@ -108,7 +112,7 @@ const drugSource = { href: DRUG_LIST.url, label: `CMS, ${DRUG_LIST.name}`, date:
   <KSection id="change" title="What changes">
     <div class="k-prose">
       <h3>Outside the pilot: a discount up front</h3>
-      <p>A covered entity buys a 340B drug at the 340B price.</p>
+      <p>A covered entity buys a 340B drug at the 340B price. HRSA says that where a maker has no approved plan, the 340B ceiling price, not WAC, should be loaded in the 340B wholesaler account.</p>
       <h3>Under the pilot: a rebate after the sale</h3>
       <p>For a drug in the pilot, the covered entity orders at the maker’s list price, the wholesale acquisition cost (WAC). After the drug is dispensed it sends claim data to the maker’s platform, and the maker pays back the difference between WAC and the 340B ceiling price on the day of dispense.</p>
       <p>The pilot was opened by the Health Resources and Services Administration (HRSA), the agency that runs 340B, in a notice published on {formatDate(notice.published)}. It runs for at least one year. A maker may use rebates only once its plan is approved, and only for the drugs below. The Department of Health and Human Services (HHS) may take a maker’s approval away at any time if the maker does not keep to the rules.</p>
@@ -118,7 +122,7 @@ const drugSource = { href: DRUG_LIST.url, label: `CMS, ${DRUG_LIST.name}`, date:
   <KSection id="clocks" title="The four clocks">
     <KNoted>
       <KFacts rows={clock.map((c) => ({ label: `${c.days} days`, value: c.what }))} />
-      <Fragment slot="note">All four are counted in calendar days. If a submission comes back as incomplete, the 10 days start again when the missing data is sent.</Fragment>
+      <Fragment slot="note">All four are counted in calendar days. If a submission comes back as incomplete, the 10 days start again when the missing data is sent. The notice’s example of the grace period is up to 2 packages dispensed on 16 December, for a start on 1 January. Those claims, too, are due within 45 days of dispense.</Fragment>
     </KNoted>
   </KSection>
 
@@ -135,7 +139,7 @@ const drugSource = { href: DRUG_LIST.url, label: `CMS, ${DRUG_LIST.name}`, date:
     <KTable
       id="drug-list"
       title={`The ${drugCount} drugs on the pilot’s list`}
-      point={`Makers and approved plans as ClinX found them on ${formatDate(PILOT_STATUS.checked)}.`}
+      point={`Approved plans as HRSA’s page listed them on ${formatDate(HRSA_PILOT.read)}.`}
       columns={[
         { key: 'name', label: 'Drug', kind: 'words' },
         { key: 'maker', label: 'Maker', kind: 'words' },
@@ -145,28 +149,62 @@ const drugSource = { href: DRUG_LIST.url, label: `CMS, ${DRUG_LIST.name}`, date:
       ]}
       rows={SELECTED_DRUGS.flatMap((group) => group.drugs.map((drug) => {
         const { maker, approved, including } = drugPlan(drug.name);
-        return { name: drug.name, maker, plan: approved ? (including ? { text: 'Yes', sub: `Including ${including}` } : 'Yes') : 'None found', ingredient: drug.ingredient, year: String(group.year) };
+        return { name: drug.name, maker, plan: approved ? (including ? { text: 'Yes', sub: `Including ${including}` } : 'Yes') : 'No plan on HRSA’s list', ingredient: drug.ingredient, year: String(group.year) };
       }))}
       bare
       source={drugSource}
     />
     <p class="k-note">
-      HRSA expects each maker to give it the approved plan to post on <a href={HRSA_340B}>its 340B site</a>. The list here is not from that site: the makers with a plan are as <a href={PILOT_STATUS.sources.plans.href}>the American Hospital Association</a> names them, and the drugs in each plan are as <a href={PILOT_STATUS.sources.drugs.href}>the National Association of Community Health Centers</a> gives them. That association also says that Novo Nordisk decided not to take part and that AstraZeneca left Calquence out of its plan. The makers with no plan found are as CMS’s fact sheets for <a href={OTHER_MAKERS.sources[2026]}>2026</a> and <a href={OTHER_MAKERS.sources[2027]}>2027</a> name them.
+      <a href={PILOT_STATUS.sources.notTaking.href}>The National Association of Community Health Centers</a> says that Novo Nordisk decided not to take part and that AstraZeneca left Calquence out of its plan. The makers with no plan on HRSA’s list are as CMS’s fact sheets for <a href={OTHER_MAKERS.sources[2026]}>2026</a> and <a href={OTHER_MAKERS.sources[2027]}>2027</a> name them.
+    </p>
+    <p class="k-note">
+      HRSA says the pilot also covers these drugs when a clinic or physician gives them, not only when a pharmacy dispenses them.
     </p>
     <p class="k-note">
       CMS’s list also gives every NDC-11. CMS updates the list, so check <a href={DRUG_LIST.program}>its page on the negotiation program</a> for the current one.
     </p>
   </KSection>
 
-  <KSection id="entity" title="What a covered entity does" point="The notice sets these out as terms a maker’s plan must contain before the agency approves it.">
+  <KSection
+    id="plans"
+    title="Each maker’s plan"
+    meta={`${PILOT_STATUS.plans.length} makers`}
+    point={`Every plan starts on ${formatDate(HRSA_PILOT.starts)} and takes claims on one data platform, the ${HRSA_PILOT.platform}.`}
+  >
+    <KTable
+      id="plan-list"
+      title="The approved plans, and where to write"
+      columns={[
+        { key: 'maker', label: 'Maker', kind: 'words' },
+        { key: 'drugs', label: 'Drugs', kind: 'words' },
+        { key: 'plan', label: 'Plan', kind: 'words' },
+        { key: 'contact', label: 'Mailbox', kind: 'words', room: 'sentence' },
+      ]}
+      rows={PILOT_STATUS.plans.flatMap((plan) => plan.files.map((file) => {
+        const drugs = file.drug ?? planDrugs(plan).join('; ');
+        return {
+          maker: plan.maker,
+          drugs,
+          plan: { text: 'Plan (PDF)', href: file.href, label: `Plan (PDF) of ${plan.maker} for ${drugs}`, ...(file.revised ? { sub: `Revised ${formatDate(file.revised)}` } : {}) },
+          contact: { text: plan.contact, href: `mailto:${plan.contact}` },
+        };
+      }))}
+      bare
+      source={planSource}
+    />
+    <p class="k-note">HRSA lets a maker make exceptions for some kinds of covered entity, so look for yours in each plan.</p>
+  </KSection>
+
+  <KSection id="entity" title="What a covered entity does" point="The notice sets these out as terms a maker’s plan must contain before the agency approves it. A line that starts “HRSA says” is from HRSA’s page on the pilot.">
     <div class="k-prose">
       <ol>
         <li><strong>Hears from the maker first.</strong> A maker must give 90 calendar days’ notice before it starts, with instructions for registering on its data platform. The maker pays every cost of the platform.</li>
-        <li><strong>Orders the way it does now.</strong> Orders go through the channels already in place, such as a 340B wholesaler account, at WAC.</li>
-        <li><strong>Sends the claim data.</strong> It has at least 45 calendar days from the day of dispense, with allowances for extenuating circumstances and for a claim whose 340B status changes.</li>
-        <li><strong>Is paid, or is given a reason.</strong> The maker must pay the rebate, or deny it with documents, within 10 calendar days of a complete submission. A covered entity must be allowed to send data again when a request is found incomplete.</li>
-        <li><strong>Gets a price file every quarter.</strong> The maker must give covered entities a 340B price file for each NDC-11, for billing Medicaid at the price after the rebate and for sliding fee scales.</li>
-        <li><strong>Can take a denial to the agency.</strong> A covered entity may raise a denial it disputes with HRSA.</li>
+        <li><strong>Orders the way it does now.</strong> Orders go through the channels already in place, such as a 340B wholesaler account, at WAC. HRSA says not to order a pilot drug on any other account, such as a WAC or group purchasing (GPO) account, if you mean to ask for a rebate on it.</li>
+        <li><strong>Sends the claim data.</strong> It has at least 45 calendar days from the day of dispense, with allowances for extenuating circumstances and for a claim whose 340B status changes. HRSA says 45 days, so count on more only where the maker’s plan gives it. HRSA says to ask for a rebate only after the drug is bought in the 340B wholesaler account.</li>
+        <li><strong>Is paid, or is given a reason.</strong> The maker must pay the rebate, or deny it with documents, within 10 calendar days of a complete submission. A covered entity must be allowed to send data again when a request is found incomplete. Rebates are paid by the unit, not once a full package has added up, and the platform must be able to show in real time where each claim stands.</li>
+        <li><strong>Gets a price file every quarter.</strong> The maker must give covered entities a 340B price file for each NDC-11, for billing Medicaid at the price after the rebate and for sliding fee scales. HRSA says the file will be on the platform to download, and that its prices can be checked in OPAIS, HRSA’s 340B database. HRSA says to settle how to bill Medicaid with your state’s Medicaid agency.</li>
+        <li><strong>Can take a denial to the agency.</strong> A covered entity may raise a denial it disputes with HRSA. HRSA says to go first to the maker and the platform, for a denial or for a rebate that has not come in 10 days. If that does not settle it, write to <a href={`mailto:${HRSA_PILOT.mailbox}`}>{HRSA_PILOT.mailbox}</a>. HRSA says its tools for reporting a denial will be ready no later than 30 days after the pilot starts, among them a “340B Rebate Unavailable” form. The form will ask for the claim’s identifier and the day it was sent, the 340B ID, the NDC-11, the day of dispense, the quantity, the WAC and the 340B price of a unit, the rebate amount, and the day and reason it was refused.</li>
+        <li><strong>Keeps records for an audit.</strong> HRSA says to keep records of purchases and rebate requests, and that its audits of covered entities and makers will take in the pilot.</li>
       </ol>
       <p>HRSA estimates that reporting claims will cost covered entities $523,345,680.00 a year in all, about $34,320.00 for each of 15,249 covered entities (its count on 1 April 2026) on average, and says the cost may vary by kind of entity.</p>
     </div>
@@ -175,8 +213,8 @@ const drugSource = { href: DRUG_LIST.url, label: `CMS, ${DRUG_LIST.name}`, date:
   <KSection id="maker" title="The limits on a drug maker">
     <div class="k-prose">
       <ul>
-        <li>A rebate may not be denied over concerns about diversion, Medicaid duplicate discounts or eligibility, or because the maker believes too little was bought at WAC. The maker must raise those concerns with HRSA, or through the audits and dispute process the 340B law already has.</li>
-        <li>The data a maker asks for should be limited to the claim fields listed below. The notice says purchasing data and encounter data should not be requested at this time.</li>
+        <li>A rebate may not be denied over concerns about diversion, Medicaid duplicate discounts or eligibility, or because the maker believes too little was bought at WAC. The maker must raise those concerns with HRSA, or through the audits and dispute process the 340B law already has. HRSA says a maker may confirm that the site that dispensed the drug is listed in OPAIS, HRSA’s 340B database.</li>
+        <li>The data a maker asks for should be limited to the claim fields listed below. The notice says purchasing data and encounter data should not be requested at this time. HRSA allows no other field.</li>
         <li>The data should not be used for anything but the pilot. That covers collecting, aggregating, sharing or licensing it, by the maker or by the platform.</li>
         <li>The maker bears every cost of the data platform.</li>
         <li>A maker may not start a plan without HHS’s approval, and a change to an approved plan goes to HRSA’s Office of Pharmacy Affairs for approval first.</li>
@@ -197,11 +235,11 @@ const drugSource = { href: DRUG_LIST.url, label: `CMS, ${DRUG_LIST.name}`, date:
           {CLAIM_FIELDS.medical.map((field) => <li>{field}</li>)}
         </ul>
       </div>
-      <Fragment slot="note">The fields are named as the notice prints them. For a patient with no insurance, or who pays cash, the BIN, PCN and health plan fields may be marked “CASH”.</Fragment>
+      <Fragment slot="note">The fields are named as the notice prints them. For a patient with no insurance, or who pays cash, the BIN, PCN and health plan fields may be marked “CASH”. HRSA says that a field that takes only numbers, such as BIN, gets the number the maker’s plan sets for it, for example 99999. Each plan must also say how to report units that were wasted or not dispensed.</Fragment>
     </KNoted>
   </KSection>
 
-  <KSection id="dates" title="The dates" point="HRSA also says it will publish summaries of what it finds as the pilot runs, and that it expects each maker to give it a copy of its approved plan to post on its website.">
+  <KSection id="dates" title="The dates" point="HRSA also says it will publish summaries of what it finds as the pilot runs.">
     {byMonth(dates).map((group) => <KEvents id={`dates-${group.month}`} title={group.label} events={datedEvents(group.events)} />)}
   </KSection>
 
@@ -265,7 +303,7 @@ const drugSource = { href: DRUG_LIST.url, label: `CMS, ${DRUG_LIST.name}`, date:
 
   <KSection id="authority" title="The notice is the authority, and it can be changed">
     <div class="k-prose">
-      <p>This page says what the notice says, and <a href="#drugs">which makers had an approved plan</a> when ClinX last checked. The note at the head of this page says where the court case over this pilot stood on {formatDate(PILOT_STATUS.checked)}. A court stopped the first pilot three days before its start. <a href="/tools/rebate-cash/#pilot">{REBATE_CASH} says where the court case stood on the day it was checked</a>. Read the notice, and check with HRSA, before you plan around a date.</p>
+      <p>This page says what the notice and <a href={HRSA_PILOT.url}>HRSA’s page on the pilot</a> say, and <a href="#plans">which makers had an approved plan</a> on {formatDate(HRSA_PILOT.read)}. The note at the head of this page says where the court case over this pilot stood on {formatDate(PILOT_STATUS.checked)}. A court stopped the first pilot three days before its start. <a href="/tools/rebate-cash/#pilot">{REBATE_CASH} says where the court case stood on the day it was checked</a>. Read the notice, and check with HRSA, before you plan around a date.</p>
       <p>See something missing or out of date? <a href="/contact/">Tell us</a>.</p>
     </div>
   </KSection>
@@ -290,6 +328,7 @@ const drugSource = { href: DRUG_LIST.url, label: `CMS, ${DRUG_LIST.name}`, date:
           { href: '#clocks', label: 'The four clocks' },
           { href: '#cash', label: 'What the wait costs in cash' },
           { href: '#drugs', label: 'Which drugs' },
+          { href: '#plans', label: 'Each maker’s plan' },
           { href: '#entity', label: 'What a covered entity does' },
           { href: '#maker', label: 'The limits on a drug maker' },
           { href: '#fields', label: 'The data a maker may ask for' },
@@ -302,7 +341,7 @@ const drugSource = { href: DRUG_LIST.url, label: `CMS, ${DRUG_LIST.name}`, date:
         links: [
           { href: notice.noticeUrl, label: `The notice, ${notice.citation}` },
           ...(notice.pdfUrl ? [{ href: notice.pdfUrl, label: 'The notice as a PDF' }] : []),
-          { href: HRSA_340B, label: 'HRSA’s Office of Pharmacy Affairs' },
+          { href: HRSA_PILOT.url, label: 'HRSA’s page on the pilot' },
         ],
       },
       { label: 'Related', links: [{ href: NOTICES_HOME, label: 'Federal rules and notices on 340B' }, { href: calendarPath(AGENCIES), label: 'The federal agencies calendar' }] },

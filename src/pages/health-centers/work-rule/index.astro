@@ -163,7 +163,7 @@ const files = WORK_RULE_DOWNLOADS.map((d) => ({ href: `${WORK_RULE_DATA}${d.name
         rest="Select a state to open its page."
         cards={cards}
       />
-      <Fragment slot="note">These work requirements apply broadly in {placesCount(broad.places).replace(' and the ', ' and in the ')}. A state may use a federal pause: while it lasts, no one there is turned down or loses Medicaid over the rule. On {checked}, {placesCount(noPause.places)} were not using it. Checked on {checked} against <a href={sourceOf('tracker').url}>KFF’s tracker</a> and the states’ own pages. For {namesOf(byTracker)}, the pause is from KFF: the state’s own page did not mention it, said it was not settled, or could not be read. That a state is not using the pause, or that the rule does not apply there, is from KFF. The table marks each of them (KFF). {checkSentence()}</Fragment>
+      <Fragment slot="note">These work requirements apply broadly in {placesCount(broad.places).replace(' and the ', ' and in the ')}. A state may use a federal pause: while it lasts, no one there is turned down or loses Medicaid over the rule. On {checked}, {placesCount(noPause.places)} were not using it. States marked KFF in the table rest on <a href="#sources">KFF’s tracker</a>. {checkSentence()}</Fragment>
   </KEvidence>
 
   <KSteps
@@ -286,6 +286,7 @@ const files = WORK_RULE_DOWNLOADS.map((d) => ({ href: `${WORK_RULE_DATA}${d.name
       source={{ href: `${WORK_RULE_DATA}by-state.csv`, label: 'The states’ own pages are in by-state.csv', date: `checked ${checked}` }}
     />
     <div class="k-prose">
+      <p>Checked on {checked} against <a href={sourceOf('tracker').url}>KFF’s tracker</a> and the states’ own pages. For {namesOf(byTracker)}, the pause is from KFF: the state’s own page did not mention it, said it was not settled, or could not be read. That a state is not using the pause, or that the rule does not apply there, is from KFF. The table marks each of them (KFF).</p>
       <p>KFF listed {sourceOf('tracker').places} places with the pause on {formatDay(sourceOf('tracker').day)}, the District of Columbia among them.{delayed.length === 1 && ` Its list takes in ${namesOf(delayed)}, whose own site says it has federal approval to start later, so this page lists it apart.`} It also takes in {namesOf(waiverPaused)}, listed here under waiver programs.</p>
     </div>
   </KSection>

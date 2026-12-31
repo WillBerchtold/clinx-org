@@ -48,7 +48,7 @@ const sheets: readonly Sheet[] = [
     facts: why([ORDER]),
     steps: [
       askSupplier, askDoctor, askPlan,
-      { do: 'No supplier will take it?', say: 'Ask the plan to cover an outside one at your in-network cost. For free preventive items, like breast pumps, it must if no network supplier can. For others your state may require it: call your state insurance department, or 1-866-444-3272 if your employer pays the claims.', rules: [cfr(45, 147, '130', '(a)(3)(ii)'), cfr(29, 2590, '715-2713', '(a)(3)(ii)'), cfr(45, 156, '230', '(a)(1)(ii)')] },
+      { do: 'No supplier will take it?', say: 'Ask the plan to cover an outside one at your in-network cost. For free preventive items, like breast pumps, it must if no network supplier can. Some older “grandfathered” plans are exempt. For others your state may require it: call your state insurance department, or 1-866-444-3272 if your employer pays the claims.', rules: [cfr(45, 147, '130', '(a)(3)(ii)'), cfr(29, 2590, '715-2713', '(a)(3)(ii)'), cfr(45, 156, '230', '(a)(1)(ii)')] },
       answerNo('private-before'),
     ],
     calls: complain(LABOR, { ...STATE_INSURANCE, who: 'Insurance policy' }, { who: 'Government job', say: 'Ask the plan who oversees it' }),

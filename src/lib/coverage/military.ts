@@ -34,6 +34,7 @@ const triReferrals = page('TRICARE: referrals', 'https://tricare.mil/referrals')
 const triUrgent = page('TRICARE: urgent care', 'https://tricare.mil/urgentcare');
 const triAccess = page('TRICARE: access to care', 'https://tricare.mil/GettingCare/TRICARE-Access-to-Care-Standards');
 const triNetwork = page('TRICARE: network providers', 'https://tricare.mil/networkproviders');
+const triTransfer = page('Defense Health Agency: referrals when you move', 'https://dha.mil/News/2025/08/26/16/22/Unlock-Your-Health-by-Understanding-the-TRICARE-Prime-Referral-Process');
 const triMoving = page('TRICARE: moving', 'https://tricare.mil/LifeEvents/Moving');
 const triEquipment = page('TRICARE: medical equipment', 'https://tricare.mil/CoveredServices/IsItCovered/DurableMedicalEquipment');
 const triService = page('TRICARE: customer service', 'https://tricare.mil/customerservice');
@@ -186,10 +187,10 @@ const tricareEnding = refused('ending', 'tricare', {
     rules: [triHospital, ...triFast],
   },
   steps: [
-    { do: 'In the hospital: ask for the notice', say: 'It’s called a “notice of noncoverage.” Without it, the hospital can’t charge you for the care. Then call your region by noon of the next work day. You can’t be made to pay before the answer. If it’s no, you can be billed from noon the day after.', rules: [triHospital] },
+    { do: 'In the hospital: ask for the notice', say: 'It’s called a “notice of noncoverage.” Without it, the hospital can’t charge you for the care. If it says your doctor agrees, call your region by noon of the next work day after you get it. Then you can’t be made to pay before the answer. If that’s no, you can be billed from noon the day after you get it.', rules: [triHospital] },
     { do: 'Does the notice say the reviewer already agreed?', say: 'Write to your region right away and ask it to look again. That can take 3 working days, and the hospital can start billing you from the third day after the notice.', rules: [triHospital] },
-    { do: 'Missed the hospital deadline?', say: 'You can still ask for a review during your stay, or after you go home.', rules: [triHospital] },
-    { do: 'Any other care', say: 'Ask for an “expedited” appeal within 3 days of the letter. Don’t count on TRICARE paying in the meantime. Ask for the last covered day in writing, and ask your provider to request more visits now.', rules: triFast },
+    { do: 'Missed the hospital deadline?', say: 'You can still ask for a review during your stay, or after you go home. But the hospital may bill you from the third day after you got the notice.', rules: [triHospital] },
+    { do: 'Any other care', say: 'Ask for an “expedited” appeal within 3 days of getting the letter. Missed that? You have 90 days from the date on it for a regular appeal. Don’t count on TRICARE paying in the meantime. Ask for the last covered day in writing, and ask your provider to request more visits now.', rules: triFast },
     { do: 'Still no?', say: 'You can ask for another review, and then a hearing.', rules: [triAppeals], link: appeal('tricare-before', 'See the next steps') },
   ],
   calls: [...TRICARE_CALLS, CRISIS],
@@ -232,7 +233,7 @@ const tricareDoctor = one('tricare', {
     say: ['“Do you have Prime or Select? It changes what we can ask for.”', '“Let’s list each office you called and the date it offered.”'],
     who: [
       { ask: 'Outside care under Prime', can: 'The patient asks the regional contractor. Send the date requested, the dates offered and the offices called.', rules: [tri('17', '(p)(5)')] },
-      { ask: 'A refusal', can: 'The patient can appeal. Your clinic can if the patient appoints it in writing.', rules: [tri('10', '(a)(2)')] },
+      { ask: 'A refusal', can: 'Ask for it in writing. If the letter gives appeal rights, the patient can appeal, or your clinic if the patient appoints it in writing. TRICARE West takes no appeals about which provider is chosen: send the contractor a written complaint (a “grievance”).', rules: [tri('10', '(a)(2)'), ...triFast] },
     ],
     dont: ['Don’t book a Prime patient outside the network before the approval arrives.', 'Don’t quote Prime’s limits to a patient who has Select.'],
   },
@@ -249,7 +250,8 @@ const tricareLeft = moved(LEFT, 'tricare', {
     title: 'Can you stay with this doctor?',
     lines: [
       { say: 'Select: yes, if the doctor stays TRICARE-authorized. You’ll pay more outside the network.', rules: [triNetwork] },
-      { say: 'Prime: only with an approval. Without one you may pay the first $300 ($600 for a family), then half the bill.', rules: [pointOfService] },
+      { say: 'Prime: only with an approval. Without one you may pay the first $300 ($600 for a family), then half the bill. On active duty, you pay the whole bill.', rules: [pointOfService, triReferrals] },
+      { say: 'TRICARE promises network cost only with a network doctor. So ask your region to approve the visits you have left, or to change the doctor on your referral.', rules: [triNetwork, triReferrals] },
     ],
   },
   steps: [
@@ -285,7 +287,7 @@ const tricareChange = moved(CHANGE, 'tricare', {
   steps: [
     { do: 'Tell the new contractor about your treatment', say: 'Say: “I’m in the middle of treatment for ____. My next visit is ____. What do you need so there’s no gap?” New to US Family Health Plan? Call that plan.' },
     { do: 'Ask your doctor’s office', say: '“Do you take TRICARE? Are you in its network?”' },
-    { do: 'Moving? Ask for a handoff', say: 'Ask for referrals at your new home before you go. If a family member has a case manager, ask the care team or the contractor to set up care at the new place. After the move, update your address in DEERS.', rules: [triMoving] },
+    { do: 'Moving? Ask for a handoff', say: 'Before you go, call your current region and ask it to transfer your active referrals. Have a case manager? Ask them to set up care at the new place. After the move, update your address in DEERS, and ask your new region for new referrals near you. You have 90 days from the address change to change plans.', rules: [triTransfer, triMoving] },
     { do: 'Cover the gap', say: 'Fill your prescriptions and get copies of your records before the change.' },
     triNo,
   ],
@@ -296,7 +298,7 @@ const tricareChange = moved(CHANGE, 'tricare', {
       { ask: 'New referrals', can: 'A patient with a military primary care manager asks them. Others ask the regional contractor.', rules: [triMoving] },
       { ask: 'Case management', can: 'The care team or the contractor arranges the handoff.', rules: [triMoving] },
     ],
-    dont: ['Don’t tell a patient who is moving to disenroll first.', 'Don’t assume an old referral still works. Ask the new contractor.'],
+    dont: ['Don’t tell a patient who is moving to disenroll first.', 'Don’t let a patient move without asking the current contractor to transfer active referrals.'],
   },
 });
 
@@ -370,7 +372,7 @@ Signature and date: ____`,
 /* ---------- TRICARE For Life ---------- */
 const lifeFirst: readonly Rule[] = [life('pp. 32, 38'), tri('10', '(a)(1)(ii)(B)')];
 const lifeWho: readonly Who[] = [
-  { ask: 'Appeal to WPS', can: 'The patient. Anyone else needs a signed appointment of representative form, with exceptions for parents and attorneys.', rules: [life('p. 39')] },
+  { ask: 'Appeal to WPS', can: 'The patient, or a provider outside the network that accepted TRICARE’s payment on the claim. Anyone else needs a signed appointment of representative form, with exceptions for a parent of a child and for attorneys.', rules: [life('p. 39')] },
   { ask: 'Appeal to Medicare', can: 'Medicare’s own rules on who may ask. Open that staff sheet.', rules: [life('p. 38')] },
 ];
 const lifeLetter = (asks: string, why: string, fast?: string): string => letterTo('WPS/TRICARE For Life, Attn: Appeals, P.O. Box 7490, Madison, WI 53707-7490', TRICARE_ID, asks, why, fast);
@@ -386,9 +388,9 @@ const lifeBefore = refused('before', 'tricare-life', {
   },
   steps: [
     { do: 'Look at the top of the letter', say: 'Medicare pays first for most care. TRICARE goes first when Medicare doesn’t cover the service, or when you’ve used up your Medicare benefit. Not sure? Call WPS and ask, “Who is the first payer for this?”', rules: [life('p. 14')] },
-    { do: 'Medicare said no', say: 'Use the Medicare steps. TRICARE looks again only if Medicare changes its answer. Is your Medicare through a private plan? Go back and pick “Medicare Advantage.”', rules: lifeFirst, link: appeal('medicare-before', 'Medicare’s steps') },
+    { do: 'Medicare said no', say: 'Use the Medicare steps. If Medicare then pays, TRICARE looks again. Did Medicare say no because your days ran out, or because it never covers this? TRICARE may pay first, so call WPS too. Is your Medicare through a private plan? Go back and pick “Medicare Advantage.”', rules: lifeFirst, link: appeal('medicare-before', 'Medicare’s steps') },
     { do: 'TRICARE said no, and you can’t safely wait', say: 'Ask WPS for an “expedited” review within 3 days of getting the letter. Call to ask how to send it today.', rules: [life('p. 39')] },
-    { do: 'TRICARE said no, and it can wait', say: 'Write to WPS within 90 days. Sign it, and add a copy of the denial and a letter from your doctor.', rules: [life('pp. 38–40')] },
+    { do: 'TRICARE said no, and it can wait', say: 'Write to WPS within 90 days. Sign it, and add a copy of the denial and a letter from your doctor. Still no? There are two more levels, and each has its own deadline.', rules: [life('pp. 38–40'), triAppeals, tri('10', '(c), (d)')], link: appeal('tricare-before', 'See the next levels') },
     { do: 'Was it a drug?', say: 'TRICARE’s drug plan has its own appeal. Send a signed letter to Express Scripts within 90 days of the decision.', rules: [triPharmacy] },
   ],
   calls: [...LIFE_CALLS, DRUGS],
@@ -406,7 +408,7 @@ const lifeAfter = refused('after', 'tricare-life', {
   steps: [
     { do: 'Put your two papers side by side', say: 'Medicare sends a Medicare Summary Notice. TRICARE sends an EOB. Neither one is a bill. Find out which of them refused to pay.', rules: [life('pp. 33, 38')] },
     { do: 'Medicare refused', say: 'Appeal to Medicare. If it then pays something, TRICARE will look at its share.', rules: lifeFirst, link: appeal('medicare-after', 'Medicare’s steps') },
-    { do: 'Only TRICARE refused', say: 'Write to WPS within 90 days. Say why the care should be paid, sign it, and add a copy of the EOB. You can’t appeal the price TRICARE allows, or whether you’re eligible.', rules: [life('pp. 38–40')] },
+    { do: 'Only TRICARE refused', say: 'Write to WPS within 90 days. Say why the care should be paid, sign it, and add a copy of the EOB. You can’t appeal the price TRICARE allows, or whether you’re eligible. Still no? There are two more levels, and each has its own deadline.', rules: [life('pp. 38–40'), triAppeals, tri('10', '(c), (d)')], link: appeal('tricare-after', 'See the next levels') },
     { do: 'Did the doctor opt out of Medicare?', say: 'Then Medicare pays nothing. TRICARE usually pays up to 20% of its allowed amount, and you may owe the rest. Before you pay, call WPS and check the claim.', rules: [life('pp. 14, 17')] },
     { do: 'Bill in collections?', say: 'A TRICARE Debt Collection Assistance Officer can look into TRICARE’s part and write to the collection agency.', rules: [life('p. 33')], link: { href: 'https://tricare.mil/customerservice', label: 'Find one near you' } },
   ],
@@ -429,8 +431,8 @@ const lifeEnding = refused('ending', 'tricare-life', {
   steps: [
     { do: 'Is Medicare paying for this care?', say: 'It usually is. Use Medicare’s fast appeal right now.', rules: [life('pp. 14, 38')], link: appeal('medicare-ending', 'Medicare’s steps') },
     { do: 'In a nursing facility, near day 100?', say: 'Medicare stops at 100 days. TRICARE can go on paying for skilled nursing you still need, but it must approve it from day 101. Ask the facility to call WPS before then.', rules: [life('p. 23')] },
-    { do: 'In a hospital that TRICARE pays for first?', say: 'Ask for the “notice of noncoverage.” Ask for a review by noon of the next work day after you get it. You can’t be made to pay until the reviewer answers.', rules: [triHospital] },
-    { do: 'Other care that TRICARE pays for first', say: 'If TRICARE refuses to approve more, ask WPS for an “expedited” review within 3 days of getting the letter. Don’t count on it paying while you wait.', rules: [life('p. 39')] },
+    { do: 'In a hospital that TRICARE pays for first?', say: 'Ask for the “notice of noncoverage.” If it says your doctor agrees, ask for a review by noon of the next work day. Then you can’t be made to pay before the answer. If it says the reviewer already agreed, write right away and ask it to look again. The hospital can bill you from the third day after the notice, even while you wait.', rules: [triHospital] },
+    { do: 'Other care that TRICARE pays for first', say: 'If TRICARE refuses to approve more, ask WPS for an “expedited” review within 3 days of getting the letter. Missed that? You have 90 days from the date on it to appeal. Don’t count on TRICARE paying while you wait.', rules: [life('p. 39')] },
   ],
   calls: [MEDICARE, WPS, CRISIS],
   letter: lifeLetter('I am appealing your decision of ____ to stop or cut back ____. TRICARE is the first payer because ____.', 'I still need this care because ____.', 'Waiting could seriously harm my health. Please do an expedited review.'),
@@ -611,7 +613,7 @@ const vaBefore = refused('before', 'va', {
   steps: [
     { do: 'Ask your care team why', say: 'Say: “What was decided, who decided it, and why? Can we settle it now?” Write down the date and the answer.' },
     { do: 'Write a clinical appeal', say: 'Give it to the patient advocate at your VA facility. Say what you need and why. If a delay could hurt you, say how: VA must consider your safety and speed up as needed. Can’t write it? The advocate will help.', rules: [clinical('3.a, 5.c')] },
-    { do: 'Count the days', say: 'If VA refused care outside VA, an answer is due in 3 business days. For any other treatment decision, it’s 45 business days.', rules: vaDays },
+    { do: 'Count the days', say: 'If VA said you don’t qualify for care outside VA, an answer is due in 3 business days. For any other treatment decision, it’s 45 business days.', rules: vaDays },
     vaVisn,
     { do: 'Getting worse while you wait?', say: 'Tell your care team today. In an emergency, go to the nearest emergency room, VA or not, and have someone tell VA within 72 hours.', rules: [vet('4020', '(c)'), vaEmergency] },
   ],
@@ -636,7 +638,7 @@ const vaAfter = refused('after', 'va', {
     lines: [
       { say: 'A copay bill from VA: 30 days to dispute it without late charges. You have 1 year to ask VA to forgive it.', rules: [vaCopay, vaDebt] },
       { say: 'A letter that VA won’t pay a claim: 1 year from the decision to ask for a review.', rules: [yearToReview] },
-      { say: 'Emergency care VA wasn’t told about within 72 hours: file a claim. You usually have 90 days after you leave the hospital, or 2 years if a service-connected condition was treated.', rules: [vaEmergency, vet('1004', '(d)'), vet('126')] },
+      { say: 'Emergency care VA didn’t approve, or wasn’t told about within 72 hours: file a claim. You usually have 90 days after you leave the hospital, or 2 years if a service-connected condition was treated.', rules: [vaEmergency, vet('1004', '(d)'), vet('126')] },
     ],
   },
   steps: [
@@ -680,7 +682,7 @@ const vaEnding = refused('ending', 'va', {
   steps: [
     { do: 'Is it mental health care?', say: 'If you’re in crisis or thinking about suicide, call 988 and press 1, at any hour. Don’t wait for an appeal.' },
     { do: 'Ask for a bridge', say: 'Tell your care team: “I can’t safely go without this. What will cover me until it’s settled?” Ask for refills, a few more visits or a new referral.' },
-    { do: 'File a clinical appeal', say: 'Give it to the patient advocate at your VA facility today. Say what could happen if the care stops. VA must consider your safety and speed up as needed. A dispute over care outside VA is due an answer in 3 business days, and others in 45.', rules: [clinical('4.b, 5.c')] },
+    { do: 'File a clinical appeal', say: 'Give it to the patient advocate at your VA facility today. Say what could happen if the care stops. VA must consider your safety and speed up as needed. A dispute over whether you qualify for care outside VA is due an answer in 3 business days, and others in 45.', rules: [clinical('4.b, 5.c')] },
     { do: 'Did your outside approval just run out?', say: 'That may need a new referral, not an appeal. You or your provider can ask for it.', rules: [vaReferral], link: { href: '/patients/care-interrupted/#va-left', label: 'How to renew it' } },
     vaVisn,
   ],
@@ -862,15 +864,15 @@ const DONT_OLD = 'Don’t follow the “reconsideration, then review” steps in
 const champBefore = refused('before', 'champva', {
   clock: {
     figure: '1 year',
-    say: 'to appeal a refused approval, from the date of VA’s notice. Send it before you get the care: VA won’t review a refused approval afterward.',
-    staff: 'to appeal a refused approval, from the date of VA’s notice. It has to go in before the care: VA won’t review a refused approval afterward.',
-    rules: [guide('p. 62')],
+    say: 'to appeal a refused approval, from the date of VA’s notice. Send it before the care if you can. Already had the care? Send in the claim. If CHAMPVA refuses it, you have 1 year from that decision to ask for a review.',
+    staff: 'to appeal a refused approval, from the date of VA’s notice. Send it before the care if you can. After the care, file the claim: a refused claim can be reviewed for 1 year from that decision.',
+    rules: [guide('pp. 59–63')],
   },
   facts: { title: 'Does it need approval at all?', lines: [{ say: `${NEEDS_APPROVAL} For most other care you can just go.`, rules: [champApproval] }] },
   steps: [
     { do: 'Call CHAMPVA', say: 'Ask: “Why was this refused? What was missing?” If only a paper was missing, your provider can send the request again.', rules: [champApproval] },
     champOther,
-    { do: 'Write your appeal', say: 'Say why the decision is wrong. Add a copy of the denial and new records from your doctor.', rules: [guide('p. 62')] },
+    { do: 'Write your appeal', say: 'Say why the decision is wrong. Add a copy of the denial and new records from your doctor.', rules: [guide('pp. 59–63')] },
     { do: 'Can’t safely wait?', say: 'Mail it today, then call and say it’s urgent. Ask when you’ll have an answer. Ask your doctor what care you can get in the meantime that needs no approval.' },
     { do: 'Can’t do it alone?', say: 'Veterans service organizations help for free.', rules: [guide('p. 63')], link: { href: 'https://www.va.gov/ogc/apps/accreditation/index.asp', label: 'Find one' } },
   ],
@@ -915,12 +917,12 @@ const champEnding = refused('ending', 'champva', {
     figure: 'Call today',
     say: 'and ask for the last day CHAMPVA will cover. Don’t count on it paying while you appeal. You have 1 year to appeal a refused approval.',
     staff: 'and ask for the last day CHAMPVA will cover. It may not pay during an appeal. The patient has 1 year to appeal a refused approval.',
-    rules: [guide('p. 62')],
+    rules: [guide('pp. 59–63')],
   },
   steps: [
     { do: 'Find out what CHAMPVA needs', say: 'For care that goes on a long time, it may ask for records or a treatment plan. That may be all that’s missing.', rules: [guide('p. 11')] },
     { do: 'Ask your provider to send it now', say: 'If the care needs approval, ask them to request more days before the approved ones end, with the treatment plan.', rules: [champApproval] },
-    { do: 'Refused? Appeal right away', say: 'Write to CHAMPVA Appeals, P.O. Box 600, Spring City, PA 19475. Add the denial and new records. Do it before the care you’re asking for takes place.', rules: [guide('p. 62')] },
+    { do: 'Refused? Appeal right away', say: 'Write to CHAMPVA Appeals, P.O. Box 600, Spring City, PA 19475. Add the denial and new records. Send it before the care if you can. Already had the care? Send in the claim, and if CHAMPVA refuses it, ask for a review.', rules: [guide('pp. 59–63')] },
     { do: 'Know the price before you go on', say: 'Ask your provider: “What would I owe for each visit if CHAMPVA doesn’t pay? Is there a safe way to space them out?”' },
     { do: 'Is it mental health or addiction care?', say: 'Ask your provider for a safety plan before the last visit. In a crisis, call 988 at any hour.' },
   ],

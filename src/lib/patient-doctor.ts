@@ -57,7 +57,7 @@ const privateSheet = (c: Choice, lines: readonly Fact[], calls: readonly Call[])
 
 const sheets: readonly Sheet[] = [
   privateSheet(INSURED, [
-    { say: 'HealthCare.gov plans are held to these waits: 10 business days for mental health or addiction care, 15 for a routine primary care visit, 30 for a specialist. They must meet them at least 9 times in 10.', rules: [cfr(45, 156, '230', '(a)(2)(i)(B)'), waitGuide] },
+    { say: 'HealthCare.gov plans must meet these waits at least 9 times in 10: 10 business days for mental health or addiction care, 15 for a routine primary care visit, 30 for a specialist. A state that reviews networks itself sets its own test, so ask your state insurance department.', rules: [cfr(45, 156, '230', '(a)(2)(i)(B)'), cfr(45, 155, '1050', '(d)'), waitGuide] },
     { say: 'Waiting longer? Ask the plan to cover an outside doctor. Federal law doesn’t force it to for a long wait, but your state may: call your state insurance department.', rules: [qhp] },
     ...exceptions([preventiveInsurer, preventive]),
   ], [STATE_INSURANCE, LABOR, GOVERNMENT_JOB]),
@@ -78,7 +78,7 @@ const sheets: readonly Sheet[] = [
       title: 'What your plan owes you',
       lines: [
         { say: 'HMOs, PPOs and most other plans must arrange and cover outside care, at your in-network cost, if the network can’t meet your medical need.', rules: [ma('112', '(a)(1)(iii)')] },
-        { say: 'It must also have specialists within set travel limits. None close enough? Ask it to cover one outside, and call 1-800-MEDICARE.', rules: [ma('116')] },
+        { say: 'Its network must also put many kinds of specialists within set travel limits of most people in your county. None close enough to you? Ask it to cover one outside, and call 1-800-MEDICARE.', rules: [ma('116')] },
         { say: 'An office that sees you generally can’t collect more than under Original Medicare, but it can say no to seeing you.', rules: [ma('214', '(a)')] },
         { say: 'Plans generally can’t pay a doctor who has opted out of Medicare.', rules: [ma('220')] },
       ],

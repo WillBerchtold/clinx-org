@@ -41,6 +41,7 @@ const estimate = (at: string): Rule => cfr(45, 149, '610', at);
 const dispute = cfr(45, 149, '620');
 const marketplace = page('CMS, special enrollment periods', 'https://www.cms.gov/marketplace/technical-assistance-resources/special-enrollment-periods-fact-sheet.pdf');
 
+const enrollWindow = page('HealthCare.gov, when you can enroll', 'https://www.healthcare.gov/coverage-outside-open-enrollment/special-enrollment-period/');
 const medigap = (at = ''): Rule => usc(42, '1395ss', at);
 const guide = page('Medicare, Choosing a Medigap Policy', 'https://www.medicare.gov/publications/02110-choosing-a-medigap-policy.pdf');
 const medicareAppeal = (section: string, at: string): Rule => cfr(42, 405, section, at);
@@ -169,8 +170,8 @@ const govOlder: Fact = { say: 'Do the plan’s papers say it is “grandfathered
 const govFacts: NonNullable<Sheet['facts']> = { title: 'Find out first', lines: [insuredOrNot, govOlder] };
 const govClock: Clock = { figure: '180 days', say: 'to appeal, from the day you get the letter.', staff: 'to appeal, from the day the patient gets the letter.', rules: [job('(h)(3)(i)'), outside('(b)(2)(i)')] };
 const govSend = (days: string, half: string, reason: string): Step => ({ do: 'Send your appeal', say: `${reason} Ask for your file too. It’s free. The plan has ${days} days to answer, or ${half} for each round if it makes you appeal twice. Keep a copy.`, rules: [job('(h)(2)(iii), (i)(2)'), outside('(b)(2)(i)')] });
-const govOutside: Step = { do: 'Still no? Ask for an outside review', say: 'If the reason was medical, or it’s a surprise bill, someone independent can look again. Ask within 4 months of the final no. Use the address on your letter. If it names the federal review process, call 1-888-866-6205.', rules: [outside('(d)(2)(i), (d)(4)'), federalReview] };
-const govReviewWho: Who = { ask: 'Outside review', can: 'The patient. The letter says where to send it. The review run by the federal health department takes up to 45 days, or 72 hours if it’s urgent.', rules: [federalReview] };
+const govOutside: Step = { do: 'Still no? Ask for an outside review', say: 'Someone independent can look again if the reason was medical, it’s a surprise bill, or coverage was canceled back to a past date. Ask within 4 months of the final no. Urgent? Ask now, along with your fast appeal: it takes up to 72 hours. Use the address on your letter, or call 1-888-866-6205 if it names the federal review.', rules: [outside('(d)(1)(i), (d)(2)(i), (d)(3)'), federalReview] };
+const govReviewWho: Who = { ask: 'Outside review', can: 'The patient, or someone the patient authorizes. The letter says where to send it. The review run by the federal health department takes up to 45 days, or 72 hours if it’s urgent.', rules: [federalReview] };
 const DONT_LABOR = 'Don’t send them to the U.S. Labor Department. Its job plan law doesn’t cover government plans.';
 const govCalls: readonly Call[] = [FEDERAL_REVIEW, CMS_JOB, INSURED_PLAN];
 
@@ -338,10 +339,10 @@ const fedClock: Clock = {
   rules: [claims('105', '(b)(1)'), blue('section 8')],
 };
 const fedOrder: Fact = { say: 'You go to your plan first, then to the U.S. Office of Personnel Management (OPM). OPM can make the plan pay.', rules: [claims('105', '(a)(1)'), fehbLaw('8902', '(j)')] };
-const fedDrugs: Fact = { say: 'Do your drugs come through a Medicare drug plan that is part of your federal plan? Then use Medicare’s steps, not OPM’s. You have 60 days. Go back and pick “Medicare drug coverage.”', rules: [postal('section 8(a)'), cfr(42, 423, '582', '(b)')] };
+const fedDrugs: Fact = { say: 'Do your drugs come through a Medicare drug plan that is part of your federal plan? Then use Medicare’s steps, not OPM’s. You have 60 days from the day you get the drug plan’s written no. Go back and pick “Medicare drug coverage.”', rules: [postal('section 8(a)'), cfr(42, 423, '582', '(b)')] };
 const fedFacts: NonNullable<Sheet['facts']> = { title: 'How it works', lines: [fedOrder, fedDrugs] };
 const fedWrite = (reason: string): Step => ({ do: 'Write to your plan', say: `Say why the no is wrong, using your brochure’s own words. Section 5 lists what’s covered. ${reason} Copies of your file are free. The plan has 30 days to answer or ask for more.`, rules: [claims('105', '(b)(2), (c)(1)'), blue('section 8')] });
-const fedOpm: Step = { do: 'Still no? Write to OPM', say: 'OPM must have your letter within 90 days of the date on the plan’s second no. If the plan never answered, it’s 120 days from the day you first wrote. Section 8 of your brochure has the address. OPM decides, or tells you where things stand, within 60 days.', rules: [claims('105', '(d)(3), (e)(1)'), blue('section 8'), postal('section 8')] };
+const fedOpm: Step = { do: 'Still no? Write to OPM', say: 'OPM must have your letter within 90 days of the date on the plan’s second no. If the plan never answered, it’s 120 days from the day you first wrote. If it asked for papers and never decided, it’s 120 days from the day it asked. Section 8 of your brochure has the address. OPM has 90 days to answer. Some brochures say 60.', rules: [claims('105', '(d)(3), (e)(1), (e)(4)'), blue('section 8'), postal('section 8')] };
 const fedCourt: Step = { do: 'If OPM says no', say: 'The only step left is to sue OPM in federal court. You have until December 31 of the third year after the year you got the care, or the year it was refused in advance. Talk to a lawyer well before then.', rules: [claims('107', ''), blue('section 8')] };
 const fedAskPlan: Who = { ask: 'Asking the plan to look again', can: 'The patient, or a representative the patient names.', rules: [blue('section 7'), claims('105', '(a)(2)')] };
 const fedAskOpm: Who = { ask: 'Asking OPM', can: 'The patient. Your clinic can too, if it sends the patient’s specific written consent with the request.', rules: [claims('105', '(a)(2)'), blue('section 8'), postal('section 8')] };
@@ -449,7 +450,7 @@ const federalCare: readonly Sheet[] = [
     facts: {
       title: 'Good to know',
       lines: [
-        { say: 'Pregnant? You can stay with your specialist until the end of your care after the birth. Some plans start this right in the second trimester.', rules: [blue('section 3'), page('HealthPartners federal brochure, 2027, section 3', `${brochures}/73-009.pdf`)] },
+        { say: 'Pregnant? You can stay with your specialist until the end of your care after the birth, whichever trimester you’re in. Does your brochure say only the second or third? Tell your plan about OPM Carrier Letter 2022-12.', rules: [opmLetter(2022, '2022-12'), blue('section 3')] },
         { say: 'Your brochure calls this “transitional care.” Look in Section 3.', rules: [blue('section 3')] },
       ],
     },
@@ -555,8 +556,8 @@ const federalRules = one(F, {
 /* ========== Church plan, or an older "grandfathered" plan ========== */
 const C = 'church';
 const churchKind: Fact = { say: 'Church plan, not grandfathered: you can appeal, and then get an outside review. The Labor Department usually can’t help, because its job plan law leaves out most church plans.', rules: [notLaborPlan('(b)(2)'), churchAppeal('(b), (d)')] };
-const olderKind: Fact = { say: 'Grandfathered plan from a private job: you can appeal, but you get an outside review only for a surprise bill.', rules: [job('(h)'), older('(c)(1)'), outside('(a)(1)(ii)')] };
-const paperKind: Fact = { say: 'Any other grandfathered plan (a church’s, a government’s, or one you bought yourself): the plan’s papers and your state’s law set your appeal.', rules: [older('(c)(1)'), notLaborPlan('(b)')] };
+const olderKind: Fact = { say: 'Grandfathered plan from a private job: you can appeal. Federal law gives an outside review only for a surprise bill. If the plan is insured, your state may give you more, so call your state insurance department.', rules: [job('(h)'), older('(c)(1)'), outside('(a)(1)(ii)'), usc(42, '300gg-23', '(a)(1)')] };
+const paperKind: Fact = { say: 'Any other grandfathered plan (a church’s, a government’s, or one you bought yourself): the plan’s papers and your state’s law set your appeal. A surprise bill also gets an outside review under federal law.', rules: [older('(c)(1)'), notLaborPlan('(b)'), outside('(a)(1)(ii)')] };
 const churchFacts: NonNullable<Sheet['facts']> = { title: 'Which one is yours?', lines: [churchKind, olderKind, paperKind] };
 const churchClock: Clock = {
   figure: '180 days',
@@ -567,7 +568,7 @@ const churchClock: Clock = {
 const askKind: Step = { do: 'Call the plan and ask three things', say: '“Is this plan grandfathered? Is it insured or self-funded? What is my deadline?” If it’s grandfathered, its papers must say so.', rules: [older('(a)(2)(i)')] };
 const churchSend = (reason: string): Step => ({ do: 'Send your appeal', say: `${reason} Ask for your file and the criteria used. Send it to the address on your letter, and keep a copy.` });
 const churchFast: Step = { ...fastStep([job('(h)(3)(vi), (i)(2)(i), (b)(4)'), churchAppeal('(b)(2)(i)')]), say: 'Call the plan. A church plan that isn’t grandfathered, or an older plan from a private job, has 72 hours to decide. Ask any other plan to match that. A doctor or nurse who knows your condition can ask for you.' };
-const churchOutside: Step = { do: 'Still no? Ask about an outside review', say: 'In a church plan that isn’t grandfathered, ask within 4 months of the final no, if the reason was medical or it’s a surprise bill. In a grandfathered plan, it’s only for surprise bills. Your letter says where to send it.', rules: [churchAppeal('(d)'), outside('(a)(1)(ii)')] };
+const churchOutside: Step = { do: 'Still no? Ask about an outside review', say: 'Not grandfathered: ask within 4 months of the final no, if the reason was medical, it’s a surprise bill, or coverage was canceled back to a past date. Urgent? Ask now, along with your fast appeal. Grandfathered: federal law gives this only for surprise bills, but state law may add more if the plan is insured.', rules: [churchAppeal('(d)'), outside('(a)(1)(ii)'), usc(42, '300gg-23', '(a)(1)')] };
 const churchStaffKind: Who = { ask: 'Who oversees it', can: 'Insured: the state insurance department. Grandfathered plan from a private job: the U.S. Labor Department. Self-funded church plan: use the plan’s appeal and the outside review.', rules: [notLaborPlan('(b)(2)'), churchAppeal('(d)')] };
 const DONT_LABOR_CHURCH = 'Don’t send a church plan’s member to the Labor Department unless the plan says it chose to follow that law.';
 const churchCalls: readonly Call[] = [CARD, INSURED_PLAN, { ...LABOR, who: 'Older plan from a private job' }];
@@ -726,7 +727,7 @@ const estimateStep: Step = { do: 'Get the price in writing first', say: 'Say you
 const lowerPrice: Step = { do: 'Ask for a lower price', say: 'Ask the billing office: “Do you have financial help or a discount? Can I pay over time?”' };
 const lowerBill: Step = { ...lowerPrice, say: `${lowerPrice.say} Ask it to hold the bill while you appeal.` };
 const otherCoverage: Step = { do: 'Look for other coverage', say: 'Call HealthCare.gov at 1-800-318-2596 and ask when you can join a plan. Ask your state Medicaid agency if you qualify for Medicaid.' };
-const bigBill = (rules: readonly Rule[]): Step => ({ do: 'Compare the bill with your estimate', say: 'Did you get a good faith estimate before the care? If the bill is $400 or more above it, you can dispute the bill within 120 days of getting it. There’s a small fee. Call 1-800-985-3059.', rules: [dispute, ...rules] });
+const bigBill = (rules: readonly Rule[]): Step => ({ do: 'Compare the bill with your estimate', say: 'Did you get a good faith estimate before the care? If one provider or facility bills $400 or more above its part of the estimate, you can dispute that bill within 120 days of first getting it. There’s a small fee. Until it’s settled, they can’t send it to collections. Call 1-800-985-3059.', rules: [dispute, ...rules] });
 const estimateWho = (rules: readonly Rule[]): Who => ({ ask: 'Good faith estimate', can: 'Your clinic owes one. Visit booked 3 or more business days ahead: within 1 business day. Booked 10 or more ahead, or the patient asks: within 3.', rules: [estimate('(b)(1)(vi)'), ...rules] });
 const lossDoor: Fact = { say: 'When a short-term plan ends, that alone doesn’t let you join a Marketplace plan. You wait for Open Enrollment, unless something else opens the door.', rules: [marketplace] };
 
@@ -936,7 +937,7 @@ const shortCare: readonly Sheet[] = [
       title: 'Before you leave other coverage',
       lines: [
         lossDoor,
-        { say: 'Lost other health coverage in the last 60 days? You may be able to join a Marketplace plan now instead. It usually doesn’t count if you dropped the coverage yourself or stopped paying. Call 1-800-318-2596 before the 60 days run out.', rules: [marketplace] },
+        { say: 'Lost other health coverage in the last 60 days, or Medicaid or CHIP in the last 90? You may be able to join a Marketplace plan now instead. It usually doesn’t count if you dropped the coverage yourself or stopped paying. Call 1-800-318-2596 before that time runs out.', rules: [marketplace, enrollWindow] },
       ],
     },
     steps: [
@@ -948,7 +949,7 @@ const shortCare: readonly Sheet[] = [
     calls: [MARKETPLACE, MEDICAID, STATE_INSURANCE],
     staff: {
       say: ['“Before you switch, let’s ask if the new plan covers what we’re treating you for.”', '“Did you lose other coverage lately? You may have a short time to join a Marketplace plan.”'],
-      who: [{ ask: 'Joining a Marketplace plan', can: 'A patient who lost qualifying coverage in the last 60 days may be able to join. Losing a short-term plan doesn’t count.', rules: [marketplace] }],
+      who: [{ ask: 'Joining a Marketplace plan', can: 'A patient who lost qualifying coverage in the last 60 days (Medicaid or CHIP: 90) may be able to join. Losing a short-term plan doesn’t count.', rules: [marketplace, enrollWindow] }],
       dont: ['Don’t say treatment under way will be covered. Ask the company in writing.', 'Don’t tell them to drop the old plan before the new one answers.'],
     },
   }),
@@ -980,14 +981,14 @@ const sharingCare: readonly Sheet[] = [
     },
     steps: [
       { do: 'Haven’t joined yet?', say: 'Ask: “Will you share the cost of my treatment for ____? Is there a wait for a problem I already have? Is there a dollar limit?” Read those pages of the guidelines yourself.' },
-      { do: 'Compare it with real insurance', say: 'Call HealthCare.gov at 1-800-318-2596. If you lost other coverage in the last 60 days, and didn’t drop it yourself, you may be able to join a plan now. Ask your state Medicaid agency if you qualify.', rules: [marketplace] },
+      { do: 'Compare it with real insurance', say: 'Call HealthCare.gov at 1-800-318-2596. If you lost other coverage in the last 60 days, or Medicaid or CHIP in the last 90, and didn’t drop it yourself, you may be able to join a plan now. Ask your state Medicaid agency if you qualify.', rules: [marketplace, enrollWindow] },
       { do: 'Already joined?', say: 'Tell your doctor’s office you’ll be paying yourself. Ask for a good faith estimate and financial help before the next visit.' },
       handover,
     ],
     calls: [MARKETPLACE, MEDICAID, { who: 'The ministry', say: 'Ask for its member guidelines' }],
     staff: {
       say: ['“Before you join, let’s ask if the ministry shares the cost of what we’re treating you for.”', '“If you’ve joined, we’ll give you a price in writing for the next visits.”'],
-      who: [{ ask: 'Joining a Marketplace plan instead', can: 'A patient who lost qualifying coverage in the last 60 days may be able to join.', rules: [marketplace] }, estimateWho([estimate('(a)(2)(xiii)')])],
+      who: [{ ask: 'Joining a Marketplace plan instead', can: 'A patient who lost qualifying coverage in the last 60 days (Medicaid or CHIP: 90) may be able to join.', rules: [marketplace, enrollWindow] }, estimateWho([estimate('(a)(2)(xiii)')])],
       dont: ['Don’t say treatment under way will be shared.', DONT_INSURED],
     },
   }),
@@ -1107,7 +1108,7 @@ My address is [address].
 /* ========== Original Medicare and a Medigap policy ========== */
 const MG = 'medigap';
 const follows: Fact = { say: 'Medigap pays part of what you owe after Original Medicare pays. It follows what Medicare decides.', rules: [medigap('(c)(3)'), guide] };
-const waiting: Fact = { say: 'A new policy can hold back its share for a health problem you already had, for up to 6 months. Medicare still pays its part.', rules: [guide] };
+const waiting: Fact = { say: 'A new policy can sometimes hold back its share for a health problem you already had, for up to 6 months. It can’t if you bought it with a guaranteed right, or had 6 months of other coverage with no break longer than 63 days. Medicare still pays its part.', rules: [guide] };
 const select: Fact = { say: 'A Medicare SELECT policy has its own network. Outside it, except in an emergency, you may owe some or all of what the policy would have paid.', rules: [guide] };
 const medigapPhone: Call = { who: 'Your Medigap company', say: 'The number on your Medigap card' };
 const askMedigap: Step = { do: 'Get the company’s no in writing', say: 'Ask which words in your policy it’s using, and how to appeal and by when. The policy and your state’s law set those steps.' };
@@ -1246,7 +1247,7 @@ const medigapCare: readonly Sheet[] = [
       title: 'When you have a right to buy',
       lines: [
         { say: 'In the 6 months that start when you’re 65 or older and have Part B. This comes once.', rules: [medigap('(s)(2)'), guide] },
-        { say: 'When your Medicare Advantage plan leaves your area, you move out of it, a job or retiree plan that pays after Medicare ends, or your Medigap company goes bankrupt.', rules: [medigap('(s)(3)'), guide] },
+        { say: 'When your Medicare Advantage plan leaves Medicare or your area, its network has a significant change and you go to Original Medicare, you move out of its area, a job or retiree plan that pays after Medicare ends, or your Medigap company goes bankrupt.', rules: [medigap('(s)(3)'), guide] },
         { say: 'When you tried Medicare Advantage for the first time and leave within the first year, in many cases.', rules: [guide] },
         { say: 'Under 65? Your state decides. Ask your Medicare counselor (SHIP).', rules: [guide] },
       ],

@@ -9,11 +9,12 @@ const care = (at: string): Rule => usc(42, '300gg-113', at);
 const careJob: Rule = usc(29, '1185g', '(a), (b)');
 const healthcareGov = (at: string): Rule => cfr(45, 156, '230', at);
 
+const medigapGuide = page('Medicare, Choosing a Medigap Policy', 'https://www.medicare.gov/publications/02110-choosing-a-medigap-policy.pdf');
 const assignment = page('Medicare.gov, does your provider accept Medicare', 'https://www.medicare.gov/basics/costs/medicare-costs/provider-accept-Medicare');
 /** What helps someone who changed private plans, whoever made the change. */
 const SWITCHING: readonly { say: string; rules: readonly Rule[] }[] = [
   { say: 'Many insurers have promised to honor approvals you already have when you switch. Ask yours to.', rules: [page('U.S. Health Department, June 2025', 'https://www.cms.gov/newsroom/press-releases/hhs-secretary-kennedy-cms-administrator-oz-secure-industry-pledge-fix-broken-prior-authorization')] },
-  { say: 'Left a job? You may be able to keep the old plan, and doctor, for a while (COBRA). You get at least 60 days to choose, and usually pay the full price.', rules: [usc(29, '1165')] },
+  { say: 'Left a job? You may be able to keep the old plan, and doctor, for a while (COBRA). You get at least 60 days to choose, from the day your coverage ends or the date of your COBRA notice, whichever is later. You usually pay the full price.', rules: [usc(29, '1165')] },
 ];
 
 const LEFT = 'left';
@@ -111,8 +112,8 @@ const sheets: readonly Sheet[] = [
       lines: [
         { say: 'Federal rules set no number of days with a doctor who leaves. The notice must say how to ask to finish your treatment.', rules: [ma('2267', '(e)(12)')] },
         { say: 'If the network can’t meet your need, most plans must cover outside care at in-network cost.', rules: [ma('112', '(a)(1)(iii)')] },
-        { say: 'If Medicare finds the network change is a big one, you get about three months to switch plans or go to Original Medicare. Ask 1-800-MEDICARE.', rules: [ma('62', '(b)(23)')] },
-        { say: 'From January 1 to March 31, anyone in one of these plans can change once.', rules: [ma('62', '(a)(3)')] },
+        { say: 'If Medicare finds the network change is a big one, you get about three months to switch plans or go to Original Medicare. Ask 1-800-MEDICARE. If you go to Original Medicare for this reason, you have a right to buy certain Medigap policies. Apply no later than 63 days after your plan coverage ends.', rules: [ma('62', '(b)(23)'), medigapGuide] },
+        { say: 'From January 1 to March 31, anyone in one of these plans can change once. That alone gives you no right to buy a Medigap policy (extra insurance for Original Medicare). Before you leave for Original Medicare, make sure a company will sell you one.', rules: [ma('62', '(a)(3)'), medigapGuide] },
       ],
     },
     steps: [{ do: 'Read the notice', say: 'It should name other doctors and say how to ask to continue your treatment.', rules: [ma('2267', '(e)(12)')] }, askNow, askDoctor, ifNo('medicare-advantage-before', [ma('566', '(b)(3)')])],
@@ -121,7 +122,7 @@ const sheets: readonly Sheet[] = [
     staff: {
       say: [SAY_NOW, '“Bring the notice. It says how to ask to continue your treatment.”'],
       who: [
-        { ask: 'Changing plans', can: 'After a network change Medicare calls significant, the patient can switch: the month they’re told and the two after.', rules: [ma('62', '(b)(23)')] },
+        { ask: 'Changing plans', can: 'After a network change Medicare calls significant, the patient can switch: the month they’re told and the two after.', rules: [ma('62', '(b)(23)'), medigapGuide] },
         { ask: 'The warning', can: 'Goes to recent patients. For a doctor removed for cause, the plan only has to try to meet the dates.', rules: [ma('111', '(e)')] },
         { ask: 'Outside care', can: 'If the network can’t meet the need, ask for it at in-network cost.', rules: [ma('112', '(a)(1)(iii)')] },
       ],
@@ -135,7 +136,7 @@ const sheets: readonly Sheet[] = [
       lines: [
         { say: 'Stopped “taking assignment”? You can stay. Medicare still pays its share, and you may pay up to 15% more.', rules: [assignment] },
         { say: 'Opted out of Medicare? Medicare won’t pay them, except in an emergency or urgent case.', rules: [cfr(42, 405, '440')] },
-        { say: 'A hospital, nursing facility, home health agency or hospice leaving Medicare? It can keep being paid for your care for up to 30 days.', rules: [cfr(42, 489, '55')] },
+        { say: 'A hospital, nursing facility, home health agency or hospice leaving Medicare? If you were admitted, or your home health or hospice plan was set up, before it left, it can be paid for your care for up to 30 more days.', rules: [cfr(42, 489, '55')] },
       ],
     },
     steps: [
@@ -154,7 +155,7 @@ const sheets: readonly Sheet[] = [
     },
   }),
   sheet(LEFT, MEDICAID_PLAN, {
-    clock: { figure: '30 days', say: 'of warning in writing, usually, before a doctor you see leaves. Federal rules set no number of days to stay after that. Your state may: call your state Medicaid agency.', staff: 'of written notice, usually, before a regular provider leaves. Federal rules set no number of days to stay after that; the state may.', rules: [mco('10', '(f)(1)')] },
+    clock: { figure: '30 days', say: 'of warning is usual. Your plan must try to write to you 30 days before a doctor you see leaves, or within 15 days of the doctor’s notice, whichever is later. Federal rules set no number of days to stay after that. Your state may: call your state Medicaid agency.', staff: 'of written notice is usual before a regular provider leaves, or 15 days after the termination notice if that’s later. Federal rules set no number of days to stay after that; the state may.', rules: [mco('10', '(f)(1)')] },
     facts: {
       title: 'What you can ask for',
       lines: [
@@ -186,7 +187,7 @@ const sheets: readonly Sheet[] = [
       title: 'If you live in a facility, you have more rights',
       lines: [
         { say: 'Your nursing home is leaving Medicaid by its own choice? You can stay. It can’t move you out for that reason.', rules: [usc(42, '1396r', '(c)(2)(F)')] },
-        { say: 'Your hospital or other facility lost Medicaid? Payment for your care can go on for up to 30 days.', rules: [cfr(42, 441, '11', '(a)')] },
+        { say: 'Were you already admitted when your hospital or other facility lost Medicaid? Payment for your care can go on for up to 30 days.', rules: [cfr(42, 441, '11', '(a)')] },
       ],
     },
     steps: [

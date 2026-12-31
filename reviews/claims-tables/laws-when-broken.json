@@ -10,23 +10,9 @@
     {
       "id": "C1",
       "page": "/laws/when-broken/",
-      "text": "A drug maker or an insurer can break a state’s 340B law. Under most of these laws an agency can act. Most do not say whether the clinic may go to court, and that does not mean that it cannot.",
+      "text": "Under most state 340B laws, an agency can act. Most do not say whether the clinic may go to court, and that does not mean that it cannot.",
       "source": "src/data/dataset/state-laws-who-can-act.csv, columns clinic_can_sue and agency; src/data/dataset/METHODS.md, section 10",
       "check": "The table names an agency for 71 of 78 laws, and 69 of those agencies can act on a breach of the rule itself; 50 do not say whether a clinic may go to court. The build stops when either is no longer most of them. Silence is never shown as a no."
-    },
-    {
-      "id": "C2",
-      "page": "/laws/when-broken/",
-      "text": "340B staff at health centers and hospitals, and state associations,",
-      "source": "ClinX's statement",
-      "check": "Purpose; no figure."
-    },
-    {
-      "id": "C3",
-      "page": "/laws/when-broken/",
-      "text": "use this page to find who can act in their state, where a complaint goes, and a letter to start from.",
-      "source": "ClinX's statement",
-      "check": "Each of the 41 states with a law links to its own part, which has a row for the complaint; 65 laws have a letter (tests/when-broken.test.ts)."
     },
     {
       "id": "C4",
@@ -265,6 +251,27 @@
       "text": "Can act: Attorney General.",
       "source": "src/data/dataset/state-laws-who-can-act.csv, column agency",
       "check": "States whose laws name this office alone: Louisiana and Mississippi; the cards of Hawaii and South Dakota add that a law lets the clinic go to court."
+    },
+    {
+      "id": "C39",
+      "page": "/laws/when-broken/",
+      "text": "Each state is shaded by the most that any one of its laws gives a clinic. A court may have ruled against a law: the state’s own part says so.",
+      "source": "src/lib/kit-when-broken.ts, brokenPlaces; src/components/LawsBroken.astro",
+      "check": "Read in the code: a state takes 'clinic' if any law says yes, else 'agency' if any law names an enforcer; a law under a court order says so on the state's part."
+    },
+    {
+      "id": "C40",
+      "page": "/laws/when-broken/",
+      "text": "A 340B clinic can take it to a panel at HRSA, in any state.",
+      "source": "42 CFR part 10, sections 10.20 to 10.24 (the federal dispute process section of this page)",
+      "check": "Restates the section's opening line: a clinic in the 340B program can bring a drug maker's overcharge to a panel at HRSA."
+    },
+    {
+      "id": "C41",
+      "page": "/laws/when-broken/",
+      "text": "Each law on drug makers or payers has one in Word, unless a later act rewrote it.",
+      "source": "src/lib/when-broken.ts, takesLetter and hasLetter",
+      "check": "Same rule as the row on the letters; tests/when-broken.test.ts holds the letters to it."
     }
   ]
 }

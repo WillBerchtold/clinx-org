@@ -1,0 +1,32 @@
+---
+/**
+ * What to do next, or where to look further: two to four short items side by side under a strong line (the
+ * `next` slot of KPage). An item with an address is one link, named by its action.
+ */
+import { must } from '../../lib/kit';
+
+interface Props {
+  id: string;
+  title: string;
+  items: readonly { title: string; say: string; href?: string; action?: string }[];
+  /** True where the items are an order to follow. */
+  ordered?: boolean;
+}
+const { id, title, items, ordered = false } = Astro.props;
+must(items.length >= 2 && items.length <= 4, `${Astro.url.pathname}: a row of next steps holds two to four`);
+must(items.every((i) => (i.href === undefined) === (i.action === undefined)), `${Astro.url.pathname}: a next step that leads somewhere has an address and an action`);
+const List = ordered ? 'ol' : 'ul';
+---
+
+<section class="k-next" id={id} aria-labelledby={`${id}-h`} data-k-part="next">
+  <h2 id={`${id}-h`}>{title}</h2>
+  <List class={`k-steps n-${items.length}`}>
+    {items.map((i) => (
+      <li>
+        <h3>{i.title}</h3>
+        <p>{i.say}</p>
+        {i.href && <a class="k-go" href={i.href}>{i.action}<span aria-hidden="true">→</span></a>}
+      </li>
+    ))}
+  </List>
+</section>

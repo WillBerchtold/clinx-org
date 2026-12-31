@@ -71,9 +71,9 @@ const title = national ? `340B calendar for ${federal ? 'Congress' : 'federal ag
 const fullTitle = national ? title : billCount > 0 ? `${title}: bill steps, hearings and session dates` : `${title}: session dates`;
 const sessionWords = federal ? (events.filter((e) => e.kind === 'session ends').length > 1 ? 'the day each Congress ends' : 'the day this Congress ends') : 'the days its sessions start and end';
 const lede = agencies
-  ? `${numberWordCap(events.length)} dates of the ${documents} federal rules and notices that are about the 340B program or have a part on it: the day each was published, the day comments close, the day it takes effect, and other days it sets.`
+  ? `${numberWordCap(events.length)} dates from ${documents} federal rules and notices that are about 340B or have a part on it.`
   : billCount > 0
-    ? `${numberWordCap(steps.length)} dated ${steps.length === 1 ? 'step' : 'steps'} of the ${billCount === 1 ? 'one bill' : `${billCount} bills`} in ${legislatureName(place)} that ${billCount === 1 ? 'names' : 'name'} the 340B program, with ${sessionWords}.`
+    ? `${steps.length === 0 ? 'This calendar holds no step of' : `${numberWordCap(steps.length)} dated ${steps.length === 1 ? 'step' : 'steps'} of`} the ${billCount === 1 ? 'one bill' : `${billCount} bills`} in ${legislatureName(place)} that ${billCount === 1 ? 'names' : 'name'} the 340B program, ${steps.length === 0 ? 'only' : 'with'} ${sessionWords}.`
     : `The days ${legislatureName(place)} starts and ends its sessions. None of its bills on the list names the 340B program.`;
 const description = agencies
   ? 'Every date of the federal rules and notices on the 340B program: published, comments close, takes effect, and the deadlines each one sets, with links to the Federal Register.'
@@ -136,16 +136,14 @@ const rowsOf = (list: readonly CalendarEvent[], options: { showPlace?: boolean }
     slot="head"
     title={title}
     trail={[{ label: 'ClinX', href: '/' }, { label: 'Calendar', href: CALENDAR_HOME }, { label: name }]}
-    why={lede}
-    reader={agencies ? 'Anyone following 340B rules and notices,' : 'Anyone following 340B bills,'}
-    use={`use this page to see ${owner} dates ahead and what has happened.`}
+    answer={lede}
     updated={read}
     source={source}
   />
 
   {
     ahead.length > 0 && (
-      <KSection id="coming" title="Coming up">
+      <KSection slot="next" id="coming" title="Coming up">
         {byMonth(ahead).map((group) => (
           <KEvents id={`coming-${group.month}`} title={group.label} events={rowsOf(group.events)} />
         ))}
@@ -155,7 +153,7 @@ const rowsOf = (list: readonly CalendarEvent[], options: { showPlace?: boolean }
 
   {
     years.length > 0 && (
-      <KSection id="past" title="What has happened" point="The newest month first. Open a year to see its dates.">
+      <KSection id="past" title="What has happened" point={agencies ? 'For each rule or notice: the day it was published, the day comments close, the day it takes effect, and other days it sets. The newest month first.' : 'The newest month first. Open a year to see its dates.'}>
         <KMoreList label="Years">
           {years.map((year, i) => (
             <KMore title={year.year} meta={`${year.count} ${year.count === 1 ? 'date' : 'dates'}`} open={i === 0}>

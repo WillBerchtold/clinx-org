@@ -15,48 +15,6 @@
       "check": "Check the MIT code license and the open data downloads, the pages of the AI in Healthcare section that report what documents say, and the three tools."
     },
     {
-      "id": "C41",
-      "page": "/",
-      "text": "Clinics, reporters and policy staff can read what 340B filings, health center reports and AI tools’ contracts say, each traced to its source.",
-      "source": "src/pages/scorecard/[state]/[slug].astro, src/components/TotalsStatePage.astro, src/components/ReportStatePage.astro, src/pages/health-centers/records/ and src/pages/methods/index.astro, src/pages/ai/who-pays/index.astro and src/pages/ai/labels/",
-      "check": "The source is the document the figure was read from, which is not always a filing: Idaho, Maine and Minnesota publish state reports, not each filer's report. Follow one figure on each state in the scorecard to the document it links (a filed report for Rhode Island, Vermont and Ohio; the state's report for Idaho, Maine and Minnesota), and one health center figure to HRSA's file. The contracts are the public terms set out on /ai/who-pays/ and on each tool label, each clause linked to the maker’s document."
-    },
-    {
-      "id": "C43",
-      "page": "/",
-      "text": "7 states in the scorecard",
-      "source": "src/lib/states.ts, src/lib/state-shapes.ts",
-      "check": "Count statesWith(\"live\"): the states whose reports ClinX shows, not the count of states that have posted a report. Check their codes against the highlighted outlines and the map's text equivalent. The line under it, Latest filing retrieved, gives getDataset().dataDate in the same words as the foot of every page."
-    },
-    {
-      "id": "C44",
-      "page": "/",
-      "text": "Choose a state to see the 340B reports it has made public.",
-      "source": "src/lib/states.ts (STATE_REGISTRY: publicNow and group of the live states); src/pages/scorecard/index.astro",
-      "check": "Each live state's scorecard page shows a report the state made public: each filer's own report (Ohio, Rhode Island, Vermont) or the state's own report (Idaho, Maine, Minnesota)."
-    },
-    {
-      "id": "C45",
-      "page": "/",
-      "text": "National total",
-      "source": "src/lib/hc-national.ts, src/data/health-centers/records/ and tests/hc-national.test.ts",
-      "check": "HRSA's national total for the health centers it funds: every center in HRSA's Health Center Program file (awardees; look-alikes report in a separate file and are not in it), 1,373 in 2021 to 1,356 in 2025. The sample names none of them. nationalPatients() counts each center in health-centers.csv once a year and stops the build if any lacks a whole number. The drawing (its words are not page text, so they are checked here): For each year 2021 to 2025, ClinX adds T3b_L8_Cd (Table 3B, line 8, column d, Total Patients) of every center; the 2021 file names the line L809 and the column Cd09. The sums are 30,193,278; 30,517,276; 31,277,341; 32,387,774; 32,746,392, equal to HRSA's national Table 3B line 8 for each year (https://data.hrsa.gov/topics/healthcenters/uds/overview/national) and to its 2025 Total Patients Served (tests/hc-national.test.ts). The large figure, 32.7 million, is 2025's, rounded half up to a tenth of a million. A person seen at two health centers is counted by both, so it is patients reported, not people. The bars start at zero, labeled 0, 20M and 40M; the text equivalent gives every year's exact count."
-    },
-    {
-      "id": "C46",
-      "page": "/",
-      "text": "Look up a center’s patients, visits and revenue by year.",
-      "source": "src/lib/hc-records.ts and src/pages/health-centers/records/",
-      "check": "Open the year pages for one center and check Tables 3B, 5 and 9D."
-    },
-    {
-      "id": "C47",
-      "page": "/",
-      "text": "Sample week",
-      "source": "src/scripts/schedule-designer/engine/sample.ts and find.ts",
-      "check": "Read p-emrys in sampleSchedule(). The grid shows the first five days from 11 am to 5 pm. Match each interval, provider initials and swatch to blocksOn and factsOf. The role comes from the same person."
-    },
-    {
       "id": "C48",
       "page": "/",
       "text": "Build a staff schedule or check a workbook for errors.",
@@ -64,137 +22,88 @@
       "check": "Follow the links for Schedule Designer and File Check."
     },
     {
-      "id": "C49",
+      "id": "C71",
       "page": "/",
-      "text": "States publish different parts of their 340B reports. The figures aren’t directly comparable across states.",
-      "source": "src/lib/states.ts",
-      "check": "REPORTING_GROUPS distinguishes individual filings, state reports naming entities and statewide totals."
+      "text": "Search a state, a health center or a law",
+      "source": "src/pages/search; the search index",
+      "check": "The search covers state pages, health center records and laws."
     },
     {
-      "id": "C50",
+      "id": "C72",
       "page": "/",
-      "text": "How contract pharmacy arrangements changed month by month.",
-      "source": "src/lib/registry.ts",
-      "check": "The registry history chart plots H.national.arrangements by H.months."
+      "text": "Your insurer said no, or care is stuck? See what to do",
+      "source": "/patients/",
+      "check": "The page linked leads to five sections, each with the next steps."
     },
     {
-      "id": "C51",
+      "id": "C73",
       "page": "/",
-      "text": "What each state has enacted on 340B.",
-      "source": "src/pages/laws/index.astro",
-      "check": "The law directory groups enacted laws by state."
+      "text": "Who pays when AI goes wrong?",
+      "source": "/ai/who-pays/",
+      "check": "The title of the page linked."
     },
     {
-      "id": "C52",
+      "id": "C74",
       "page": "/",
-      "text": "Proposals in Congress and the states.",
-      "source": "src/pages/bills/index.astro",
-      "check": "Check the federal and state bill lists."
+      "text": "Will the maker cover the clinic?",
+      "source": "src/components/ai/MakerGrid.astro; src/lib/ai-who-pays.ts (CLAIMS); src/lib/ai-samples.ts (COMPARED)",
+      "check": "The question the grid answers from each maker's published terms."
     },
     {
-      "id": "C53",
+      "id": "C75",
       "page": "/",
-      "text": "Hearings and federal deadlines.",
-      "source": "src/pages/calendar/index.astro",
-      "check": "Check hearing dates and the federal agency calendar."
+      "text": "A wrong note harms a patient",
+      "source": "src/components/ai/MakerGrid.astro; src/lib/ai-who-pays.ts (CLAIMS); src/lib/ai-samples.ts (COMPARED)",
+      "check": "Answers and count come from CLAIMS."
     },
     {
-      "id": "C54",
+      "id": "C76",
       "page": "/",
-      "text": "Grant opportunities, shortage areas and Medicare rates.",
-      "source": "src/pages/health-centers/index.astro",
-      "check": "Follow the sections for funding, shortage areas and Medicare and Medicaid."
+      "text": "A visit is recorded without consent",
+      "source": "src/components/ai/MakerGrid.astro; src/lib/ai-who-pays.ts (CLAIMS); src/lib/ai-samples.ts (COMPARED)",
+      "check": "Answers and count come from CLAIMS."
     },
     {
-      "id": "C28",
+      "id": "C77",
       "page": "/",
-      "text": "Every 340B report and health center record is read twice, and the two reads are compared. Filed figures are kept as filed and nothing is estimated. Measures are calculated from the filed figures, and small patient counts are withheld.",
-      "source": "src/data/dataset/METHODS.md (section 3); src/pages/methods/index.astro; src/pages/data/index.astro",
-      "check": "METHODS.md section 3 gives a second, independent read for every state's release (Rhode Island, Vermont, Minnesota, Idaho, Maine; Ohio's workbooks by two programs); Methods says each health center workbook is read a second time and compared cell by cell. Bills, notices and the other tables are not claimed. Methods withholds a patient count from 1 to 15; no page estimates a figure."
+      "text": "The product copies someone’s patent, copyright or trade secret",
+      "source": "src/components/ai/MakerGrid.astro; src/lib/ai-who-pays.ts (CLAIMS); src/lib/ai-samples.ts (COMPARED)",
+      "check": "Answers and count come from CLAIMS."
     },
     {
-      "id": "C29",
+      "id": "C78",
       "page": "/",
-      "text": "A short guide shows three ways to see for yourself what a tool sends.",
-      "source": "src/pages/writing/check-a-page/index.astro",
-      "check": "Count the ways the guide gives."
+      "text": "Promises to cover the clinic",
+      "source": "src/components/ai/MakerGrid.astro; src/lib/ai-who-pays.ts (CLAIMS); src/lib/ai-samples.ts (COMPARED)",
+      "check": "The meaning of Yes in the key."
     },
     {
-      "id": "C30",
+      "id": "C79",
       "page": "/",
-      "text": "The data pages show what was filed and how each measure is calculated, and grade no filer.",
-      "source": "src/pages/methods/index.astro; the scorecard pages",
-      "check": "No scorecard page gives a filer a grade or rank label."
+      "text": "No such promise",
+      "source": "src/components/ai/MakerGrid.astro; src/lib/ai-who-pays.ts (CLAIMS); src/lib/ai-samples.ts (COMPARED)",
+      "check": "The meaning of No in the key."
     },
     {
-      "id": "C31",
+      "id": "C80",
       "page": "/",
-      "text": "Opinion is kept under Writing, with a name on it and links to the data it uses.",
-      "source": "src/pages/about/index.astro (#rules); src/pages/writing/",
-      "check": "The about page's rule reads the same: a signed analysis under Writing that links to the data it uses. Each article under /writing/ carries a byline."
+      "text": "Pick a state to see what it makes public.",
+      "source": "/scorecard/",
+      "check": "Each state in the scorecard has its filers' reports or a state report of them."
     },
     {
-      "id": "C32",
+      "id": "C81",
       "page": "/",
-      "text": "The data is free under CC BY 4.0 and the code under MIT, so anyone can check a figure or build their own version.",
-      "source": "LICENSE; the footer; src/pages/data/index.astro",
-      "check": "The license files and the footer say the same."
+      "text": "Look up a center’s patients, visits and, where HRSA publishes it, revenue.",
+      "source": "the health center records pages (HRSA Uniform Data System)",
+      "check": "A record shows patients, visits and revenue tables; small or confidential values are withheld."
     },
     {
-      "id": "C33",
+      "id": "C82",
       "page": "/",
-      "text": "ClinX is built by Will Berchtold, who works at a health center.",
-      "source": "src/pages/about/index.astro",
-      "check": "The about page says the same."
-    },
-    {
-      "id": "C34",
-      "page": "/",
-      "text": "A directory of specialist offices for referral teams, built by the same person. It is separate from ClinX.",
-      "source": "src/pages/products/index.astro",
-      "check": "The products page says ReferralFinderX is kept apart from the open data and the tools, and that the same person builds it."
-    },
-    {
-      "id": "C55",
-      "page": "/",
-      "text": "Nine AI note-taker makers’ public documents: none promises to cover a clinic over a wrong note. A signed contract may differ.",
-      "source": "src/lib/ai-front.ts (QUESTIONS, the answer to who pays), src/lib/ai-who-pays.ts (CLAIMS) and src/lib/ai-samples.ts (COMPARED)",
-      "check": "The AI section’s front page gives the same answer: “We read the public documents of nine makers of AI note-takers, and the second agreement three of them post. None promises to defend or repay a clinic over a wrong note.” Count COMPARED: nine makers; the home page stops the build at any other count. On /ai/who-pays/, the table of outside claims names no maker that covers a patient’s suit over a wrong note. The limit is the investigation’s own: “These are published terms. A large system may have negotiated others.”"
-    },
-    {
-      "id": "C56",
-      "page": "/",
-      "text": "If a patient sues over a wrong note",
-      "source": "src/components/choices/Cover.astro, src/lib/ai-who-pays.ts (CLAIMS[0]) and src/lib/ai-samples.ts (COMPARED)",
-      "check": "The drawing (its words are not page text, so they are checked here): one square for each maker in COMPARED, nine; a square is filled only for a maker CLAIMS[0].by names, and it names none, so the drawing reads 0 of 9 promise to cover. Its text equivalent says that none of the nine makers promises to cover a clinic if a patient sues over a wrong note; three of them do cover infringement claims, so it says no more than that. The same count stands on /ai/ beside the question of who pays."
-    },
-    {
-      "id": "C57",
-      "page": "/",
-      "text": "What we know today, the rules by state and what comes next.",
-      "source": "src/pages/ai/index.astro",
-      "check": "The AI section’s front page has sections named What we know today, The rules, by use and state, and What comes next."
-    },
-    {
-      "id": "C58",
-      "page": "/",
-      "text": "Ten decisions for a clinic, with sample wording for staff",
-      "source": "src/lib/nav.ts and src/pages/ai/policy/",
-      "check": "The row prints the menu’s note for the page. The policy guide lists ten decisions, each with sample wording."
-    },
-    {
-      "id": "C59",
-      "page": "/",
-      "text": "Nine AI note-takers’ public terms and trials, each in the same form",
-      "source": "src/lib/nav.ts and src/lib/ai-labels/",
-      "check": "The row prints the menu’s note. Count LABELS: nine labels, drawn by one template."
-    },
-    {
-      "id": "C60",
-      "page": "/",
-      "text": "Whether the law says to tell the patient",
-      "source": "src/lib/nav.ts and src/pages/ai/note-taking/texas/",
-      "check": "The row prints the menu’s note for the Texas page, which answers that question."
+      "text": "From public terms and contracts. A contract you signed may say something else.",
+      "source": "src/lib/ai-labels/ (LABELS)",
+      "check": "Each label names the public document it was read from. The second sentence is the caveat the Who Pays page carries."
     }
   ]
 }

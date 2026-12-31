@@ -86,9 +86,7 @@ if (left.length > 0) throw new Error(`The health centers page leaves a part out 
     slot="head"
     title={HC_NAME}
     trail={[{ label: 'ClinX', href: '/' }, { label: HC_NAME }]}
-    why={`Federally qualified health centers (FQHCs) with a HRSA grant send the agency a report every year in the Uniform Data System (UDS). ${reported} did for ${latest}. This section has those reports, what Medicare and Medicaid pay, the grants and the rules, and each part links to the files it came from.`}
-    reader="Health center finance, grants and operations staff, and the state associations that work with health centers,"
-    use="use this page to open one health center’s report, see the health centers like it, and reach every other part of the section."
+    answer={`Open any health center’s report, then see patients, payment, grants and rules. ${reported} health centers (FQHCs) with a HRSA grant filed a report for ${latest}.`}
   />
 
   <KSplit id="start" label="Start here" title="Start with one health center">
@@ -99,13 +97,15 @@ if (left.length > 0) throw new Error(`The health centers page leaves a part out 
     <KFacts rows={startFacts} />
   </KSplit>
 
-  {
-    groups.map((g) => (
-      <KSection id={g.id} title={g.title}>
-        <KLinks {...(g.id === 'pay' ? { id: 'medicare-heading' } : {})} label={g.title} rows={g.id === 'pay' ? [...g.rows, ACT_ROW] : g.id === 'who' ? [PICTURE_ROW, ...g.rows] : g.id === 'care' ? [...g.rows, DESK_ROW] : g.rows} />
-      </KSection>
-    ))
-  }
+  <div class="k-hub-parts">
+    {
+      groups.map((g) => (
+        <KSection id={g.id} title={g.title}>
+          <KLinks {...(g.id === 'pay' ? { id: 'medicare-heading' } : {})} label={g.title} rows={g.id === 'pay' ? [...g.rows, ACT_ROW] : g.id === 'who' ? [PICTURE_ROW, ...g.rows] : g.id === 'care' ? [...g.rows, DESK_ROW] : g.rows} />
+        </KSection>
+      ))
+    }
+  </div>
 
   <KSection id="made" title="How this is made" point="What every part of this section is built from, and what the copies leave out.">
     <div class="k-prose">

@@ -14,6 +14,8 @@ import KTable from '../../../../components/kit/KTable.astro';
 import KMore from '../../../../components/kit/KMore.astro';
 import KMoreList from '../../../../components/kit/KMoreList.astro';
 import KPager from '../../../../components/kit/KPager.astro';
+import KEvidence from '../../../../components/kit/KEvidence.astro';
+import KBars from '../../../../components/kit/KBars.astro';
 import KSideNav from '../../../../components/kit/KSideNav.astro';
 import { count } from '../../../../lib/kit';
 import { COVID, GRANTS_DATA, GRANTS_PATH, amountOf, basePerPatient, bigDollars, centerAnchor, change, changeFrom, dollars, grantStates, grantsDay, grantsStatePath, inYear, perPatient, type GrantYear, type StateGrants } from '../../../../lib/hc-grants';
@@ -74,11 +76,15 @@ const who = centers.length === 1 ? `The one federally qualified health center (F
 // One health center's empty line reads as its row does; in a state's total an empty line adds nothing.
 const leftEmpty = from.centers === 1 && inYear(here.pair.centers[0]!, latest)!.noEntry.includes('covid');
 const drew = `${who} drew ${bigDollars(to.all)} in health center grants in ${to.year}, ${changeFrom(from.all, to.all)} ${bigDollars(from.all)} in ${from.year}.`;
-const answer = [
-  drew,
-  `${COVID} grants ${leftEmpty ? 'had no entry' : `were ${bigDollars(to.covid)}`}, against ${bigDollars(from.covid)}.`,
-  `The base grant was ${bigDollars(to.base)}, against ${bigDollars(from.base)}. For each patient it was ${perPatient(to.base, to.patients)}, against ${perPatient(from.base, from.patients)}.`,
-].join(' ');
+const bar = (name: string, value: number, shown = bigDollars(value)) => ({ name, value, shown });
+const bars = [
+  bar(`All grants, ${from.year}`, from.all),
+  bar(`All grants, ${to.year}`, to.all),
+  bar(`Base grant, ${from.year}`, from.base),
+  bar(`Base grant, ${to.year}`, to.base),
+  bar(`${COVID} grants, ${from.year}`, from.covid),
+  bar(`${COVID} grants, ${to.year}`, to.covid, leftEmpty ? 'No entry' : bigDollars(to.covid)),
+];
 const alone = `The ${COVID} money was one-time, so look at the base grant on its own.`;
 
 const source = { href: `${GRANTS_DATA}centers.csv`, label: 'Reports to HRSA, by health center (centers.csv)', date: `copied ${day}` };
@@ -95,12 +101,16 @@ const filtered = centers.length >= 8;
     slot="head"
     title={`Federal grants: ${here.name}`}
     trail={[{ label: HC_NAME, href: HC_HOME }, { label: 'Federal grants', href: GRANTS_PATH }, { label: here.name }]}
-    why={answer}
-    reader={centers.length === 1 ? 'People who work at this health center, and people who follow it,' : 'People who work at these health centers, and people who follow them,'}
-    use={`use this page to see ${centers.length === 1 ? 'its' : 'their'} grants and patients year by year, as reported to HRSA.`}
+    answer={drew}
+    caveat={alone}
     updated={day}
     source={{ href: books[String(latest)]!.url, label: `HRSA’s health center reports for ${latest} (Excel file)` }}
   />
+  <KEvidence slot="evidence" title={`Grants drawn, ${from.year} and ${to.year}`} point="A health center with only one of the two years is left out." source={{ ...source, href: `${GRANTS_DATA}states.csv`, label: 'Reports to HRSA, by state (states.csv)' }}>
+    <KBars rows={bars} />
+    <Fragment slot="note">For each patient, the base grant was {perPatient(to.base, to.patients)} in {to.year}, against {perPatient(from.base, from.patients)} in {from.year}.</Fragment>
+  </KEvidence>
+
   {/* The totals and the bar stand in the page's own order, not in KPage's findings and bar slots: a table drawn in a slot that KPage looks into first loses its sort script. */}
   {
     showState && (
@@ -118,7 +128,7 @@ const filtered = centers.length >= 8;
           source={{ ...source, href: `${GRANTS_DATA}states.csv`, label: 'Reports to HRSA, by state (states.csv)' }}
         />
         <div class="k-prose">
-          <p>{alone} HRSA changed what the capital line names, so its two amounts are not compared.</p>
+          <p>HRSA changed what the capital line names, so its two amounts are not compared.</p>
         </div>
       </KSection>
     )
@@ -149,7 +159,6 @@ const filtered = centers.length >= 8;
       rows={rows}
       source={source}
     />
-    {!showState && <div class="k-prose"><p>{alone}</p></div>}
   </KSection>
 
   <KSection id="each" title="Year by year, one health center at a time" point="A year opens the full report for that year.">

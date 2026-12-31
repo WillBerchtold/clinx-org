@@ -1,0 +1,39 @@
+---
+/** A front page: one plain sentence, the five situations as doors, and the way to the other reader's pages. */
+import Base from '../../layouts/Base.astro';
+import KHead from '../kit/KHead.astro';
+import '../../styles/kit.css';
+import '../../styles/patients.css';
+import { DOORS, FRONT_NOT_COVERED } from '../../lib/patient-front';
+interface Props { staff?: boolean }
+const { staff = false } = Astro.props;
+const title = staff ? 'For clinic staff' : 'For patients';
+const answer = staff
+  ? 'Pick what your patient is facing: what to say, who may ask, what to avoid, and a sheet to print.'
+  : 'Pick what’s happening to you, and see what to do and who to call.';
+---
+
+<Base bleed title={title} description={staff ? 'For clinic staff helping a patient with a health plan: five common problems, what to say and a sheet to print.' : 'Trouble with your health plan? Five common problems, what to do about each and who to call.'}>
+  <div class:list={['wrap', 'pt-page', { 'is-staff': staff }]}>
+    <KHead title={title} trail={[{ label: 'Home', href: '/' }]} answer={answer}>
+      <p class="pt-911"><b>In an emergency, call 911.</b> Don’t wait for your plan.</p>
+      <p class="pt-not">{FRONT_NOT_COVERED}</p>
+    </KHead>
+    <ul class="pt-doors">
+      {DOORS.map((d) => (
+        <li>
+          <a href={`/${staff ? 'for-clinics' : 'patients'}/${d.slug}/`}>
+            <span class="pt-door-say">{staff ? d.staff : d.say}</span>
+            <span class="pt-hint">{staff ? d.staffHint : d.hint}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <footer class="pt-foot">
+      <p>General information, not legal or medical advice.</p>
+      {staff
+        ? <p>Are you the patient? <a href="/patients/">Open the pages for patients</a></p>
+        : <p>Helping a patient at a clinic? <a href="/for-clinics/">Open the staff pages</a></p>}
+    </footer>
+  </div>
+</Base>

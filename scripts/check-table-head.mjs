@@ -137,7 +137,9 @@ if (toolsFolder) {
   try {
     const seen = {};
     for (const scheme of ['light', 'dark']) {
-      const context = await browser.newContext({ viewport: { width: 1366, height: 900 }, colorScheme: scheme, offline: false });
+      const context = await browser.newContext({ viewport: { width: 1366, height: 900 }, offline: false });
+      // The pages open in light; dark is the reader's own choice, kept under this name (public/theme.js).
+      if (scheme === 'dark') await context.addInitScript(() => localStorage.setItem('clinx-theme', 'dark'));
       // Every address is answered from the dist folder; anything else is refused.
       await context.route('**/*', (route) => {
         const address = new URL(route.request().url());

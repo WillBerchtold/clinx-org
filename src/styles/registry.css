@@ -38,8 +38,8 @@
   --rx-h6: #7e3311;
   --rx-hink: #ffffff;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
+@media screen {
+  :root[data-theme='dark'] {
     --rx-0: #4a4f78;
     --rx-1: #727af0;
     --rx-2: #d95926;
@@ -78,35 +78,28 @@
   background: var(--band);
   color: var(--band-ink);
 }
-@media (prefers-color-scheme: dark) {
-  /* The band and the page are close in dark mode: a hairline marks where the band ends. */
-  .rx-head { border-bottom: 1px solid var(--band-line); }
+/* The band and the page are close in dark mode: a hairline marks where the band ends. */
+@media screen {
+  :root[data-theme='dark'] .rx-head { border-bottom: 1px solid var(--band-line); }
 }
-.rx-kicker {
-  display: flex;
-  align-items: center;
-  gap: var(--s2);
-  margin: 0 0 var(--s4);
-  font-size: var(--text-xs);
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+.rx-back {
+  display: inline-block;
+  margin: 0 0 var(--s3);
+  font-size: var(--text-sm);
   color: var(--band-muted);
+  text-decoration: none;
 }
-.rx-kicker .dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 2px;
-  background: var(--band-accent);
+.rx-back:hover {
+  color: var(--band-ink);
 }
 .rx-head h1 {
   max-width: 18ch;
   margin: 0 0 var(--s5);
   font-family: var(--display);
-  font-size: clamp(2.25rem, 5.5vw, 4.25rem);
-  font-weight: 700;
-  line-height: 1.02;
-  letter-spacing: -0.025em;
+  font-size: clamp(2.375rem, 4.6vw, 3.875rem);
+  font-weight: 720;
+  line-height: 1;
+  letter-spacing: -0.035em;
 }
 .rx-lede {
   max-width: 60ch;

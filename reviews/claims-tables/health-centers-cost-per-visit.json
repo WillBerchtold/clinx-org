@@ -374,7 +374,7 @@
     {
       "id": "C53",
       "page": "/health-centers/cost-per-visit/",
-      "text": "The middle Medicare cost report of a federally qualified health center (FQHC) put a visit at $297 for 2024, when Medicare’s base rate was $195.99.",
+      "text": "In 2024, 84% of year-long Medicare cost reports from federally qualified health centers (FQHCs) put the average visit above Medicare’s rate.",
       "source": "src/data/medicare-cost-reports/reports.csv and centers.csv; src/lib/hc-cost-visits.ts; src/data/health-centers/medicare/rate.csv",
       "check": "The middle of the 1,790 year-long reports for 2024, the same figure as the finding, and Medicare’s national base rate for 2024. tests/hc-cost-visits.test.ts counts it a second time from the text of the tables."
     },
@@ -384,6 +384,27 @@
       "text": "Some reports give the same total visits and cost as a report under another Medicare number: 32 of the 1,790 do.",
       "source": "src/data/medicare-cost-reports/reports.csv; repeatedReports in src/lib/hc-cost-visits.ts",
       "check": "Rule: rows with cms_table 2024 that cover 350 to 380 days and give a cost per visit; a row counts when visits and cost_of_visits both equal those of a row with another medicare_number. 32 rows in 12 sets. A set may hold names that differ. tests/hc-cost-visits.test.ts counts it a second time from the file."
+    },
+    {
+      "id": "C55",
+      "page": "/health-centers/cost-per-visit/",
+      "text": "The cost is each center’s own figure for all its patients, not only those with Medicare. A cost above the rate does not prove a loss, and it does not prove waste.",
+      "source": "src/data/medicare-cost-reports/reports.csv and centers.csv; src/lib/hc-cost-visits.ts; src/data/health-centers/medicare/rate.csv",
+      "check": "The middle of the 1,790 year-long reports for 2024, the same figure as the finding, and Medicare’s national base rate for 2024. tests/hc-cost-visits.test.ts counts it a second time from the text of the tables."
+    },
+    {
+      "id": "C56",
+      "page": "/health-centers/cost-per-visit/",
+      "text": "The chart shows the national base rate. A report counts as above only past the rate with the largest area adjustment in its state.",
+      "source": "src/data/medicare-cost-reports/reports.csv and centers.csv; src/lib/hc-cost-visits.ts; src/data/health-centers/medicare/rate.csv",
+      "check": "As in the What exactly is compared row: each report is set beside the base rate on its last day times the largest area factor in its state (src/lib/hc-cost-visits.ts)."
+    },
+    {
+      "id": "C57",
+      "page": "/health-centers/cost-per-visit/",
+      "text": "The cost and Medicare’s rate do not count the same things.",
+      "source": "src/data/medicare-cost-reports/reports.csv and centers.csv; src/lib/hc-cost-visits.ts; src/data/health-centers/medicare/rate.csv",
+      "check": "The comparison table on the page sets out what each holds and leaves out, from CMS’s cost report manual, chapter 44."
     }
   ]
 }

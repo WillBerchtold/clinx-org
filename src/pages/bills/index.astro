@@ -7,10 +7,9 @@
  */
 import KPage from '../../components/kit/KPage.astro';
 import KHead from '../../components/kit/KHead.astro';
-import KFindings from '../../components/kit/KFindings.astro';
+import KEvidence from '../../components/kit/KEvidence.astro';
+import KSteps from '../../components/kit/KSteps.astro';
 import KSection from '../../components/kit/KSection.astro';
-import KSplit from '../../components/kit/KSplit.astro';
-import KNoted from '../../components/kit/KNoted.astro';
 import KLinks from '../../components/kit/KLinks.astro';
 import KTable from '../../components/kit/KTable.astro';
 import KDownloads from '../../components/kit/KDownloads.astro';
@@ -18,7 +17,7 @@ import KSideNav from '../../components/kit/KSideNav.astro';
 import KAtlasMap from '../../components/kit/KAtlasMap.astro';
 import { atlasMapSvg } from '../../lib/atlas-map';
 import { STATES } from '../../lib/state-map';
-import { count, type Download, type Finding, type LinkRow, type Source } from '../../lib/kit';
+import { count, type Download, type LinkRow, type Source } from '../../lib/kit';
 import { formatDate } from '../../lib/data';
 import { stateName } from '../../lib/states';
 import { BILLS_HOME, CONGRESS, billHref, billInWords, billsPath, getBills, latestSteps, placeName, sessionsOf, statesWithBills, stepOf } from '../../lib/bills';
@@ -27,6 +26,7 @@ import { getCalendar } from '../../lib/calendar';
 import { FAMILY_HOME, getFamily } from '../../lib/bill-family';
 import { ACT_PATH } from '../../lib/act-2290';
 import { CONGRESS_119_PATH } from '../../lib/congress-bills';
+import { P340B_PATH } from '../../lib/nav';
 import { REPOSITORIES } from '../../lib/site';
 
 const data = getBills();
@@ -67,9 +67,7 @@ byState.sort((a, b) => b.bills - a.bills || b.law - a.law || a.name.localeCompar
 const top = byState[0]!;
 const topTied = byState.filter((s) => s.bills === top.bills);
 const stateLaws = stateBills.filter((b) => stepOf(b) === 5);
-const lawStates = new Set(stateLaws.map((b) => b.place));
 const passedOne = stateBills.filter(passedChamber).length;
-const cp = stateBills.filter((b) => b.kinds.includes('contract-pharmacy'));
 // Laws whose text as passed no longer names 340B: earlier text did, the law names it only in its title.
 const mentionLaws = stateLaws.filter((b) => b.role === 'mention');
 const titleOnlyLaws = stateLaws.filter((b) => b.role === 'mention' && b.namedIn.includes('earlier text') && !b.namedIn.includes('text') && !b.namedIn.includes('summary'));
@@ -80,14 +78,6 @@ const names = (xs: readonly string[]): string => (xs.length < 2 ? (xs[0] ?? '') 
 
 const table: Source = { href: '/data/#bills', label: 'The ClinX bills table', date: `retrieved ${retrieved}` };
 const stateOrigin: Source = { href: `${REPOSITORIES.bills}#what-works-today`, label: 'The ClinX bills data, found with Open States and read on the legislatures’ own pages', date: `retrieved ${retrieved}` };
-const federalOrigin: Source = { href: 'https://www.govinfo.gov/bulkdata/BILLSTATUS', label: 'GPO bill status files', date: `retrieved ${retrieved}` };
-const findings: Finding[] = [
-  { figure: count(states.length), say: `states have a bill listed here that names 340B, in sessions from 2025 on`, source: stateOrigin, calculated: true },
-  { figure: count(stateLaws.length), say: `of the ${count(stateBills.length)} state bills listed here became law, in ${words(lawStates.size, 'state', 'states')}`, source: stateOrigin, calculated: true },
-  { figure: count(cp.length), say: `of the ${count(stateBills.length - unread.length)} state bills read so far deal with contract pharmacies, more than any other kind`, source: table, calculated: true },
-  { figure: count(federal.length), say: `bills in Congress listed here, ${fromCongress}, name or named 340B`, source: federalOrigin, calculated: true },
-];
-
 const kindLabel = new Map(laws.kinds.map((k) => [k.kind, k.label]));
 const kindRows = LAW_KINDS.map((k) => {
   const bills = stateBills.filter((b) => b.kinds.includes(k));
@@ -179,7 +169,6 @@ const downloads: Download[] = [
 ];
 
 const parts = [
-  { id: 'map', label: 'Where the bills are' },
   { id: 'counts', label: 'By state, kind and year' },
   { id: 'latest', label: 'Latest steps' },
   { id: 'more', label: 'Congress and more' },
@@ -207,6 +196,7 @@ const side = {
 
 <KPage
   type="directory"
+  fold
   title={`340B bills in Congress and ${states.length} states: what each is and how far it got`}
   crumbs={[{ name: 'Bills', path: BILLS_HOME }]}
   description={`${data.bills.length} bills that name the 340B program are listed here: ${federal.length} in Congress and ${stateBills.length} in ${states.length} state legislatures, in sessions from 2025 on. See what each one is, how far it has got and where to read it.`}
@@ -214,31 +204,36 @@ const side = {
   <KHead
     slot="head"
     title="340B bills"
-    trail={[{ label: 'Bills' }]}
-    why={`${count(data.bills.length)} bills that name the 340B program are listed here, ${count(federal.length)} in Congress and ${count(stateBills.length)} in ${states.length} state legislatures, in sessions from 2025 on. A bill that becomes law can change where a 340B drug may be dispensed, what a drug maker may require before it sends 340B drugs to a pharmacy, or what a hospital or health center must report.`}
-    reader="Health center and hospital finance and policy staff, and state associations"
-    use="use this page to find a bill and see how far it has gone."
+    trail={[{ label: '340B', href: P340B_PATH }, { label: 'Bills' }]}
+    answer={`${count(data.bills.length)} bills name the 340B program, ${count(federal.length)} in Congress and ${count(stateBills.length)} in ${states.length} state legislatures. ${count(stateLaws.length)} of the state bills became law.`}
     updated={retrieved}
     source={table}
   />
-  <KFindings slot="findings" items={findings} label="What the bills add up to" />
+  <KEvidence slot="evidence" source={stateOrigin}>
+    <KAtlasMap
+      svg={mapSvg}
+      legend={[{ tone: 'has', label: 'A bill that names 340B became law' }, { tone: 'next', label: 'Bills, none became law' }, { tone: 'none', label: 'No bill listed' }]}
+      rest={`${count(noBillTiles)} of the 50 states and the District of Columbia have no bill listed.`}
+      cards={mapCards}
+    />
+    <Fragment slot="note">Bills in sessions from 2025 on. The list is only as full as the search.{mentionLaws.length ? ` ${count(mentionLaws.length)} of the ${count(stateLaws.length)} state bills that became law do no more than mention 340B.` : ''}</Fragment>
+  </KEvidence>
 
-  <KSplit id="map" label="Pick a state" title="Where the bills are">
-    <Fragment slot="say">
+  <KSteps
+    slot="next"
+    id="next"
+    title="What next"
+    items={[
+      { title: 'Bills in Congress', say: 'What each would do, and where to read it.', href: billsPath(CONGRESS), action: 'Congress' },
+      { title: 'The 119th Congress', say: 'How far each of its 340B bills got.', href: CONGRESS_119_PATH, action: 'See how far' },
+      { title: 'Laws already passed', say: 'The 340B laws states have, by state and by kind.', href: LAWS_HOME, action: 'State laws' },
+    ]}
+  />
+
+  <KSection id="counts" title="By state, kind and year" meta={`${count(states.length)} states`}>
+    <div class="k-prose">
       <p>{`${count(noLaw.length)} of the ${count(byState.length)} states with bills have none that became law, among them ${names(noLawTop.map((s) => `${s.name} (${words(s.bills, 'bill', 'bills')})`))}; ${count(noLawWithLawPage)} of the ${count(noLaw.length)} already have a 340B law, listed under State laws.`}</p>
-    </Fragment>
-    <KNoted>
-      <KAtlasMap
-        svg={mapSvg}
-        legend={[{ tone: 'has', label: 'A bill that names 340B became law' }, { tone: 'next', label: 'Bills, none became law' }, { tone: 'none', label: 'No bill listed' }]}
-        rest={`${count(noBillTiles)} of the 50 states and the District of Columbia have no bill listed.`}
-        cards={mapCards}
-      />
-      <Fragment slot="note">Source: <a href={`${REPOSITORIES.bills}#what-works-today`}>the ClinX bills data</a>, found with Open States and read on the legislatures’ own pages, retrieved {retrieved}.</Fragment>
-    </KNoted>
-  </KSplit>
-
-  <KSection id="counts" title="By state, kind and year">
+    </div>
   <KTable
     id="states"
     title="The states, by bills"
@@ -284,11 +279,11 @@ const side = {
   />
   </KSection>
 
-  <KSection id="latest" title="Latest steps" point={`${count(stepsInMonth)} of the six newest steps listed here came in the month to ${retrieved}.`}>
+  <KSection id="latest" title="Latest steps" meta={retrieved} point={`${count(stepsInMonth)} of the six newest steps listed here came in the month to ${retrieved}.`}>
     <KLinks rows={newest} label="Latest steps" />
   </KSection>
 
-  <KSection id="more" title="Congress and more" point={`${count(family.members.size)} state texts (${count(famBills)} bills and ${count(family.members.size - famBills)} laws) compared, and ${count(laws.laws.length)} state laws listed under State laws, in ${count(lawPageStates.size)} states.`}>
+  <KSection id="more" title="Congress and more" meta={`${doors.length} pages`} point={`${count(family.members.size)} state texts (${count(famBills)} bills and ${count(family.members.size - famBills)} laws) compared, and ${count(laws.laws.length)} state laws listed under State laws, in ${count(lawPageStates.size)} states.`}>
     <div class="k-noted">
       <KLinks rows={doors} label="More on 340B bills" />
       <p class="k-note" data-k-note data-k-source>Source: <a href="/data/#bills">the ClinX bills table</a>, with Congress from <a href="https://www.govinfo.gov/bulkdata/BILLSTATUS">GPO bill status files</a>, retrieved {retrieved}; the <a href="/bills/family/">bill family tree</a>, compared {formatDate(family.built)}, and the ClinX state laws table, shown under <a href={LAWS_HOME}>State laws</a>. Each state text in the bill family tree, and each law on its State laws page, links to its official copy, most often at the legislature.</p>
@@ -297,6 +292,7 @@ const side = {
 
   <KSection id="how" title="How the list is put together" point="The list is only as full as the search: some bills and laws may be missing.">
     <div class="k-prose">
+      <p>A bill that becomes law can change where a 340B drug may be dispensed, what a drug maker may require before it sends 340B drugs to a pharmacy, or what a hospital or health center must report.</p>
       <ol>
         <li><strong>Where the bills come from.</strong> Bills in Congress come from the <a href="https://www.govinfo.gov/bulkdata/BILLSTATUS">files the Government Publishing Office publishes</a> for every bill. State bills are found with <a href="https://openstates.org/">Open States</a>, a free index of state legislatures; a few the search missed are added by their number and checked like the rest.</li>
         <li><strong>The bill has to name the program.</strong> Its title, its official summary or its text, as filed or at any later step, says 340B, or, for Congress, cites the program’s section of federal law. The passage is quoted on the bill’s card.</li>

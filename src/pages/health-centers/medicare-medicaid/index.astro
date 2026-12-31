@@ -13,8 +13,13 @@ import KNoted from '../../../components/kit/KNoted.astro';
 import KMore from '../../../components/kit/KMore.astro';
 import KMoreList from '../../../components/kit/KMoreList.astro';
 import KDownloads from '../../../components/kit/KDownloads.astro';
+import KEvidence from '../../../components/kit/KEvidence.astro';
+import KSteps from '../../../components/kit/KSteps.astro';
+import KFindings from '../../../components/kit/KFindings.astro';
+import KTrend from '../../../components/kit/KTrend.astro';
 import KSideNav from '../../../components/kit/KSideNav.astro';
 import { MEDICARE_DATA, MEDICARE_DOWNLOADS, areaFactors, costReportSource, feeSchedule, localityName, medicaidByState, medicareFile, rateLine, signed } from '../../../lib/hc-medicare';
+import type { Finding } from '../../../lib/kit';
 import { sizeOf } from '../../../lib/hc-hub';
 import { RECORDS_PATH, formatDay } from '../../../lib/hc-records';
 import { COST_PATH } from '../../../lib/hc-cost-visits';
@@ -91,14 +96,13 @@ const quotesOf = (list: readonly Field[]) => {
 };
 const feeCents = (factor: string): string => `$${Number(factor).toFixed(2)}`;
 
-const lead = {
-  main: { figure: `$${last.rate}`, say: `is Medicare’s national base rate per visit for health centers in ${last.year}, before the area factor and the other adjustments on a claim.`, source: rateSource },
-  rest: [
+const figures: Finding[] = [
+  { figure: `$${last.rate}`, say: `is Medicare’s national base rate per visit for health centers in ${last.year}, before the area factor and the other adjustments on a claim.`, source: rateSource },
     { figure: signed(last.change), say: `from ${last.year - 1}, the update CMS states.`, source: rateSource },
     ...(feeNew ? [{ figure: signed(feeNew.change), say: `is the change CMS projects for the physician fee schedule’s conversion factor in ${feeNew.year}, for clinicians outside qualifying payment models.`, source: { href: feeNew.url, label: shortDoc(feeNew.document), date: formatDay(last.date) } }] : []),
     { figure: `${confirmed} of ${fields.length}`, say: `of the Medicaid fields for ${stateWords} are confirmed in each state’s own words.`, source: medicaidSource },
-  ],
-};
+  
+];
 ---
 
 <KPage
@@ -110,13 +114,30 @@ const lead = {
     slot="head"
     title="Medicare and Medicaid"
     trail={[{ label: 'ClinX', href: '/' }, { label: HC_NAME, href: HC_HOME }, { label: 'Medicare and Medicaid' }]}
-    why={`In ${last.year}, Medicare’s national base rate for a visit to a federally qualified health center (FQHC) is $${last.rate}, under its prospective payment system (PPS). That is ${moved}, before the area factor and other adjustments on a claim. Each state writes its own rules for Medicaid.`}
-    reader="Health center finance and billing staff, and anyone following how health centers are paid,"
-    use={`use this page to see the rate each year in CMS’s own words, and the area factors and Medicaid documents of ${factorStates === stateWords ? stateWords : 'the states read so far'}.`}
+    answer={`In ${last.year}, Medicare’s national base rate for a visit to a federally qualified health center (FQHC) is $${last.rate}, ${moved}. Each state writes its own Medicaid rules.`}
     updated={costDay}
     source={rateSource}
-    lead={lead}
   />
+
+  <KEvidence slot="evidence" title={`Medicare’s base rate per visit, ${first.year} to ${last.year}`} source={rateSource}>
+    <KTrend points={rates.map((r) => ({ at: String(r.year), value: Number(r.rate), shown: `$${r.rate}` }))} label="Medicare’s national base rate for a health center visit" scale={(v) => `$${Math.round(v)}`} />
+    <Fragment slot="note">The national base rate under Medicare’s prospective payment system (PPS), before the area factor and other adjustments on a claim.</Fragment>
+  </KEvidence>
+
+  <KSteps
+    slot="next"
+    id="next"
+    title="What to look at next"
+    items={[
+      { title: 'Adjust for your area', say: 'Claims start from the base rate times an area factor.', href: '#area', action: 'The area factor' },
+      { title: 'Check Medicaid’s rules', say: 'Each state pays health centers its own way.', href: '#medicaid', action: 'How Medicaid pays' },
+      { title: 'See what a visit costs', say: 'Cost per visit from Medicare cost reports.', href: COST_PATH, action: 'Cost per visit' },
+    ]}
+  />
+
+  <KSection id="figures" title="The main figures" meta={`${figures.length} figures`}>
+    <KFindings items={figures} />
+  </KSection>
 
   <KSection id="rate" title="Medicare’s rate per visit" point="Medicare’s payment for a health center visit starts from one national base rate, times a factor for the area. CMS sets the base rate each year. The amount on a claim also depends on the kind of visit and the health center’s own charge.">
     <KNoted>
@@ -242,6 +263,7 @@ const lead = {
       {
         label: 'On this page',
         links: [
+          { href: '#figures', label: 'The main figures' },
           { href: '#rate', label: 'Medicare’s rate per visit' },
           { href: '#area', label: 'The area factor' },
           ...(feeNew && feeOld ? [{ href: '#fee-schedule', label: 'The fee schedule' }] : []),

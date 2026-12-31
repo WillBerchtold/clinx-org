@@ -6,7 +6,7 @@
     margin: 11mm 14mm;
   }
   /* Paper is white, also when the screen is dark: the browser's own black on white. */
-  :root {
+  html:root {
     color-scheme: light;
     --bg: Canvas;
     --surface: Canvas;
@@ -20,11 +20,15 @@
   .site-footer,
   .k-side,
   .k-meta,
-  .k-reader,
   .k-actions,
+  .k-next,
   .wr-prints,
-  .k-lead-main,
-  .k-lead-rest .k-finding:last-child,
+  .k-lead > .is-main,
+  .k-lead > .k-finding:last-child,
+  .k-back,
+  .k-details-head,
+  .k-fold-meta,
+  .k-fold > summary svg,
   #centers,
   #count,
   #files {
@@ -44,7 +48,6 @@
   }
   /* Blocks, not grids, so a section can run on from one page to the next. */
   .k-page,
-  .k-frame.has-side,
   .k-main,
   .k-lead {
     display: block;
@@ -63,7 +66,7 @@
   .k-prose > *,
   .k-prose li,
   .k-note,
-  .k-why {
+  .k-answer {
     max-width: none;
   }
   .k-page .k-section-head h2 {
@@ -74,10 +77,27 @@
     padding-top: var(--s3);
   }
   /* What is left of the findings stands in one row, whatever its number. */
-  .k-page .k-lead-rest {
+  .k-page .k-lead {
+    display: grid;
     grid-template-columns: none;
     grid-auto-flow: column;
     grid-auto-columns: minmax(0, 1fr);
+    gap: var(--s4);
+  }
+  /* The sections are rows on the screen; on paper they are plain sections. */
+  .k-details,
+  .k-folds {
+    gap: var(--s3);
+  }
+  .k-page .k-fold > summary {
+    min-height: 0;
+    padding-block: var(--s1);
+  }
+  .k-page .k-fold > summary h2 {
+    font-size: 1.3rem;
+  }
+  .k-page .k-fold-body {
+    padding-block: 0 var(--s2);
   }
   .k-page .k-facts {
     row-gap: var(--s1);

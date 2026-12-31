@@ -14,6 +14,8 @@ import KSection from '../../../../components/kit/KSection.astro';
 import KTable from '../../../../components/kit/KTable.astro';
 import KDownloads from '../../../../components/kit/KDownloads.astro';
 import KPager from '../../../../components/kit/KPager.astro';
+import KEvidence from '../../../../components/kit/KEvidence.astro';
+import KBars from '../../../../components/kit/KBars.astro';
 import KSideNav from '../../../../components/kit/KSideNav.astro';
 import { count } from '../../../../lib/kit';
 import {
@@ -66,11 +68,11 @@ const now = stateYear(here, to);
 const reports = stateReports(here, to).length;
 const rate = exact(largestRate(code, to));
 const CARE = 'The cost covers all patients, and one above the rate does not prove a loss or waste.';
-const middle = now && `In ${to}, the middle federally qualified health center (FQHC) report in ${name} put a visit at ${whole(now.middle)}, and half of the ${count(reports)} year-long reports were between ${whole(now.quarter)} and ${whole(now.threeQuarters)}.`;
+const middle = now && `In ${to}, the middle federally qualified health center (FQHC) report in ${name} put a visit at ${whole(now.middle)}.`;
 const few = `${reports === 0 ? 'No year-long report' : reports === 1 ? 'One year-long report' : `${count(reports)} year-long reports`} for ${to} gave a cost per visit at a federally qualified health center (FQHC) in ${name}, too few to describe as a group.`;
 const answer = now
-  ? `${middle} ${now.above === reports ? 'All' : `${count(now.above)} of ${count(reports)}`} were above Medicare’s rate. ${CARE}`
-  : `${few} The list has each figure as filed. Medicare’s rate there in ${to} was up to ${rate}. ${CARE}`;
+  ? `${middle} ${now.above === reports ? `All ${count(reports)}` : `${count(now.above)} of ${count(reports)}`} year-long reports for ${to} were above Medicare’s rate.`
+  : `${few} Medicare’s rate there was up to ${rate}.`;
 
 const FEW = 'Too few';
 const yearRows = years.map((y) => {
@@ -85,6 +87,10 @@ const yearRows = years.map((y) => {
   };
 });
 const showYears = years.some((y) => stateYear(here, y) !== null);
+const bars = years.flatMap((y) => {
+  const g = stateYear(here, y);
+  return g ? [{ name: String(y), value: g.middle, shown: whole(g.middle) }] : [];
+});
 
 const NONE = 'None';
 const shown = all.slice(-5);
@@ -113,12 +119,19 @@ const text = stateCsv(code);
     slot="head"
     title={`${COST_NAME}: ${here.name}`}
     trail={[{ label: HC_NAME, href: HC_HOME }, { label: COST_NAME, href: COST_PATH }, { label: here.name }]}
-    why={answer}
-    reader={one ? 'People who work at this health center, and people who follow it,' : 'People who work at these health centers, and people who follow them,'}
-    use="use this page to look up the cost per visit a center filed, year by year."
+    answer={answer}
+    caveat={CARE}
     updated={day}
     source={cms}
   />
+  {
+    now && bars.length >= 2 && (
+      <KEvidence slot="evidence" title="Middle cost per visit, by year" source={file}>
+        <KBars rows={bars} />
+        <Fragment slot="note">Half of the {count(reports)} year-long reports for {to} were between {whole(now.quarter)} and {whole(now.threeQuarters)}.{bars.length < years.length ? ` A year with fewer than ${SMALLEST_GROUP} reports is not drawn.` : ''}</Fragment>
+      </KEvidence>
+    )
+  }
   {
     showYears && (
       <KSection id="state" title={`All of ${name}, ${first} to ${to}`} point={`Reports of about twelve months only. A year with fewer than ${SMALLEST_GROUP} of them is not described.`}>

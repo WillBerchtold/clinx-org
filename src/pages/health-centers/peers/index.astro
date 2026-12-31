@@ -82,14 +82,11 @@ const files = PEER_FILES.map((f) => ({ href: `${PEERS_DATA}${f.name}`, file: f.n
     slot="head"
     title="Find the health centers like yours"
     trail={[{ label: 'ClinX', href: '/' }, { label: HC_NAME, href: HC_HOME }, { label: PEERS_NAME }]}
-    why={`Pick a federally qualified health center (FQHC) with a HRSA grant to see its peers among the ${count(all.length)} that reported for ${year}. Two are peers here when both are urban or both are rural, each has between half and twice the other’s patients, and their shares of patients with no insurance and of patients on Medicaid are within 10 percentage points.`}
-    reader="People at a health center who write grants, budgets and board reports, and reporters,"
-    use="use this page to find a health center’s peers and see where its published figures fall among them. It does not say who does better."
+    answer={`Pick a health center (FQHC) with a HRSA grant to see its peers among the ${count(all.length)} that reported for ${year}: same setting, similar size, similar shares of uninsured and Medicaid patients.`}
+    caveat="It does not say who does better."
     updated={day}
     source={{ href: recordsSource().workbooks[String(year)]!.url, label: `HRSA’s health center reports for ${year} (Excel file)` }}
   />
-
-  <KFindings slot="findings" items={findings} label="How far the rule reaches" />
 
   <KSection id="find" title="Pick a health center" point={`A name opens its page of peers. The list has the health centers in HRSA’s ${year} file.`}>
     <div class="k-block" data-open-while-finding>
@@ -131,6 +128,7 @@ const files = PEER_FILES.map((f) => ({ href: `${PEERS_DATA}${f.name}`, file: f.n
         { label: 'Medicaid', value: 'The same test, on patients whose main insurance is Medicaid, CHIP Medicaid included. HRSA files patients who have both Medicare and Medicaid under Medicare.' },
       ]}
     />
+    <KFindings items={findings} label="How far the rule reaches" />
     <div class="k-prose">
       <p>Four numbers cannot describe a health center. The rule does not look at:</p>
       <ul>
@@ -139,7 +137,7 @@ const files = PEER_FILES.map((f) => ({ href: `${PEERS_DATA}${f.name}`, file: f.n
         <li><strong>Region and wages.</strong> The same dollar hires fewer people in some places than in others.</li>
         <li><strong>Services.</strong> A health center that reports no oral exams can be matched with one where many patients had one.</li>
       </ul>
-      <p>In the tables used here, HRSA hides any count of 1 to 15 patients. For {count(hidden)} health centers that hides a part of an insurance count, and the rule uses the rest. Counting every hidden part as 15 gives the same three totals as at the head of this page, but changes the list of peers at {count(most.lists)} health centers, by {most.fewest} to {most.most} names. At {count(empty)} health centers one of these lines, or a part of it, is empty, and the rule counts that as none.</p>
+      <p>In the tables used here, HRSA hides any count of 1 to 15 patients. For {count(hidden)} health centers that hides a part of an insurance count, and the rule uses the rest. Counting every hidden part as 15 gives the same three totals as above, but changes the list of peers at {count(most.lists)} health centers, by {most.fewest} to {most.most} names. At {count(empty)} health centers one of these lines, or a part of it, is empty, and the rule counts that as none.</p>
       <p>At {count(held)} health centers ClinX also withholds an insurance share that stands beside a hidden count. If the rule uses that share, it reads it to the nearest 10 points.</p>
     </div>
   </KSection>

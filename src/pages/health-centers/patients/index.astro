@@ -8,7 +8,6 @@
  */
 import KPage from '../../../components/kit/KPage.astro';
 import KHead from '../../../components/kit/KHead.astro';
-import KActions from '../../../components/kit/KActions.astro';
 import KFindings from '../../../components/kit/KFindings.astro';
 import KSection from '../../../components/kit/KSection.astro';
 import KMultiples from '../../../components/kit/KMultiples.astro';
@@ -17,6 +16,9 @@ import KTable from '../../../components/kit/KTable.astro';
 import KMore from '../../../components/kit/KMore.astro';
 import KMoreList from '../../../components/kit/KMoreList.astro';
 import KDownloads from '../../../components/kit/KDownloads.astro';
+import KEvidence from '../../../components/kit/KEvidence.astro';
+import KSteps from '../../../components/kit/KSteps.astro';
+import KBars from '../../../components/kit/KBars.astro';
 import KSideNav from '../../../components/kit/KSideNav.astro';
 import { count, type Cell, type Finding, type Source } from '../../../lib/kit';
 import {
@@ -80,7 +82,7 @@ const adultsSince = mustCompare('uninsured-adults', from - 1, to);
 /** The change without the health centers that moved the most: ten for agricultural workers, five for income not known. */
 const [farmTen, incomeFive] = [withoutMost('agricultural', 10).rest, withoutMost('income-unknown', 5).rest];
 
-const findings: Finding[] = [
+const mainFigures: Finding[] = [
   {
     figure: size(pairChange(h.all)),
     say: `more patients in ${to} than in ${from}, at the ${count(h.all.centers)} health centers that filed in both years: ${count(h.all.b)}, against ${count(h.all.a)}. ${count(h.all.up)} of them reported more, and ${count(h.all.down)} fewer.`,
@@ -106,6 +108,13 @@ const findings: Finding[] = [
     calculated: true,
   },
 ];
+
+const coverBars = [
+  { name: `With insurance, ${from}`, value: cover.a },
+  { name: `With insurance, ${to}`, value: cover.b },
+  { name: `No insurance, ${from}`, value: cover.none.a },
+  { name: `No insurance, ${to}`, value: cover.none.b },
+].map((b) => ({ ...b, shown: count(b.value) }));
 
 // Every line in the latest two years.
 const figure = (n: number): Cell => ({ text: count(n), value: n });
@@ -208,16 +217,32 @@ const TITLE = `Health centers reported more patients with insurance in ${to}, an
     slot="head"
     title={TITLE}
     trail={[{ label: 'ClinX', href: '/' }, { label: HC_NAME, href: HC_HOME }, { label: PATIENTS_NAME }]}
-    why={`HRSA prints how many patients had no insurance at ${count(cover.centers)} federally qualified health centers (FQHCs) with a HRSA grant in both ${from} and ${to}. There, patients with insurance rose from ${count(cover.a)} to ${count(cover.b)}, and those with none fell from ${count(cover.none.a)} to ${count(cover.none.b)}. The reports are totals and follow no person, so they do not say why a group grew or shrank, or whether anyone stopped getting care.`}
-    reader="Health center leaders, primary care associations, state officials and reporters"
-    use="use this page to see which groups grew and which shrank, and to set their own counts beside the country’s."
+    answer={`At ${count(cover.centers)} health centers, patients with insurance rose from ${count(cover.a)} in ${from} to ${count(cover.b)} in ${to}, and patients with none fell from ${count(cover.none.a)} to ${count(cover.none.b)}.`}
     updated={day}
     source={{ href: books[String(to)]!.url, label: `HRSA’s health center reports for ${to} (Excel file)` }}
-  >
-    <KActions slot="next" actions={[{ href: '#lines', label: 'See every group', kind: 'ghost' }, { href: RECORDS_PATH, label: 'Find one health center', kind: 'ghost' }]} />
-  </KHead>
+  />
 
-  <KFindings slot="findings" items={findings} />
+  <KEvidence slot="evidence" title={`Patients with and without insurance, ${from} and ${to}`} point="The same federally qualified health centers (FQHCs) with a HRSA grant in both years.">
+    <KBars rows={coverBars} />
+    <Fragment slot="note">
+      Only health centers where HRSA printed the number with no insurance in both years. The reports are totals and follow no person, so they do not say why a group grew or shrank, or whether anyone stopped getting care. Source: <a href={nationalFile.href}>{nationalFile.label}</a>, {nationalFile.date}.
+    </Fragment>
+  </KEvidence>
+
+  <KSteps
+    slot="next"
+    id="next"
+    title="What to look at next"
+    items={[
+      { title: 'See every group', say: 'Age, income, language, farm work, housing and more.', href: '#lines', action: 'Open the table' },
+      { title: 'See your state', say: 'Changes for states large enough to show.', href: '#states', action: 'State by state' },
+      { title: 'Look up one health center', say: 'Its own counts for each year, as HRSA printed them.', href: RECORDS_PATH, action: 'Health center records' },
+    ]}
+  />
+
+  <KSection id="figures" title="The main figures" meta={`${mainFigures.length} figures`}>
+    <KFindings items={mainFigures} />
+  </KSection>
 
   <KSection id="lines" title={`Every group, ${from} and ${to}`} point={`Patients with insurance of any kind rose ${size(change(cover.a, cover.b))}, and patients with none fell ${size(change(cover.none.a, cover.none.b))}. The table has each group, from the largest rise to the largest fall.`}>
     <KFilter
@@ -419,6 +444,7 @@ const TITLE = `Health centers reported more patients with insurance in ${to}, an
       {
         label: 'On this page',
         links: [
+          { href: '#figures', label: 'The main figures' },
           { href: '#lines', label: 'Every group' },
           { href: '#years', label: 'Year by year' },
           { href: '#insurance', label: 'Insurance' },

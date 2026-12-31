@@ -4,11 +4,13 @@ import '../../../styles/ai.css';
 import '../../../styles/ai-who-pays.css';
 import KPage from '../../../components/kit/KPage.astro';
 import KHead from '../../../components/kit/KHead.astro';
+import KEvidence from '../../../components/kit/KEvidence.astro';
+import KSteps from '../../../components/kit/KSteps.astro';
+import MakerGrid from '../../../components/ai/MakerGrid.astro';
 import KMore from '../../../components/kit/KMore.astro';
 import KMoreList from '../../../components/kit/KMoreList.astro';
 import KNoted from '../../../components/kit/KNoted.astro';
 import KSection from '../../../components/kit/KSection.astro';
-import KSplit from '../../../components/kit/KSplit.astro';
 import KTable from '../../../components/kit/KTable.astro';
 import Carry from '../../../components/ai/Carry.astro';
 import Insurance from '../../../components/ai/Insurance.astro';
@@ -17,6 +19,7 @@ import Onward from '../../../components/ai/Onward.astro';
 import Upkeep from '../../../components/ai/Upkeep.astro';
 import Pair from '../../../components/ai/Pair.astro';
 import { LABELS, labelHref } from '../../../lib/ai-labels';
+import { numberWord } from '../../../lib/site';
 import { COMPARED, dayOf } from '../../../lib/ai-samples';
 import { CENTERS, COURT_PAPERS, FACTS, OWED, OWED_MORE, PAIRS, READ, SCOPE, SOURCES, SUITS, TESTS, UNSEEN, WAYS, factHref, type SourceKey } from '../../../lib/ai-who-pays';
 
@@ -54,12 +57,27 @@ if (chosen.length !== 2) throw new Error('The selection rule no longer says “b
     slot="head"
     title="Who pays when AI goes wrong?"
     trail={[{ label: 'AI in Healthcare', href: '/ai/' }, { label: 'Who pays' }]}
-    why={`We read the full public terms of five makers of AI note-takers, a second posted agreement from three of them, the privacy agreement (BAA) of four of them, the public documents behind four more note-takers’ labels, nine makers in all, and ${COURT_PAPERS} court documents. In them, no maker promises to cover a clinic if a patient sues over a wrong note or a visit recorded without consent. None of the rulings we read decides who pays when the AI itself was at fault. This page is about those nine makers’ public documents and those court records, not about the market.`}
-    reader="Clinic leaders and compliance staff"
-    use="can see what the contracts, the court papers and the insurance rules say."
+    answer={`We read public terms and contracts for ${numberWord(labels.length)} AI note-takers. In them, no maker promises to cover your clinic if a patient sues over a wrong note.`}
   />
 
-  <KSection id="ways" title="Five ways it can go wrong">
+  <KEvidence slot="evidence">
+    <MakerGrid />
+    <Fragment slot="note">A contract you signed may say something else, and no ruling we read settles who pays in these three cases. A Yes reaches only the claims its clause names. Greenway’s own documents don’t cover the last case, but the Nabla license its clinics agree to follow does.</Fragment>
+  </KEvidence>
+
+  <KSteps
+    slot="next"
+    id="week"
+    title="What to do this week"
+    items={[
+      { title: 'Find the agreement you signed', say: 'Look for the limit on liability, who covers whom, and who checks the notes.' },
+      { title: 'Ask the maker in writing', say: '“If a patient sues us over a note your tool wrote, will you defend us?” Keep the reply.' },
+      { title: 'Ask your insurers', say: 'Are we covered for a wrong note that AI drafted, or a visit recorded without consent?' },
+      { title: 'Write down who checks each note', say: 'And how a patient is asked before a recording starts.' },
+    ]}
+  />
+
+  <KSection id="ways" title="Five ways it can go wrong" meta={`${WAYS.length} answers`}>
     <KTable
       id="answers"
       title="Who answers when AI goes wrong"
@@ -74,24 +92,25 @@ if (chosen.length !== 2) throw new Error('The selection rule no longer says “b
     />
   </KSection>
 
-  <KSection id="five" title="What nine contracts say" point="To see what the contracts say, we read nine. Each company’s AI listens to a visit and drafts the note. Of the first five, by their own websites, Abridge serves more than 300 health systems, Freed sells to clinicians from $39 a month, Heidi can be used free, Nabla is in more than 130 health organizations, and Suki also prepares orders.">
+  <KSection id="five" title="What each contract says" meta={`${labels.length} contracts`} point="To see what the contracts say, we read nine. Each company’s AI listens to a visit and drafts the note. Of the first five, by their own websites, Abridge serves more than 300 health systems, Freed sells to clinicians from $39 a month, Heidi can be used free, Nabla is in more than 130 health organizations, and Suki also prepares orders.">
     <KNoted>
       <Carry />
       <Fragment slot="note">To “cover” is to defend the clinic or pay what it is made to pay. A gap in the terms does not settle who pays: that can turn on the facts, the state’s law and a court. These are published terms. A large system may have negotiated others.</Fragment>
     </KNoted>
     <div class="k-prose" id="chosen">
+      <p><strong>What we read.</strong> The full public terms of five makers of AI note-takers, a second posted agreement from three of them, the privacy agreement (BAA) of four of them, the public documents behind four more note-takers’ labels, nine makers in all, and {COURT_PAPERS} court documents. This page is about those documents and court records, not about the market.</p>
       <p><strong>How the nine were chosen.</strong> {chosen[0]}<a href="/ai/#more-makers">beside the labels</a>{chosen[1]}</p>
     </div>
   </KSection>
 
-  <KSection id="words" title="The website beside the contract" point="One line from the website of each of the five makers we read first, next to a clause in its terms about the same work. The four labeled since are not set out here. Both can be true: a website describes a product, and a contract says who answers for it. The order ranks nothing. Bold is ours.">
+  <KSection id="words" title="What the websites say, beside the contracts" meta={`${PAIRS.length} makers`} point="One line from the website of each of the five makers we read first, next to a clause in its terms about the same work. The four labeled since are not set out here. Both can be true: a website describes a product, and a contract says who answers for it. The order ranks nothing. Bold is ours.">
     <KNoted>
       <div class="ai-pairs">{PAIRS.map((p) => <Pair pair={p} />)}</div>
       <Fragment slot="note">Some of these clauses are printed in capital letters. They are in ordinary letters here. BAA is short for business associate agreement, the name HIPAA uses.</Fragment>
     </KNoted>
   </KSection>
 
-  <KSection id="owed" title="What each maker limits, and who does the checking" point="Each maker limits its liability, and each leaves any patient consent to the clinic or its clinicians. The limits count different fees over different months, so the makers are in alphabetical order and not ranked.">
+  <KSection id="owed" title="What each maker limits, and who does the checking" meta={`${labels.length} makers`} point="Each maker limits its liability, and each leaves any patient consent to the clinic or its clinicians. The limits count different fees over different months, so the makers are in alphabetical order and not ranked.">
     <KTable
       id="limits"
       title="Nine sets of published terms"
@@ -119,7 +138,7 @@ if (chosen.length !== 2) throw new Error('The selection rule no longer says “b
     </KTable>
   </KSection>
 
-  <KSection id="suits" title="Who has been sued" point="A maker can be sued directly. Otter.ai, which makes an AI note-taker for meetings, has been.">
+  <KSection id="suits" title="Who has been sued" meta={`${SUITS.length} suits`} point="A maker can be sued directly. Otter.ai, which makes an AI note-taker for meetings, has been.">
     <KTable
       id="cases"
       title="Suits read in court papers"
@@ -170,15 +189,14 @@ if (chosen.length !== 2) throw new Error('The selection rule no longer says “b
     </div>
   </KSection>
 
-  <KSplit id="week" label="Our suggestions" title="What a clinic can do this week">
-    <Fragment slot="say"><p>You can start these without a lawyer. Have one read anything you sign.</p></Fragment>
+  <KSection id="steps" title="This week’s steps in full" meta="4 steps" point="You can start these without a lawyer. Have one read anything you sign.">
     <ol class="ai-steps">
       <li><b>Find the agreement you signed.</b> Look for three clauses: the limit on liability, who covers whom, and who checks the notes. Set them beside <a href="/ai/#labels">the maker’s label</a>.</li>
       <li><b>Put one question to the maker in writing.</b> If a patient sues us over a note your tool wrote, will you defend us? Keep the reply.</li>
       <li><b>Put two to your insurers,</b> including whoever writes your general liability. Are we covered for a wrong note that AI drafted? For a visit recorded without consent? Ask whether any policy leaves out AI. A health center should also ask about the federal cover, and what <a href={factHref(FACTS.C9)}>separate insurance</a> it needs.</li>
       <li><b>Write down who checks each note</b> before it is signed, and how a patient is asked before a recording starts. Check the tool’s settings for how long recordings are kept. <a href="/ai/policy/">Your first AI policy</a> has sample wording for all three.</li>
     </ol>
-  </KSplit>
+  </KSection>
 
   <KSection id="sources" title="Sources and dates" point="Websites and terms change, so check the link before you rely on a line.">
     <KMoreList>
@@ -203,5 +221,5 @@ if (chosen.length !== 2) throw new Error('The selection rule no longer says “b
 
   <Upkeep />
 
-  <Onward next={['policy', 'labels']}> ClinX is built by Will Berchtold, who works at a health center and makes ReferralFinderX, a directory for referral teams. ClinX takes no money from any company named here. <a href="/about/#independence">How ClinX stays independent</a>. ClinX is built with AI from Anthropic and others. Seen a mistake? <a href="/contact/">Tell us</a>.</Onward>
+  <Onward slot="after" next={['policy', 'labels']}> ClinX is built by Will Berchtold, who works at a health center and makes ReferralFinderX, a directory for referral teams. ClinX takes no money from any company named here. <a href="/about/#independence">How ClinX stays independent</a>. ClinX is built with AI from Anthropic and others. Seen a mistake? <a href="/contact/">Tell us</a>.</Onward>
 </KPage>

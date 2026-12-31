@@ -8,60 +8,11 @@
   ],
   "claims": [
     {
-      "id": "C1",
-      "page": "/scorecard/oh/",
-      "text": "Ohio's law has each covered entity report its 340B figures to the Ohio Department of Health, which posts every report: 244 workbooks for calendar year 2025.",
-      "source": "Ohio Revised Code 3701.88 (src/lib/states.ts, OH sources and stands); src/data/dataset/filings.csv, state OH, reporting_year 2025",
-      "check": "Count the OH rows of filings.csv for 2025: 244. The registry's stands sentence says the law tells the department to post what is reported."
-    },
-    {
-      "id": "C2",
-      "page": "/scorecard/oh/",
-      "text": "Added together, they show the acquisition cost of the filers' 340B drugs and the payments the filers totaled for them.",
-      "source": "src/data/dataset (version 0.9.5): filings.csv rows with state OH, less the two left-out source files (DSH360059_and_FQHCLA415.xlsx, DSH361307.xlsx) = 242 counted filings; line_items.csv cells of those filings with claims_withheld empty, amount_as_filed read as a number (a cell holding words is skipped). Sum the rows of row_kind 'total' (one workbook, DSH360003, has eleven for contract pharmacies) of the three pairs (in_house_acquisition_cost, in_house_payments_received), (contract_acquisition_cost, contract_payments_received), (administered_acquisition_cost, administered_payments_total).",
-      "check": "The page adds each workbook's acquisition cost Total cells and its payments Total cells; it adds no other cell. Cost 4,471,112,384.13; payments 10,885,310,604.59."
-    },
-    {
-      "id": "C3",
-      "page": "/scorecard/oh/",
-      "text": "Hospital and health center 340B program staff, and people who follow Ohio's reporting law, use this page to read what the filers' own figures add up to, to find any filer's workbook, and to open it at the department.",
-      "source": "ClinX's statement",
-      "check": "Reader named for the kit head. Each filer row links to the filer's page, which links to its workbook at the department (filings.csv source_url)."
-    },
-    {
       "id": "C4",
       "page": "/scorecard/oh/",
       "text": "Data as of 25 December 2026",
       "source": "src/data/dataset/filings.csv retrieved_at, state OH",
       "check": "The latest OH retrieved_at, 2026-12-25T19:01:36Z, as a US East Coast day (dayOf): 25 December 2026."
-    },
-    {
-      "id": "C5",
-      "page": "/scorecard/oh/",
-      "text": "in payments the filers totaled, for each dollar of acquisition cost they reported, all 242 filers together. That includes 51 tables whose payments Total is 0 against $334.8 million of cost.",
-      "source": "src/data/dataset (version 0.9.5): filings.csv rows with state OH, less the two left-out source files (DSH360059_and_FQHCLA415.xlsx, DSH361307.xlsx) = 242 counted filings; line_items.csv cells of those filings with claims_withheld empty, amount_as_filed read as a number (a cell holding words is skipped). Ratio: sum of line 'total' of the three payments schedules / sum of line 'total' of the three cost schedules. Count: for each counted filing and each of the three pairs (in_house_acquisition_cost, in_house_payments_received), (contract_acquisition_cost, contract_payments_received), (administered_acquisition_cost, administered_payments_total), count the pair where the cost 'total' cell is a number above 0 and the payments 'total' cell is a number equal to 0; add those cost cells.",
-      "check": "10,891,026,795.01 / 4,474,049,872.20 = 2.4343, shown as $2.43. Pairs with cost above 0 and payments Total 0: 51 (in house 8, contract 1, administered 42); their cost 334,803,240.77, shown as $334.8 million. The sentence speaks only of the Total cell; it says nothing of the Actual or Estimated cells, some of which hold figures in these 51 tables."
-    },
-    {
-      "id": "C6",
-      "page": "/scorecard/oh/",
-      "text": "Total payments for 340B drugs across the three ways of dispensing, all 242 filers together, rounded to ten million dollars.",
-      "source": "src/data/dataset (version 0.9.5): filings.csv rows with state OH, less the two left-out source files (DSH360059_and_FQHCLA415.xlsx, DSH361307.xlsx) = 242 counted filings; line_items.csv cells of those filings with claims_withheld empty, amount_as_filed read as a number (a cell holding words is skipped). Sum the rows of row_kind 'total' (one workbook, DSH360003, has eleven for contract pharmacies) of in_house_payments_received, contract_payments_received and administered_payments_total.",
-      "check": "10,891,026,795.01 = in house 3,122,555,481.26 + contract 1,275,195,462.10 + administered 6,493,275,851.64; to hundredths of a billion, $10.89 billion."
-    },
-    {
-      "id": "C7",
-      "page": "/scorecard/oh/",
-      "text": "Acquisition cost of the same drugs, for the same 242 filers, rounded the same way.",
-      "source": "The All three row of the table by how the drug reached the patient",
-      "check": "$4,474,049,872.20 rounded to hundredths of a billion: $4.47 billion. The row adds $1,536,166,605.87 + $690,486,546.49 + $2,247,396,719.83."
-    },
-    {
-      "id": "C8",
-      "page": "/scorecard/oh/",
-      "text": "of those payments were for drugs administered, for example by infusion or injection.",
-      "source": "src/data/dataset (version 0.9.5): filings.csv rows with state OH, less the two left-out source files (DSH360059_and_FQHCLA415.xlsx, DSH361307.xlsx) = 242 counted filings; line_items.csv cells of those filings with claims_withheld empty, amount_as_filed read as a number (a cell holding words is skipped). Sum the rows of row_kind 'total' (one workbook, DSH360003, has eleven for contract pharmacies) of administered_payments_total divided by the payments sum of C6. The example is the template's description of administered drugs (src/lib/forms.ts, OH).",
-      "check": "6,493,275,851.64 / 10,891,026,795.01 = 59.62%, shown as 59.6%."
     },
     {
       "id": "C9",
@@ -218,20 +169,6 @@
       "check": "The link is #filers, the section with the filter and the table of workbooks."
     },
     {
-      "id": "C32",
-      "page": "/scorecard/oh/",
-      "text": "The law: Ohio Revised Code 3701.88",
-      "source": "src/lib/states.ts (STATE_REGISTRY.OH.sources, the first: the law)",
-      "check": "The row links to https://codes.ohio.gov/ohio-revised-code/section-3701.88."
-    },
-    {
-      "id": "C33",
-      "page": "/scorecard/oh/",
-      "text": "A law on the books, not a bill. Opens its text on the state's own site.",
-      "source": "src/components/scorecard/ReportChecks.astro",
-      "check": "codes.ohio.gov is the state's code site; the laws table lists the section as enacted law (/laws/oh/)."
-    },
-    {
       "id": "C34",
       "page": "/scorecard/oh/",
       "text": "Next report due: 1 July 2027",
@@ -242,24 +179,10 @@
     {
       "id": "C35",
       "page": "/scorecard/oh/",
-      "text": "Opens Ohio on the 340B calendar, with the report that is due and the law it is under.",
+      "text": "Under Ohio Revised Code 3701.88.",
       "live": true,
       "source": "src/components/scorecard/ReportChecks.astro; src/data/bills/340b-events.json via src/lib/report-year.ts (nextDue): the first 'report due' row for the state on or after the table's retrieved day",
       "check": "The link is /calendar/oh/; its row for that day gives the report and the law it is under (the table's what column)."
-    },
-    {
-      "id": "C36",
-      "page": "/scorecard/oh/",
-      "text": "Official source: The department's collection of the reports",
-      "source": "src/lib/states.ts (STATE_REGISTRY.OH.sources, the second)",
-      "check": "The row links to the Department of Health's collection the workbooks were retrieved from."
-    },
-    {
-      "id": "C37",
-      "page": "/scorecard/oh/",
-      "text": "Where the state makes public what this page reads.",
-      "source": "ClinX's statement",
-      "check": "The workbooks this page adds and lists were retrieved from that collection (the source line of each table)."
     },
     {
       "id": "C38",
@@ -435,6 +358,27 @@
       "text": "Knox Community Hospital 's payments total for drugs administered also adds in $7,325,144.86 of drug cost. It is added here as filed.",
       "source": "src/data/dataset/line_items.csv, oh-2025-sch36004000, the tables of drugs administered; knox in src/lib/ohio-ways.ts",
       "check": "Cell I38 holds 23,723,135.61. I36 and I37, the actual and estimated totals, add to 16,397,990.75. The difference, 7,325,144.86, is D35 + E35 + F35 + G35, the drug cost of four payers. The build stops if this changes. tests/ohio-ways.test.ts counts it a second time from the saved cells."
+    },
+    {
+      "id": "C64",
+      "page": "/scorecard/oh/",
+      "text": "For every $1 of 340B drug cost that Ohio’s 242 filers reported, they reported $2.43 in payments.",
+      "source": "src/components/WorkbookStatePage.astro; src/lib/workbook-totals.ts",
+      "check": "Payments received divided by acquisition cost for all three ways, as in the table by how the drug reached the patient."
+    },
+    {
+      "id": "C65",
+      "page": "/scorecard/oh/",
+      "text": "Payments reported for each $1 of drug cost A wider block means more was spent on drugs that way.",
+      "source": "src/components/WorkbookStatePage.astro; src/lib/workbook-totals.ts",
+      "check": "The heading of the picture says what its bars are drawn from."
+    },
+    {
+      "id": "C66",
+      "page": "/scorecard/oh/",
+      "text": "That isn’t what they kept: don’t subtract one total from the other. In 51 tables, payments are 0 beside a cost, $334.8 million in all, and the figure above counts them. Figures are for 2025, as filed and not audited.",
+      "source": "src/components/WorkbookStatePage.astro; src/lib/workbook-totals.ts",
+      "check": "Count the payment tables holding 0 beside a cost."
     }
   ]
 }

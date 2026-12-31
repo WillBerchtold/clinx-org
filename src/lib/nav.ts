@@ -12,6 +12,10 @@ export interface NavGroup {
   home?: string;
   /** What the front page holds, in a few words. With it the menu's list opens with a line to the front page. */
   front?: string;
+  /** The name the menu gives that line. Left out, it is FRONT_LABEL. */
+  frontLabel?: string;
+  /** Where the menu lists only some of a section's pages: every page of the section, by subject, as its front page lists them. */
+  pages?: readonly NavPart[];
   /**
    * The same pages under two to four short headings, where a section has more pages than one list reads
    * well: columns in the wide menu, short headed lists in the phone menu.
@@ -31,10 +35,57 @@ function parted(parts: readonly NavPart[]): { parts: readonly NavPart[]; items: 
   return { parts, items: parts.flatMap((part) => part.items) };
 }
 
+/** Every page of a section, those the menu leaves to the front page included. */
+export const pagesOf = (group: NavGroup): readonly NavLink[] => group.pages?.flatMap((part) => part.items) ?? group.items;
+
 /** The name the menu gives a section's front page, at the head of the section's list. */
 export const FRONT_LABEL = 'Overview';
 
-/** The main menu. AI in Healthcare is the first group: the investigation, the policy guide, the tool labels and the first answer by state. 340B is a group: the Scorecard, the state laws, the bills, the federal notices, the calendar and the rebate pilot sit side by side under it. Health centers is the second group: the records, the funding calendar, the shortage areas, and how Medicare and Medicaid pay. */
+/** The front page of 340B: the main pages of the section, under its four subjects. */
+export const P340B_PATH = '/340b/';
+
+/** Every page on 340B, by subject. The front page draws them all; the menu lists the six in SHORT_340B. */
+const PAGES_340B: readonly NavPart[] = [
+  {
+    label: 'What states report',
+    items: [
+      { href: '/scorecard/', label: 'Scorecard', note: 'The 340B figures each state publishes' },
+      { href: '/scorecard/reporting-laws/', label: 'Report due dates', note: 'When reports are due, and what each law says if one is late' },
+      { href: '/scorecard/oh/money/', label: 'Ohio: where does the money come in?', note: "Ohio's 340B payments, by pharmacy and clinic" },
+      { href: '/scorecard/oh/accounting/', label: 'Ohio: where did the money go?', note: "What Ohio's 340B filers gave as an accounting" },
+      { href: '/scorecard/in/', label: "Indiana's first report", note: 'What the state adds up, and what it leaves out' },
+    ],
+  },
+  {
+    label: 'State laws',
+    items: [
+      { href: '/laws/', label: 'State laws', note: 'The 340B laws each state has passed' },
+      { href: '/laws/delivery-and-payment/', label: 'Delivery and payment rules', note: 'Which states have both, one or neither, and since when' },
+      { href: '/laws/when-broken/', label: 'When a law is broken', note: 'Who can act, state by state, and where a complaint goes' },
+    ],
+  },
+  {
+    label: 'Bills, notices and dates',
+    items: [
+      { href: '/bills/', label: 'Bills', note: 'The 340B bills in Congress and the states' },
+      { href: '/notices/', label: 'Federal notices', note: 'Federal rules and notices that name 340B' },
+      { href: '/calendar/', label: 'Calendar', note: 'Bill steps, hearings and federal deadlines' },
+    ],
+  },
+  {
+    label: 'The federal program',
+    items: [
+      { href: '/registry/', label: 'Registry history', note: 'Contract pharmacies, month by month since 2010' },
+      { href: '/registry/reach/', label: 'Where the pharmacies are', note: 'Contract pharmacies near the clinic, in its state or beyond' },
+      { href: '/rebate-pilot/', label: 'Rebate pilot', note: 'What the federal rebate pilot changes' },
+      { href: '/tools/rebate-cash/', label: 'Rebate Cash', note: 'How much cash a later discount ties up' },
+      { href: '/tools/pharmacy-payments/', label: 'Pharmacy Payments', note: 'What contract pharmacies were paid, compared' },
+    ],
+  },
+];
+const SHORT_340B: readonly string[] = ['/scorecard/', '/laws/', '/bills/', '/calendar/', '/registry/', '/rebate-pilot/'];
+
+/** The main menu. AI in Healthcare is the first group: the investigation, the policy guide, the tool labels and the first answer by state. 340B is a group of six pages and a line to its front page, which lists the rest. Health centers is the second group: the records, the funding calendar, the shortage areas, and how Medicare and Medicaid pay. */
 export const NAV: readonly (NavLink | NavGroup)[] = [
   {
     label: 'AI in Healthcare',
@@ -50,44 +101,11 @@ export const NAV: readonly (NavLink | NavGroup)[] = [
   },
   {
     label: '340B',
-    ...parted([
-      {
-        label: 'What states report',
-        items: [
-          { href: '/scorecard/', label: 'Scorecard', note: 'The 340B figures each state publishes' },
-          { href: '/scorecard/reporting-laws/', label: 'Report due dates', note: 'When reports are due, and what each law says if one is late' },
-          { href: '/scorecard/oh/money/', label: 'Ohio: where does the money come in?', note: "Ohio's 340B payments, by pharmacy and clinic" },
-          { href: '/scorecard/oh/accounting/', label: 'Ohio: where did the money go?', note: "What Ohio's 340B filers gave as an accounting" },
-          { href: '/scorecard/in/', label: "Indiana's first report", note: 'What the state adds up, and what it leaves out' },
-        ],
-      },
-      {
-        label: 'State laws',
-        items: [
-          { href: '/laws/', label: 'State laws', note: 'The 340B laws each state has passed' },
-          { href: '/laws/delivery-and-payment/', label: 'Delivery and payment rules', note: 'Which states have both, one or neither, and since when' },
-          { href: '/laws/when-broken/', label: 'When a law is broken', note: 'Who can act, state by state, and where a complaint goes' },
-        ],
-      },
-      {
-        label: 'Bills, notices and dates',
-        items: [
-          { href: '/bills/', label: 'Bills', note: 'The 340B bills in Congress and the states' },
-          { href: '/notices/', label: 'Federal notices', note: 'Federal rules and notices that name 340B' },
-          { href: '/calendar/', label: 'Calendar', note: 'Bill steps, hearings and federal deadlines' },
-        ],
-      },
-      {
-        label: 'The federal program',
-        items: [
-          { href: '/registry/', label: 'Registry history', note: 'Contract pharmacies, month by month since 2010' },
-          { href: '/registry/reach/', label: 'Where the pharmacies are', note: 'Contract pharmacies near the clinic, in its state or beyond' },
-          { href: '/rebate-pilot/', label: 'Rebate pilot', note: 'What the federal rebate pilot changes' },
-          { href: '/tools/rebate-cash/', label: 'Rebate Cash', note: 'How much cash a later discount ties up' },
-          { href: '/tools/pharmacy-payments/', label: 'Pharmacy Payments', note: 'What contract pharmacies were paid, compared' },
-        ],
-      },
-    ]),
+    home: P340B_PATH,
+    front: 'The main 340B pages, by subject',
+    frontLabel: '340B overview',
+    items: SHORT_340B.map((href) => PAGES_340B.flatMap((part) => part.items).find((link) => link.href === href)!),
+    pages: PAGES_340B,
   },
   {
     label: 'Health centers',
@@ -137,13 +155,18 @@ export const NAV: readonly (NavLink | NavGroup)[] = [
       },
     ]),
   },
-  { href: '/data/', label: 'Data' },
-  { href: '/methods/', label: 'Methods' },
+  { href: '/patients/', label: 'For patients' },
   { href: '/tools/', label: 'Tools' },
   { href: '/writing/', label: 'Writing' },
   { href: '/about/', label: 'About' },
-  { href: '/contact/', label: 'Contact' },
 ];
+
+/** Pages the foot of every page lists and the main menu does not, so the menu stays short. */
+const FOOT_ONLY: readonly NavLink[] = [
+  { href: '/data/', label: 'Data' },
+  { href: '/methods/', label: 'Methods' },
+];
+const CONTACT: NavLink = { href: '/contact/', label: 'Contact' };
 
 /** What ClinX's maker sells, kept out of the main menu: the foot of every page names it in one short line. */
 export const OTHER_PRODUCTS: readonly NavLink[] = [{ href: '/products/', label: 'ReferralFinderX' }];
@@ -155,7 +178,7 @@ export interface FootSection {
   note: string;
 }
 
-/** The foot of the page: the sections, the four pages of the work (Data, Methods, Tools, Writing), who makes the site, and the terms. */
+/** The foot of the page: the sections, the pages of the work (Data, Methods, For patients, Tools, Writing), who makes the site, and the terms. */
 export interface Foot {
   sections: readonly FootSection[];
   work: readonly NavLink[];
@@ -165,17 +188,16 @@ export interface Foot {
 
 /**
  * What the foot says of each section of the menu, by the section's name: one line of 64 characters at most.
- * A section leads to its own front page. 340B has none, so it leads to the Scorecard, which is where the home
- * page sends a reader who asks for 340B.
+ * A section leads to its own front page.
  */
-const FOOT_SECTIONS: Readonly<Record<string, { href?: string; note: string }>> = {
+const FOOT_SECTIONS: Readonly<Record<string, { note: string }>> = {
   'AI in Healthcare': { note: 'What tool makers’ terms say, a first policy, the rules by state' },
-  '340B': { href: '/scorecard/', note: 'What each state reports, with the laws, the bills and the dates' },
+  '340B': { note: 'What each state reports, with the laws, the bills and the dates' },
   'Health centers': { note: 'Each center’s records, who comes and who pays, care and funding' },
 };
 
-/** The four pages of the work, set beside the sections. Every other plain link of the menu goes with the maker. */
-const FOOT_WORK: readonly string[] = ['/data/', '/methods/', '/tools/', '/writing/'];
+/** The pages of the work, set beside the sections. Every other plain link of the menu goes with the maker. */
+const FOOT_WORK: readonly string[] = ['/data/', '/methods/', '/patients/', '/tools/', '/writing/'];
 
 /**
  * The foot of every page. It names the sections of the menu and never their pages, so it is the same size
@@ -186,15 +208,15 @@ export function foot(nav: readonly (NavLink | NavGroup)[] = NAV): Foot {
   const sections = nav.flatMap((item) => {
     if (!('items' in item)) return [];
     const said = FOOT_SECTIONS[item.label];
-    const href = said?.href ?? item.home;
+    const href = item.home;
     if (said === undefined || href === undefined) throw new Error(`The foot of the page has no line for the section "${item.label}"`);
     return [{ href, label: item.label, note: said.note }];
   });
-  const links = nav.flatMap((item) => ('href' in item ? [item] : []));
+  const links = [...FOOT_ONLY, ...nav.flatMap((item) => ('href' in item ? [item] : []))];
   return {
     sections,
     work: links.filter((link) => FOOT_WORK.includes(link.href)),
-    maker: [...links.filter((link) => !FOOT_WORK.includes(link.href)), { href: '/reporters/', label: 'For reporters' }, { href: '/corrections/', label: 'Corrections' }, { href: '/sponsors/', label: 'Support ClinX' }],
+    maker: [...links.filter((link) => !FOOT_WORK.includes(link.href)), CONTACT, { href: '/reporters/', label: 'For reporters' }, { href: '/corrections/', label: 'Corrections' }, { href: '/sponsors/', label: 'Support ClinX' }],
     terms: [
       { href: '/privacy/', label: 'Privacy and security' },
       { href: '/terms/', label: 'Terms of use' },
@@ -211,7 +233,7 @@ export const FOOT_LISTS: readonly string[] = ['Sections', 'About ClinX', 'Terms 
  * page of report due dates) only the closer one is marked.
  */
 export function currentIn(path: string): (link: { href: string }) => 'page' | 'true' | undefined {
-  const holds = NAV.flatMap((item) => ('items' in item ? item.items : [item]))
+  const holds = NAV.flatMap((item) => ('items' in item ? pagesOf(item) : [item]))
     .map((link) => link.href)
     .filter((href) => path.startsWith(href));
   const closest = holds.reduce((a, b) => (b.length > a.length ? b : a), '');

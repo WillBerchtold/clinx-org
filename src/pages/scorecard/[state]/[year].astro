@@ -1,7 +1,9 @@
 ---
 import KPage from '../../../components/kit/KPage.astro';
 import KHead from '../../../components/kit/KHead.astro';
-import KFindings from '../../../components/kit/KFindings.astro';
+import KEvidence from '../../../components/kit/KEvidence.astro';
+import KBars from '../../../components/kit/KBars.astro';
+import KSteps from '../../../components/kit/KSteps.astro';
 import KSection from '../../../components/kit/KSection.astro';
 import KTable from '../../../components/kit/KTable.astro';
 import KLinks from '../../../components/kit/KLinks.astro';
@@ -15,7 +17,7 @@ import YearPick from '../../../components/scorecard/YearPick.astro';
 import { buildEarlierReportViews, earlierReportViewFor, formatDate, getDataset, pdfHref, type LineItem } from '../../../lib/data';
 import { escapeHtml } from '../../../lib/drug-cells';
 import { filedUsd } from '../../../lib/filed-usd';
-import type { Cell, Column, Finding } from '../../../lib/kit';
+import type { Cell, Column } from '../../../lib/kit';
 import { numberWord, numberWordCap } from '../../../lib/site';
 import { TWO_YEARS_PATH } from '../../../lib/minnesota-pages';
 import { stateReportTitle } from '../../../lib/state-report-title';
@@ -86,14 +88,13 @@ const totalsRows = [...details, total].map((g): Record<string, Cell> => ({
   ...Object.fromEntries(g.cells.map((c, i) => [`p${i}`, figure(printed(c.row), `${g.grouping.label}, ${c.payer.heading}`, c.row.page)])),
 }));
 
-// ---- The head's findings: the report's own total, and the words it marks most rows with ----
+// ---- The head: the report's own total, and its own groupings of entities, in its order ----
 const totalCell = total.cells[total.cells.length - 1]!.row;
-const scopeCounts = [...new Set(entities.map((e) => e.scope.answerAsFiled))].map((word) => ({ word, n: entities.filter((e) => e.scope.answerAsFiled === word).length }));
-const mostScope = scopeCounts.reduce((a, b) => (b.n > a.n ? b : a));
-const findings: Finding[] = [
-  { figure: dollars(totalCell), say: `is the net 340B revenue in the report's Total row, for the whole state, as ${spec.asWord}.`, source: pageSource(totalCell.page) },
-  { figure: `${mostScope.n} of ${entities.length}`, say: `entities in the report's table are marked “${mostScope.word}” under “${t.scope.heading}”.`, source: { href: '#entities', label: 'The entities' } },
-];
+if (totalCell.amountCents === null) throw new Error(`${code}: the report prints no statewide total to open on`);
+const bars = details.flatMap((g) => {
+  const c = g.cells[g.cells.length - 1]!.row;
+  return c.amountCents === null ? [] : [{ name: g.grouping.label, value: c.amountCents, shown: dollars(c), href: pdf(c.page) }];
+});
 
 const parts = [
   { id: 'entities', label: 'The entities' },
@@ -115,21 +116,33 @@ const parts = [
     slot="head"
     title={`${stateReportTitle(name)}: ${year} data`}
     trail={[{ label: '340B Scorecard', href: '/scorecard/' }, { label: name, href: stateHref }, { label: `${year} data, state report` }]}
-    why={`This is the earlier of the two reports ClinX holds for ${name}. The ${spec.agency}'s report of ${issued} names ${numberWord(entities.length)} entities and prints one net 340B revenue figure for each, for ${year}. The entities' own filings are not public.`}
-    reader={`Clinic and hospital 340B program staff, and people who follow ${name}'s reporting law,`}
-    use="use this page to read the figures as the state printed them, and to open the page of the report that any figure comes from."
+    answer={`${name}’s report on ${year} data puts net 340B revenue for the whole state at ${dollars(totalCell)}. It says the data are incomplete.`}
     updated={formatDate(filing.retrievedAt)}
     source={{ href: pdf(1), label: 'The report (PDF)' }}
   />
 
-  <KFindings slot="findings" items={findings} />
+  <KEvidence slot="evidence" title="Net 340B revenue by grouping of entities" point="The report’s own groupings, in the order it prints them." source={pageSource(totalCell.page)}>
+    <KBars rows={bars} />
+    <Fragment slot="note">Most entities reported only pharmacy-dispensed drugs, the report says. The two reports do not count the same drugs.</Fragment>
+  </KEvidence>
+
+  <KSteps
+    slot="next"
+    id="next"
+    title="Check next"
+    items={[
+      { title: `${year} beside the later year`, say: 'What each report counted, and what can be compared.', href: TWO_YEARS_PATH, action: 'Compare the years' },
+      { title: 'The latest report', say: `${name}’s figures for the most recent year.`, href: stateHref, action: `Open ${name}` },
+    ]}
+  />
 
   <YearPick slot="bar" code={code} years={report.years} current={year} />
 
   <KSection
     id="entities"
     title="The entities in the report"
-    point={`Listed A to Z by name as ${spec.asWord}: ${numberWord(entities.length)} rows.${shared > 0 ? ` ${numberWordCap(shared)} of the entities are also named in the report for the other year, and their rows link to each other.` : ''}`}
+    meta={`${entities.length} entities`}
+    point={`This is the earlier of the two reports ClinX holds for ${name}. The ${spec.agency}'s report of ${issued} names ${numberWord(entities.length)} entities and prints one net 340B revenue figure for each, for ${year}. The entities' own filings are not public. Listed A to Z by name as ${spec.asWord}: ${numberWord(entities.length)} rows.${shared > 0 ? ` ${numberWordCap(shared)} of the entities are also named in the report for the other year, and their rows link to each other.` : ''}`}
   >
     <ReportQuote
       paragraphs={[{ text: notes.entityTableTitle.labelAsFiled, strong: true }, { text: notes.aboveEntityTable.labelAsFiled }]}
@@ -166,6 +179,7 @@ const parts = [
   <KSection
     id="statewide"
     title="Totals by grouping and payer"
+    meta={`${details.length} groupings`}
     point={`The report's second table gives net 340B revenue for the whole state, as ${spec.asWord}: ${numberWord(details.length)} groupings of entities, each split by who paid, and a total row. The first column keeps the grouping's major type as the report prints it.`}
   >
     <ReportQuote paragraphs={[{ text: notes.totalsTableTitle.labelAsFiled, strong: true }]} filing={filing} at="above the table, title" link={pageSource(notes.totalsTableTitle.page)} />
@@ -188,6 +202,7 @@ const parts = [
 
   <KSection id="read-with-care" title="Read it with care">
     <p>This is a table the state published, with one figure for each entity. It is not what the entities filed. The paragraph quoted above the table says the data are incomplete, because most entities reported only pharmacy-dispensed drugs.</p>
+    <YearPick code={code} years={report.years} current={year} account />
     <p>The report for the other year prints other columns, and the two may not cover the same thing. This page works out no change between them. <a href={TWO_YEARS_PATH}>2023 beside 2024</a> says what each year counted, and what can be compared. The other states' measures cannot be calculated from this table: it prints no acquisition cost and no payments to pharmacies or vendors. <a href="/methods/#5-measures">Methods</a> sets out each calculation.</p>
   </KSection>
 

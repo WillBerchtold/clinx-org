@@ -16,6 +16,7 @@ export const ATHENAAMBIENT: Label = {
   title: 'athenaAmbient: what athenahealth’s agreement says in two county board packets',
   kind: 'AI note-taker',
   maker: 'athenahealth, Inc.',
+  limit: 'Limit on liability in two counties’ copies of athenahealth’s agreement: 12 months of fees.',
   terms: 'Two county board packets, 2024 and 2025',
   read: '17 December 2026',
   description: 'What two public county copies of athenahealth’s services agreement, and its service description for athenaAmbient, ask of a clinic and promise back.',

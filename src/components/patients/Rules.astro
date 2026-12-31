@@ -1,0 +1,9 @@
+---
+/** The rule behind a line. Drawn in the page for everyone, and shown when a reader turns on "Show sources". */
+import type { Rule } from '../../lib/patient-types';
+interface Props { rules?: readonly Rule[] | undefined; own?: boolean }
+const { rules = [], own = false } = Astro.props;
+---
+{rules.length > 0 ? (
+  <span class="pt-src">Source: {rules.map((r, i) => <>{i > 0 && ', '}<a href={r.href}>{r.label}</a></>)}</span>
+) : own && <span class="pt-src">Our advice, not a rule</span>}

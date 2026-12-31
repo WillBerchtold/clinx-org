@@ -1,0 +1,36 @@
+---
+/**
+ * The picture of the evidence: what the page's answer rests on, drawn from the page's own data, straight
+ * under the title across the full width (the `evidence` slot of KPage). A grid of answers (KGrid), blocks
+ * sized by dollars (KBlocks), the state map, a trend or ranked bars. Drawn on the server.
+ *
+ * The `note` slot holds the caveat that changes what the picture means. It is always in view, never in a row.
+ */
+import type { Source } from '../../lib/kit';
+
+interface Props {
+  /** What the picture shows, when the picture does not say so itself. */
+  title?: string;
+  /** How to read it, in one line. */
+  point?: string;
+  source?: Source;
+}
+const { title, point, source } = Astro.props;
+const noted = Astro.slots.has('note') || source !== undefined;
+---
+
+<figure class="k-evidence" data-k-part="evidence">
+  {(title || point) && (
+    <figcaption class="k-evidence-head">
+      {title && <h2>{title}</h2>}
+      {point && <p>{point}</p>}
+    </figcaption>
+  )}
+  <slot />
+  {noted && (
+    <p class="k-evidence-note">
+      <slot name="note" />
+      {source && <>{' '}<span data-k-from>Source: <a href={source.href}>{source.label}</a>{source.date ? `, ${source.date}` : ''}.</span></>}
+    </p>
+  )}
+</figure>

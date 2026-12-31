@@ -7,12 +7,15 @@
  */
 import KPage from '../../../components/kit/KPage.astro';
 import KHead from '../../../components/kit/KHead.astro';
-import KFindings from '../../../components/kit/KFindings.astro';
+import KEvidence from '../../../components/kit/KEvidence.astro';
+import KSteps from '../../../components/kit/KSteps.astro';
+import KAtlasMap from '../../../components/kit/KAtlasMap.astro';
 import KSection from '../../../components/kit/KSection.astro';
 import KSideNav from '../../../components/kit/KSideNav.astro';
 import KTable from '../../../components/kit/KTable.astro';
 import KNoted from '../../../components/kit/KNoted.astro';
-import type { Finding } from '../../../lib/kit';
+import { atlasMapSvg, type MapTile } from '../../../lib/atlas-map';
+import type { StateTile } from '../../../lib/state-map';
 import { LAWS_HOME, kindPath, lawsPath, type Law } from '../../../lib/laws';
 import { COMPARED_READ_ON, LAWS_COMPARED_PATH, PUBLIC_FORM_LABEL, lawsCompared, type PublicForm } from '../../../lib/laws-compared';
 import { REPORTING_LAWS_PATH } from '../../../lib/reporting-laws';
@@ -32,12 +35,21 @@ const posted = withForm('posted', 'set-by-law');
 const combined = withForm('combined', 'some-by-filer');
 const unposted = withForm('named', 'on-request', 'private', 'not-said');
 const tableSource = { href: kindPath('reporting'), label: "Each law's text, as saved in the laws table", date: readOn };
-const findings: Finding[] = [
-  { figure: String(rows.length), say: `States with a law the laws table tags as reporting: ${listNames(rows.map((r) => r.name))}.`, source: { href: kindPath('reporting'), label: 'Reporting laws' }, calculated: true },
-  { figure: String(posted.length), say: `States whose law has each filer's own report posted: ${listNames(posted)}.`, source: { href: '#public', label: 'What each law makes public' }, calculated: true },
-  { figure: String(combined.length), say: `States whose law has a report posted, but not each filer's own report: ${listNames(combined)}.`, source: { href: '#public', label: 'What each law makes public' }, calculated: true },
-  { figure: String(unposted.length), say: `States whose law does not say that a report is posted: ${listNames(unposted)}.`, source: { href: '#public', label: 'What each law makes public' }, calculated: true },
-];
+// The picture: each state by what its law makes public, in the three kinds the answer counts.
+const tile = (place: StateTile): MapTile => {
+  const row = rows.find((r) => r.state === place.code);
+  if (!row) return { tone: 'none' };
+  const to = { href: lawsPath(row.state), label: `${PUBLIC_FORM_LABEL[row.form]}; open its laws` };
+  if (posted.includes(row.name)) return { tone: 'has', ...to };
+  if (combined.includes(row.name)) return { tone: 'has', shade: 'lines', ...to };
+  return { tone: 'next', ...to };
+};
+const mapSvg = atlasMapSvg({
+  id: 'public-map',
+  title: 'What state 340B reporting laws make public',
+  desc: `A map of the 50 states and the District of Columbia. Each filer's report posted: ${listNames(posted)}. A report posted, but not each filer's own: ${listNames(combined)}. The law does not say a report is posted: ${listNames(unposted)}.`,
+  tile,
+});
 const stateCell = (r: (typeof rows)[number]) => ({ text: r.name, href: lawsPath(r.state), sub: lawsName(r) });
 const parts = [
   { id: 'public', label: 'What each law makes public' },
@@ -61,14 +73,35 @@ const inScorecard = Object.entries(STATE_REGISTRY)
     slot="head"
     title="Reporting laws compared"
     trail={[{ label: 'ClinX', href: '/' }, { label: '340B Scorecard', href: '/scorecard/' }, { label: 'Reporting laws compared' }]}
-    why="Each state's reporting law asks for different figures, sends them to a different office, and says something different, or nothing, about what is made public. Read side by side, the laws show what each state collects and what it makes public."
-    reader="Clinic and hospital 340B program staff, and people who follow a state's reporting law,"
-    use="use this page to see what each law asks for and what it makes public."
+    answer={`${rows.length} states have 340B reporting laws. In ${posted.length}, the law has each filer’s own report posted. In ${combined.length}, a report but not each filer’s. In ${unposted.length}, it does not say one is posted.`}
   />
 
-  <KFindings slot="findings" items={findings} />
+  <KEvidence slot="evidence">
+    <KAtlasMap
+      svg={mapSvg}
+      legend={[
+        { tone: 'has', label: 'Each filer’s own report posted' },
+        { tone: 'has', shade: 'lines', label: 'A report posted, not each filer’s' },
+        { tone: 'next', label: 'The law does not say one is posted' },
+        { tone: 'none', label: 'No reporting law in this table' },
+      ]}
+      rest={`As the laws read on ${readOn}.`}
+    />
+    <Fragment slot="note">This is what each law says, not what a state has posted so far.</Fragment>
+  </KEvidence>
 
-  <KSection id="public" title="What each law makes public" point={`Each row reads one state's law, from the saved text as we read it on ${readOn}. The saved texts were last checked against the official pages ${checkedOn}. Where a law is silent, the row says so. The state's name opens its laws page, which links to the official text.`}>
+  <KSteps
+    slot="next"
+    id="next"
+    title="Check next"
+    items={[
+      { title: 'When is a report due?', say: 'The next day to file, and what the law says, if anything, about a late one.', href: REPORTING_LAWS_PATH, action: 'See the dates' },
+      { title: 'Read the reports', say: 'What states have made public so far.', href: '/scorecard/', action: 'Open the Scorecard' },
+      { title: 'Other 340B laws', say: 'Contract pharmacy, payer and Medicaid laws too.', href: LAWS_HOME, action: 'See state laws' },
+    ]}
+  />
+
+  <KSection id="public" title="What each law makes public" meta={`${rows.length} states`} point={`Each row reads one state's law, from the saved text as we read it on ${readOn}. The saved texts were last checked against the official pages ${checkedOn}. Where a law is silent, the row says so. The state's name opens its laws page, which links to the official text.`}>
     <KTable
       id="laws-public"
       title="What the law makes public, by state"
@@ -81,7 +114,7 @@ const inScorecard = Object.entries(STATE_REGISTRY)
     />
   </KSection>
 
-  <KSection id="reported" title="What each law has reported">
+  <KSection id="reported" title="What each law has reported" meta={`${rows.length} states`}>
     <KTable
       id="laws-reported"
       title="What filers report, by state"
@@ -94,7 +127,7 @@ const inScorecard = Object.entries(STATE_REGISTRY)
     />
   </KSection>
 
-  <KSection id="who" title="Who files, who receives it, and how often">
+  <KSection id="who" title="Who files, who receives it, and how often" meta={`${rows.length} states`}>
     <KTable
       id="laws-who"
       title="Who files, who receives it and how often, by state"

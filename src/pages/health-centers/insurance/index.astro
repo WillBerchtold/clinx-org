@@ -8,7 +8,6 @@
  */
 import KPage from '../../../components/kit/KPage.astro';
 import KHead from '../../../components/kit/KHead.astro';
-import KActions from '../../../components/kit/KActions.astro';
 import KSection from '../../../components/kit/KSection.astro';
 import KSplit from '../../../components/kit/KSplit.astro';
 import KNoted from '../../../components/kit/KNoted.astro';
@@ -18,9 +17,12 @@ import KMoreList from '../../../components/kit/KMoreList.astro';
 import KMultiples from '../../../components/kit/KMultiples.astro';
 import KTable from '../../../components/kit/KTable.astro';
 import KDownloads from '../../../components/kit/KDownloads.astro';
+import KEvidence from '../../../components/kit/KEvidence.astro';
+import KSteps from '../../../components/kit/KSteps.astro';
+import KFindings from '../../../components/kit/KFindings.astro';
 import KSideNav from '../../../components/kit/KSideNav.astro';
 import { atlasMapSvg } from '../../../lib/atlas-map';
-import { count, type Source } from '../../../lib/kit';
+import { count, type Finding, type Source } from '../../../lib/kit';
 import { change } from '../../../lib/hc-grants';
 import {
   AGE_FROM,
@@ -91,19 +93,18 @@ if (!rising(h.privateAdults) || !rising(h.privateChildren) || low(privateLine) !
 const PAGE_TITLE = `FQHC patients by insurance in ${to}: Medicaid, private, uninsured`;
 const TITLE = `In ${to}, health centers saw four patients with private insurance for every three with none`;
 const rest = h.same.centers - h.same.more.b;
-const lead = {
-  main: {
+const figures: Finding[] = [
+  {
     figure: millions(h.every.private.b),
     say: `patients had private insurance in ${to}, and ${millions(h.every.none.b)} had none. That is ${shareIn(privateLine, to)} and ${shareIn(noneLine, to)} of all patients in ${count(reportsIn(centers, to))} reports. In ${from} each was ${shareIn(privateLine, from)}. Medicaid covered ${shareIn(medicaidLine, to)} in ${to}, more than any other kind.`,
     source: nationalFile,
     calculated: true,
   },
-  rest: [
     { figure: count(h.same.more.b), say: `of the ${count(h.same.centers)} health centers that can be compared had more patients with private insurance than with none in ${to}. In ${from} it was ${count(h.same.more.a)}. In ${to}, patients with no insurance were as many or more at the other ${count(rest)}.`, source: centersFile, calculated: true },
     { figure: size(sameChange(h.privateAdults)), say: `more adults with private insurance in ${to} than in ${AGE_FROM}, at the ${count(h.privateAdults.centers)} health centers whose numbers HRSA published for every year. The number of children with private insurance rose ${size(sameChange(h.privateChildren))}. Both start from ${AGE_FROM}, the year with the smallest private share.`, source: sameFile, calculated: true },
     { figure: size(sameChange(h.noneChildren)), say: `more children with no insurance in ${to} than in ${AGE_FROM}, at ${count(h.noneChildren.centers)} health centers. The number was even larger in ${to - 1}, then fell in ${to}.`, source: sameFile, calculated: true },
-  ],
-};
+  
+];
 
 // The map: every place with a health center opens its own page.
 const onMap = new Map(states.map((s) => [s.code, s]));
@@ -172,15 +173,29 @@ const files = INSURANCE_FILES.map((f) => ({ href: `${INSURANCE_DATA}${f.name}`, 
     slot="head"
     title={TITLE}
     trail={[{ label: 'ClinX', href: '/' }, { label: HC_NAME, href: HC_HOME }, { label: INSURANCE_NAME }]}
-    why={`In ${to}, ${shareIn(medicaidLine, to)} of patients at federally qualified health centers (FQHCs) with a HRSA grant had Medicaid, ${shareIn(privateLine, to)} had private insurance and ${shareIn(noneLine, to)} had none. In ${from} the last two groups were the same size. The figures count patients seen, as reported to HRSA, the federal agency that funds health centers, and the reports do not say why that changed.`}
-    reader="Health center leaders, state primary care associations and reporters"
-    use="use this page to set one health center’s five years beside its state’s and the country’s."
+    answer={`In ${to}, ${shareIn(medicaidLine, to)} of patients at federally qualified health centers (FQHCs) with a HRSA grant had Medicaid, ${shareIn(privateLine, to)} private insurance and ${shareIn(noneLine, to)} none. In ${from} the last two were about equal.`}
     updated={day}
     source={{ href: books[String(to)]!.url, label: `HRSA’s health center reports for ${to} (Excel file)` }}
-    lead={lead}
-  >
-    <KActions slot="next" actions={[{ href: '#find', label: 'Find your health center', kind: 'ghost' }]} />
-  </KHead>
+  />
+
+  <KEvidence slot="evidence" title="Patients by main insurance">
+    <KMultiples id="years-chart" label="Patients of all ages by insurance, all reports together" items={charts} scale="shared" ends={[String(from), String(to)]} source={nationalFile} />
+    <Fragment slot="note">These count patients seen, as reported to HRSA, the federal agency that funds health centers, and the reports do not say why the mix changed. Health centers that joined or left move the totals.</Fragment>
+  </KEvidence>
+
+  <KSteps
+    slot="next"
+    id="next"
+    title="What to look at next"
+    items={[
+      { title: 'Find your health center', say: 'Pick a state, then look for your health center in its list.', href: '#find', action: 'Pick a state' },
+      { title: 'See what changed in law', say: 'Medicaid and marketplace rules changed around these years.', href: '#law', action: 'Read the dates' },
+    ]}
+  />
+
+  <KSection id="figures" title="The main figures" meta={`${figures.length} figures`}>
+    <KFindings items={figures} />
+  </KSection>
 
   <KSplit id="find" label="Pick a state" title="Find your health center">
     <Fragment slot="say">
@@ -194,7 +209,6 @@ const files = INSURANCE_FILES.map((f) => ({ href: `${INSURANCE_DATA}${f.name}`, 
   </KSplit>
 
   <KSection id="years" title="Year by year" point={`Medicaid covers about half of the patients: ${shareIn(medicaidLine, from)} in ${from} and ${shareIn(medicaidLine, to)} in ${to}. The private share was ${shareIn(privateLine, AGE_FROM)} in ${AGE_FROM} and grew each year after.`}>
-    <KMultiples id="years-chart" label="Patients of all ages by insurance, all reports together" items={charts} scale="shared" ends={[String(from), String(to)]} source={nationalFile} />
     <KTable
       id="years-table"
       title={`Share of all patients, ${from} to ${to}`}
@@ -327,6 +341,7 @@ const files = INSURANCE_FILES.map((f) => ({ href: `${INSURANCE_DATA}${f.name}`, 
       {
         label: 'On this page',
         links: [
+          { href: '#figures', label: 'The main figures' },
           { href: '#find', label: 'Find your health center' },
           { href: '#years', label: 'Year by year' },
           { href: '#ages', label: 'Adults and children' },

@@ -15,6 +15,9 @@ export type PageType = (typeof PAGE_TYPES)[number];
  */
 export const NEEDS_SIDE: readonly PageType[] = ['story', 'report', 'record', 'directory', 'tool'];
 
+/** The types whose sections are rows that open, under "The details". A page may say otherwise with `fold` on KPage. */
+export const FOLDS: readonly PageType[] = ['report', 'record'];
+
 /** One part of a page a reader can jump to. The label is HTML, as its part drew it. */
 export interface PagePart {
   id: string;
@@ -25,16 +28,12 @@ export interface PagePart {
 export const PARTS_MIN = 4;
 
 /**
- * The parts of a kit page, read off what its slots drew: the list its side panel carries (the group
- * whose links all point into the page), or, when the panel lists none, the headings of the sections
- * KSection drew. A section a page draws for itself is not counted: such a page brings its own way around.
+ * The parts of a kit page, read off what it drew: the headings of the sections KSection drew. A section drawn
+ * as a row that opens is not counted, since the rows are a list of the page's parts already, and neither is a
+ * section a page draws for itself: such a page brings its own way around.
  */
-export function pageParts(aside: string, main: string): PagePart[] {
-  const listed = /<nav\b[^>]*\sdata-k-parts[\s>=][\s\S]*?<\/nav>/.exec(aside)?.[0];
-  const found =
-    listed !== undefined
-      ? listed.matchAll(/<a\b[^>]*\shref="#([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)
-      : main.matchAll(/<section class="k-section"[^>]*\sid="([^"]+)"[^>]*>[\s\S]*?<h2\b[^>]*>([\s\S]*?)<\/h2>/g);
+export function pageParts(main: string): PagePart[] {
+  const found = main.matchAll(/<section class="k-section"[^>]*\sid="([^"]+)"[^>]*>[\s\S]*?<h2\b[^>]*>([\s\S]*?)<\/h2>/g);
   return Array.from(found, (m) => ({ id: m[1] ?? '', label: (m[2] ?? '').trim() }));
 }
 

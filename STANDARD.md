@@ -94,11 +94,17 @@ check then fails if other pages of its section carry the panel.
 | Type | For | Required | Usual parts |
 |---|---|---|---|
 | hub | The home page, a section's front page | head | KChoice, findings, KSplit with KLinks, the state map |
-| report | One state, one filer, one measure | head, findings, side panel | lead figure, tables, downloads |
-| record | One bill, law, notice, date, grant, year | head, side panel | KFacts, a picker of siblings, sections |
+| report | One state, one filer, one measure | head, the evidence (KEvidence, KFindings, or a lead in KHead), side panel | KSteps, then the details: tables, downloads |
+| record | One bill, law, notice, date, grant, year | head, side panel | KEvidence, KSteps, then the details: KFacts, a picker of siblings, sections |
 | directory | A long list to search | head, side panel | KBar with KFilter, KLinks or KTable, the state map |
 | story | An article, a method, a policy, a message | head, side panel | lead figure, `k-prose` |
 | tool | A form, a checker, a look-up, a working tool | head, side panel (none on a working tool) | KBar, the tool, one section of plain words; on a working tool KPromises, KTool, then KSplit |
+
+Every page opens the same way: its answer in a sentence or two, one picture of the evidence, then what to do
+next. Methods, tables and sources come after, under "The details", each in a row that opens; the
+switch "Show all sources" opens them all and keeps that choice in the reader's browser. What changes a
+figure's meaning is always in view, beside the answer or under the picture. The rows are in the page with scripts
+off, and an address that names a part inside one opens it.
 
 A page outside every section (the home page, a page that is not listed) passes `alone` and needs no side panel.
 
@@ -130,13 +136,17 @@ most of them need nothing new.
 
 | Part | Holds |
 |---|---|
-| `KPage` | The frame: head, the bar of parts on a narrow window, findings, controls, lead figure, sections, downloads, side panel |
-| `KHead` | The trail, the title, why it matters, the named reader and what they use the page for, date, source. It may hold the page's findings as a `lead`: one figure large, two to four beside it, each with its sentence and source. A page with a lead has no `KFindings`. Under the date, before the lead, it may hold what a reader checks next (`next`): the law, the next due date, the official source, a way to the page's list |
+| `KPage` | The frame: head, evidence, findings, controls, what comes next (`next`), the sections, downloads, what follows them (`after`), the rest of the section. On a report or a record the sections are rows that open, under "The details"; `fold` says otherwise for one page |
+| `KHead` | The way back, the title, and the page's answer in one or two plain sentences beside it. `caveat` holds what changes the answer's meaning where no picture carries it. Date and source stand under the answer, or at the head of the details. It may hold the page's findings as a `lead`: one figure large, two to four beside it, each with its sentence and source. A page with a lead has no `KFindings` |
+| `KEvidence` | The picture the answer rests on, straight under the head: a grid of answers, blocks, the state map, a trend, ranked bars. Its `note` is the caveat that changes what the picture means, and it is never in a row that opens |
+| `KGrid` | A question asked of three to ten parties: Yes, No or a dash for each, as a table with a key |
+| `KBlocks` | Two to four blocks whose width and height are two figures of the data, with a line at one unit |
+| `KSteps` | What to do next, or where to look further: two to four items side by side, each with a short title, a sentence and, where it leads somewhere, one action |
 | `KFindings` | Two to five figures, each linked to its source; "Calculated by ClinX" where ClinX did the sum |
-| `KSection` | A heading that says what the section shows, and its point in a sentence |
+| `KSection` | A heading that says what the section shows, and its point in a sentence. In a page's details it is a row that opens (the browser's own `<details>`), with a few words at its right (`meta`); `open` keeps it out of the rows |
 | `KFigure`, `KTrend`, `KBars` | The lead chart in its frame, drawn on the server, with a note and source line. Its heading is a level 3; where it stands straight under the page's title it takes `level={2}` |
 | `KTable` | Short headings, the agency's full titles in a key, one width for value columns, right-aligned tabular figures, a source line (a run of tables from one source may share one, under the last of them: `sourceAt` is its id); where its own box is too narrow for its columns beside a name of 7rem (on a phone, at 200% zoom, beside a side panel), a table of more than two value columns becomes a list of lines. A column may draw a bar beside each figure (`bar`: the cell's share of the column's largest value, or of 100), on the server. A column may be sortable (`sort`): the server draws one order, the table says which (`sorted`, checked against the rows at build time, shown as `aria-sort` and a mark on the heading), and the script turns the headings into buttons; on a phone, where a wide table has no heading row, one select sorts it. The name and the columns of words share the width equally unless a column says the room it needs (`room`): `sentence` for the column that carries the row's content in a sentence, which takes the room the others leave while the name is as wide as a name with a tag and the other columns of words are short; `short` for a name, a date or a few words. Where the table becomes lines, room changes nothing. A cell may hold a link and a tag. Where a name and a figure open different things, a line above the table says what each opens (`opens`), and a linked figure may carry its full name for a screen reader, page included (`label`); on a phone a linked figure is a 44 px target. A cell that only repeats another of its row may be left out of the lines (`columnsOnly`), and the row is then one line |
-| `KSideNav`, `KParts` | The way back, the sibling pages, the parts of the page. On a window too narrow for the panel beside the content (1000 px and under), the panel follows the content and `KPage` draws `KParts` under the head of every page with four or more parts: a slim bar that stays at the top of the window, names the part being read and opens to the list over the page, so no text moves. The parts are the panel's "On this page" list or, on a page whose panel has none, the headings of its sections; with scripts off the bar reads "On this page" and still opens. |
+| `KSideNav`, `KParts` | The rest of the section, at the end of the page: the sibling pages in columns and the section's front page. A group of links into the page itself is not drawn. On a page of four or more sections that are not rows, `KPage` draws `KParts` under the head on a narrow window: the parts of the page, in a bar that stays at the top |
 | `KBar`, `KPicker`, `KFilter` | The controls: one family, one height. A picker is links to pages. The filter is a search box, up to two selects or one group of radio buttons (two to four choices beside "All"), a Clear button and a live count ("Showing 42 of 310 files"); it narrows a `KLinks` list or the rows of a `KTable` by their text and their `facets` (a row may be filed under two choices of one select, a line and its group), and by the words a grouped row stands for and does not show (`search` on a `KTable`), and is drawn only when its script runs |
 | `KNoted` | Any block with a note one fixed gap below it |
 | `KDownloads` | Named, dated files, and one sentence that the files keep figures as filed. A file may carry its `sha256`, shown as one fixed-width line under it; a long list is split into `groups`, each with a heading and a note. A file's row and a group's heading may carry an address (`id`) for links from other pages, each used once on the page; a row reached by its address is marked with an edge. A group's heading may link to the page of this site that tells more of its files (`href`) |
@@ -238,7 +248,7 @@ heading level is skipped.
 
 | Item | What holds it | How a builder proves it |
 |---|---|---|
-| U1 why and who | Kit: `KHead` requires `why`, `reader`, `use`. **Eye**: are they the right words | Build passes; the review reads the first screen |
+| U1 answer first | Kit: `KHead` requires `answer`. Check: the head gives it, and a picture of the evidence is never in a row that opens. **Eye**: is it the page's answer, in plain words | Build passes; the review reads the first screen |
 | U2 work the data | Kit: `KPicker`, `KFilter`, `KTrend`, `KBars`; the type's reference page shows which a data page carries. **Eye**: does the page carry the ones its data needs; no part or check makes it | The page has a picker or filter, a ranked or side-by-side view, and a trend where there is more than one year |
 | U3 source one step away | Kit: findings, figures, tables and downloads each require a source or a date. Check: every finding has a link, every table a source line of its own or the one its run shares, which is on the page | Check passes |
 | U4 findings lead | Kit: a report cannot build without its findings, as `KFindings` (two to five) or as the head's `lead` (three to five), never both. **Eye**: are they the findings that matter, and does one recompute | Build passes; the review recomputes one |
@@ -254,13 +264,24 @@ heading level is skipped.
 | D4 the state map | Kit: `KMap`, the site's one map, on the kit's tokens. A page not yet moved keeps the older `StateMap` inside `data-k-legacy`, where the checks skip it and list it as owed. **Eye**: does a page that asks for a state lead with it | A page that asks for a state leads with it |
 | Q1 visual quality | **Eye**. The kit sets the floor; the reviewer compares with the reference pages | The review |
 | Q2 sober shapes | Check: corner radii are 4, 6, 8 or 10 px; every control is 44 px high | Check passes |
-| Q3 light and dark | Kit: token colours only. Check: contrast at least 4.5:1 (3:1 large text) in both schemes | Check passes |
+| Q3 light and dark | Kit: token colours only. Check: contrast at least 4.5:1 (3:1 large text) in light and in dark. Every page opens in light; dark is the reader's choice (`public/theme.js`, `src/scripts/theme.ts`) | Check passes |
 | Q4 few plain words | Check (repetition): no sentence said twice, and no run of five words in three or more places. The words of an outside document (`KDoc`) are not counted; a guard compares them with their file. The quoted words of a quotation (`KQuote`) are not counted either; its source line is. Check (table): every claims-table row is on the page, and every finding has a row. **Reviewer** (accuracy): each row is true and its source says so, and no factual statement on the page lacks a row | Check passes; the review checks the table and the page against each other |
 
 ## Which type each template is
 
 | Template | Type |
 |---|---|
+| `340b/index` | hub |
+| `for-clinics/care-interrupted/index` | tool |
+| `for-clinics/equipment-stuck/index` | tool |
+| `for-clinics/index` | hub |
+| `for-clinics/no-doctor-in-time/index` | tool |
+| `for-clinics/plan-rules/index` | tool |
+| `patients/care-interrupted/index` | tool |
+| `patients/equipment-stuck/index` | tool |
+| `patients/index` | hub |
+| `patients/no-doctor-in-time/index` | tool |
+| `patients/plan-rules/index` | tool |
 | `404` | story |
 | `about/index` | story |
 | `ai/index` | hub |
@@ -284,6 +305,7 @@ heading level is skipped.
 | `data/assistants/index` | story |
 | `data/dictionary/index` | story |
 | `data/index` | hub |
+| `for-clinics/insurer-says-no/index` | tool |
 | `health-centers/federal-grants/[st]/index` | directory |
 | `health-centers/federal-grants/index` | report |
 | `health-centers/care/centers/index` | directory |
@@ -325,6 +347,7 @@ heading level is skipped.
 | `notices/index` | directory |
 | `health-centers/picture/[key]` | tool |
 | `health-centers/picture/index` | tool |
+| `patients/insurer-says-no/index` | tool |
 | `preview/standard/[...type]` | hub |
 | `privacy/index` | story |
 | `products/index` | hub |

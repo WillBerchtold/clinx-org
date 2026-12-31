@@ -1,7 +1,8 @@
 ---
 /**
  * The label for one AI tool, made to be read alone: who makes it, the terms it describes and the day they
- * were read, the most useful fact about it and what must be read beside it, what trials found and what each side agrees to. It is the head of the tool's page. Each duty leads to the contract's own words below.
+ * were read, the most useful fact about it and what must be read beside it, what trials found and what each side
+ * agrees to. It is the evidence under the page's title, which gives the name. Each duty leads to the contract's own words below.
  */
 import Wordmark from '../Wordmark.astro';
 
@@ -36,11 +37,10 @@ const { name, kind, maker, terms, read, why, reader, lead, beside, found, party 
 const sides = [{ title: `${party} agrees to`, duties: clinic }, { title: `${by ?? name} agrees to`, duties: makes }];
 ---
 
-<article class="ai-label" id="label" aria-labelledby="label-name" data-k-part="head">
+<article class="ai-label" id="label" aria-label={`The label for ${name}`}>
   <div class="ai-label-top">
     <div class="ai-label-id">
       <p class="ai-label-kind"><span>{kind}</span> <span>{maker}</span> <span>{terms}</span></p>
-      <h1 id="label-name">{name}</h1>
       <p class="ai-label-by"><Wordmark /><span>Read {read}</span></p>
     </div>
     <div class="ai-label-figs">
@@ -64,6 +64,6 @@ const sides = [{ title: `${party} agrees to`, duties: clinic }, { title: `${by ?
         <ul><li><a href={ask.href}><span>{ask.say}</span> <span>{ask.at}</span></a></li></ul>
       </section>
     )}
-    <div class="ai-label-foot"><p data-k-why>{why}</p>{reader && <p data-k-reader>{reader}</p>}</div>
+    <div class="ai-label-foot"><p>{why}</p>{reader && <p>{reader}</p>}</div>
   </div>
 </article>

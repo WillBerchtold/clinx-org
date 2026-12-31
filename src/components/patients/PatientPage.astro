@@ -1,0 +1,83 @@
+---
+/** A section's page for the patient: the questions, then one sheet. The default slot stands under the sheets. */
+import Base from '../../layouts/Base.astro';
+import Head from './Head.astro';
+import Picker from './Picker.astro';
+import Rules from './Rules.astro';
+import { positions, telHref, type Section } from '../../lib/patient-types';
+interface Props { section: Section }
+const { section } = Astro.props;
+const asked = section.questions.length;
+---
+
+<Base bleed title={section.title} description={section.description}>
+  <div class={`wrap pt-page q-${asked}`}>
+    <Head title={section.title} answer={section.lead} back={{ label: 'For patients', href: '/patients/' }} urgent={section.urgent} warning={section.warning} notCovered={section.notCovered} />
+    <Picker questions={section.questions} />
+    <p class="pt-go"><a class="btn" href="#steps">See your steps</a></p>
+
+    <div class="pt-result" id="steps" tabindex="-1">
+      <p class="pt-wait">Your steps will show here once you’ve {asked > 1 ? 'answered both' : 'picked one above'}.</p>
+      <div class="pt-bar">
+        <h2>Your steps</h2>
+        <div class="pt-tools">
+          <label class="switch"><input type="checkbox" role="switch" id="show-sources" autocomplete="off" /><span aria-hidden="true"></span> Show sources</label>
+          <button class="btn ghost" type="button" data-pt-print hidden>Print</button>
+        </div>
+      </div>
+      {section.sheets.map((s) => (
+        <section class:list={['pt-sheet', ...positions(section, s)]} id={s.id} aria-labelledby={`${s.id}-h`}>
+          <h3 class="pt-which" id={`${s.id}-h`}>{s.which}</h3>
+          <div class="pt-clock">
+            <p class="pt-figure">{s.clock.figure}</p>
+            <p class="pt-figure-say">{s.clock.say} <Rules rules={s.clock.rules} /></p>
+          </div>
+          {s.facts && (
+            <div class="pt-facts">
+              <h4>{s.facts.title}</h4>
+              <ul>{s.facts.lines.map((f) => <li>{f.say} <Rules rules={f.rules} /></li>)}</ul>
+            </div>
+          )}
+          <div class="pt-cols">
+            <ol class="pt-steps">
+              {s.steps.map((step) => (
+                <li>
+                  <h4>{step.do}</h4>
+                  <p>{step.say} {step.link && <a class="pt-step-go" href={step.link.href}>{step.link.label}</a>} <Rules rules={step.rules} own /></p>
+                </li>
+              ))}
+            </ol>
+            <div class="pt-aside">
+              <h4>Who can help</h4>
+              <ul class="pt-calls">
+                {s.calls.map((call) => (
+                  <li>
+                    <span>{call.who}</span>
+                    {call.tel ? <a class="pt-tel" href={telHref(call.tel)}>{call.tel}</a> : call.href ? <a href={call.href}>{call.say}</a> : call.say && <span class="pt-hint">{call.say}</span>}
+                    {call.tel && call.say && <span class="pt-hint">{call.say}</span>}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+          {s.letter && (
+            <details class="pt-letter pt-open">
+              <summary>Words you can send</summary>
+              <div>
+                <pre>{s.letter}</pre>
+                <button class="btn ghost" type="button" data-pt-copy hidden>Copy</button>
+              </div>
+            </details>
+          )}
+        </section>
+      ))}
+      <slot />
+    </div>
+
+    <footer class="pt-foot">
+      <p>If the letter gives a different deadline, follow the letter. This is general information, not legal or medical advice. <span class="pt-screen">Your answers stay on this page: nothing is saved or sent.</span></p>
+      <p>Helping a patient at a clinic? <a href={`/for-clinics/${section.slug}/`}>Open the staff page</a></p>
+    </footer>
+  </div>
+  <script>import '../../scripts/patients';</script>
+</Base>

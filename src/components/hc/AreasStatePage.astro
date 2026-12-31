@@ -6,9 +6,11 @@
  * in the same window, and the changes between ClinX's copies. A long list is folded. Every list is whole but
  * the changes, which stop at SHOWN_CHANGES rows, say so, and link to the download with all of them.
  */
+import KEvidence from '../kit/KEvidence.astro';
+import KSteps from '../kit/KSteps.astro';
+import KBars from '../kit/KBars.astro';
 import KPage from '../kit/KPage.astro';
 import KHead from '../kit/KHead.astro';
-import KFindings from '../kit/KFindings.astro';
 import KSection from '../kit/KSection.astro';
 import KTable from '../kit/KTable.astro';
 import KFacts from '../kit/KFacts.astro';
@@ -31,7 +33,6 @@ import { hcNeighbors } from '../../lib/hc-neighbors';
 import { placeInWords } from '../../lib/hc-records';
 import { HC_HOME, HC_NAME, fitTitle } from '../../lib/site';
 import { statePages } from '../../lib/state-pages';
-import type { Finding } from '../../lib/kit';
 
 interface Props {
   code: string;
@@ -69,21 +70,11 @@ const designatedIn = (series: readonly (keyof typeof c.designations)[]): number 
 const hpsas = designatedIn(['hpsa-pc', 'hpsa-dh', 'hpsa-mh']);
 const muas = designatedIn(['mua']);
 const proposedCount = SERIES.reduce((sum, s) => sum + c.designations[s]['Proposed For Withdrawal'].designations, 0);
-/** The total of the shortage areas adds three kinds, so it names them. One area or none is no total. */
-const kindsAdded = hpsas > 1 ? ', primary care, dental health and mental health together,' : '';
-/** What the page lists one by one. The other designations are in its counts. */
 const eventsHere = designated.length + withdrawn.length + updated.length;
-const listsHere = [...(proposed.length > 0 ? [one(proposed.length, 'the marked one', 'the marked ones')] : []), ...(eventsHere > 0 ? ['those designated, withdrawn or updated in the 365 days before'] : [])];
-const holds = `This page counts them by kind${listsHere.length === 0 ? '' : `, and lists ${listsHere.join(' and ')}`}.`;
 const listed = [...(proposed.length > 0 ? ['marked Proposed For Withdrawal'] : []), ...(eventsHere > 0 ? ['changed in the 365 days before'] : [])];
 const holdsBrief = `Counts by kind${listed.length === 0 ? '' : `, and lists of those ${listed.join(' or ')}`}.`;
-const sitesAdded = c.sites_added_to_scope_in_window;
-const findings: Finding[] = [
-  { figure: num(hpsas), say: `${one(hpsas, 'health professional shortage area is', 'health professional shortage areas are')} designated${noState ? ' with no state' : ''}, across primary care, dental health and mental health.`, source, calculated: true },
-  { figure: num(muas), say: `${one(muas, 'medically underserved area or population is', 'medically underserved areas or populations are')} designated.`, source },
-  { figure: num(proposedCount), say: `${one(proposedCount, 'designation is', 'designations are')} marked Proposed For Withdrawal.`, source, calculated: true },
-  { figure: num(sitesAdded), say: `health center ${one(sitesAdded, 'site was', 'sites were')} added to scope in the last 365 days.`, source: sites },
-];
+const KIND_BARS = { 'hpsa-pc': 'Primary care HPSAs', 'hpsa-dh': 'Dental health HPSAs', 'hpsa-mh': 'Mental health HPSAs', mua: 'MUAs and populations' } as const;
+const bars = SERIES.map((k) => ({ name: KIND_BARS[k], value: c.designations[k].Designated.designations, shown: num(c.designations[k].Designated.designations) }));
 
 // The health center sites in a county that a marked shortage area covers whole, and the ones the files cannot place.
 const marks = noState ? 0 : (['hpsa-pc', 'hpsa-dh', 'hpsa-mh'] as const).reduce((sum, s) => sum + c.designations[s]['Proposed For Withdrawal'].designations, 0);
@@ -155,20 +146,31 @@ const findDesignation = { things: 'designations', find: 'Search the list', hint:
     slot="head"
     title={noState ? title : `${name} shortage areas`}
     trail={[{ label: HC_NAME, href: HC_HOME }, { label: 'Shortage areas', href: AREAS_PATH }, { label: title }]}
-    why={
+    answer={
       noState
-        ? 'HRSA writes the code XX where a row gives no state. These rows have a page so that the counts of all the pages cover every row in HRSA’s files.'
-        : `On ${when}, HRSA’s files gave the status Designated to ${num(hpsas)} health professional shortage ${one(hpsas, 'area (HPSA)', 'areas (HPSAs)')} in ${placeInWords(code)}${kindsAdded} and to ${num(muas)} medically underserved ${one(muas, 'area (MUA) or population', 'areas (MUAs) or populations')}. ${proposedCount === 0 ? 'None there is' : `Another ${num(proposedCount)} ${one(proposedCount, 'is', 'are')}`} marked Proposed For Withdrawal. ${holds}`
+        ? 'HRSA writes the code XX where a row gives no state. These rows are counted here, so that the state pages and this one cover every row.'
+        : `On ${when}, HRSA’s files list ${num(hpsas)} designated shortage ${one(hpsas, 'area (HPSA)', 'areas (HPSAs)')} in ${placeInWords(code)} and ${num(muas)} medically underserved ${one(muas, 'area or population (MUA)', 'areas or populations (MUAs)')}. ${proposedCount === 0 ? 'None is' : one(proposedCount, 'One more is', `Another ${num(proposedCount)} are`)} marked Proposed For Withdrawal.`
     }
-    reader="Health center planning, grant and recruitment staff"
-    use="use this page to look up a designation, its score and its status, and to see what HRSA’s own dates say has happened to it."
     updated={when}
     source={source}
   >
     <StaleNote slot="next" fileDay={state.snapshot_day} dayText={when} since={STALE_SINCE} source={source} />
   </KHead>
 
-  <KFindings slot="findings" items={findings} />
+  <KEvidence slot="evidence" title="Designated, by kind" source={source}>
+    <KBars rows={bars} />
+  </KEvidence>
+
+  <KSteps
+    slot="next"
+    id="further"
+    title="Look further"
+    items={[
+      { title: 'Marked for withdrawal', say: proposed.length === 0 ? 'None has the status here.' : 'Every marked designation, by name.', href: '#proposed-heading', action: 'See the list' },
+      { title: 'What a mark means', say: 'For a health center, and what a clinic can do.', href: CHANGES_PATH, action: 'Read the changes' },
+      { title: 'What changed', say: 'Designated, withdrawn and updated in the last 365 days.', href: '#recent-heading', action: 'See the dates' },
+    ]}
+  />
 
   <KSection id="counts-heading" title={`Counts on ${when}`} point="Designations by kind of area and status. Under each count is the number of rows HRSA publishes for those designations.">
     <KTable id="counts" title={noState ? 'Designations with no state, by kind and status' : `${title}: designations by kind and status`} columns={COUNT_TABLE_COLUMNS} rows={countRows(c.designations)} source={source} />

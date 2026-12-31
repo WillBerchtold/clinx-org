@@ -1,14 +1,15 @@
 ---
 /**
- * The 340B Scorecard hub, on the kit: why states cannot be added together, who uses the page, the
- * map beside the four kinds of reporting (first, so a reader picks a state at once; each state's sentence
- * is a link to the same place as its shape), the counts the page already holds, one section per kind
- * with a row per state, the laws list, and the two open files. Every fact is typed once
+ * The 340B Scorecard hub, on the kit: the map first, so a reader picks a state at once (each state's
+ * sentence is a link to the same place as its shape), then what to do next, then in rows that open: the
+ * first steps, the report days, one row per kind of reporting, the laws list and the two open files.
+ * Every fact is typed once
  * in the registry (src/lib/states.ts) or read from the laws table (src/lib/laws.ts).
  */
 import KPage from '../../components/kit/KPage.astro';
 import KHead from '../../components/kit/KHead.astro';
-import KFindings from '../../components/kit/KFindings.astro';
+import KEvidence from '../../components/kit/KEvidence.astro';
+import KSteps from '../../components/kit/KSteps.astro';
 import KSection from '../../components/kit/KSection.astro';
 import KLinks from '../../components/kit/KLinks.astro';
 import KNoted from '../../components/kit/KNoted.astro';
@@ -19,10 +20,9 @@ import KDownloads from '../../components/kit/KDownloads.astro';
 import ReportYear from '../../components/ReportYear.astro';
 import { CALENDAR_HOME, getCalendar } from '../../lib/calendar';
 import { reportYear } from '../../lib/report-year';
-import type { Finding, LinkRow } from '../../lib/kit';
+import type { LinkRow } from '../../lib/kit';
 import { buildDrugReportViews, buildGroupedTotalsViews, buildReportViews, buildTotalsViews, buildViews, buildWorkbookViews, countPhrase, formatDate, getDataset } from '../../lib/data';
 import { LAWS_HOME, getLaws, lawsOf, lawsPath, statesByLaws } from '../../lib/laws';
-import { numberWordCap } from '../../lib/site';
 import { LAWS_COMPARED_PATH } from '../../lib/laws-compared';
 import { REPORTING_LAWS_PATH } from '../../lib/reporting-laws';
 import { MINNESOTA_PAGES } from '../../lib/minnesota-pages';
@@ -95,13 +95,6 @@ const dueYear = reportYear(getCalendar());
 const dueHref = (code: string): string | undefined => (STATE_REGISTRY[code]?.status === 'live' ? STATE_REGISTRY[code]!.href : undefined);
 const registryFile = { href: '/data/340b-reporting-states.json', label: 'The open file 340b-reporting-states.json', date: readOn };
 
-const findings: Finding[] = [
-  { figure: String(live.length), say: 'States whose filed 340B figures, or whose own report of them, are in the scorecard.', source: registryFile, calculated: true },
-  { figure: String(law.length), say: 'States on this page with a 340B reporting law and nothing in the scorecard yet.', source: registryFile, calculated: true },
-  { figure: String(groups.length), say: 'Kinds of reporting, from each filer’s own report to nothing public yet.', source: { href: '#kinds', label: 'The four kinds of reporting' } },
-  { figure: String(laws.laws.length), say: `State laws on 340B read and kept, in ${lawStates} states; reporting is one kind among them.`, source: { href: LAWS_HOME, label: 'The laws we read and kept' }, calculated: true },
-];
-
 /** A first visit, in four steps: each row opens what the site already has, and says nothing of what a law requires. */
 const firstSteps: LinkRow[] = [
   { href: '#kinds', title: '1. Choose the state', say: "On the map, a state's shape or its sentence opens its report or the state's own page." },
@@ -136,6 +129,7 @@ const sourceRows = (g: (typeof groups)[number]): LinkRow[] =>
 
 <KPage
   type="hub"
+  fold
   title="340B Scorecard: filings by state"
   crumbs={[{ name: 'Scorecard', path: '/scorecard/' }]}
   description="The 340B Scorecard and the states with a reporting law, grouped by what each state makes public. Pick a state to see what it makes public."
@@ -144,32 +138,38 @@ const sourceRows = (g: (typeof groups)[number]): LinkRow[] =>
     slot="head"
     title="340B Scorecard"
     trail={[{ label: 'ClinX', href: '/' }, { label: '340B Scorecard' }]}
-    why="States report 340B figures in different ways. Some post each filer’s report, some publish one report of their own, some publish totals only, and some have a law and nothing public yet."
-    reader="Clinic and hospital 340B program staff, and people who follow a state’s reporting law,"
-    use="use this page to open a state and see what it makes public."
+    answer="Pick a state on the map to see what it makes public about 340B: each filer’s report, one state report, totals only, or nothing yet."
   />
 
-  <KSection id="kinds" label="Pick a state" title={`${numberWordCap(live.length + law.length)} states, four kinds of reporting`}>
-    <KAtlasMap
-      svg={mapSvg}
-      wide={mapWide}
-      legend={SCORECARD_MAP_KEY}
-      notes={scorecardMapNotes()}
-      rest={`${inScorecardLine}${elsewhereLine ? ` ${elsewhereLine}` : ''}`}
-    />
-    <KNoted>
-      <KLinks label="Kinds of state reporting" rows={groups.map((g) => ({ href: `#${g.id}`, title: g.label, say: g.states.map((s) => s.name).join(', ') }))} />
-      <Fragment slot="note"><strong>Each state has its own form.</strong> Figures are shown in each state's own terms and are not added up across states.</Fragment>
-    </KNoted>
-  </KSection>
+  <KEvidence slot="evidence">
+    <div id="kinds">
+      <KAtlasMap
+        svg={mapSvg}
+        wide={mapWide}
+        legend={SCORECARD_MAP_KEY}
+        notes={scorecardMapNotes()}
+        rest={`${inScorecardLine}${elsewhereLine ? ` ${elsewhereLine}` : ''}`}
+      />
+    </div>
+    <Fragment slot="note"><strong>Each state has its own form.</strong> Figures are shown in each state's own terms and are not added up across states.</Fragment>
+  </KEvidence>
 
-  <KSection id="start" title="New to 340B reports" point="Four steps, each to a part of ClinX that already holds the answer.">
+  <KSteps
+    slot="next"
+    id="next"
+    title="Or start from a question"
+    items={[
+      { title: 'What does each law ask?', say: 'Who files, who receives the report and what is made public.', href: LAWS_COMPARED_PATH, action: 'Compare the laws' },
+      { title: 'When is a report due?', say: 'The next day to file, and what the law says, if anything, about a late one.', href: REPORTING_LAWS_PATH, action: 'See the dates' },
+      { title: 'What do Ohio’s filers show?', say: 'Every filer sent the same workbook, so they read side by side.', href: '/scorecard/oh/', action: 'Open the Ohio report' },
+    ]}
+  />
+
+  <KSection id="start" title="New to 340B reports" meta="4 steps" point="Four steps, each to a part of ClinX that already holds the answer.">
     <KLinks label="Four steps for a first 340B report" rows={firstSteps} />
   </KSection>
 
-  <KFindings items={findings} />
-
-  <KSection id="due" title="When state reports are due" point={`Each day a state law sets for a 340B report, from ${formatDate(dueYear.from)} to ${formatDate(dueYear.to)}, as listed on the 340B calendar.`}>
+  <KSection id="due" title="When state reports are due" meta="the year ahead" point={`Each day a state law sets for a 340B report, from ${formatDate(dueYear.from)} to ${formatDate(dueYear.to)}, as listed on the 340B calendar.`}>
     <KNoted>
       <ReportYear id="due-year" year={dueYear} stateHref={dueHref} />
       <Fragment slot="note">Source: <a href={CALENDAR_HOME}>The 340B calendar</a>, read {formatDate(dueYear.from)}.</Fragment>
@@ -178,7 +178,7 @@ const sourceRows = (g: (typeof groups)[number]): LinkRow[] =>
 
   {
     groups.map((g) => (
-      <KSection id={g.id} title={g.label} point={g.description} label={`${numberWordCap(g.states.length)} ${g.states.length === 1 ? 'state' : 'states'}`}>
+      <KSection id={g.id} title={g.label} point={g.description} meta={`${g.states.length} ${g.states.length === 1 ? 'state' : 'states'}`}>
         <KLinks label={`States: ${g.label}`} rows={stateRows(g)} />
         <KMore title={`Where each law stands: ${g.states.map((s) => s.name).join(', ')}`}>
           <KTable
@@ -195,11 +195,11 @@ const sourceRows = (g: (typeof groups)[number]): LinkRow[] =>
     ))
   }
 
-  <KSection id="read-together" title="A state's reports, read together" point="Ohio's law made every 340B filer send the same workbook. What the workbooks show side by side has pages of its own. So do Minnesota's reports on two years.">
+  <KSection id="read-together" title="A state's reports, read together" meta="Ohio and Minnesota" point="Ohio's law made every 340B filer send the same workbook. What the workbooks show side by side has pages of its own. So do Minnesota's reports on two years.">
     <KLinks rows={[...OHIO_PAGES.map((p) => ({ href: p.href, title: `Ohio: ${p.label[0]!.toLowerCase()}${p.label.slice(1)}`, say: p.say })), ...MINNESOTA_PAGES.map((p) => ({ href: p.href, title: `Minnesota: ${p.label}`, say: p.say }))]} />
   </KSection>
 
-  <KSection id="laws" title="Every state law we read and kept on 340B" point="Reporting is one kind of law. Contract pharmacy, payer and Medicaid laws are listed too.">
+  <KSection id="laws" title="Every state law we read and kept on 340B" meta={`${laws.laws.length} laws`} point="Reporting is one kind of law. Contract pharmacy, payer and Medicaid laws are listed too.">
     <KLinks
       rows={[
         { href: LAWS_COMPARED_PATH, title: 'Reporting laws compared', say: 'The reporting laws side by side: what each asks for, who files, who receives it, how often, and what it makes public.' },

@@ -1,0 +1,610 @@
+/* The patient pages and the staff pages (src/lib/patient-*.ts hold the words, src/components/patients draws them).
+   Every sheet is in the page. Where the browser can tell which answers are picked, only that sheet shows. */
+
+.pt-page {
+  padding-block: var(--s6) var(--s8);
+  font-size: 1.125rem;
+}
+.pt-hint {
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1.4;
+}
+.pt-warning {
+  font-weight: 600;
+}
+.pt-not {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+/* The front pages: each situation is a door */
+.pt-doors {
+  display: grid;
+  gap: var(--s3);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: var(--s7) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.pt-doors li:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+.pt-doors a {
+  display: grid;
+  align-content: start;
+  gap: var(--s1);
+  height: 100%;
+  padding: var(--s5);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 0.15s;
+}
+.pt-doors a:hover {
+  border-color: var(--accent);
+}
+.pt-door-say {
+  color: var(--accent);
+  font: 700 1.375rem/1.25 var(--display);
+  letter-spacing: -0.015em;
+}
+
+/* The questions */
+.pt-pick {
+  display: grid;
+  gap: var(--s6);
+  margin-top: var(--s7);
+}
+.pt-pick fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.pt-pick legend {
+  padding: 0;
+  margin-bottom: var(--s4);
+  font: 700 1.5rem/1.2 var(--display);
+  letter-spacing: -0.015em;
+}
+.pt-n {
+  margin-right: 0.35em;
+  color: var(--accent);
+}
+.pt-options {
+  display: grid;
+  gap: var(--s3);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.pt-options.of-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.pt-option {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 0.125rem;
+  padding: var(--s4) var(--s4) var(--s4) 3.25rem;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+.pt-option:last-child:nth-child(3n + 1) {
+  grid-column: 1 / -1;
+}
+.pt-option:hover {
+  border-color: var(--muted);
+}
+.pt-option input {
+  position: absolute;
+  top: 1.25rem;
+  left: 1.125rem;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.pt-option:has(input:checked) {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.pt-option:has(input:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.pt-option input:focus-visible {
+  outline: 0;
+}
+.pt-name {
+  font-weight: 700;
+  line-height: 1.4;
+}
+.pt-go {
+  display: none;
+}
+
+/* The sheet */
+.pt-result {
+  margin-top: var(--s7);
+  scroll-margin-top: var(--s4);
+}
+.pt-result:focus {
+  outline: 0;
+}
+.pt-wait {
+  display: none;
+  padding-top: var(--s5);
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+}
+.pt-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3) var(--s5);
+}
+.pt-tools {
+  display: flex;
+  align-items: center;
+  gap: var(--s5);
+}
+.pt-tools .switch {
+  font-size: 1rem;
+}
+.pt-sheet {
+  margin-top: var(--s5);
+  padding: clamp(var(--s5), 4vw, 3rem);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+.pt-which {
+  color: var(--muted);
+  font: 600 1rem/1.4 var(--body);
+  letter-spacing: 0;
+}
+.pt-clock {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--s3) var(--s6);
+  margin-top: var(--s4);
+  padding-bottom: var(--s6);
+  border-bottom: 1px solid var(--line);
+}
+.pt-figure {
+  max-width: 11ch;
+  color: var(--accent);
+  font: 800 clamp(2.75rem, 6vw, 4.5rem)/0.98 var(--display);
+  letter-spacing: -0.035em;
+}
+.pt-figure-say {
+  max-width: 27em;
+  font-size: 1.25rem;
+  line-height: 1.4;
+}
+.pt-facts {
+  margin-top: var(--s5);
+  padding-bottom: var(--s5);
+  border-bottom: 1px solid var(--line);
+}
+.pt-facts ul {
+  display: grid;
+  gap: var(--s2);
+  max-width: 42em;
+  margin: var(--s3) 0 0;
+  padding-left: 1.2em;
+}
+.pt-step-go {
+  font-weight: 600;
+  white-space: nowrap;
+}
+.pt-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 17rem;
+  gap: var(--s6) var(--s7);
+  margin-top: var(--s6);
+}
+.pt-sheet h4 {
+  margin: 0;
+  font: 700 1.1875rem/1.3 var(--body);
+  letter-spacing: -0.005em;
+}
+.pt-steps {
+  display: grid;
+  gap: var(--s5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+.pt-steps li {
+  position: relative;
+  padding-left: 2.5rem;
+  counter-increment: step;
+}
+.pt-steps li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: -0.05em;
+  color: var(--accent);
+  font: 800 1.5rem/1.1 var(--display);
+}
+.pt-steps p {
+  max-width: 34em;
+  margin-top: var(--s1);
+}
+.pt-calls {
+  display: grid;
+  gap: var(--s4);
+  margin: var(--s4) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 1.0625rem;
+}
+.pt-calls li {
+  display: grid;
+  justify-items: start;
+  gap: 0.125rem;
+  line-height: 1.4;
+}
+.pt-tel {
+  font-size: 1.25rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.pt-letter {
+  margin-top: var(--s6);
+  border-top: 1px solid var(--line);
+}
+.pt-letter summary,
+.pt-hard summary {
+  padding-block: var(--s4);
+  font-weight: 700;
+  cursor: pointer;
+}
+.pt-open summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s4);
+  list-style: none;
+}
+.pt-open summary::-webkit-details-marker {
+  display: none;
+}
+.pt-open summary::after {
+  content: '';
+  flex: none;
+  width: 0.5625rem;
+  height: 0.5625rem;
+  margin: -0.25rem 0.25rem 0 0;
+  border: solid var(--accent);
+  border-width: 0 2.5px 2.5px 0;
+  transform: rotate(45deg);
+}
+.pt-open[open] summary::after {
+  margin-top: 0.25rem;
+  transform: rotate(225deg);
+}
+.pt-letter:not([open]) {
+  margin-bottom: calc(-1 * var(--s5));
+}
+.pt-letter pre {
+  max-width: 42rem;
+  margin: 0 0 var(--s4);
+  padding: var(--s5);
+  border-radius: var(--r-md);
+  background: var(--bg);
+  font: 400 1.0625rem/1.55 var(--body);
+  white-space: pre-wrap;
+}
+.pt-honest {
+  margin-top: var(--s7);
+}
+.pt-honest p {
+  max-width: 40em;
+  margin-top: var(--s3);
+}
+.pt-foot {
+  display: grid;
+  gap: var(--s3);
+  max-width: 44em;
+  margin-top: var(--s7);
+  padding-top: var(--s5);
+  border-top: 1px solid var(--line);
+  font-size: 1.0625rem;
+}
+
+/* Sources: in the page for everyone, on show when the switch is on */
+.pt-src {
+  display: none;
+  margin-top: 0.25rem;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  font-weight: 400;
+}
+.pt-page:has(#show-sources:checked) .pt-src {
+  display: block;
+}
+
+/* The staff page */
+.pt-staff {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  gap: var(--s6) var(--s7);
+  margin-top: var(--s6);
+}
+.pt-say p {
+  margin-top: var(--s4);
+  font: 600 1.375rem/1.35 var(--display);
+  letter-spacing: -0.01em;
+}
+.pt-who dl {
+  margin: 0;
+}
+.pt-who dl > div {
+  padding-block: var(--s4);
+  border-bottom: 1px solid var(--line);
+}
+.pt-who dl > div:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.pt-who dt {
+  font-weight: 700;
+}
+.pt-who dd {
+  margin: 0.125rem 0 0;
+}
+.pt-dont {
+  grid-column: 1 / -1;
+  padding-top: var(--s5);
+  border-top: 1px solid var(--line);
+}
+.pt-dont ul {
+  display: grid;
+  gap: var(--s2);
+  margin: var(--s3) 0 0;
+  padding-left: 1.2em;
+}
+.pt-hand {
+  margin-top: var(--s6);
+}
+.pt-leave,
+.pt-hard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: var(--s4) var(--s7);
+  margin-top: var(--s7);
+  padding-top: var(--s6);
+  border-top: 1px solid var(--line);
+}
+.pt-page h2 {
+  font-size: clamp(1.625rem, 2.6vw, 2.125rem);
+}
+.pt-leave ol {
+  display: grid;
+  gap: var(--s3);
+  margin: 0;
+  padding-left: 1.3em;
+}
+.pt-leave li::marker {
+  color: var(--accent);
+  font-weight: 700;
+}
+.pt-hard details {
+  border-bottom: 1px solid var(--line);
+}
+.pt-hard details:first-child summary {
+  padding-top: 0;
+}
+.pt-hard details p {
+  max-width: 36em;
+  padding-bottom: var(--s5);
+}
+
+/* One sheet at a time, where the browser can see what is picked.
+   A radio button's id is its place: a1 to a7 answer the first question, b1 to b7 the second, and a sheet
+   carries the places that show it. Once every question has an answer (q-1 or q-2 on the page) the sheets
+   are on, and each picked place takes away the sheets that do not carry it. So a new choice needs no new rule. */
+@supports selector(:has(*)) {
+  .pt-sheet,
+  .pt-bar,
+  .pt-honest,
+  .q-1:has(input[name='a']:checked) .pt-wait,
+  .q-2:has(input[name='a']:checked):has(input[name='b']:checked) .pt-wait {
+    display: none;
+  }
+  .pt-wait,
+  .q-1:has(input[name='a']:checked) :is(.pt-sheet, .pt-honest),
+  .q-2:has(input[name='a']:checked):has(input[name='b']:checked) :is(.pt-sheet, .pt-honest),
+  /* A link to one sheet shows it with scripts off too, until an answer is picked. */
+  .pt-page:not(:has(input[type='radio']:checked)) .pt-sheet:target {
+    display: block;
+  }
+  .q-1:has(input[name='a']:checked) .pt-bar,
+  .q-2:has(input[name='a']:checked):has(input[name='b']:checked) .pt-bar {
+    display: flex;
+  }
+  .pt-page:has(#a1:checked) .pt-sheet:not(.a1),
+  .pt-page:has(#a2:checked) .pt-sheet:not(.a2),
+  .pt-page:has(#a3:checked) .pt-sheet:not(.a3),
+  .pt-page:has(#a4:checked) .pt-sheet:not(.a4),
+  .pt-page:has(#a5:checked) .pt-sheet:not(.a5),
+  .pt-page:has(#a6:checked) .pt-sheet:not(.a6),
+  .pt-page:has(#a7:checked) .pt-sheet:not(.a7),
+  .pt-page:has(#b1:checked) .pt-sheet:not(.b1),
+  .pt-page:has(#b2:checked) .pt-sheet:not(.b2),
+  .pt-page:has(#b3:checked) .pt-sheet:not(.b3),
+  .pt-page:has(#b4:checked) .pt-sheet:not(.b4),
+  .pt-page:has(#b5:checked) .pt-sheet:not(.b5),
+  .pt-page:has(#b6:checked) .pt-sheet:not(.b6),
+  .pt-page:has(#b7:checked) .pt-sheet:not(.b7) {
+    display: none;
+  }
+}
+
+@media (max-width: 60rem) {
+  .pt-options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pt-cols,
+  .pt-staff {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 40rem) {
+  .pt-doors,
+  .pt-options.of-2,
+  .pt-options,
+  .pt-clock,
+  .pt-leave,
+  .pt-hard {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pt-options {
+    gap: var(--s2);
+  }
+  .pt-option {
+    padding-block: var(--s3);
+  }
+  .pt-option input {
+    top: 1rem;
+  }
+  .pt-pick {
+    margin-top: var(--s6);
+  }
+  .pt-result {
+    margin-top: var(--s6);
+  }
+  .q-1:has(input[name='a']:checked) .pt-go,
+  .q-2:has(input[name='a']:checked):has(input[name='b']:checked) .pt-go {
+    display: block;
+    margin-top: var(--s5);
+  }
+  .pt-go .btn,
+  .pt-hand .btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* On paper: the title, the sheet and the lines that keep a person safe */
+.pt-paper {
+  display: none;
+}
+@media print {
+  .pt-paper {
+    display: inline;
+  }
+  .k-head h1 {
+    font-size: 20pt;
+  }
+  .pt-911 {
+    margin-top: var(--s2);
+  }
+  .pt-sheet {
+    margin-top: var(--s4) !important;
+  }
+  .pt-screen,
+  .k-answer,
+  .k-back,
+  .is-staff .k-head,
+  .site-header,
+  .site-footer,
+  .to-top,
+  .pt-pick,
+  .pt-go,
+  .pt-bar,
+  .pt-leave,
+  .pt-hard,
+  .pt-hand,
+  .pt-letter,
+  .pt-foot p:last-child {
+    display: none !important;
+  }
+  .pt-page {
+    padding: 0;
+    font-size: 10.5pt;
+    line-height: 1.32;
+  }
+  .pt-result,
+  .pt-sheet {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .pt-cols {
+    margin-top: var(--s4);
+    padding-top: 0;
+    grid-template-columns: minmax(0, 1fr) 12rem;
+    gap: var(--s5);
+  }
+  .pt-steps {
+    gap: var(--s2);
+    margin: 0;
+    padding-top: 0;
+  }
+  .pt-steps p,
+  .pt-aside,
+  .pt-aside * {
+    font-size: 10.5pt;
+    line-height: 1.32;
+  }
+  .pt-steps h4,
+  .pt-aside h4 {
+    font-size: 11.5pt;
+  }
+  .pt-clock {
+    padding-block: var(--s2) var(--s4);
+    margin: 0;
+  }
+  .pt-figure {
+    font-size: 28pt;
+  }
+  .pt-figure-say {
+    font-size: 12pt;
+    line-height: 1.35;
+  }
+  .pt-honest,
+  .pt-honest p,
+  .pt-foot,
+  .pt-foot p {
+    max-width: none;
+  }
+  .pt-honest,
+  .pt-foot {
+    margin-top: var(--s4);
+    padding-top: var(--s3);
+    font-size: 10pt;
+  }
+  .pt-calls a[href^='http']::after {
+    content: ' (' attr(href) ')';
+    font-size: 9pt;
+    overflow-wrap: anywhere;
+  }
+}
+@media print {
+  .k-head {
+    display: block;
+  }
+  .pt-facts {
+    margin-top: var(--s3);
+    padding-bottom: var(--s3);
+    font-size: 10.5pt;
+  }
+  .pt-facts h4 {
+    font-size: 11.5pt;
+  }
+  .pt-not {
+    font-size: 9pt;
+  }
+}

@@ -3,6 +3,7 @@ import KPage from '../../../components/kit/KPage.astro';
 import KHead from '../../../components/kit/KHead.astro';
 import KSection from '../../../components/kit/KSection.astro';
 import KSideNav from '../../../components/kit/KSideNav.astro';
+import KSteps from '../../../components/kit/KSteps.astro';
 import KFacts from '../../../components/kit/KFacts.astro';
 import KCode from '../../../components/kit/KCode.astro';
 import KTable from '../../../components/kit/KTable.astro';
@@ -74,6 +75,7 @@ const side = {
 
 <KPage
   type="story"
+  fold
   title="Use ClinX with an AI assistant: 340B and health centers data"
   description="Add ClinX to Claude, ChatGPT, VS Code or another AI assistant and ask about 340B filings, laws, bills and notices, and about health centers and how Medicare pays them. Free, with no key and no account."
   crumbs={[
@@ -85,12 +87,20 @@ const side = {
     slot="head"
     title="Use ClinX with an AI assistant"
     trail={[{ label: 'ClinX', href: '/' }, { label: 'Data', href: '/data/' }, { label: 'AI assistants' }]}
-    why="An AI assistant such as Claude or ChatGPT can look things up in the ClinX open data while you talk to it. You ask in plain words, and it reads the same files this site is built from and gives you the rows and where each one came from."
-    reader="Clinic finance, compliance and 340B staff who already use an AI assistant,"
-    use="use this page to add ClinX to it and to see what it can answer."
+    answer="Add one address to an AI assistant such as Claude or ChatGPT, then ask about the ClinX open data in plain words."
   />
 
-  <KSection id="address" title={title('address')}>
+  <KSteps
+    slot="next"
+    id="start"
+    title="Start here"
+    items={[
+      { title: 'Add the address', say: 'Steps for Claude, ChatGPT, VS Code and any other assistant.', href: '#add', action: 'See the steps' },
+      { title: 'Ask a question', say: 'Questions the lookups can answer today.', href: '#questions', action: 'See the questions' },
+    ]}
+  />
+
+  <KSection id="address" title={title('address')} slot="next">
     <KCode code={ASSISTANTS_ADDRESS} label="The address to add" />
     <KFacts
       rows={[
@@ -151,7 +161,7 @@ const side = {
     <KCode code={CLINIC_ADDRESS} label="The lighter address" />
   </KSection>
 
-  <KSection id="answers" title={title('answers')} point={`The assistant has ${count} lookups to choose from. You ask your question and the assistant picks the lookup. Each one reads a table and changes nothing.`}>
+  <KSection id="answers" title={title('answers')} meta={`${count} lookups`} point={`The assistant has ${count} lookups to choose from. You ask your question and the assistant picks the lookup. It reads the same files this site is built from and gives you the rows and where each one came from. Each lookup reads a table and changes nothing.`}>
     <div class="k-prose">
       {
         groups.map((g) => (

@@ -8,50 +8,11 @@
   ],
   "claims": [
     {
-      "id": "C1",
-      "page": "/notices/",
-      "text": "39 rules, proposed rules and notices published in the Federal Register since January 2025 name the 340B program",
-      "live": true,
-      "source": "data/ notices.csv (src/lib/notices.ts getNotices)",
-      "check": "Count the rows of the notices table; the oldest row's published date is in January 2025."
-    },
-    {
-      "id": "C19",
-      "page": "/notices/",
-      "text": "rules, proposed rules and notices in the Federal Register since January 2025 name the 340B program.",
-      "source": "data/ notices.csv (src/lib/notices.ts getNotices)",
-      "check": "Figure 39: the rows of the notices table, the oldest published in January 2025."
-    },
-    {
       "id": "C2",
       "page": "/notices/",
       "text": "A rule can change what a covered entity is paid or how it buys drugs, and a proposed rule can be commented on until its deadline",
       "source": "The entries on this page: 91 FR 70284 (the hospital outpatient payment rule and its 340B remedy offset), 91 FR 48883 (the rebate pilot); TYPE_NOTES in src/lib/notices.ts",
       "check": "Payment: the outpatient rule's 340B offset; buying: the rebate pilot; comments: each proposed rule's comments-close date."
-    },
-    {
-      "id": "C3",
-      "page": "/notices/",
-      "text": "are about the program itself.",
-      "live": true,
-      "source": "data/ notices.csv (src/lib/notices.ts getNotices)",
-      "check": "Figure 13: Count the rows whose role is main (rankOf 0)."
-    },
-    {
-      "id": "C4",
-      "page": "/notices/",
-      "text": "have a part on it.",
-      "live": true,
-      "source": "data/ notices.csv (src/lib/notices.ts getNotices)",
-      "check": "Figure 15: count the rows whose role is part."
-    },
-    {
-      "id": "C5",
-      "page": "/notices/",
-      "text": "mention it in passing.",
-      "live": true,
-      "source": "data/ notices.csv (src/lib/notices.ts getNotices)",
-      "check": "Figure 12: count the rows whose role is mention; 13 + 15 + 12 = 40, and no row waits to be sorted."
     },
     {
       "id": "C6",
@@ -153,6 +114,21 @@
       "text": "A comment deadline still open is here for every document.",
       "source": "data/ notices.csv (comments_close) and events.csv, place FED (src/pages/notices/index.astro, alsoOpen)",
       "check": "The calendar holds no date of a document that only mentions 340B, or of one not yet sorted. The page adds such a document's comment deadline while it is open: 91 FR 76314, 19 January 2027, at this head. The number of comment deadlines in this list is the number in the summary's 'still open for comment'."
+    },
+    {
+      "id": "C21",
+      "page": "/notices/",
+      "text": "40 federal rules, proposed rules and notices published since January 2025 name the 340B program.",
+      "source": "src/data/bills/notices.csv",
+      "check": "Counted from notices.csv: 40 rows.",
+      "live": true
+    },
+    {
+      "id": "C22",
+      "page": "/notices/",
+      "text": "How much each one is about 340B",
+      "source": "src/data/bills/notices.csv, column role",
+      "check": "The bars count the roles: main 13, part 15, mention 12."
     }
   ]
 }

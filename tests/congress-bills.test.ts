@@ -97,18 +97,18 @@ describe('the last day', () => {
     for (const day of ['2026-12-22', '2027-01-02', '2027-01-03']) {
       expect(now(day).over).toBe(false);
       expect(now(day).rule).toContain('ends at noon on 3 January 2027');
-      expect(now(day).bills).toContain('are not law. They end on 3 January 2027 unless Congress passes them first.');
+      expect(now(day).bills).toContain('have not passed Congress. They end on 3 January 2027 unless Congress passes them first.');
       expect(now(day).next).toContain('follows');
     }
     const after = now('2027-01-04');
     expect(after.over).toBe(true);
     expect(after.rule).toContain('ended at noon on 3 January 2027');
-    expect(after.bills).toBe('federal bills that touch the 340B drug program did not become law. They ended on 3 January 2027.');
+    expect(after.bills).toBe('federal bills that touch the 340B drug program did not pass Congress. They ended on 3 January 2027.');
     expect(after.next).toContain('followed');
   });
   it('says so when the table was read before the Congress ended', () => {
     const late = now('2027-01-04', '2027-01-02');
-    expect(late.bills).toContain('were not law on 2 January 2027');
+    expect(late.bills).toContain('had not passed Congress on 2 January 2027');
     expect(late.bills).toContain('They ended on 3 January 2027 unless Congress had passed them first.');
     expect(late.lag).toContain('A step taken after that day is not here.');
     expect(now('2027-01-04').lag).toBe('');

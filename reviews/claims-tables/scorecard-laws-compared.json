@@ -8,41 +8,6 @@
   ],
   "claims": [
     {
-      "id": "C1",
-      "page": "/scorecard/laws-compared/",
-      "text": "Each state's reporting law asks for different figures, sends them to a different office, and says something different, or nothing, about what is made public.",
-      "source": "src/data/laws-compared/laws-compared.json (all rows)",
-      "check": "The thirteen rows differ in what is reported, who receives it and what the law says is public; Colorado's and Illinois's rows say the law does not say."
-    },
-    {
-      "id": "C2",
-      "page": "/scorecard/laws-compared/",
-      "text": "13 states with a law the laws table tags as reporting: California, Colorado, Hawaii, Idaho, Illinois, Indiana, Maine, Minnesota, Ohio, Rhode Island, Vermont, Virginia and Washington.",
-      "source": "src/data/dataset/340b-state-laws.json (kinds includes reporting)",
-      "check": "Counted from the laws file: the states of every law whose kinds include reporting. src/lib/laws-compared.ts stops the build if the rows and the laws file disagree."
-    },
-    {
-      "id": "C3",
-      "page": "/scorecard/laws-compared/",
-      "text": "4 states whose law has each filer's own report posted: Maine, Ohio, Rhode Island and Vermont.",
-      "source": "rows with form posted or set-by-law",
-      "check": "Ohio: the Department 'shall post the information in the reports'. Rhode Island and Vermont: a report 'which report shall be posted'. Maine (22 M.R.S. 1728 sub-2 and sub-2-A): each hospital 'shall provide an annual report' and the organization 'shall post the report on its publicly accessible website'. Maine's label is 'Posting set by law' and its cell quotes those words; it is counted here because the posted report follows each hospital's own report, the same structure as Rhode Island's and Vermont's."
-    },
-    {
-      "id": "C4",
-      "page": "/scorecard/laws-compared/",
-      "text": "4 states whose law has a report posted, but not each filer's own report: Hawaii, Idaho, Indiana and Washington.",
-      "source": "rows with form combined or some-by-filer",
-      "check": "Hawaii: the trade association posts its combined report on a public website. Idaho: the controller's combined report on the transparent Idaho website. Indiana: the department posts its combined report. Washington: the Authority publishes its report on its website, some items by filer and the rest by entity type. See the four rows below. Maine's law also has a summary report posted (sub-3), but it also has each hospital's own report posted, so it is counted with the states in C3; this count is for laws that post a report but not each filer's own."
-    },
-    {
-      "id": "C5",
-      "page": "/scorecard/laws-compared/",
-      "text": "5 states whose law does not say that a report is posted: California, Colorado, Illinois, Minnesota and Virginia.",
-      "source": "rows with form named, on-request, private or not-said",
-      "check": "California: combined totals public on request; the law does not say a report is posted. Colorado: the act does not say the figures are published. Illinois: reports to the General Assembly (HB 2371) and a combined study report to the General Assembly and the Governor (HB 4327); neither says a report is posted. Minnesota: the data is nonpublic and the report goes to the chairs and ranking minority members of committees. Virginia: the data is confidential and the December 1 report goes to the Director of Planning and Budget and two committee chairs. The 4 + 4 + 5 split covers all 13 states once."
-    },
-    {
       "id": "C6",
       "page": "/scorecard/laws-compared/",
       "text": "A detailed accounting, for the prior year, of the filer's California and nationwide gross and net revenues from the 340B program, and how those net revenues were spent.",
@@ -524,6 +489,20 @@
       "text": "The saved texts were last checked against the official pages on 17 December 2026.",
       "source": "src/data/dataset/state-laws.csv (last checked); src/pages/scorecard/laws-compared/index.astro",
       "check": "The laws table gives 17 December 2026 as the day the saved texts were last compared with the official pages, the day /scorecard/reporting-laws/ gives too."
+    },
+    {
+      "id": "C75",
+      "page": "/scorecard/laws-compared/",
+      "text": "13 states have 340B reporting laws. In 4, the law has each filer’s own report posted. In 4, a report but not each filer’s. In 5, it does not say one is posted.",
+      "source": "src/pages/scorecard/laws-compared/index.astro; src/lib/laws-compared.ts",
+      "check": "Count the rows of “What each law makes public” by kind."
+    },
+    {
+      "id": "C76",
+      "page": "/scorecard/laws-compared/",
+      "text": "This is what each law says, not what a state has posted so far.",
+      "source": "src/pages/scorecard/laws-compared/index.astro; src/lib/laws-compared.ts",
+      "check": "The table reads each law’s text, not the states’ pages."
     }
   ]
 }

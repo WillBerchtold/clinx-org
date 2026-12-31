@@ -17,7 +17,7 @@
   {
    "id": "C2",
    "page": "/bills/family/",
-   "text": "Compared side by side, 40 bills and laws form one family, with Louisiana's Act 358 of 2023 at the root of its tree",
+   "text": "40 bills and laws form one family, with Louisiana's Act 358 of 2023 at its root.",
    "source": "src/data/bill-family/340b-bill-family.json, families[0] (members, root)",
    "check": "Count families[0].members (40); its root is the Louisiana law (laws dataset, Act 358 of 2023), the member with the earliest order date among them."
   },
@@ -36,32 +36,11 @@
    "check": "sources.bills.retrieved is 2026-12-16. The same texts were compared again on 2026-12-24 (built)."
   },
   {
-   "id": "C5",
-   "page": "/bills/family/",
-   "text": "states hold a bill or law in the largest family",
-   "source": "families[0].states",
-   "check": "Count the distinct states of families[0].members (19)."
-  },
-  {
-   "id": "C6",
-   "page": "/bills/family/",
-   "text": "of those states have a text in it that is law",
-   "source": "families[0].members with type law or a law_id",
-   "check": "Distinct states among the family's members that are laws or became law (12)."
-  },
-  {
    "id": "C7",
    "page": "/bills/family/",
    "text": "pairs of texts in different states share enough wording to link",
    "source": "/data/340b-bill-links.csv, kind",
    "check": "Count rows with kind across-states (270)."
-  },
-  {
-   "id": "C8",
-   "page": "/bills/family/",
-   "text": "bills and laws compared, in 35 states",
-   "source": "src/data/bill-family/340b-bill-family.json, members",
-   "check": "Count members (72) and their distinct states (35)."
   },
   {
    "id": "C9",
@@ -255,7 +234,7 @@
   {
    "id": "C41",
    "page": "/bills/family/",
-   "text": "the earliest text in the family, not the first bill filed, as the record holds bills only from the 2025 sessions on, and earlier years only as laws that passed",
+   "text": "is the earliest text in it, not the first bill filed, as the record holds bills only from the 2025 sessions on, and earlier years only as laws that passed",
    "source": "members by type and order year",
    "check": "Every member dated before 2025 is a law record (AR 2021, LA 2023, MD, MN, MO, MS, WV 2024); the earliest bill member is 2025; Louisiana Act 358 (2023-08-01) is the earliest member of the largest family."
   },
@@ -335,6 +314,27 @@
    "text": "The bills table marked 2 more bills as about contract pharmacies after 16 December 2026, the day these texts are from, so they are not in the tree yet: New Hampshire SB 253, Texas SB 476.",
    "source": "src/data/bills/340b-bills.json (kinds); src/data/bill-family/340b-bill-family.json members",
    "check": "The state bills whose kinds hold contract-pharmacy and that are not in the tree: nh-2025-sb253 and tx-90r-sb476. Both were in the table of 16 December 2026 with no kind."
+  },
+  {
+   "id": "C57",
+   "page": "/bills/family/",
+   "text": "The largest family is in 19 states; 12 of them have a text that is law",
+   "source": "src/data/bill-family/340b-bill-family.json",
+   "check": "Counted by the page from the family file: states of the largest family, and those with a text that is law."
+  },
+  {
+   "id": "C58",
+   "page": "/bills/family/",
+   "text": "bills and laws were compared, in 35 states",
+   "source": "src/data/bill-family/340b-bill-family.json",
+   "check": "The members of the family file and their distinct states."
+  },
+  {
+   "id": "C59",
+   "page": "/bills/family/",
+   "text": "A shared passage does not show who wrote a text or who copied whom.",
+   "source": "src/data/bill-family/340b-bill-family.json and the method on this page",
+   "check": "The comparison finds shared words only."
   }
  ]
 }

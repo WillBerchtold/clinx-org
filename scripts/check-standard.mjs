@@ -140,7 +140,7 @@ for (const file of walk(dist, (p) => p.endsWith('.html')).sort()) {
   if (type === undefined) continue;
   pages.push({ url, type, side: hasSidePanel(html), wide: isWidePage(html) });
   // The bar of parts: read from the sections, read from the side panel, and kept off the page with its own bar.
-  const bar = { '/search/': true, '/methods/': true, '/ai/policy/': false }[url];
+  const bar = { '/search/': true, '/methods/': false, '/ai/policy/': false }[url];
   if (bar !== undefined && html.includes('data-k-part="parts"') !== bar) fail(url, bar ? 'the bar of parts is missing (KParts)' : 'has its own sticky bar, so it takes no bar of parts');
   for (const message of pageProblems(html)) fail(url, message);
   // An outside document is held to its file: the two rules it is spared apply to the file's own words only.
@@ -307,6 +307,9 @@ const TO_TOP = async (wait) => {
   return out;
 };
 
+// The rows that open are opened first, so what they hold is measured too.
+const OPEN = () => document.querySelectorAll('details.k-fold').forEach((d) => (d.open = true));
+
 if (toolsFolder) {
   const { chromium } = createRequire(join(resolve(toolsFolder), 'package.json'))('playwright-core');
   const program = () => {
@@ -351,12 +354,14 @@ if (toolsFolder) {
       let textWithScripts = '';
       for (const width of [1366, 375]) {
         for (const scheme of ['light', 'dark']) {
-          const context = await browser.newContext({ viewport: { width, height: width === 375 ? 812 : 900 }, colorScheme: scheme, deviceScaleFactor: 1 });
+          const context = await browser.newContext({ viewport: { width, height: width === 375 ? 812 : 900 }, deviceScaleFactor: 1 });
+          if (scheme === 'dark') await context.addInitScript(() => localStorage.setItem('clinx-theme', 'dark'));
           const page = await context.newPage();
           const errors = [];
           page.on('pageerror', (e) => errors.push(String(e)));
           page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
           await page.goto(base + p.url, { waitUntil: 'networkidle' });
+          await page.evaluate(OPEN);
           const m = await page.evaluate(MEASURE, { spacing: SPACING_PX, radii: RADII_PX, control: CONTROL_PX });
           const where = `${p.url} at ${width} px, ${scheme}`;
           if (m.wide) fail(where, `scrolls sideways: the page is ${m.wide.scrollWidth} px wide in a ${m.wide.window} px window (${m.wide.first})`);
@@ -372,7 +377,7 @@ if (toolsFolder) {
       }
       // A wide window, light only: just the floating Back to top button, which sits by the window's edge.
       {
-        const context = await browser.newContext({ viewport: { width: 1600, height: 900 }, colorScheme: 'light', deviceScaleFactor: 1 });
+        const context = await browser.newContext({ viewport: { width: 1600, height: 900 }, deviceScaleFactor: 1 });
         const page = await context.newPage();
         await page.goto(base + p.url, { waitUntil: 'networkidle' });
         for (const message of await page.evaluate(TO_TOP, true)) fail(`${p.url} at 1600 px, light`, message);
@@ -381,6 +386,7 @@ if (toolsFolder) {
       const context = await browser.newContext({ viewport: { width: 1366, height: 900 }, javaScriptEnabled: false });
       const page = await context.newPage();
       await page.goto(base + p.url, { waitUntil: 'load' });
+      await page.evaluate(OPEN);
       const m = await page.evaluate(MEASURE, { spacing: SPACING_PX, radii: RADII_PX, control: CONTROL_PX });
       for (const message of await page.evaluate(TO_TOP, false)) fail(`${p.url} with scripts off`, message);
       await context.close();

@@ -195,6 +195,19 @@ function checkPaymentsRecord(where, js) {
   for (const call of ['getItem', 'setItem', 'removeItem']) if (js.split(`${call}(`).length - 1 !== 1) fail(where, `the script must call ${call} in exactly one place`);
 }
 
+// Two choices a reader makes on any page are kept in the browser when they are made, and removed when they
+// are undone: dark colors, and "Show all sources". Each is one word under one name, nothing about the
+// reader, and /privacy/ says so. A script that keeps one may write nothing else.
+const CHOICES = { 'clinx-theme': 'dark', 'clinx-show-all': 'yes' };
+function choicesOnly(js) {
+  const calls = [...js.matchAll(/localStorage\.(getItem|setItem|removeItem)\(\s*([\w$]+|[`'"][^`'"]*[`'"])\s*(?:,\s*([^)]*?)\s*)?\)/g)];
+  if (calls.length !== js.split('localStorage').length - 1) return false;
+  return calls.every(([, call, key, value]) => {
+    const name = /^[`'"]/.test(key) ? key.slice(1, -1) : new RegExp(`(?:const|let|var|,)\\s*${key.replace(/\$/g, '\\$')}\\s*=\\s*[\`'"]([^\`'"]+)[\`'"]`).exec(js)?.[1];
+    return name !== undefined && Object.hasOwn(CHOICES, name) && (call !== 'setItem' || value?.slice(1, -1) === CHOICES[name]);
+  });
+}
+
 // The data a page gives search engines must be well-formed, must describe this page, and must name
 // only pages and files this site really has.
 function checkLabels(page, raw, listed) {
@@ -275,7 +288,8 @@ for (const file of htmlFiles) {
     const get = (n) => attrs.find(([k]) => k === n)?.[1];
 
     if (name === 'h1') h1++;
-    if (name === 'table') tables++;
+    // Blocks drawn to size sit in a layout table (role="presentation"): it holds no columns to caption.
+    if (name === 'table' && get('role') !== 'presentation') tables++;
     if (name === 'caption') captions++;
     if (name === 'title') sawTitle = true;
     if (name === 'html' && get('lang') === 'en') sawLang = true;
@@ -433,7 +447,7 @@ for (const file of files.filter((f) => f.endsWith('.js'))) {
   const isPayments = users.size === 1 && users.has(PAYMENTS_PAGE);
   for (const word of SCRIPT_WORDS) {
     if (word === 'indexedDB' && isDesigner) continue;
-    if (word === 'localStorage' && isPayments) continue;
+    if (word === 'localStorage' && (isPayments || choicesOnly(js))) continue;
     if (js.includes(word)) fail(name, `script uses ${word}`);
   }
   if (isDesigner) checkDesignerDatabase(name, js);
@@ -637,11 +651,12 @@ else {
     if (JSON.stringify(groupIds) !== JSON.stringify(REPORTING_GROUP_IDS)) fail(where, `the groups are not ${REPORTING_GROUP_IDS.join(', ')}`);
     for (const g of doc.groups ?? []) if (!text(g.label) || !text(g.description)) fail(where, `group ${g.id} has no label or description`);
     const scorecard = existsSync(join(dist, 'scorecard', 'index.html')) ? readFileSync(join(dist, 'scorecard', 'index.html'), 'utf8') : '';
-    // The page's kind sections: <section id="<group>"> holds one row per state, its title the state's name.
+    // The page's kind sections: a <section id="<group>">, or the <details> of a row that opens, holds one row per
+    // state, its title the state's name. The rows come before anything else that opens inside it.
     const unescape = (t) => t.replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
     const kindRows = new Map();
     const kindMeta = new Map();
-    for (const m of scorecard.matchAll(/<section\b[^>]*\bid="([a-z-]+)"[^>]*>([\s\S]*?)<\/section>/g)) {
+    for (const m of scorecard.matchAll(/<(?:section|details)\b[^>]*\bid="([a-z-]+)"[^>]*>([\s\S]*?)<\/(?:section|details)>/g)) {
       if (!REPORTING_GROUP_IDS.includes(m[1])) continue;
       const rows = /<ul class="k-rows"[^>]*>([\s\S]*?)<\/ul>/.exec(m[2])?.[1] ?? '';
       kindRows.set(m[1], [...rows.matchAll(/<span class="k-row-main"><strong>([^<]+)<\/strong>/g)].map((r) => unescape(r[1])));

@@ -8,7 +8,6 @@
  */
 import KPage from '../../../components/kit/KPage.astro';
 import KHead from '../../../components/kit/KHead.astro';
-import KActions from '../../../components/kit/KActions.astro';
 import KSection from '../../../components/kit/KSection.astro';
 import KSplit from '../../../components/kit/KSplit.astro';
 import KNoted from '../../../components/kit/KNoted.astro';
@@ -17,9 +16,13 @@ import KMultiples from '../../../components/kit/KMultiples.astro';
 import KTable from '../../../components/kit/KTable.astro';
 import KMore from '../../../components/kit/KMore.astro';
 import KDownloads from '../../../components/kit/KDownloads.astro';
+import KEvidence from '../../../components/kit/KEvidence.astro';
+import KSteps from '../../../components/kit/KSteps.astro';
+import KFindings from '../../../components/kit/KFindings.astro';
+import KBars from '../../../components/kit/KBars.astro';
 import KSideNav from '../../../components/kit/KSideNav.astro';
 import { atlasMapSvg } from '../../../lib/atlas-map';
-import { count, type Source } from '../../../lib/kit';
+import { count, type Finding, type Source } from '../../../lib/kit';
 import { bigDollars } from '../../../lib/hc-grants';
 import { INSURANCE_PATH } from '../../../lib/hc-insurance';
 import {
@@ -106,19 +109,18 @@ const off = (amount: number, d = now): number => amount / d.charged;
 
 const PAGE_TITLE = `What FQHCs collect from Medicaid, Medicare and patients, ${to}`;
 const TITLE = `In ${to}, the middle health center with published figures collected ${cents(at('medicaid').middle)} of each dollar it charged Medicaid, and ${centsIn(at('patients').middle)} of each it charged patients`;
-const lead = {
-  main: {
+const figures: Finding[] = [
+  {
     figure: cents(at('medicaid').middle),
     say: `of each dollar charged to Medicaid came in at the middle one of ${count(at('medicaid').n)} health centers: half collected more and half less. It was ${cents(at('medicare').middle)} for Medicare, ${centsIn(at('private').middle)} for private insurance and ${centsIn(at('patients').middle)} for patients themselves. A charge is a health center’s own list price. It is not what a visit costs, or what an insurer agreed to pay.`,
     source: payerFile,
     calculated: true,
   },
-  rest: [
     { figure: count(over), say: `of those ${count(at('medicaid').n)} were paid more by Medicaid than their own list prices came to. That is how the payment works, not overcharging: Medicaid can owe a set rate for each visit, whatever the price list says. And money for earlier years counts in the year it arrives.`, source: centersFile, calculated: true },
     { figure: cents(off(now.sliding)), say: `of each dollar charged to patients was taken off as a sliding fee discount, set by income and family size. ${centsIn(off(now.badDebt))} cents were written off as bad debt. This adds up the dollars of all ${count(latest.published)}.`, source: payerFile, calculated: true },
     { figure: '2 cents or less', say: `is how far each of the four middles moved from ${SINCE} to ${to}, at the health centers whose figures were published every time. Medicaid’s went down to ${cents(dip.middle)} in ${dip.year} and came back.`, source: payerFile, calculated: true },
-  ],
-};
+  
+];
 
 // The map: every place with a published table in any year opens its own page.
 const onMap = new Map(paged.map((s) => [s.code, s]));
@@ -139,6 +141,7 @@ const payerRows = PAYERS.map((p) => {
   const m = at(p.id);
   return { what: p.name, middle: forOne(m.middle), half: `${forOne(m.low)} to ${forOne(m.high)}`, n: count(m.n) };
 });
+const payerBars = PAYERS.map((p) => ({ name: p.name, value: at(p.id).middle, shown: forOne(at(p.id).middle) }));
 const allMoney = moneyOf('published', to, 'all');
 const moneyRows = PAYERS.map((p) => {
   const m = moneyOf('published', to, p.id);
@@ -229,15 +232,31 @@ const files = PAYERS_FILES.map((f) => ({ href: `${PAYERS_DATA}${f.name}`, file: 
     slot="head"
     title={TITLE}
     trail={[{ label: 'ClinX', href: '/' }, { label: HC_NAME, href: HC_HOME }, { label: PAYERS_NAME }]}
-    why={`In ${to}, of each dollar it charged Medicare, the middle federally qualified health center (FQHC) with a HRSA grant and published figures collected ${cents(at('medicare').middle)}, and of each it charged private insurance, ${centsIn(at('private').middle)}. HRSA, the federal agency that funds health centers, withholds them for ${count(latest.withheld)} of the ${count(latest.reports)} that reported. Those served ${percent(1 - latest.patients)} of all patients. This page is about the other ${count(latest.published)}, and has no total for the country.`}
-    reader="Health center finance leads, state primary care associations and reporters"
-    use="use this page to set one health center’s payments beside the middle of those published."
+    answer={`In ${to}, the middle health center with published figures collected ${cents(at('medicare').middle)} of each dollar it charged Medicare, and ${centsIn(at('private').middle)} of each it charged private insurance.`}
     updated={day}
     source={{ href: books[String(to)]!.url, label: `HRSA’s health center reports for ${to} (Excel file)` }}
-    lead={lead}
-  >
-    <KActions slot="next" actions={[{ href: '#find', label: 'Find your health center', kind: 'ghost' }]} />
-  </KHead>
+  />
+
+  <KEvidence slot="evidence" title={`Collected for each $1 charged, ${to}`} point="The middle health center: half collected more and half less.">
+    <KBars rows={payerBars} max={Math.max(1, ...payerBars.map((b) => b.value))} />
+    <Fragment slot="note">
+      A charge is a health center’s own list price, not what a visit costs or what an insurer agreed to pay. HRSA, the federal agency that funds health centers, withholds these figures for {count(latest.withheld)} of the {count(latest.reports)} that reported, which served {percent(1 - latest.patients)} of all patients, so these figures are for the other {count(latest.published)}. There is no total for the country. Source: <a href={payerFile.href}>{payerFile.label}</a>, {payerFile.date}.
+    </Fragment>
+  </KEvidence>
+
+  <KSteps
+    slot="next"
+    id="next"
+    title="What to look at next"
+    items={[
+      { title: 'Find your health center', say: 'Pick a state to see each published health center’s years.', href: '#find', action: 'Pick a state' },
+      { title: 'See who is missing', say: 'The withheld health centers differ from the published ones.', href: '#missing', action: 'Compare the two' },
+    ]}
+  />
+
+  <KSection id="figures" title="The main figures" meta={`${figures.length} figures`}>
+    <KFindings items={figures} />
+  </KSection>
 
   <KSplit id="find" label="Pick a state" title="Find your health center">
     <Fragment slot="say">
@@ -412,6 +431,7 @@ const files = PAYERS_FILES.map((f) => ({ href: `${PAYERS_DATA}${f.name}`, file: 
       {
         label: 'On this page',
         links: [
+          { href: '#figures', label: 'The main figures' },
           { href: '#find', label: 'Find your health center' },
           { href: '#payers', label: 'Who paid' },
           { href: '#years', label: 'The same health centers' },

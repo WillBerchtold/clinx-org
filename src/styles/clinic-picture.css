@@ -60,9 +60,9 @@
   gap: var(--s2);
   min-width: 0;
 }
-@media (prefers-color-scheme: dark) {
-  /* The still map for a document is always drawn in the light colours: the script asks for them with this mark. */
-  .cp:not(.is-still) {
+/* The still map for a document is always drawn in the light colours: the script asks for them with this mark. */
+@media screen {
+  :root[data-theme='dark'] .cp:not(.is-still) {
     --cp-water: #26364d;
     --cp-shore: #51688a;
     --cp-river: #33465f;
@@ -111,12 +111,11 @@ body:has(.cp-first) .wrap { max-width: 104rem; }
 /* The page fills the window, so a button floating at the window's edge would lie over the tables: the footer's link is the way back up. */
 body:has(.cp-first) .to-top { display: none; }
 .k-type-tool.is-wide:has(.cp-first) .k-head { display: block; padding-block: 0; margin: 0 0 var(--s3); }
-.k-page:has(.cp-first) .k-frame, .k-page:has(.cp-first) .k-main { margin-top: 0; padding-top: 0; }
+.k-page:has(.cp-first) .k-main { margin-top: 0; padding-top: 0; }
 .k-page:has(.cp-first) { gap: 0; row-gap: 0; }
 body:has(.cp-first) main > .wrap, body:has(.cp-first) .k-page { padding-top: var(--s3); margin-top: 0; }
-.k-type-tool.is-wide:has(.cp-first) .k-head .kicker { margin-bottom: 0; font-size: 0.75rem; }
 .k-type-tool.is-wide:has(.cp-first) .k-head h1 { max-width: none; font-size: clamp(1.375rem, 1.9vw, 1.875rem); line-height: 1.1; letter-spacing: -0.02em; margin: 0; }
-.k-type-tool.is-wide:has(.cp-first) .k-why { max-width: none; font-size: var(--text-sm); color: var(--muted); margin: var(--s1) 0 0; }
+.k-type-tool.is-wide:has(.cp-first) .k-answer { max-width: none; font-size: var(--text-sm); color: var(--muted); margin: var(--s1) 0 0; }
 body:has(.cp-first) main { padding-top: 0; }
 /* The side column gives up width, down to 17rem, before the map and its readout go under 40rem. */
 .cp-first { display: grid; grid-template-columns: minmax(0, 1fr) clamp(17rem, 100% - 41.5rem, 21rem); gap: var(--s5); align-items: start; }
@@ -132,8 +131,8 @@ body:has(.cp-first) main { padding-top: 0; }
 .cp-front-find { margin-top: var(--s2); order: 1; }
 .cp-front-find > .cp-seen-say { margin-top: var(--s2); }
 .cp-front-seen { margin-top: var(--s4); order: 2; display: flex; flex-direction: column; gap: var(--s2); min-width: 0; }
-.k-head:has(.cp-front-seen) > .cp-seen-more { order: 3; }
-.k-head:has(.cp-front-seen) > .k-meta { order: 4; }
+.k-head-say > .cp-seen-more { order: 3; }
+.k-head-say:has(> .cp-front-seen) > .k-meta { order: 4; }
 .cp-seen-say, .cp-seen-more { margin: 0; font-size: var(--text-xs); color: var(--muted); line-height: 1.4; }
 .cp-seen-more { font-size: var(--text-sm); color: var(--ink); }
 .cp-thumb { display: flex; flex-direction: column; gap: var(--s2); color: var(--ink); text-decoration: none; }
@@ -162,16 +161,15 @@ body:has(.cp-first) main { padding-top: 0; }
 .cp-thumb:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; border-radius: var(--r-md); }
 /* On a wide window the picture fills the right half of the head, from the title down to where the words and the box end. */
 @media (min-width: 1100px) {
-  .k-head:has(.cp-front-seen) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--s7); align-items: start; }
-  .k-head:has(.cp-front-seen) > * { grid-column: 1; }
-  .k-head:has(.cp-front-seen) > .kicker { grid-column: 1 / -1; grid-row: 1; }
-  .k-head:has(.cp-front-seen) > h1 { grid-row: 2; }
-  .k-head:has(.cp-front-seen) > .k-why { grid-row: 3; }
-  .k-head:has(.cp-front-seen) > .k-reader { grid-row: 4; }
-  .k-head:has(.cp-front-seen) > .cp-front-find { grid-row: 5; }
-  .k-head:has(.cp-front-seen) > .cp-seen-more { grid-row: 6; }
-  .k-head:has(.cp-front-seen) > .k-meta { grid-row: 7; }
-  .k-head:has(.cp-front-seen) > .cp-front-seen { grid-column: 2; grid-row: 2 / 8; margin-top: 0; align-self: start; }
+  .k-head:has(.cp-front-seen) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--s7); align-items: start; }
+  .k-head:has(.cp-front-seen) > .k-head-say { display: contents; }
+  .k-head:has(.cp-front-seen) > h1 { grid-column: 1; grid-row: 2; }
+  .k-head:has(.cp-front-seen) .k-head-say > * { grid-column: 1; }
+  .k-head:has(.cp-front-seen) .k-answer { grid-row: 3; }
+  .k-head:has(.cp-front-seen) .cp-front-find { grid-row: 4; }
+  .k-head:has(.cp-front-seen) .cp-seen-more { grid-row: 5; }
+  .k-head:has(.cp-front-seen) .k-meta { grid-row: 6; }
+  .k-head:has(.cp-front-seen) .k-head-say > .cp-front-seen { grid-column: 2; grid-row: 2 / 7; margin-top: 0; align-self: start; }
 }
 /* On a phone a name in the drawing would be under 8 pixels: the shapes, the line and the dots carry it there. */
 /* The long tables fold on a phone only (page.ts). On a wide screen an open one needs no line to open it by. */
@@ -411,9 +409,8 @@ body:has(.cp-first) main { padding-top: 0; }
 }
 @media (max-width: 760px) {
   .k-type-tool.is-wide:has(.cp-first) .k-head { padding-block: 0 var(--s2); }
-  .k-type-tool.is-wide:has(.cp-first) .k-head .kicker { display: none; }
   .k-type-tool.is-wide:has(.cp-first) .k-head h1 { font-size: 1.25rem; }
-  .k-type-tool.is-wide:has(.cp-first) .k-why { font-size: 0.75rem; line-height: 1.3; margin-top: 0; }
+  .k-type-tool.is-wide:has(.cp-first) .k-answer { font-size: 0.75rem; line-height: 1.3; margin-top: 0; }
   /* On a phone the map comes first: the list of the page's parts would push it down a third of the screen. */
   .k-page:has(.cp-first) .k-parts { display: none; }
   .cp-map { height: min(23rem, 96vw); }

@@ -23,7 +23,7 @@ import { fileGroups, partCards, partDays } from '../src/lib/hc-hub';
 import { RECORDS_PATH, listRows, recordsSource } from '../src/lib/hc-records';
 import { WORK_RULE_PATH } from '../src/lib/hc-work-rule';
 import { HC_HOME, HC_NAME } from '../src/lib/site';
-import { NAV, type NavGroup } from '../src/lib/nav';
+import { NAV, pagesOf, type NavGroup } from '../src/lib/nav';
 import hubPage from '../src/pages/health-centers/index.astro?raw';
 import hubLib from '../src/lib/hc-hub.ts?raw';
 import hubStyles from '../src/styles/hc-hub.css?raw';
@@ -162,7 +162,7 @@ describe('the menu', () => {
 describe('a section with many pages', () => {
   const parted = NAV.filter((item): item is NavGroup => 'items' in item && item.parts !== undefined);
   it('sets them under two to four short headings of five pages at most, so no list is a wall', () => {
-    expect(parted.map((g) => g.label)).toEqual(['340B', HC_NAME]);
+    expect(parted.map((g) => g.label)).toEqual([HC_NAME]);
     for (const g of parted) {
       expect(g.parts!.length, g.label).toBeGreaterThanOrEqual(2);
       expect(g.parts!.length, g.label).toBeLessThanOrEqual(4);
@@ -181,8 +181,12 @@ describe('a section with many pages', () => {
     for (const item of NAV) if ('items' in item && item.items.length > 7) expect(item.parts, item.label).toBeDefined();
   });
   it('lists these pages of 340B, in this order', () => {
-    const group = parted.find((g) => g.label === '340B')!;
-    expect(group.items.map((i) => i.href)).toEqual(['/scorecard/', '/scorecard/reporting-laws/', '/scorecard/oh/money/', '/scorecard/oh/accounting/', '/scorecard/in/', '/laws/', '/laws/delivery-and-payment/', '/laws/when-broken/', '/bills/', '/notices/', '/calendar/', '/registry/', '/registry/reach/', '/rebate-pilot/', '/tools/rebate-cash/', '/tools/pharmacy-payments/']);
+    const group = NAV.find((item): item is NavGroup => 'items' in item && item.label === '340B')!;
+    // The menu lists six and a line to the front page, which draws every page under these headings.
+    expect(group.items.map((i) => i.href)).toEqual(['/scorecard/', '/laws/', '/bills/', '/calendar/', '/registry/', '/rebate-pilot/']);
+    expect(group.home).toBe('/340b/');
+    for (const item of group.items) expect(pagesOf(group)).toContain(item);
+    expect(pagesOf(group).map((i) => i.href)).toEqual(['/scorecard/', '/scorecard/reporting-laws/', '/scorecard/oh/money/', '/scorecard/oh/accounting/', '/scorecard/in/', '/laws/', '/laws/delivery-and-payment/', '/laws/when-broken/', '/bills/', '/notices/', '/calendar/', '/registry/', '/registry/reach/', '/rebate-pilot/', '/tools/rebate-cash/', '/tools/pharmacy-payments/']);
   });
   it('uses the headings of the health centers front page', () => {
     const hc = parted.find((g) => g.label === HC_NAME)!;
@@ -232,13 +236,13 @@ describe('the trail', () => {
 
 describe('the mentions', () => {
   it('put the section on the home page beside 340B, with no new badge', () => {
-    // The home page's main choices: health centers is the card right after the 340B Scorecard's.
-    const scorecard = homePage.indexOf('title: PROJECT_NAME');
+    // The home page's three doors: health centers is the one right after 340B by state.
+    const scorecard = homePage.indexOf("title: '340B by state'");
     const centers = homePage.indexOf('title: HC_NAME');
     expect(scorecard).toBeGreaterThan(-1);
     expect(centers).toBeGreaterThan(scorecard);
     expect(homePage.slice(scorecard + 1, centers)).not.toContain('title:');
-    expect(homePage).toContain('<KChoice');
+    expect(homePage).toContain('class="home-areas"');
     expect(homePage.replaceAll('New England', '').toLowerCase()).not.toMatch(/\bnew\b/);
   });
   it('put the downloads on the Data page, grouped by part, and the three parts on the Methods page', () => {

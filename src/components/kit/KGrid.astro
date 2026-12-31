@@ -1,0 +1,51 @@
+---
+/**
+ * A grid of answers: one row for each question, one column for each party, and Yes, No or a dash in each
+ * place. It is a real table, so a screen reader hears the party and the question with each answer. The
+ * answer is a word as well as a colour, and the key says what each one means. On a phone the names stand
+ * upright and the question takes the line over its answers.
+ */
+import { must } from '../../lib/kit';
+
+type Answer = 'yes' | 'no' | 'none';
+interface Props {
+  /** What is asked of every party: "Will the maker cover the clinic?" */
+  asks: string;
+  columns: readonly { label: string; href?: string }[];
+  rows: readonly { title: string; sub?: string; answers: readonly Answer[] }[];
+  /** What each answer means, in a few words. */
+  means: Readonly<Record<Answer, string>>;
+}
+const { asks, columns, rows, means } = Astro.props;
+must(columns.length >= 3 && columns.length <= 10, `${Astro.url.pathname}: a grid of answers holds three to ten parties`);
+must(rows.every((r) => r.answers.length === columns.length), `${Astro.url.pathname}: every row of the grid answers for every party`);
+const used = (['yes', 'no', 'none'] as const).filter((a) => rows.some((r) => r.answers.includes(a)));
+const word = { yes: 'Yes', no: 'No', none: '' } as const;
+---
+
+<div class:list={['k-grid', `n-${columns.length}`]} data-k-part="grid">
+  <table>
+    <caption class="visually-hidden">{asks}</caption>
+    <thead>
+      <tr>
+        <th scope="col" class="k-grid-asks">{asks}</th>
+        {columns.map((c) => <th scope="col">{c.href ? <a href={c.href}>{c.label}</a> : <span>{c.label}</span>}</th>)}
+      </tr>
+    </thead>
+    <tbody>
+      {rows.map((r) => (
+        <tr>
+          <th scope="row"><span>{r.title}</span>{r.sub && <small>{r.sub}</small>}</th>
+          {r.answers.map((a) => (
+            <td>
+              <span class={`k-grid-a is-${a}`}>{word[a]}{a === 'none' && <span class="visually-hidden">{means.none}</span>}</span>
+            </td>
+          ))}
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  <ul class="k-grid-key" aria-label="What each answer means">
+    {used.map((a) => <li><i class={`is-${a}`} aria-hidden="true" />{word[a] && <b>{word[a]}</b>}{means[a]}</li>)}
+  </ul>
+</div>

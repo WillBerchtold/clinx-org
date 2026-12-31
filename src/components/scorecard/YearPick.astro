@@ -17,9 +17,11 @@ interface Props {
   years: readonly ReportYear[];
   /** The year of the page being read. */
   current: string;
+  /** True in the reading section: the whole account of the two reports, with no picker. */
+  account?: boolean;
 }
 
-const { code, years, current } = Astro.props;
+const { code, years, current, account = false } = Astro.props;
 const earlier = years.length > 1 ? earlierReportViewFor(getDataset(), code) : null;
 const scopes = earlier ? [...new Set(earlier.entities.map((e) => e.scope.answerAsFiled))] : [];
 const scopeCount = (word: string): number => earlier?.entities.filter((e) => e.scope.answerAsFiled === word).length ?? 0;
@@ -29,15 +31,22 @@ const isEarlier = earlier !== null && current === earlier.year;
 ---
 
 {
-  earlier && (
+  earlier && !account && (
     <KNoted>
       <KBar label="Pick a year">
         <KPicker label="Year of data" options={years.map((y) => ({ href: y.path, label: `${y.year} data`, current: y.year === current }))} />
       </KBar>
       <Fragment slot="note">
-        The two reports do not print the same columns, and they may not cover the same thing. The {earlier.year} report's table has a column, {quoted(earlier.earlier.entityTable.scope.heading)}, and marks{' '}
-        {scopes.map((w, i) => `${scopeCount(w)}${i === 0 ? ` of its ${earlier.entities.length} rows` : ''} ${quoted(w)}${i < scopes.length - 1 ? ' and ' : ''}`).join('')}. The {latestYear} report's table has no such column{isEarlier ? <>; <a href={years[0]!.path}>the {latestYear} page</a> quotes the paragraph the report prints above it</> : <>; its paragraph above the table is quoted below</>}. Each page shows only what its own report prints. <a href={TWO_YEARS_PATH}>{earlier.year} beside {latestYear}</a> is a page of its own.{' '}
+        The two reports print different columns and do not count the same drugs. <a href={TWO_YEARS_PATH}>{earlier.year} beside {latestYear}</a> is a page of its own.{' '}
       </Fragment>
     </KNoted>
+  )
+}
+{
+  earlier && account && (
+    <p>
+      The two reports do not print the same columns, and they may not cover the same thing. The {earlier.year} report's table has a column, {quoted(earlier.earlier.entityTable.scope.heading)}, and marks{' '}
+      {scopes.map((w, i) => `${scopeCount(w)}${i === 0 ? ` of its ${earlier.entities.length} rows` : ''} ${quoted(w)}${i < scopes.length - 1 ? ' and ' : ''}`).join('')}. The {latestYear} report's table has no such column{isEarlier ? <>; <a href={years[0]!.path}>the {latestYear} page</a> quotes the paragraph the report prints above it</> : <>; its paragraph above the table is quoted on this page</>}. Each page shows only what its own report prints.
+    </p>
   )
 }

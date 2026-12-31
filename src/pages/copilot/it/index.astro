@@ -9,6 +9,7 @@ import KHead from '../../../components/kit/KHead.astro';
 import KSplit from '../../../components/kit/KSplit.astro';
 import KActions from '../../../components/kit/KActions.astro';
 import KCode from '../../../components/kit/KCode.astro';
+import KSteps from '../../../components/kit/KSteps.astro';
 import '../../../styles/copilot-it.css';
 import { AGENT_PATH, CLINIC_ADDRESS, COPILOT_IT_PATH, COPILOT_NAME, COPILOT_PATH } from '../../../lib/copilot-agent';
 import { formatDate } from '../../../lib/data';
@@ -21,6 +22,7 @@ const LEARN = 'https://learn.microsoft.com';
 <KPage
   type="story"
   alone
+  fold
   title="Add ClinX to Copilot: for IT"
   crumbs={[{ name: COPILOT_NAME, path: COPILOT_PATH }, { name: 'For IT', path: COPILOT_IT_PATH }]}
   description="What the ClinX agent for Microsoft 365 Copilot is, what it can see, how to add it in the admin center and how to take it off."
@@ -29,12 +31,23 @@ const LEARN = 'https://learn.microsoft.com';
     slot="head"
     title="Add ClinX to Copilot"
     trail={[{ label: 'ClinX', href: '/' }, { label: COPILOT_NAME, href: COPILOT_PATH }, { label: 'For IT' }]}
-    why="The ClinX agent lets your staff look up public clinic figures from inside Microsoft 365 Copilot, each with its source."
-    reader="IT admins at clinics"
-    use="use this page to decide, add it and take it off."
+    answer="The ClinX agent lets your staff look up public clinic figures from inside Microsoft 365 Copilot, each with its source."
+    caveat="We checked the file against Microsoft’s published formats. We have not tried it in a Microsoft 365 organization, so start with yourself."
   />
 
-  <KSplit id="sees" title="What it sees">
+  <KSteps
+    slot="next"
+    id="do"
+    title="What to do"
+    ordered
+    items={[
+      { title: 'Check what it sees', say: 'It reads public ClinX data and changes nothing.', href: '#sees', action: 'What it sees' },
+      { title: 'Add it for yourself first', say: 'The AI Administrator role is enough.', href: '#add', action: 'The steps' },
+      { title: 'Know how to take it off', say: 'Uninstall it, or block it for everyone.', href: '#remove', action: 'How' },
+    ]}
+  />
+
+  <KSplit id="sees" meta="5 lookups" title="What it sees">
     <Fragment slot="say">
       <p>It reads public ClinX data and changes nothing.</p>
       <p>ClinX is free and independent of Microsoft.</p>
@@ -49,10 +62,9 @@ const LEARN = 'https://learn.microsoft.com';
     </ul>
   </KSplit>
 
-  <KSplit id="add" title="Add it">
+  <KSplit id="add" meta="5 steps" title="Add it">
     <Fragment slot="say">
       <p>The AI Administrator role is enough.</p>
-      <p>We checked the file against Microsoft’s published formats. We have not tried it in a Microsoft 365 organization, so start with yourself.</p>
       <KActions actions={[{ href: AGENT_PATH, label: 'Download the agent file', download: true }]} />
     </Fragment>
     <div class="k-prose">

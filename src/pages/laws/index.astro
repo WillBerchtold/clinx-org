@@ -6,10 +6,9 @@
  */
 import KPage from '../../components/kit/KPage.astro';
 import KHead from '../../components/kit/KHead.astro';
-import KFindings from '../../components/kit/KFindings.astro';
+import KEvidence from '../../components/kit/KEvidence.astro';
+import KSteps from '../../components/kit/KSteps.astro';
 import KSection from '../../components/kit/KSection.astro';
-import KSplit from '../../components/kit/KSplit.astro';
-import KNoted from '../../components/kit/KNoted.astro';
 import KAtlasMap from '../../components/kit/KAtlasMap.astro';
 import KLinks from '../../components/kit/KLinks.astro';
 import KBar from '../../components/kit/KBar.astro';
@@ -17,12 +16,14 @@ import KFilter from '../../components/kit/KFilter.astro';
 import KTable from '../../components/kit/KTable.astro';
 import KDownloads from '../../components/kit/KDownloads.astro';
 import KSideNav from '../../components/kit/KSideNav.astro';
-import { count, type Download, type Finding } from '../../lib/kit';
-import { KIND_PAGES, LAWS_HOME, buildDay, checksSummary, getLaws, kindCounts, kindPath, lawsMapCards, lawsMapSvg, lawsOf, lawsPath, statesByLaws, type LawKind } from '../../lib/laws';
+import { count, type Download } from '../../lib/kit';
+import { LAWS_HOME, buildDay, checksSummary, getLaws, lawsMapCards, lawsMapSvg, lawsOf, lawsPath, statesByLaws } from '../../lib/laws';
 import { billsAndLawsLinks, heldRulings, kindRows, lawsSource } from '../../lib/kit-laws';
 import { listWords } from '../../lib/hc-records';
 import { PAIRS_PATH, namesOf, places } from '../../lib/law-pairs';
 import { numberWord } from '../../lib/site';
+import { BILLS_HOME } from '../../lib/bills';
+import { P340B_PATH } from '../../lib/nav';
 import { brokenDay } from '../../lib/kit-when-broken';
 import { BROKEN_PATH } from '../../lib/when-broken';
 
@@ -35,22 +36,8 @@ const deliveryNames = namesOf(delivery);
 const blocked = delivery.filter((p) => p.delivery!.court).length;
 /** The states whose law a court ruled against in an order that is reported to be on hold. */
 const held = listWords(heldRulings(laws).map((b) => b.name));
-const kinds = kindCounts(laws);
 const source = lawsSource(laws);
 const date = source.date!;
-
-// The findings: how many states have a law, and the three kinds a reader most often comes for.
-const most = Math.max(...kinds.map((k) => k.laws));
-const kindFinding = (kind: LawKind, say: string): Finding => {
-  const n = kinds.find((k) => k.kind === kind)?.laws ?? 0;
-  return { figure: count(n), say: `of the ${count(total)} laws ${say}${n === most ? ', more than any other kind' : ''}`, source: { href: kindPath(kind), label: KIND_PAGES[kind].heading, date }, calculated: true };
-};
-const findings: Finding[] = [
-  { figure: count(withLaws.length), say: `states have a 340B law in this table, ${count(total)} laws`, source, calculated: true },
-  kindFinding('payer-nondiscrimination', 'limit what an insurer or a pharmacy benefit manager (PBM) may do'),
-  kindFinding('contract-pharmacy', 'limit what a drug maker may do about contract pharmacies'),
-  kindFinding('reporting', 'have 340B figures reported to the state or published'),
-];
 
 const labelOf = new Map(laws.kinds.map((k) => [k.kind, k.label]));
 const stateRows = withLaws.map((state) => {
@@ -68,7 +55,6 @@ const downloads: Download[] = [
 ];
 
 const parts = [
-  { id: 'map', label: 'Where the laws are' },
   { id: 'kinds', label: 'By kind' },
   { id: 'states', label: 'By state' },
   { id: 'how', label: 'How the list is put together' },
@@ -79,6 +65,7 @@ const parts = [
 
 <KPage
   type="directory"
+  fold
   title={`340B contract pharmacy laws by state: ${delivery.length} states, and other 340B laws`}
   crumbs={[{ name: 'State laws', path: LAWS_HOME }]}
   description={`${delivery.length} states have a law in this table that limits what drug makers may do about contract pharmacies.${blocked === 0 ? '' : ` Courts have blocked ${numberWord(blocked)} of them for some drug makers.`}`}
@@ -86,38 +73,42 @@ const parts = [
   <KHead
     slot="head"
     title="State 340B laws"
-    trail={[{ label: 'State laws' }]}
-    why={`${delivery.length} states have a law in this table that limits what drug makers may do about 340B drugs for contract pharmacies: ${deliveryNames}. ${blocked === 0 ? '' : `Courts have blocked ${numberWord(blocked)} of these laws for some drug makers. `}${held === '' ? '' : `A ruling against the law of ${held} is reported to be on hold. `}We do not track every case. Other laws here limit what insurers and pharmacy benefit managers (PBMs) may do, or have 340B figures reported.`}
-    reader="Health center and hospital finance and policy staff, and state associations,"
-    use="use this page to pick a state and see what its laws do."
+    trail={[{ label: '340B', href: P340B_PATH }, { label: 'State laws' }]}
+    answer={`${withLaws.length} states have a 340B law in this table. In ${delivery.length}, a law limits what drug makers may do about contract pharmacies${blocked === 0 ? '' : `, and courts have blocked ${numberWord(blocked)} of those laws for some makers`}.`}
     updated={date}
     source={source}
   />
-  <KFindings slot="findings" items={findings} label="What the laws add up to" />
 
-  <KSplit id="map" label="Pick a state" title="Where the laws are">
-    <Fragment slot="say">
-      <p>No law is listed for {listWords(without.map((s) => (s.code === 'DC' ? 'the District of Columbia' : s.name)))}. Some of them have a law that was found and left out: <a href="/data/state-laws-not-listed.csv">the not-listed file</a> gives each reason.</p>
-    </Fragment>
-    <KNoted>
-      <KAtlasMap
-        svg={lawsMapSvg(laws, 'laws-map')}
-        legend={[{ tone: 'has', label: 'Has a 340B law' }, { tone: 'none', label: 'No law listed' }]}
-        rest="Point at a state to see how many laws it has."
-        cards={lawsMapCards(laws)}
-      />
-      <Fragment slot="note">Source: <a href={source.href}>{source.label}</a>, {date}.</Fragment>
-    </KNoted>
-  </KSplit>
+  <KEvidence slot="evidence" source={source}>
+    <KAtlasMap
+      svg={lawsMapSvg(laws, 'laws-map')}
+      legend={[{ tone: 'has', label: 'Has a 340B law' }, { tone: 'none', label: 'No law listed' }]}
+      rest="Select a state to read its laws."
+      cards={lawsMapCards(laws)}
+    />
+    <Fragment slot="note">{held === '' ? '' : `A ruling against the law of ${held} is reported to be on hold. `}We do not track every case.</Fragment>
+  </KEvidence>
 
-  <KSection id="kinds" title="Or pick a kind of law" point="A law that does two things is counted under both.">
-    <KNoted>
-      <KLinks rows={kindRows(laws)} label="Kinds of law" />
-      <Fragment slot="note">Which states limit both drug makers and insurers, and since when? See <a href={PAIRS_PATH}>delivery and payment rules</a>. Has someone broken a law? See <a href={BROKEN_PATH}>who can act</a>.</Fragment>
-    </KNoted>
+  <KSteps
+    slot="next"
+    id="next"
+    title="What next"
+    items={[
+      { title: 'A law is broken', say: 'See who can act and, where we found it, where a complaint goes.', href: BROKEN_PATH, action: 'Who can act' },
+      { title: 'Delivery and payment', say: 'Which states limit both drug makers and insurers, and since when.', href: PAIRS_PATH, action: 'Compare the states' },
+      { title: 'Bills still moving', say: 'Proposals in Congress and the legislatures that name 340B.', href: BILLS_HOME, action: '340B bills' },
+    ]}
+  />
+
+  <KSection id="kinds" title="By kind of law" meta={`${count(total)} laws`} point="A law that does two things is counted under both.">
+    <KLinks rows={kindRows(laws)} label="Kinds of law" />
   </KSection>
 
-  <KSection id="states" title="State by state">
+  <KSection id="states" title="State by state" meta={`${count(withLaws.length)} states`}>
+    <div class="k-prose">
+      <p>Laws on drug makers and contract pharmacies are in {delivery.length} states: {deliveryNames}. Other laws here limit what insurers and pharmacy benefit managers (PBMs) may do, or have 340B figures reported.</p>
+      <p>No law is listed for {listWords(without.map((s) => (s.code === 'DC' ? 'the District of Columbia' : s.name)))}. Some of them have a law that was found and left out: <a href="/data/state-laws-not-listed.csv">the not-listed file</a> gives each reason.</p>
+    </div>
     <KBar label="Find a state">
       <KFilter list="laws-by-state-rows" label="Find a state or a kind of law" placeholder="Vermont, or reporting" things="states" />
     </KBar>

@@ -6,6 +6,9 @@
  */
 import KPage from '../../../../components/kit/KPage.astro';
 import KHead from '../../../../components/kit/KHead.astro';
+import KEvidence from '../../../../components/kit/KEvidence.astro';
+import KBars from '../../../../components/kit/KBars.astro';
+import KSteps from '../../../../components/kit/KSteps.astro';
 import KSection from '../../../../components/kit/KSection.astro';
 import KTable from '../../../../components/kit/KTable.astro';
 import KFilter from '../../../../components/kit/KFilter.astro';
@@ -48,19 +51,6 @@ const LAW = {
   '2025': 'https://www.revisor.mn.gov/laws/2025/1/Session+Law/Chapter/3/',
 };
 const LIST = 'https://www.health.mn.gov/data/340b/reports/index.html';
-
-const lead = {
-  main: {
-    figure: cell('2024', 'share_both_kinds'),
-    say: `of the drug cost behind the 2024 total came from hospitals and clinics that counted drugs given in the clinic as well as drugs from a pharmacy. In 2023 it was ${cell('2023', 'share_both_kinds')}. The state calls this the main reason its total more than doubled. It says some of the rise is likely growth, and gives no figure for it.`,
-    source: pageOf('2024', printed('2024', 'total', 'share_both_kinds').page),
-  },
-  rest: [
-    { figure: inWords(net['2024']), say: `is the state's net 340B revenue for 2024, after ${inWords(net['2023'])} for 2023. The report prints a rise of ${cell('2024', 'net_increase')}.`, source: pageOf('2024', printed('2024', 'total', 'net_increase').page) },
-    { figure: `${dispensedOnly.length} of ${inBoth.length}`, say: `hospitals named in both reports had counted only pharmacy drugs for 2023. Their two amounts do not count the same drugs.`, source: { href: '#both', label: 'Named in both reports' }, calculated: true },
-    { figure: cell('2024', 'contract_pharmacies_about'), say: "is about what contract pharmacies were paid in each year, by the second report. The first report's figure includes administrators.", source: pageOf('2024', printed('2024', 'total', 'contract_pharmacies_about').page) },
-  ],
-};
 
 // ---- What each year counted ----
 const countedRows: Record<string, Cell>[] = [
@@ -161,13 +151,28 @@ const parts = [
     slot="head"
     title="Minnesota's 340B total doubled, mostly because more was counted"
     trail={[{ label: 'ClinX', href: '/' }, { label: '340B Scorecard', href: '/scorecard/' }, { label: 'Minnesota', href: '/scorecard/mn/' }, { label: '2023 beside 2024' }]}
-    why="Minnesota has published two yearly reports on 340B, the federal drug discount program. Each gives net 340B revenue: what hospitals and clinics were paid for these drugs, less the drugs and the cost of running the program. The second total is more than twice the first, and the two do not count the same drugs."
-    reader="People who read, write about or answer to Minnesota's 340B reports"
-    use="use this page to see what can be compared between the two years, and what cannot."
-    lead={lead}
+    answer={`Minnesota’s net 340B revenue went from ${inWords(net['2023'])} to ${inWords(net['2024'])}. The state says the main reason is a fuller count of drugs given in clinics.`}
   />
 
-  <KSection id="counted" title="What each year counted" point="Drugs reach patients in two ways. A pharmacy dispenses them, or a clinic gives them, as with chemotherapy. For 2023 most hospitals and clinics reported only the first kind. The law calls them covered entities, so this page says entity for both.">
+  <KEvidence slot="evidence" title="Net 340B revenue in each report" source={pageOf('2024', printed('2024', 'total', 'share_both_kinds').page)}>
+    <KBars rows={YEARS.map((year) => ({ name: `${year}: both kinds counted for ${cell(year, 'share_both_kinds')} of drug cost`, value: net[year], shown: inWords(net[year]) }))} />
+    <Fragment slot="note">
+      The two totals do not count the same drugs. Both kinds means drugs from a pharmacy and drugs given in the clinic. The state says some of the rise is likely growth, and gives no figure for it.
+    </Fragment>
+  </KEvidence>
+
+  <KSteps
+    slot="next"
+    id="next"
+    title="Look further"
+    items={[
+      { title: 'Find a hospital or clinic', say: 'Each one either report names, year by year.', href: '#entities', action: 'Look one up' },
+      { title: 'What each year counted', say: 'The law’s words and what was added.', href: '#counted', action: 'See the difference' },
+      { title: 'The 2024 report', say: 'Minnesota’s latest figures as printed.', href: '/scorecard/mn/', action: 'Open the report' },
+    ]}
+  />
+
+  <KSection id="counted" title="What each year counted" meta="2023 and 2024" point="Minnesota has published two yearly reports on 340B, the federal drug discount program. Each gives net 340B revenue: what hospitals and clinics were paid for these drugs, less the drugs and the cost of running the program. Drugs reach patients in two ways. A pharmacy dispenses them, or a clinic gives them, as with chemotherapy. For 2023 most hospitals and clinics reported only the first kind. The law calls them covered entities, so this page says entity for both.">
     <KTable
       id="table-counted"
       title="What stands behind each total"
@@ -202,7 +207,7 @@ const parts = [
     </KNoted>
   </KSection>
 
-  <KSection id="state" title="The state as a whole" point="Payments, drug cost and net revenue all roughly doubled. Out of each $100 paid, the split between them moved little.">
+  <KSection id="state" title="The state as a whole" meta="both years" point="Payments, drug cost and net revenue all roughly doubled. Out of each $100 paid, the split between them moved little.">
     <KTable
       id="table-state"
       title="What was paid, what it cost and what was left"
@@ -229,7 +234,7 @@ const parts = [
     </KNoted>
   </KSection>
 
-  <KSection id="groups" title="By kind of hospital or clinic" point="All three groups of hospitals more than doubled. The two groups of clinics with federal grants hardly moved, and the state says few of those clinics give drugs on site.">
+  <KSection id="groups" title="By kind of hospital or clinic" meta={`${GROUPS.length} kinds`} point="All three groups of hospitals more than doubled. The two groups of clinics with federal grants hardly moved, and the state says few of those clinics give drugs on site.">
     <KTable
       id="table-groups"
       title="Net 340B revenue by kind of entity"
@@ -270,7 +275,7 @@ const parts = [
     </KNoted>
   </KSection>
 
-  <KSection id="both" title="Named in both reports" point={`Each report names ${listed('2024').length} entities, those that together had about 90% of the state's total. ${inBoth.length} of them, all hospitals, are in both. They are the only ones with an amount in both years. For ${dispensedOnly.length} of them the two amounts count different drugs.`}>
+  <KSection id="both" title="Named in both reports" meta={`${inBoth.length} hospitals`} point={`Each report names ${listed('2024').length} entities, those that together had about 90% of the state's total. ${inBoth.length} of them, all hospitals, are in both. They are the only ones with an amount in both years. For ${dispensedOnly.length} of them the two amounts count different drugs.`}>
     <KTable
       id="table-both"
       title={`The ${inBoth.length} hospitals in both reports`}
@@ -297,7 +302,7 @@ const parts = [
     </KNoted>
   </KSection>
 
-  <KSection id="entities" title="Look up a hospital or clinic" point={`All ${NAMED.length} hospitals and clinics that either report names. For each one the reports print net 340B revenue and its share of the state's total. The first also prints which drugs it counted, and the share that came from Minnesota's public programs. What an entity was paid, what its drugs cost and what it paid pharmacies are not public in Minnesota.`}>
+  <KSection id="entities" title="Look up a hospital or clinic" meta={`${NAMED.length} named`} point={`All ${NAMED.length} hospitals and clinics that either report names. For each one the reports print net 340B revenue and its share of the state's total. The first also prints which drugs it counted, and the share that came from Minnesota's public programs. What an entity was paid, what its drugs cost and what it paid pharmacies are not public in Minnesota.`}>
     <KFilter
       list="table-entities-rows"
       label="Find a hospital or clinic"
@@ -329,7 +334,7 @@ const parts = [
     </KTable>
   </KSection>
 
-  <KSection id="once" title="Named in one report only" point={`${onlyIn('2023').length} entities are named only for 2023 and ${onlyIn('2024').length} only for 2024. That does not show that any of them started, stopped or failed to report.`}>
+  <KSection id="once" title="Named in one report only" meta={`${onlyIn('2023').length + onlyIn('2024').length} entities`} point={`${onlyIn('2023').length} entities are named only for 2023 and ${onlyIn('2024').length} only for 2024. That does not show that any of them started, stopped or failed to report.`}>
     <KNoted>
       <p>
         Each list stops near 90%, so an entity can leave it without any change of its own. The smallest amount on the first list is {dollars(floor['2023'].figures['2023']!.cents)}. On the second it is {dollars(floor['2024'].figures['2024']!.cents)}. {underLater.length} of the {onlyIn('2023').length} named only for 2023 were under that second amount already.

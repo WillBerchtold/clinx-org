@@ -413,13 +413,16 @@ export function proseSentences(html) {
 /** A state's card under the map: one line for each state, hidden from readers of the page's text. */
 const dropMapCards = (html) => html.replace(/<p\b[^>]*\bclass="k-map-card\b[\s\S]*?<\/p>/gi, '\n');
 
+/** The source under a figure or a picture: a citation, which every one of them must carry, is not a sentence said again. */
+const dropFrom = (html) => html.replace(/<p\b[^>]*\bclass="k-fig-src"[\s\S]*?<\/p>/gi, '\n').replace(/<span\b[^>]*\bdata-k-from\b[\s\S]*?<\/span>/gi, '');
+
 /**
  * Sentences that a page says twice. Short ones (under six words) are labels, not sentences. A map's
  * cards are rows of records, one for each state, and are left out.
  */
 export function repeatedSentences(html) {
   const seen = new Map();
-  for (const s of proseSentences(dropMapCards(html))) {
+  for (const s of proseSentences(dropFrom(dropMapCards(html)))) {
     // A source line is repeated wherever two blocks share a source; that is the rule, not filler.
     if (s.split(/\s+/).length < 6 || /^Source: /.test(s)) continue;
     const key = s.toLowerCase().replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ').trim();
@@ -443,7 +446,8 @@ export function repeatedSentences(html) {
  * delivers it, and nowhere else.
  */
 export function repeatedPhrases(html, size = 5, min = 2) {
-  const prose = dropQuotes(dropDocs(dropLegacy(mainOf(html))))
+  const prose = dropFrom(dropQuotes(dropDocs(dropLegacy(mainOf(html)))))
+    .replace(/<a\b[^>]*\bclass="k-back"[\s\S]*?<\/a>/gi, '\n') // the way back is navigation
     .replace(/<(table|nav|aside|blockquote)\b[\s\S]*?<\/\1>/gi, '\n')
     .replace(/<span class="visually-hidden">[^<]*<\/span>/gi, '') // names a link for a screen reader; nobody sees it twice
     .replace(/<(p|span)\b(?:\s+[\w-]+(?:="[^"]*")?)*?\s+data-k-quoted(?=[\s>=/])[^>]*>[\s\S]*?<\/\1>/gi, '\n')
@@ -474,8 +478,8 @@ export function repeatedPhrases(html, size = 5, min = 2) {
 }
 
 /**
- * What a built kit page must hold, read off its HTML: a valid type, the head with its why and its
- * named reader, findings where the type needs them, a source line on every table, no styles typed
+ * What a built kit page must hold, read off its HTML: a valid type, the head with the page's answer,
+ * its evidence where the type needs it, a source line on every table, no styles typed
  * into a tag. Returns one sentence for each fault.
  */
 export function pageProblems(html) {
@@ -485,14 +489,13 @@ export function pageProblems(html) {
   if (!PAGE_TYPES.includes(type)) problems.push(`"${type}" is not a page type`);
   const main = mainOf(html);
   const filled = (attr) => {
-    const m = new RegExp(`<p\\b[^>]*\\b${attr}\\b[^>]*>([\\s\\S]*?)</p>`).exec(main);
-    return m ? textOf(m[1]).length > 0 : false;
+    const m = new RegExp(`<(p|h1)\\b[^>]*\\b${attr}\\b[^>]*>([\\s\\S]*?)</\\1>`).exec(main);
+    return m ? textOf(m[2]).length > 0 : false;
   };
   if (!/data-k-part="head"/.test(main)) problems.push('has no page head (KHead)');
-  if (!filled('data-k-why')) problems.push('the head does not say why the page matters');
-  if (!filled('data-k-reader')) problems.push('the head names no reader');
+  if (!filled('data-k-answer')) problems.push('the head does not give the page’s answer (KHead, answer)');
   const findings = /<section\b[^>]*data-k-part="findings"[\s\S]*?<\/section>/.exec(main)?.[0];
-  if (type === 'report' && !findings) problems.push('a report page leads with its findings (KFindings)');
+  if (type === 'report' && !findings && !/data-k-part="evidence"/.test(main)) problems.push('a report page opens on its evidence (KEvidence, KFindings, or a lead in KHead)');
   if (findings) {
     const items = findings.split('class="k-finding"').slice(1);
     if (items.length < 2 || items.length > 5) problems.push(`the findings row holds ${items.length} figures; it holds two to five`);
@@ -502,14 +505,18 @@ export function pageProblems(html) {
   }
   const tables = (main.match(/<table\b/g) ?? []).length;
   const kitTables = (main.match(/data-k-part="table"/g) ?? []).length;
+  // A grid of answers and a row of blocks hold a table too; their key and their source stand in the picture around them.
+  const drawn = kitTables + (main.match(/data-k-part="(?:grid|blocks)"/g) ?? []).length;
   const sources = (main.match(/data-k-source/g) ?? []).length;
   const legacy = /data-k-legacy/.test(main);
-  if (tables > kitTables && !legacy) problems.push(`${tables - kitTables} table(s) are not drawn by KTable, so they carry no key or source line`);
+  if (tables > drawn && !legacy) problems.push(`${tables - drawn} table(s) are not drawn by KTable, so they carry no key or source line`);
   // A run of tables from one source may share one line: each names its id, and the line stands on the page.
   const shared = [...main.matchAll(/data-k-shares="([^"]*)"/g)].map((m) => m[1]);
   const lines = new Set((main.match(/<p\b[^>]*\sdata-k-source(?=[\s>])[^>]*>/g) ?? []).map((tag) => /\sid="([^"]+)"/.exec(tag)?.[1]).filter(Boolean));
   for (const at of new Set(shared)) if (!lines.has(at)) problems.push(`a table names the source line "${at}", which is not on the page`);
   if (sources < kitTables - shared.length + new Set(shared).size) problems.push('a table has no source line');
+  // What changes an answer's meaning is never in a row that opens: a picture's note stands under it.
+  if (/<details\b[^>]*class="k-fold"(?:(?!<\/details>)[\s\S])*?data-k-part="evidence"/.test(main)) problems.push('a picture of the evidence sits in a row that opens; it stands under the head');
   const styled = main.match(/<[a-z][^>]*\sstyle="[^"]*"/gi) ?? [];
   if (styled.length > 0) problems.push(`${styled.length} tag(s) carry a style of their own, e.g. ${styled[0].slice(0, 80)}`);
   const kitMain = dropLegacy(main);

@@ -1,7 +1,9 @@
 ---
 import KPage from '../../../components/kit/KPage.astro';
 import KHead from '../../../components/kit/KHead.astro';
-import KActions from '../../../components/kit/KActions.astro';
+import KEvidence from '../../../components/kit/KEvidence.astro';
+import KBars from '../../../components/kit/KBars.astro';
+import KSteps from '../../../components/kit/KSteps.astro';
 import KSection from '../../../components/kit/KSection.astro';
 import KFilter from '../../../components/kit/KFilter.astro';
 import KTable from '../../../components/kit/KTable.astro';
@@ -100,19 +102,6 @@ const groupClaims = (g: StateDrugGroup): Cell => {
 const rows = groups.map((g): Record<string, Cell> => ({ drug: drugCell(g), by: filedBy(g), amount: amountCell(g), claims: groupClaims(g) }));
 const facets = groups.map((g) => ({ filers: g.filingIds.length > 1 ? 'more' : 'one' }));
 
-const lead = {
-  main: {
-    figure: count(view.sharedCount),
-    say: `of the ${count(view.codeCount)} drug codes (NDC) filed as one 11-digit code are on two or more filings.`,
-    source: { href: '#drug-rows', label: 'The drugs' },
-    calculated: true,
-  },
-  rest: [
-    { figure: count(view.rowCount), say: `rows are on ${drug.scheduleName} of the ${filers.length} filings for ${spec.periodWord} ${year}.`, source: { href: '#filers', label: 'The filings' }, calculated: true },
-    { figure: count(view.fewerThan6), say: `${view.fewerThan6 === 1 ? 'row shows' : 'rows show'} “${CLAIMS_WORDS.fewer_than_6}” for claims.`, source: { href: '/methods/#9-small-claim-counts', label: 'What this means' }, calculated: true },
-  ],
-};
-
 const parts = [
   { id: 'drug-rows', label: 'The drugs' },
   { id: 'how', label: 'How this page is put together' },
@@ -132,19 +121,36 @@ const csvBytes = new TextEncoder().encode(stateDrugCsv(view)).length;
     slot="head"
     title={`${state}: drugs across all filers`}
     trail={[{ label: '340B Scorecard', href: '/scorecard/' }, { label: state, href: stateHref }, { label: 'Drugs' }]}
-    why={`${drug.scheduleName} of a ${state} filing gives an amount and a number of claims for each of its rows. This page sets the ${count(view.rowCount)} rows of all ${filers.length} filings for calendar year ${year} side by side, by drug code. Every amount as filed links to its page of the filing.`}
-    reader="Pharmacists, 340B program staff and people who study drug spending"
-    use="use this page to see which filers list a drug, what each reported for it, and how the same drug is named from one filing to the next."
+    answer={`Search the ${count(view.rowCount)} rows of the drug schedule in all ${filers.length} ${state} filings for ${year}, side by side by drug code, with amounts and claims as filed.`}
     updated={retrieved}
-    lead={lead}
-  >
-    <KActions slot="next" actions={[{ href: '#downloads', label: 'Download the rows', kind: 'ghost' }]} />
-  </KHead>
+  />
+
+  <KEvidence slot="evidence" title="Drug codes by how many filings list them" source={{ href: '#filers', label: `${drug.scheduleName} of the ${filers.length} filings` }}>
+    <KBars rows={[
+      { name: 'On one filing', value: view.codeCount - view.sharedCount, shown: count(view.codeCount - view.sharedCount) },
+      { name: 'On two or more filings', value: view.sharedCount, shown: count(view.sharedCount) },
+    ]} />
+    <Fragment slot="note">
+      Counts codes (NDC) filed as one 11-digit code. The filings describe the amounts in more than one way. <a href="/methods/#9-small-claim-counts">A claim count of 1 to 5 is not shown</a>.
+    </Fragment>
+  </KEvidence>
+
+  <KSteps
+    slot="next"
+    id="next"
+    title="Look further"
+    items={[
+      { title: 'Search the drugs', say: 'By name, ingredient, labeler, code or filer.', href: '#drug-rows', action: 'Open the rows' },
+      { title: 'Download the rows', say: 'One file, one line per row as filed.', href: '#downloads', action: 'Get the file' },
+      { title: `${state}’s filings`, say: 'Each filer’s figures as filed.', href: stateHref, action: `Open ${state}` },
+    ]}
+  />
 
   <KSection
     id="drug-rows"
     title={`All ${count(view.rowCount)} rows, by drug code`}
-    point={`The filings describe the ${drug.scheduleName} amounts in more than one way, so an amount added across filers may add figures that were not measured alike.`}
+    meta={`${count(view.fewerThan6)} with fewer than 6 claims`}
+    point={`${count(view.fewerThan6)} ${view.fewerThan6 === 1 ? 'row shows' : 'rows show'} “${CLAIMS_WORDS.fewer_than_6}” for claims. An amount added across filers may add figures that were not measured alike.`}
   >
     <KFilter
       list="table-drugs-rows"
@@ -172,7 +178,7 @@ const csvBytes = new TextEncoder().encode(stateDrugCsv(view)).length;
     </KTable>
   </KSection>
 
-  <KSection id="how" title="How this page is put together">
+  <KSection id="how" title="How this page is put together" meta="grouping, names, claims">
     <p><strong>Grouping.</strong> Rows are put together when each one's NDC cell is filed as one 11-digit code, written as eleven digits or with dashes as 5-4-2. Nothing is guessed. A shorter code is not padded with zeros and a cell that lists several codes is not split{view.aloneCount > 0 && `: those ${count(view.aloneCount)} rows stay on their own, with the cell as filed`}.{noDrugs.map((v) => ` ${numberWordCap(v.rows.length)} of them, on the filing of ${v.entity.nameAsFiled}, ${v.rows.length === 1 ? 'names' : 'name'} no ${drug.noun}.`)}</p>
     <p>
       <strong>Name shown.</strong> Filers write one drug's name in different ways. Where the U.S. Food and Drug Administration's <a href={view.fda.source.page} rel="noopener">National Drug Code Directory</a> lists a code, the name shown is the FDA's, and the line under it gives the listed ingredient, strength, form and labeler (the firm named on the label). The directory, as downloaded on {formatDate(view.fda.source.retrieved)}, lists {count(view.fda.named)} of the {count(view.codeCount)} codes on this page{view.fda.byProduct > 0 && `; for ${count(view.fda.byProduct)} of them it lists the product but not that package`}. {view.fda.kept > 0 && `The directory drops a drug when it leaves the market; for ${count(view.fda.kept)} of the codes it no longer lists, the name is kept as it was last listed, with that day. `}These names are the FDA's. No filer wrote them, and each filer's own wording is kept beside them, in the rows under the drug and in the download. The directory's firms type their listings in different ways, so on this page its capitals, strengths and unit names are written one way (“.5 mg/1” is shown as “0.5 mg”). The download gives every field exactly as the directory lists it.

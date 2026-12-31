@@ -45,29 +45,36 @@
     stroke-opacity: 0.18;
   }
 }
-/* The inks: solid for a state the section shows, lines and dots for a lighter kind of the same, broad stripes for one with a warning, a dashed edge for the next. */
+/* The accent, drawn four ways: solid for a state the section shows, lines and dots for a lighter kind of the same, broad stripes for one with a warning, a dashed edge for the next. */
 .atlas-map .ink-ground {
   fill: var(--bg);
 }
 .atlas-map .ink-line {
-  stroke: var(--ink);
+  stroke: var(--accent);
   stroke-width: 2.2;
 }
 .atlas-map :is(.ink-dot, .ink-band) {
-  fill: var(--ink);
+  fill: var(--accent);
 }
 .atlas-map .shade {
-  stroke: var(--ink);
+  stroke: var(--accent);
   stroke-width: 1;
   stroke-linejoin: round;
   pointer-events: none;
 }
 .atlas-map .has .land {
-  fill: var(--ink);
+  fill: var(--accent);
 }
 .atlas-map .has .code {
   fill: var(--bg);
   font-weight: 700;
+}
+.atlas-map:not(:has(.shade)) .has .code.beside {
+  fill: var(--ink);
+}
+.atlas-map:not(:has(.shade)) .has:is(a, .tip):hover .land,
+.atlas-map:not(:has(.shade)) a.has:focus-visible .land {
+  stroke: var(--ink);
 }
 .atlas-map .has:is(.shade-lines, .shade-dots, .shade-stripes) .code,
 .atlas-map .next .code {
@@ -89,13 +96,13 @@
 }
 .atlas-map .next .land {
   fill: var(--bg);
-  stroke: var(--ink);
+  stroke: var(--accent);
   stroke-width: 1.6;
   stroke-dasharray: 5 3;
 }
 .atlas-map .here .land {
-  fill: var(--accent);
-  stroke: var(--accent);
+  fill: var(--ink);
+  stroke: var(--ink);
   stroke-dasharray: none;
 }
 .atlas-map .here .code:not(.beside) {
@@ -197,6 +204,16 @@
 .k-map.has-wide {
   max-width: none;
 }
+/* A map that is a page's picture and has no sentences around it stands in the middle, wide enough to read. */
+@media (min-width: 601px) {
+  .k-evidence .k-map:not(.has-wide) {
+    max-width: none;
+  }
+  .k-evidence .k-map:not(.has-wide) .atlas-map {
+    max-width: 48rem;
+    margin-inline: auto;
+  }
+}
 /* The states stand still: no entrance, no ring. */
 .k-map .atlas-map .tile-g {
   animation: none;
@@ -295,19 +312,19 @@
   background: color-mix(in srgb, var(--tick) 55%, var(--bg));
 }
 .k-map i.is-has {
-  background: var(--ink);
+  background: var(--accent);
 }
 .k-map i.is-lines {
-  background: repeating-linear-gradient(-45deg, var(--ink) 0 1.5px, var(--bg) 1.5px 3.5px);
-  box-shadow: inset 0 0 0 1px var(--ink);
+  background: repeating-linear-gradient(-45deg, var(--accent) 0 1.5px, var(--bg) 1.5px 3.5px);
+  box-shadow: inset 0 0 0 1px var(--accent);
 }
 .k-map i.is-dots {
-  background: radial-gradient(var(--ink) 1px, var(--bg) 1.2px) 0 0 / 4px 4px;
-  box-shadow: inset 0 0 0 1px var(--ink);
+  background: radial-gradient(var(--accent) 1px, var(--bg) 1.2px) 0 0 / 4px 4px;
+  box-shadow: inset 0 0 0 1px var(--accent);
 }
 .k-map i.is-stripes {
-  background: repeating-linear-gradient(45deg, var(--ink) 0 4.5px, var(--bg) 4.5px 8px);
-  box-shadow: inset 0 0 0 1px var(--ink);
+  background: repeating-linear-gradient(45deg, var(--accent) 0 4.5px, var(--bg) 4.5px 8px);
+  box-shadow: inset 0 0 0 1px var(--accent);
 }
 /* Where the key has both, a larger square shows two broad bands beside many fine lines. */
 .k-map-key:has(.is-stripes) i {
@@ -317,7 +334,7 @@
 .k-map i.is-next {
   background: var(--bg);
   box-shadow: none;
-  border: 1.5px dashed var(--ink);
+  border: 1.5px dashed var(--accent);
 }
 /* On a phone the map runs the full width of the screen, so a state stays large enough to read and tap. */
 @media (max-width: 600px) {
@@ -339,11 +356,11 @@
   animation-delay: 0.32s;
 }
 .statemap:has(.atlas-map) .key.key-has {
-  background: var(--ink);
+  background: var(--accent);
 }
 .statemap:has(.atlas-map) .key.key-next {
   background: var(--bg);
-  border: 1.5px dashed var(--ink);
+  border: 1.5px dashed var(--accent);
   box-shadow: none;
 }
 .statemap:has(.atlas-map) .key.key-none {

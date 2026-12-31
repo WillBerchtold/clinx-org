@@ -15,13 +15,6 @@
       "check": "18 ended + 20 not the same count = 38 of 395 lines, 9.6%, or 1 in 10.4. One in 11 is 35.9 lines. The page stops the build when 38 × 11 falls under 395. “At least”: 22 lines that can be read either way and 15 lines with a break that their words do not show are not in it. tests/hc-report-changes.test.ts counts it a second time from lines.csv, sharing only the CSV reader with the loader."
     },
     {
-      "id": "C2",
-      "page": "/health-centers/report-changes/",
-      "text": "Federally qualified health centers (FQHCs) with a HRSA grant all file the same yearly report, in the Uniform Data System (UDS). From 2021 to 2025, 18 of its 395 lines ended and 102 got new words. This page says which lines can be compared across years. New words do not always mean a new count, so ClinX read every change and gives its reason.",
-      "source": "src/data/health-centers/records/lines.csv (the list of fields in HRSA’s yearly workbooks for 2021 to 2025, copied 16 November 2026); src/data/health-centers/report-changes/readings.json",
-      "check": "Five workbooks, one for each year. The 2021 report has 395 lines: 275 kept their words, 102 got new ones and 18 ended, the same three counts as in the findings and the list. Every change of words has a reading with a reason in readings.json, and a change without one stops the build. tests/hc-report-changes.test.ts counts them a second time from lines.csv."
-    },
-    {
       "id": "C3",
       "page": "/health-centers/report-changes/",
       "text": "of 395 lines in the 2021 report kept their words in every year to 2025. That does not prove they count the same thing. HRSA’s manuals change what goes on at least 15 of them, and the day for taking a patient’s age moved too.",
@@ -363,6 +356,20 @@
       "text": "Both files are about the lines of the report. Neither has a value that a health center reported.",
       "source": "src/lib/hc-report-changes.ts (REPORT_CHANGE_FILES)",
       "check": "changes.csv and lines.csv hold line numbers, years, titles and readings. The test looks at the columns of both."
+    },
+    {
+      "id": "C52",
+      "page": "/health-centers/report-changes/",
+      "text": "From 2021 to 2025, 18 of the 395 lines in health centers’ yearly report to HRSA ended and 102 got new words.",
+      "source": "src/lib/hc-report-changes.ts",
+      "check": "Same counts as the table by table."
+    },
+    {
+      "id": "C53",
+      "page": "/health-centers/report-changes/",
+      "text": "New words do not always mean a new count, so ClinX read every change and gives its reason.",
+      "source": "ClinX’s statement",
+      "check": "The table of every change has a reading for each row."
     }
   ]
 }

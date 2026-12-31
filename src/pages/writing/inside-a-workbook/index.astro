@@ -2,7 +2,6 @@
 import KPage from '../../../components/kit/KPage.astro';
 import KHead from '../../../components/kit/KHead.astro';
 import KSection from '../../../components/kit/KSection.astro';
-import KFacts from '../../../components/kit/KFacts.astro';
 import KActions from '../../../components/kit/KActions.astro';
 import WritingSide from '../../../components/writing/WritingSide.astro';
 import { CLEANER_COPY, CLEANER_COPY_ARTICLE_TITLE, MAKER_NAME, WORKBOOK_ARTICLE_PUBLISHED, WORKBOOK_ARTICLE_TITLE } from '../../../lib/site';
@@ -46,16 +45,12 @@ const title = (id: (typeof PARTS)[number]['id']): string => PARTS.find((p) => p.
     slot="head"
     title={WORKBOOK_ARTICLE_TITLE}
     trail={[{ label: 'Writing', href: '/writing/' }, { label: 'Article' }]}
-    why="A deleted column's values can stay in other parts of the file."
-    reader="Anyone about to send a workbook to someone else"
-    use="uses this page to see what the file can still hold."
+    answer="A deleted column's values can stay in other parts of the file."
   >
-    <KFacts
-      rows={[
-        { label: 'Author', value: MAKER_NAME },
-        { label: 'Length', value: '4 minute read' },
-      ]}
-    />
+    <ul class="k-meta">
+      <li>{MAKER_NAME}</li>
+      <li>4 minute read</li>
+    </ul>
   </KHead>
 
   <div class="k-prose">

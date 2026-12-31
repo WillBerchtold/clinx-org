@@ -6,6 +6,7 @@
 import type { PageType } from './kit';
 
 export const TEMPLATE_TYPES: Readonly<Record<string, PageType>> = {
+  '340b/index': 'hub',
   '404': 'story',
   'about/index': 'story',
   'bills/119-hr-2290/index': 'report',
@@ -24,6 +25,7 @@ export const TEMPLATE_TYPES: Readonly<Record<string, PageType>> = {
   'data/assistants/index': 'story',
   'data/dictionary/index': 'story',
   'data/index': 'hub',
+  'for-clinics/insurer-says-no/index': 'tool',
   'health-centers/federal-grants/[st]/index': 'directory',
   'health-centers/federal-grants/index': 'report',
   'health-centers/care/centers/index': 'directory',
@@ -70,6 +72,17 @@ export const TEMPLATE_TYPES: Readonly<Record<string, PageType>> = {
   'ai/who-pays/index': 'record',
   'health-centers/picture/[key]': 'tool',
   'health-centers/picture/index': 'tool',
+  'patients/index': 'hub',
+  'patients/insurer-says-no/index': 'tool',
+  'for-clinics/care-interrupted/index': 'tool',
+  'for-clinics/equipment-stuck/index': 'tool',
+  'for-clinics/index': 'hub',
+  'for-clinics/no-doctor-in-time/index': 'tool',
+  'for-clinics/plan-rules/index': 'tool',
+  'patients/care-interrupted/index': 'tool',
+  'patients/equipment-stuck/index': 'tool',
+  'patients/no-doctor-in-time/index': 'tool',
+  'patients/plan-rules/index': 'tool',
   'preview/standard/[...type]': 'hub',
   'privacy/index': 'story',
   'products/index': 'hub',

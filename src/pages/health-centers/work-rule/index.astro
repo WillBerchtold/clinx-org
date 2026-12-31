@@ -6,15 +6,16 @@
  * Every count comes from src/lib/hc-work-rule.ts; every sentence on where a state stands is made there from
  * the status file, names the day it was checked, and does not ask what day it is.
  */
+import KEvidence from '../../../components/kit/KEvidence.astro';
+import KSteps from '../../../components/kit/KSteps.astro';
+import KFindings from '../../../components/kit/KFindings.astro';
 import KPage from '../../../components/kit/KPage.astro';
 import KHead from '../../../components/kit/KHead.astro';
-import KActions from '../../../components/kit/KActions.astro';
 import KSection from '../../../components/kit/KSection.astro';
 import KAtlasMap from '../../../components/kit/KAtlasMap.astro';
 import KBar from '../../../components/kit/KBar.astro';
 import KFilter from '../../../components/kit/KFilter.astro';
 import KTable from '../../../components/kit/KTable.astro';
-import KNoted from '../../../components/kit/KNoted.astro';
 import KQuote from '../../../components/kit/KQuote.astro';
 import KDownloads from '../../../components/kit/KDownloads.astro';
 import KSideNav from '../../../components/kit/KSideNav.astro';
@@ -144,21 +145,12 @@ const files = WORK_RULE_DOWNLOADS.map((d) => ({ href: `${WORK_RULE_DATA}${d.name
     slot="head"
     title="Medicaid’s work rule at health centers"
     trail={[{ label: 'ClinX', href: '/' }, { label: HC_NAME, href: HC_HOME }, { label: 'Work rule' }]}
-    why={`Under a 2025 law, many adults have to show work, school or service to get Medicaid or keep it. These work requirements apply broadly in ${placesCount(broad.places).replace(' and the ', ' and in the ')}. A state may use a federal pause: while it lasts, no one there is turned down or loses Medicaid over the rule. On ${checked}, ${placesCount(noPause.places)} were not using it, so the first day someone can lose coverage depends on the state.`}
-    reader="Health center managers, front desk staff, reporters and advocates"
-    use="use this page to find a state’s date, then every health center there with its count of adult Medicaid patients."
+    answer="Under a 2025 law, many adults must show work, school or service to get or keep Medicaid. The first day someone can lose coverage over it depends on the state."
     updated={`${checked} for the states, ${year} for the patients`}
     source={records}
-    lead={lead}
-  >
-    <Fragment slot="next">
-      <p class="k-note">{checkSentence()}</p>
-      <KActions label="Next steps" actions={[{ href: '#states', label: 'Find your state' }, { href: '#who', label: 'Who the rule leaves out' }, { href: '#not-shown', label: 'What happens if it is not shown' }]} />
-    </Fragment>
-  </KHead>
+  />
 
-  <KSection id="states" title="Find your state" point="Select a state, on the map or in the table, for its date and every health center in it.">
-    <KNoted>
+  <KEvidence slot="evidence" title="Where each state stands">
       <KAtlasMap
         svg={mapSvg}
         legend={[
@@ -171,8 +163,21 @@ const files = WORK_RULE_DOWNLOADS.map((d) => ({ href: `${WORK_RULE_DATA}${d.name
         rest="Select a state to open its page."
         cards={cards}
       />
-      <Fragment slot="note">Checked on {checked} against <a href={sourceOf('tracker').url}>KFF’s tracker</a> and the states’ own pages. For {namesOf(byTracker)}, the pause is from KFF: the state’s own page did not mention it, said it was not settled, or could not be read. That a state is not using the pause, or that the rule does not apply there, is from KFF. The table marks each of them (KFF).</Fragment>
-    </KNoted>
+      <Fragment slot="note">These work requirements apply broadly in {placesCount(broad.places).replace(' and the ', ' and in the ')}. A state may use a federal pause: while it lasts, no one there is turned down or loses Medicaid over the rule. On {checked}, {placesCount(noPause.places)} were not using it. States marked KFF in the table rest on <a href="#sources">KFF’s tracker</a>. {checkSentence()}</Fragment>
+  </KEvidence>
+
+  <KSteps
+    slot="next"
+    id="further"
+    title="What to do next"
+    items={[
+      { title: 'Find your state', say: 'Its date, and its health centers.', href: '#states', action: 'Open the table' },
+      { title: 'See who is left out', say: 'Parents of young children, pregnancy, medical frailty and others.', href: '#who', action: 'Who the rule leaves out' },
+      { title: 'Know what follows', say: 'What happens if a person has not shown they meet it.', href: '#not-shown', action: 'What happens then' },
+    ]}
+  />
+
+  <KSection id="states" title="Find your state" point="Select a state, on the map above or in the table, for its date and every health center in it.">
     <KBar label="Narrow the table">
       <KFilter
         list="places-rows"
@@ -201,10 +206,16 @@ const files = WORK_RULE_DOWNLOADS.map((d) => ({ href: `${WORK_RULE_DATA}${d.name
       facets={places.map((p) => ({ standing: p.status.group }))}
       sorted={{ key: 'place', dir: 'ascending' }}
       source={{ href: `${WORK_RULE_DATA}by-state.csv`, label: 'ClinX’s sums of the health centers’ reports (by-state.csv)', date: `${year} reports` }}
-    />
+    >
+      <Fragment slot="note">States marked KFF in the table rest on KFF’s tracker.</Fragment>
+    </KTable>
   </KSection>
 
   <WorkRuleText />
+
+  <KSection id="figures" title="The rule in figures">
+    <KFindings items={[lead.main, ...lead.rest]} label="The rule in figures" />
+  </KSection>
 
   <KSection id="pause" title="What the pause does" point={`In a state that uses it, a person who has not shown they meet the rule is not refused or dropped for that reason while it lasts. The last day CMS allows is ${end}.`}>
     <KQuote
@@ -277,6 +288,7 @@ const files = WORK_RULE_DOWNLOADS.map((d) => ({ href: `${WORK_RULE_DATA}${d.name
       source={{ href: `${WORK_RULE_DATA}by-state.csv`, label: 'The states’ own pages are in by-state.csv', date: `checked ${checked}` }}
     />
     <div class="k-prose">
+      <p>Checked on {checked} against <a href={sourceOf('tracker').url}>KFF’s tracker</a> and the states’ own pages. For {namesOf(byTracker)}, the pause is from KFF: the state’s own page did not mention it, said it was not settled, or could not be read. That a state is not using the pause, or that the rule does not apply there, is from KFF. The table marks each of them (KFF).</p>
       <p>KFF listed {sourceOf('tracker').places} places with the pause on {formatDay(sourceOf('tracker').day)}, the District of Columbia among them.{delayed.length === 1 && ` Its list takes in ${namesOf(delayed)}, whose own site says it has federal approval to start later, so this page lists it apart.`} It also takes in {namesOf(waiverPaused)}, listed here under waiver programs.</p>
     </div>
   </KSection>

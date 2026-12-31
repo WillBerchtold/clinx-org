@@ -25,17 +25,6 @@
   padding-block: var(--s6) var(--s8);
 }
 
-/* ---------- The frame: content, with the side panel on the right ---------- */
-
-.k-frame {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--k-gap-section);
-  align-items: start;
-}
-.k-frame.has-side {
-  grid-template-columns: minmax(0, 1fr) var(--k-side);
-}
 .k-main {
   display: flex;
   flex-direction: column;
@@ -47,15 +36,711 @@
 .k-type-story .k-main > .k-prose {
   max-width: var(--measure);
 }
-.k-type-tool .k-frame {
-  max-width: 56rem;
+
+/* ---------- The opening of a page: the way back, the title, its answer beside it ---------- */
+
+.k-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.02fr);
+  gap: var(--s3) var(--s7);
+  align-items: end;
+  min-width: 0;
 }
-/* A working tool (KTool) is used across the whole width of the page, and sits close under its head. */
-.k-type-tool.is-wide .k-frame {
-  max-width: none;
+.k-head > .k-back {
+  grid-column: 1 / -1;
+}
+.k-back {
+  justify-self: start;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  text-decoration: none;
+}
+.k-back:hover {
+  color: var(--accent);
+}
+.k-head h1 {
+  font-size: clamp(2.375rem, 4.6vw, 3.875rem);
+  font-weight: 720;
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+/* A long title (a bill's, a notice's) is set smaller, so the opening stays on the first screen. */
+.k-head h1.is-long {
+  font-size: clamp(1.875rem, 3vw, 2.5rem);
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+}
+.k-head-say {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  min-width: 0;
+}
+.k-answer {
+  font-size: var(--text-answer);
+  line-height: 1.42;
+  text-wrap: pretty;
+}
+.k-caveat,
+.k-meta {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+.k-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1) var(--s5);
+  padding: 0;
+  list-style: none;
+}
+
+/* ---------- The content under the opening ---------- */
+
+.k-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--k-gap-section);
+  min-width: 0;
+}
+.k-type-tool:not(.is-wide) .k-main {
+  max-width: 56rem;
 }
 .k-type-tool.is-wide {
   gap: var(--k-gap-block);
+}
+/* The opening and its evidence are one piece: they sit closer than two sections do. */
+.k-page > .k-head:has(+ .k-main > .k-evidence:first-child),
+.k-page > .k-head:has(+ .k-lead) {
+  margin-bottom: calc(var(--s6) - var(--k-gap-section));
+}
+
+/* ---------- The picture of the evidence ---------- */
+
+.k-evidence {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+  padding-top: var(--s5);
+  border-top: 2px solid var(--rule);
+  min-width: 0;
+}
+.k-evidence-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+}
+.k-evidence-head h2 {
+  font-size: 1.25rem;
+  font-weight: 660;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+.k-evidence-head p,
+.k-evidence-note {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+.k-evidence-note {
+  max-width: 80ch;
+  font-size: var(--text-base);
+}
+
+/* A page's own figures as its evidence: one large, two to four beside it. */
+.k-lead {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr);
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: var(--s5) var(--s6);
+  padding-top: var(--s5);
+  border-top: 2px solid var(--rule);
+}
+.k-lead .k-finding,
+.k-lead .k-finding + .k-finding {
+  padding: 0;
+  border: 0;
+}
+.k-lead .k-fig {
+  white-space: normal;
+  text-wrap: balance;
+}
+.k-lead .is-main .k-fig {
+  color: var(--accent);
+  font-size: clamp(3.25rem, 7vw, 5.25rem);
+  line-height: 0.95;
+}
+.k-lead .is-main .k-fig-say {
+  max-width: 36ch;
+  font-size: var(--text-base);
+}
+
+/* A grid of answers (KGrid): the question on the left, a party in each column. */
+.k-grid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+  min-width: 0;
+}
+.k-grid table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+.k-grid th {
+  text-align: start;
+  font-weight: 500;
+}
+.k-grid thead th {
+  padding: 0 0 var(--s3);
+  vertical-align: bottom;
+  text-align: center;
+  line-height: 1.2;
+  white-space: normal;
+  hyphens: manual;
+}
+.k-grid thead th > :is(a, span) {
+  color: var(--muted);
+  font-size: var(--text-sm);
+  text-decoration: none;
+}
+.k-grid thead th > a:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+.k-grid thead .k-grid-asks {
+  width: 22%;
+  padding: 0 var(--s4) var(--s3) 0;
+  text-align: start;
+  color: var(--ink);
+  font: 660 1.0625rem / 1.25 var(--display);
+}
+.k-grid tbody :is(th, td) {
+  border-top: 1px solid var(--line);
+}
+.k-grid tbody th {
+  padding: var(--s4) var(--s4) var(--s4) 0;
+}
+.k-grid tbody th span {
+  display: block;
+  font: 650 1.25rem / 1.25 var(--display);
+  letter-spacing: -0.01em;
+}
+.k-grid small {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+.k-grid td {
+  padding: var(--s3) 0;
+  vertical-align: middle;
+  text-align: center;
+}
+.k-grid-a {
+  display: inline-grid;
+  place-items: center;
+  width: 3.625rem;
+  height: var(--control);
+  border-radius: var(--r-sm);
+  font-weight: 600;
+}
+.k-grid-a.is-yes,
+.k-grid-key .is-yes {
+  background: var(--ok);
+  color: var(--ok-ink);
+}
+.k-grid-a.is-no,
+.k-grid-key .is-no {
+  background: var(--accent-wash);
+  color: var(--accent);
+}
+.k-grid-a.is-none::before {
+  content: '';
+  width: 1.125rem;
+  height: 2px;
+  background: var(--muted);
+}
+.k-grid tbody tr:hover :is(th, td) {
+  background: color-mix(in srgb, var(--accent-wash) 45%, transparent);
+}
+.k-grid-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2) var(--s5);
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+.k-grid-key li {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+}
+.k-grid-key b {
+  color: var(--ink);
+}
+.k-grid-key i {
+  width: 1rem;
+  height: 1rem;
+  border-radius: var(--r-xs);
+}
+.k-grid-key .is-none {
+  height: 2px;
+  border-radius: 0;
+  background: var(--muted);
+}
+
+/* Blocks sized by two figures (KBlocks): the figure stands in its block, the words under it. On a phone the
+   words of a narrow block would not fit its width, so they become lines, each with its figure. */
+.k-blocks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+}
+.k-blocks-draw {
+  display: block;
+  width: 100%;
+  height: clamp(11rem, 23vw, 18.0625rem);
+}
+.k-blocks-fill {
+  fill: var(--accent-wash);
+}
+.k-blocks-top {
+  fill: var(--accent);
+}
+.k-blocks-line,
+.k-blocks-draw text {
+  fill: var(--ink);
+}
+.k-blocks-draw text {
+  font: 700 2.75rem / 1 var(--display);
+  letter-spacing: -0.03em;
+}
+.k-blocks-draw text.is-narrow {
+  font-size: 1.9375rem;
+}
+.k-blocks-draw .k-blocks-unit {
+  font: 600 var(--text-sm) / 1 var(--body);
+  letter-spacing: 0;
+}
+.k-blocks table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+.k-blocks td {
+  padding: 0 var(--s2) 0 0;
+  vertical-align: top;
+}
+.k-blocks td :is(b, span) {
+  display: block;
+}
+.k-blocks b {
+  font-weight: 600;
+}
+.k-blocks td span {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+.k-blocks strong {
+  display: none;
+}
+
+/* The evidence arrives once: answers appear in reading order, blocks rise from their base. */
+@media (prefers-reduced-motion: no-preference) {
+  .k-grid-a {
+    animation: k-pop 0.45s var(--ease) backwards;
+  }
+  .k-grid tr:nth-child(2) .k-grid-a {
+    animation-delay: 0.12s;
+  }
+  .k-grid tr:nth-child(n + 3) .k-grid-a {
+    animation-delay: 0.24s;
+  }
+  .k-blocks-draw g {
+    animation: k-rise 0.8s var(--ease) backwards;
+  }
+  .k-blocks-draw g:nth-child(2) {
+    animation-delay: 0.1s;
+  }
+  .k-blocks-draw g:nth-child(n + 3) {
+    animation-delay: 0.2s;
+  }
+}
+@keyframes k-pop {
+  from {
+    opacity: 0;
+    scale: 0.5;
+  }
+}
+@keyframes k-rise {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+}
+
+/* ---------- What to do next, or where to look further (KSteps) ---------- */
+
+.k-next {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+}
+.k-next h2,
+.k-details-head h2 {
+  font-size: clamp(1.625rem, 2.6vw, 2rem);
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+}
+.k-steps {
+  display: grid;
+  grid-template-columns: repeat(var(--k-n), minmax(0, 1fr));
+  gap: var(--s5) var(--s6);
+  padding: 0;
+  list-style: none;
+}
+.k-steps.n-2 { --k-n: 2; }
+.k-steps.n-3 { --k-n: 3; }
+.k-steps.n-4 { --k-n: 4; }
+.k-steps li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  padding-top: var(--s4);
+  border-top: 1px solid var(--rule);
+  min-width: 0;
+}
+.k-steps h3 {
+  font-size: 1.3125rem;
+  font-weight: 670;
+  line-height: 1.22;
+}
+.k-steps p {
+  color: var(--muted);
+  text-wrap: pretty;
+}
+.k-steps .k-go {
+  margin-top: auto;
+}
+/* The whole item is the link's target; the link's words are its name. */
+.k-steps .k-go::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.k-go {
+  align-self: start;
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+.k-go span {
+  display: inline-block;
+  padding-inline-start: var(--s1);
+  transition: translate 0.2s var(--ease);
+}
+.k-go:hover {
+  text-decoration: underline;
+}
+.k-go:hover span {
+  translate: 4px 0;
+}
+
+/* A section's front page that only lists its pages: the subjects side by side. */
+.k-hub-parts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+  gap: var(--s6) var(--s7);
+}
+.k-hub-parts > .k-section,
+.k-hub-parts > .k-section + .k-section {
+  gap: var(--s4);
+  padding-top: 0;
+  border-top: 0;
+}
+
+/* ---------- The details: sections as rows that open ---------- */
+
+.k-details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+  min-width: 0;
+}
+.k-details-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s1) var(--s5);
+}
+.k-details-head h2 {
+  flex: 1 0 auto;
+}
+@media (min-width: 1001px) {
+  .k-details-head {
+    flex-wrap: nowrap;
+  }
+  .k-details-head p {
+    text-wrap: balance;
+  }
+  .k-details-head .k-all {
+    flex: none;
+  }
+}
+.k-details-head p {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+.k-all {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s3);
+  min-height: var(--control);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: 500 var(--text-sm) / 1.2 var(--body);
+  cursor: pointer;
+}
+.k-all[hidden] {
+  display: none;
+}
+.k-all i {
+  position: relative;
+  width: 2.625rem;
+  height: 1.5rem;
+  border: 1.5px solid var(--choice-edge);
+  border-radius: var(--r-sm);
+  transition: background 0.2s;
+}
+.k-all i::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 0.9375rem;
+  height: 0.9375rem;
+  border-radius: var(--r-xs);
+  background: var(--choice-edge);
+  transition: translate 0.2s var(--ease);
+}
+.k-all[aria-checked='true'] i {
+  border-color: var(--choice-on);
+  background: var(--choice-on);
+}
+.k-all[aria-checked='true'] i::after {
+  background: var(--choice-on-ink);
+  translate: 1.125rem 0;
+}
+.k-folds {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--rule);
+  min-width: 0;
+}
+.k-fold {
+  border-bottom: 1px solid var(--line);
+  min-width: 0;
+}
+.k-fold > summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: var(--s4);
+  align-items: center;
+  min-height: 4.125rem;
+  padding: var(--s4) 0;
+  list-style: none;
+  cursor: pointer;
+}
+.k-fold > summary::-webkit-details-marker {
+  display: none;
+}
+.k-fold > summary h2 {
+  font-size: 1.3125rem;
+  font-weight: 650;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+.k-fold > summary:hover h2 {
+  color: var(--accent);
+}
+.k-fold-meta {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+.k-fold > summary svg {
+  grid-column: 3;
+  color: var(--accent);
+  transition: rotate 0.25s var(--ease);
+}
+.k-fold[open] > summary svg {
+  rotate: 180deg;
+}
+.k-fold-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--k-gap-block);
+  padding: var(--s1) 0 var(--s7);
+  min-width: 0;
+}
+.k-fold:target > summary h2 {
+  color: var(--accent);
+}
+
+/* ---------- The rest of the section, at the end of the page (KSideNav) ---------- */
+
+.k-side {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: var(--s5) var(--s6);
+  padding-top: var(--s4);
+  border-top: 1px solid var(--rule);
+}
+.k-side-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+}
+.k-side ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s5);
+  padding: 0;
+  list-style: none;
+}
+.k-side ul a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--s6);
+  text-decoration: none;
+}
+.k-side ul a:hover {
+  color: var(--accent);
+}
+.k-side a[aria-current] {
+  color: var(--accent);
+  font-weight: 600;
+}
+.k-side > .k-go {
+  grid-column: 1 / -1;
+}
+/* One long list of the section's pages runs across the page in columns, down each one. */
+.k-side-group:only-of-type ul {
+  display: block;
+  columns: 13rem;
+  column-gap: var(--s6);
+}
+.k-side-group:only-of-type {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 1000px) {
+  .k-steps.n-4 {
+    --k-n: 2;
+  }
+  .k-lead {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .k-lead .is-main {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 820px) {
+  .k-head {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s4);
+  }
+}
+@media (max-width: 720px) {
+  /* The question takes the line over its answers, and the names stand upright. */
+  .k-grid table,
+  .k-grid tbody,
+  .k-grid thead {
+    display: block;
+  }
+  .k-grid tr {
+    display: grid;
+    grid-template-columns: repeat(var(--k-n), minmax(0, 1fr));
+  }
+  .k-grid.n-3 { --k-n: 3; }
+  .k-grid.n-4 { --k-n: 4; }
+  .k-grid.n-5 { --k-n: 5; }
+  .k-grid.n-6 { --k-n: 6; }
+  .k-grid.n-7 { --k-n: 7; }
+  .k-grid.n-8 { --k-n: 8; }
+  .k-grid.n-9 { --k-n: 9; }
+  .k-grid.n-10 { --k-n: 10; }
+  .k-grid tr > :first-child {
+    grid-column: 1 / -1;
+    width: auto;
+  }
+  .k-grid tbody th {
+    padding: var(--s3) 0 var(--s1);
+  }
+  .k-grid tbody td {
+    border: 0;
+  }
+  .k-grid thead th:not(:first-child) {
+    justify-self: center;
+    writing-mode: vertical-rl;
+    rotate: 180deg;
+    padding: var(--s2) 0;
+    text-align: start;
+    white-space: nowrap;
+  }
+  .k-grid-a {
+    width: 1.875rem;
+    height: 1.75rem;
+    font-size: var(--text-xs);
+  }
+  .k-blocks-draw g text {
+    display: none;
+  }
+  .k-blocks :is(table, tbody, tr) {
+    display: block;
+  }
+  .k-blocks td {
+    display: grid;
+    grid-template-columns: 5rem minmax(0, 1fr);
+    width: auto;
+    padding: var(--s2) 0;
+    border-top: 1px solid var(--line);
+  }
+  .k-blocks td strong {
+    display: block;
+    grid-row: span 2;
+    font: 700 1.5rem / 1.1 var(--display);
+    letter-spacing: -0.03em;
+  }
+}
+@media (max-width: 600px) {
+  .k-steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .k-lead {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .k-lead .k-finding {
+    display: flex;
+    flex-direction: column;
+  }
+  .k-fold > summary {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .k-fold-meta {
+    display: none;
+  }
+  .k-fold > summary svg {
+    grid-column: 2;
+  }
+}
+@media print {
+  .k-all,
+  .k-fold > summary svg {
+    display: none;
+  }
 }
 
 /* ---------- A section, a block, a noted block ---------- */
@@ -101,11 +786,9 @@
   line-height: 1.45;
 }
 .k-label {
-  color: var(--accent);
-  font-weight: 700;
-  font-size: var(--text-xs);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 600;
+  font-size: var(--text-sm);
 }
 .k-tag {
   display: inline-block;
@@ -194,55 +877,6 @@
   gap: var(--s3);
 }
 
-/* ---------- Page head: where you are, the title, why it matters, who it is for, date and source ---------- */
-
-.k-head {
-  display: flex;
-  flex-direction: column;
-  gap: var(--k-gap-part);
-  min-width: 0;
-}
-.k-head h1 {
-  max-width: 22ch;
-  font-size: clamp(2.125rem, 4.4vw, 3.5rem);
-  line-height: 1.02;
-}
-.k-head.is-hero h1 {
-  max-width: 20ch;
-  font-size: clamp(2.5rem, 5.4vw, 4.5rem);
-  line-height: 0.98;
-  letter-spacing: -0.04em;
-}
-.k-head h1 span {
-  color: var(--accent);
-}
-.k-why {
-  max-width: 62ch;
-  color: var(--ink);
-  font-size: var(--text-lg);
-  line-height: 1.4;
-}
-.k-reader {
-  max-width: 62ch;
-  color: var(--muted);
-}
-.k-reader b {
-  color: var(--ink);
-}
-.k-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s1) var(--s5);
-  padding: 0;
-  list-style: none;
-  color: var(--muted);
-  font-size: var(--text-sm);
-}
-.k-meta b {
-  color: var(--ink);
-  font-weight: 600;
-}
-
 /* ---------- Headline findings: two to five figures, each with its source ---------- */
 
 .k-findings {
@@ -254,7 +888,7 @@
   display: grid;
   grid-template-columns: repeat(var(--k-n), minmax(0, 1fr));
   padding: 0;
-  border-top: 1px solid var(--ink);
+  border-top: 1px solid var(--rule);
   border-bottom: 1px solid var(--line);
   list-style: none;
 }
@@ -303,57 +937,11 @@
   font-size: var(--text-xs);
 }
 
-/* ---------- The lead of a head: one finding drawn large, two to four beside it ---------- */
-
-.k-lead {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: var(--s5) var(--s6);
-  align-items: end;
-  padding-top: var(--s5);
-  border-top: 1px solid var(--ink);
-}
-.k-lead .k-finding,
-.k-lead .k-finding + .k-finding {
-  padding: 0;
-  border: 0;
-}
-.k-lead-main .k-fig {
-  color: var(--accent);
-  font-size: clamp(3.25rem, 8vw, 6rem);
-  line-height: 0.95;
-}
-.k-lead-main .k-fig-say {
-  max-width: 34ch;
-  font-size: var(--text-base);
-}
-.k-lead-rest {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--s5);
-  padding: 0;
-  list-style: none;
-}
-.k-lead-rest.n-3 {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-.k-lead-rest .k-finding,
-.k-lead-rest .k-finding + .k-finding {
-  padding-left: var(--s4);
-  border-left: 1px solid var(--line);
-}
-/* A figure here can be words or a date ("After 30 June 2027"), so it may take a second line. */
-.k-lead-rest .k-fig {
-  font-size: 1.75rem;
-  white-space: normal;
-  text-wrap: balance;
-}
-
 /* ---------- Figures that differ: a numbered list, each pair with its gap ---------- */
 
 .k-diffs {
   padding: 0;
-  border-top: 1px solid var(--ink);
+  border-top: 1px solid var(--rule);
   list-style: none;
   counter-reset: k-diff;
 }
@@ -442,7 +1030,7 @@
   display: flex;
   flex-direction: column;
   max-width: var(--measure);
-  border-top: 1px solid var(--ink);
+  border-top: 1px solid var(--rule);
 }
 .k-reason {
   display: flex;
@@ -643,7 +1231,7 @@
   display: flex;
   flex-direction: column;
   padding: 0;
-  border-top: 1px solid var(--ink);
+  border-top: 1px solid var(--rule);
   border-bottom: 1px solid var(--line);
   list-style: none;
 }
@@ -737,7 +1325,7 @@
   align-items: center;
   gap: var(--s2) var(--s6);
   padding: var(--s5) 0;
-  border-top: 1px solid var(--ink);
+  border-top: 1px solid var(--rule);
   border-bottom: 1px solid var(--line);
 }
 .k-callout-figure {
@@ -758,9 +1346,16 @@
   grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
   gap: var(--s5) var(--s5);
   padding: var(--s4) 0;
-  border-top: 1px solid var(--ink);
+  border-top: 1px solid var(--rule);
   border-bottom: 1px solid var(--line);
   list-style: none;
+}
+/* As the page's picture, a few charts share the whole width and stand taller. */
+.k-evidence .k-multiples > ul {
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+}
+.k-evidence .k-multiples svg {
+  height: 8rem;
 }
 .k-multiples li {
   display: flex;
@@ -829,7 +1424,7 @@
   width: 100%;
   table-layout: fixed;
   border-collapse: collapse;
-  border-top: 1px solid var(--ink);
+  border-top: 1px solid var(--rule);
   font-size: var(--text-sm);
   line-height: 1.4;
   font-variant-numeric: tabular-nums;
@@ -1208,59 +1803,6 @@
   margin: 0;
 }
 
-/* ---------- The side panel: the way back, the sibling choices, the parts of this page ---------- */
-
-.k-side {
-  position: sticky;
-  top: var(--s5);
-  display: flex;
-  flex-direction: column;
-  gap: var(--s5);
-  max-height: calc(100vh - var(--s7));
-  padding-left: var(--s5);
-  border-left: 1px solid var(--line);
-  overflow-y: auto;
-  font-size: var(--text-sm);
-}
-.k-side-group {
-  display: flex;
-  flex-direction: column;
-  gap: var(--s2);
-}
-.k-side ul {
-  display: flex;
-  flex-direction: column;
-  padding: 0;
-  list-style: none;
-}
-.k-side a {
-  display: flex;
-  align-items: center;
-  min-height: var(--s6);
-  color: var(--muted);
-  font-weight: 600;
-  text-decoration: none;
-}
-.k-side a:hover {
-  color: var(--ink);
-}
-.k-side a[aria-current] {
-  color: var(--ink);
-  font-weight: 700;
-  box-shadow: inset 2px 0 0 var(--accent);
-  padding-left: var(--s3);
-}
-.k-side .k-back {
-  gap: var(--s2);
-  color: var(--ink);
-  font-weight: 700;
-}
-.k-side .k-back svg {
-  flex: none;
-  transform: rotate(180deg);
-  color: var(--accent);
-}
-
 /* ---------- The parts of a long page on a narrow window: a bar that stays at the top (KParts) ---------- */
 
 /* On a wide window the side panel lists the parts, and on paper nothing does. */
@@ -1278,11 +1820,11 @@
   html:has(.k-parts) {
     scroll-padding-top: 0;
   }
-  .k-page.has-parts .k-frame * {
+  .k-page.has-parts .k-main * {
     scroll-margin-top: calc(var(--control) + var(--s5));
   }
   /* A link to what a row holds stops lower, with room under the bar for the row's name on five lines. */
-  .k-page.has-parts .k-frame .k-more-body > [id] {
+  .k-page.has-parts .k-main .k-more-body > [id] {
     scroll-margin-top: calc(var(--control) + 2 * var(--s8));
   }
   /* The bar runs from edge to edge of the window. Its list opens over the page, so no text moves. */
@@ -1345,7 +1887,7 @@
     max-height: calc(100dvh - var(--k-parts-h));
     padding: 0 var(--gutter);
     border-top: 1px solid var(--line);
-    border-bottom: 1px solid var(--ink);
+    border-bottom: 1px solid var(--rule);
     background: var(--bg);
     list-style: none;
     counter-reset: k-part;
@@ -1504,7 +2046,7 @@ select.k-control {
   display: flex;
   flex-direction: column;
   padding: 0;
-  border-top: 1px solid var(--ink);
+  border-top: 1px solid var(--rule);
   border-bottom: 1px solid var(--line);
   list-style: none;
 }
@@ -1703,7 +2245,7 @@ a.k-row:hover .k-row-meta svg {
   display: flex;
   flex-direction: column;
   padding: 0;
-  border-top: 1px solid var(--ink);
+  border-top: 1px solid var(--rule);
   border-bottom: 1px solid var(--line);
   list-style: none;
 }
@@ -1788,7 +2330,7 @@ blockquote.k-event-say {
   flex-direction: column;
   margin: 0;
   padding: 0;
-  border-top: 1px solid var(--ink);
+  border-top: 1px solid var(--rule);
   border-bottom: 1px solid var(--line);
   list-style: none;
 }
@@ -1982,7 +2524,7 @@ blockquote.k-event-say {
   grid-template-columns: max-content minmax(0, 1fr);
   gap: var(--s2) var(--s6);
   padding: var(--s4) 0;
-  border-top: 1px solid var(--ink);
+  border-top: 1px solid var(--rule);
   border-bottom: 1px solid var(--line);
 }
 .k-facts dt {
@@ -2302,7 +2844,7 @@ a.k-pager-side:hover .k-pager-name {
   gap: var(--k-gap-part) var(--s5);
   align-items: start;
   padding-block: var(--s5);
-  border-top: 1px solid var(--ink);
+  border-top: 1px solid var(--rule);
   border-bottom: 1px solid var(--line);
   min-width: 0;
 }
@@ -2364,28 +2906,6 @@ a.k-pager-side:hover .k-pager-name {
 }
 
 /* ---------- Narrow windows ---------- */
-
-@media (max-width: 1000px) {
-  .k-frame.has-side {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .k-side {
-    position: static;
-    max-height: none;
-    padding: var(--k-gap-block) 0 0;
-    border-left: 0;
-    border-top: 1px solid var(--line);
-    overflow: visible;
-  }
-  .k-side ul {
-    flex-direction: row;
-    flex-wrap: wrap;
-    gap: 0 var(--s5);
-  }
-  .k-side a {
-    min-height: var(--control);
-  }
-}
 @media (max-width: 900px) {
   .k-split {
     grid-template-columns: minmax(0, 1fr);
@@ -2795,13 +3315,7 @@ a.k-pager-side:hover .k-pager-name {
   }
 }
 
-/* ---------- Narrow windows: the lead, the differences ---------- */
-
 @media (max-width: 900px) {
-  .k-lead {
-    grid-template-columns: minmax(0, 1fr);
-    align-items: start;
-  }
   .k-diff {
     grid-template-columns: var(--s6) minmax(0, 1fr);
   }
@@ -2810,28 +3324,7 @@ a.k-pager-side:hover .k-pager-name {
   }
 }
 @media (max-width: 600px) {
-  .k-lead-rest,
-  .k-lead-rest.n-3 {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .k-lead-main .k-finding {
-    display: flex;
-    flex-direction: column;
-    padding: 0;
-  }
-  .k-lead-rest {
-    gap: 0;
-  }
-  .k-lead-rest .k-finding,
-  .k-lead-rest .k-finding + .k-finding {
-    padding: var(--s4) 0;
-    border-left: 0;
-    border-top: 1px solid var(--line);
-  }
-  /* A figure in the millions fits its column on one line. */
-  .k-lead-rest .k-fig {
-    font-size: 1.5rem;
-  }
+
   .k-diff {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -2884,43 +3377,3 @@ a.k-pager-side:hover .k-pager-name {
   }
 }
 
-/* A short hub opening with room for a search link beside the title. */
-.k-head.is-compact .k-why {
-  color: var(--muted);
-  text-wrap: pretty;
-}
-.k-head.is-hero.is-compact h1 {
-  max-width: 16ch;
-  font-weight: 700;
-  line-height: 1.02;
-  letter-spacing: -0.035em;
-}
-.k-head-search {
-  display: flex;
-  align-items: center;
-  gap: var(--s3);
-  min-height: var(--control);
-  padding-inline: var(--s4);
-  background: var(--surface);
-  border: 1px solid var(--choice-edge);
-  border-radius: var(--r-sm);
-  color: var(--muted);
-  text-decoration: none;
-  transition: none;
-}
-.k-head-search:is(:hover,:focus-visible) {
-  border-color: var(--accent);
-  color: var(--accent);
-}
-@media (min-width: 54rem) {
-  .k-head.is-hero.is-compact {
-    display: grid;
-    grid-template-columns: 1.2fr 1fr;
-    column-gap: var(--s7);
-    align-content: center;
-    padding-top: var(--s5);
-  }
-  .k-head.is-hero.is-compact h1 { grid-row: span 2; align-self: center; }
-  .k-head.is-hero.is-compact .k-why { align-self: end; }
-  .k-head-search { align-self: start; }
-}

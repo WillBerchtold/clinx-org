@@ -6,7 +6,7 @@ import { accessProblems } from '../scripts/standard/access-rules.mjs';
 import { getFamily } from '../src/lib/bill-family';
 import { familyTreeSvg } from '../src/lib/bill-family-pictures';
 import { FOLD_TAP } from '../src/lib/family-layout';
-import { FOOT_LISTS, NAV, currentIn } from '../src/lib/nav';
+import { FOOT_LISTS, NAV, currentIn, pagesOf } from '../src/lib/nav';
 
 const source = (path: string): string => readFileSync(`src/${path}`, 'utf8');
 const page = (main: string): string[] => accessProblems(`<!doctype html><html><head><title>A</title></head><body>${main}</body></html>`);
@@ -42,7 +42,7 @@ describe('the rules read off every built page', () => {
 });
 
 describe('the menu', () => {
-  const links = NAV.flatMap((item) => ('items' in item ? item.items : [item]));
+  const links = NAV.flatMap((item) => ('items' in item ? [...pagesOf(item)] : [item]));
   it('marks one link on every page it names, and one section on a page under it', () => {
     for (const { href } of links) expect(links.filter((l) => currentIn(href)(l)).map((l) => l.href)).toEqual([href]);
     expect(links.filter((l) => currentIn('/scorecard/reporting-laws/')(l))).toHaveLength(1);

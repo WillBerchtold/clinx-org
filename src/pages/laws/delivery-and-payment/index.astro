@@ -6,6 +6,8 @@
  */
 import KPage from '../../../components/kit/KPage.astro';
 import KHead from '../../../components/kit/KHead.astro';
+import KEvidence from '../../../components/kit/KEvidence.astro';
+import KSteps from '../../../components/kit/KSteps.astro';
 import KSection from '../../../components/kit/KSection.astro';
 import KNoted from '../../../components/kit/KNoted.astro';
 import KAtlasMap from '../../../components/kit/KAtlasMap.astro';
@@ -14,13 +16,12 @@ import KFilter from '../../../components/kit/KFilter.astro';
 import KTable from '../../../components/kit/KTable.astro';
 import KTagKey from '../../../components/kit/KTagKey.astro';
 import KFacts from '../../../components/kit/KFacts.astro';
-import KActions from '../../../components/kit/KActions.astro';
 import KDownloads from '../../../components/kit/KDownloads.astro';
 import KSideNav from '../../../components/kit/KSideNav.astro';
 import { billsPath } from '../../../lib/bills';
 import { formatDate } from '../../../lib/data';
 import { sizeOf } from '../../../lib/hc-hub';
-import { count, type Cell, type Lead, type TagMeaning } from '../../../lib/kit';
+import { count, type Cell, type TagMeaning } from '../../../lib/kit';
 import { billsAndLawsLinks } from '../../../lib/kit-laws';
 import {
   COURTS_READ_ON, COURT_TAG, CSV_COLUMNS, PAIRS_CSV, PAIRS_PATH, READ_ON, RULES, STANDINGS,
@@ -67,21 +68,6 @@ const orderedBoth = both.filter((p) => p.delivery!.court).length;
 const short = both.filter((p) => p.delivery!.tag || p.payment!.tag);
 /** The delivery laws a court has ruled against, with what each paper says (src/data/when-broken/when-broken.json). */
 const stopped = whenBroken().filter((b) => b.letter?.maker && (b.standing?.kind === 'ordered' || b.standing?.kind === 'hold'));
-
-const lead: Lead = {
-  main: {
-    figure: count(both.length),
-    say: `of the 50 states and the District of Columbia have both rules in our table. A law listed here may not protect you today: courts have blocked the delivery rules of ${numberWord(orderedBoth)} of these states for some drug makers, and we do not track every case. ${minnesota.delivery!.over ? '' : `Minnesota's delivery rule ends on ${formatDate(minnesota.delivery!.ends)}. `}Rules in ${namesOf(short)} leave much out, and the table marks each.`,
-    source: { href: '#states', label: 'Every state' },
-    calculated: true,
-  },
-  rest: [
-    { figure: count(payment.length), say: "have a payment rule only. We list no law there on drug makers' deliveries to contract pharmacies.", source: { href: '#states', label: 'Every state' }, calculated: true },
-    { figure: count(delivery.length), say: `have a delivery rule only: ${namesOf(delivery)}. We list no law there on what insurers pay a 340B pharmacy.`, source: { href: '#states', label: 'Every state' }, calculated: true },
-    { figure: count(neither.length), say: 'have neither that we list. That does not prove that they have none.', source: { href: '#neither', label: 'What we know of each' }, calculated: true },
-    { figure: `${busiest.newBoth.length} of ${years.at(-1)!.both}`, say: `of the states that got both did so in ${busiest.year}, when ${busiest.delivery.length} states passed their first delivery rule.`, source: { href: '#years', label: 'Year by year' }, calculated: true },
-  ],
-};
 
 const saved = formatDate(lawsDay(getLaws()));
 const source = { href: '/data/#filings', label: 'The state laws table, and the text saved for each law', date: saved === readOn ? `read for this page ${readOn}` : `${saved}, read for this page ${readOn}` };
@@ -133,26 +119,40 @@ const parts = [
   <KHead
     slot="head"
     title="Which states have a 340B delivery rule, a payment rule or both"
-    trail={[{ label: 'ClinX', href: '/' }, { label: 'State laws', href: LAWS_HOME }, { label: 'Delivery and payment rules' }]}
-    why={`In ${both.length} states, laws in our table set limits both on drug makers that hold back 340B drugs from contract pharmacies and on insurers or pharmacy benefit managers (PBMs) that pay a 340B clinic or pharmacy less. ${numberWordCap(payment.length)} states have only the second kind, and ${numberWord(delivery.length)} only the first.${ordered.length === 0 ? '' : ` Courts have blocked the delivery ${ordered.length === 1 ? 'rule' : 'rules'} of ${namesOf(ordered)} for some drug makers.`} 340B lets hospitals and clinics buy drugs at a discount, and a contract pharmacy is an outside one that fills their prescriptions.`}
-    reader="Pharmacy and 340B leads at clinics and hospitals, and people who work on these laws,"
-    use="use this page to see which rules a state has, since when, and which of them end."
+    trail={[{ label: 'State laws', href: LAWS_HOME }, { label: 'Delivery and payment rules' }]}
+    answer={`In our table, ${both.length} states have both a delivery rule and a payment rule, ${payment.length} only a payment rule and ${delivery.length} only a delivery rule.`}
     updated={saved}
-    lead={lead}
-  >
-    <KActions slot="next" label="Next steps" actions={[{ href: '#states', label: 'Find your state', kind: 'ghost' }, { href: '#ends', label: 'See which laws end', kind: 'ghost' }, { href: `${BROKEN_PATH}#laws`, label: 'What courts have ruled on each law', kind: 'ghost' }]} />
-  </KHead>
+  />
 
-  <KSection id="states" title="Find your state" point={'A "delivery rule" says that a drug maker may not deny or restrict 340B drugs going to a pharmacy under contract with a hospital or clinic. A "payment rule" says that an insurer, a pharmacy benefit manager (PBM) or both may not pay a pharmacy less or treat it differently because of 340B. In some states it binds only the PBM.'}>
-    <KNoted>
-      <KAtlasMap
-        svg={pairMapSvg(all, 'law-pairs-map')}
-        legend={mapKey(all)}
-        rest="Select a state to open its laws."
-        cards={pairCards(all)}
-      />
-      <Fragment slot="note">"Neither listed" means that our table has no law of either kind for the state. It does not mean that the state has none.</Fragment>
-    </KNoted>
+  <KEvidence
+    slot="evidence"
+    point="A delivery rule limits drug makers. A payment rule limits insurers or the firms that run their drug benefits (PBMs)."
+    source={source}
+  >
+    <KAtlasMap
+      svg={pairMapSvg(all, 'law-pairs-map')}
+      legend={mapKey(all)}
+      rest="Select a state to open its laws."
+      cards={pairCards(all)}
+    />
+    <Fragment slot="note">A law listed here may not protect you today.{ordered.length === 0 ? '' : ` Courts have blocked the delivery ${ordered.length === 1 ? 'rule' : 'rules'} of ${namesOf(ordered)} for some drug makers.`} We do not track every case. {minnesota.delivery!.over ? '' : `Minnesota's delivery rule ends on ${formatDate(minnesota.delivery!.ends)}. `}Rules in {namesOf(short)} leave much out. “Neither listed” means that our table has no law of either kind; it does not mean that the state has none.</Fragment>
+  </KEvidence>
+
+  <KSteps
+    slot="next"
+    id="next"
+    title="What next"
+    items={[
+      { title: 'Find your state', say: 'The date of each rule, with a link to the law.', href: '#states', action: 'State table' },
+      { title: 'Check the end dates', say: 'Some laws set a day on which a rule ends.', href: '#ends', action: 'Which laws end' },
+      { title: 'See the courts', say: 'What courts have ruled, law by law.', href: `${BROKEN_PATH}#laws`, action: 'Rulings by law' },
+    ]}
+  />
+
+  <KSection id="states" title="Find your state" meta={`${all.length} places`} point={'A "delivery rule" says that a drug maker may not deny or restrict 340B drugs going to a pharmacy under contract with a hospital or clinic. A "payment rule" says that an insurer, a pharmacy benefit manager (PBM) or both may not pay a pharmacy less or treat it differently because of 340B. In some states it binds only the PBM.'}>
+    <div class="k-prose">
+      <p>340B lets hospitals and clinics buy drugs at a discount, and a contract pharmacy is an outside one that fills their prescriptions.</p>
+    </div>
     <KBar label="Narrow the table">
       <KFilter
         list="pairs-by-state-rows"
@@ -185,7 +185,7 @@ const parts = [
     </KNoted>
   </KSection>
 
-  <KSection id="years" title="Payment rules came first" point={`By the end of ${early}, ${by('payment', early).length} states had passed a payment rule and ${numberWord(by('delivery', early).length)}, ${namesOf(by('delivery', early))}, a delivery rule. By the end of ${busiest.year} it was ${by('payment', busiest.year).length} and ${by('delivery', busiest.year).length}.`}>
+  <KSection id="years" title="Payment rules came first" meta={`${years[0]!.year} to ${years.at(-1)!.year}`} point={`By the end of ${early}, ${by('payment', early).length} states had passed a payment rule and ${numberWord(by('delivery', early).length)}, ${namesOf(by('delivery', early))}, a delivery rule. By the end of ${busiest.year} it was ${by('payment', busiest.year).length} and ${by('delivery', busiest.year).length}.`}>
     <KTable
       id="pairs-by-year"
       title="First law of each kind, by the year of the session that passed it"
@@ -199,12 +199,12 @@ const parts = [
       source={source}
     />
     <KNoted>
-      <p>In {numberWord(oneAct.length)} states, one act brought both rules: {namesOf(oneAct)}.</p>
+      <p>In {numberWord(oneAct.length)} states, one act brought both rules: {namesOf(oneAct)}. {busiest.newBoth.length} of the {years.at(-1)!.both} states with both got both in {busiest.year}, when {busiest.delivery.length} states passed their first delivery rule.</p>
       <Fragment slot="note">A law can be passed in one year and begin in the next. This table goes by the year it was passed.</Fragment>
     </KNoted>
   </KSection>
 
-  <KSection id="ends" title="End dates written in the law" point={`We searched the saved text of all ${laws.length} laws for an end date on a 340B rule. ${numberWordCap(ending.length)} carry one that is still to come, and ${numberWord(whole.length)} of them ends a whole rule: ${namesOf(whole.map((l) => ({ code: l.law.state })))}'s delivery rule.`}>
+  <KSection id="ends" title="End dates written in the law" meta={`${ending.length} laws`} point={`We searched the saved text of all ${laws.length} laws for an end date on a 340B rule. ${numberWordCap(ending.length)} carry one that is still to come, and ${numberWord(whole.length)} of them ends a whole rule: ${namesOf(whole.map((l) => ({ code: l.law.state })))}'s delivery rule.`}>
     <KTable
       id="pairs-ends"
       title="What ends, and when"
@@ -232,7 +232,7 @@ const parts = [
     </KNoted>
   </KSection>
 
-  <KSection id="hard" title="Laws that were hard to place" point={`${numberWordCap(hard.length)} laws cover less than others with the same rule, are under a court order, or left us with a question. The table shows how we counted each, so you can count it your own way.`}>
+  <KSection id="hard" title="Laws that were hard to place" meta={`${hard.length} laws`} point={`${numberWordCap(hard.length)} laws cover less than others with the same rule, are under a court order, or left us with a question. The table shows how we counted each, so you can count it your own way.`}>
     <KTable
       id="pairs-hard"
       title="How we counted each, and why it was not simple"
@@ -252,7 +252,7 @@ const parts = [
     </KNoted>
   </KSection>
 
-  <KSection id="neither" title={`The ${neither.length} with neither rule in our table`} point="We searched for laws that name the 340B program. A state may have a general law on pharmacy payment that also reaches a 340B pharmacy, and our table would not show it.">
+  <KSection id="neither" title={`The ${neither.length} with neither rule in our table`} meta={`${neither.length} places`} point="We searched for laws that name the 340B program. A state may have a general law on pharmacy payment that also reaches a 340B pharmacy, and our table would not show it.">
     <KTable
       id="pairs-neither"
       title="What we know of each"

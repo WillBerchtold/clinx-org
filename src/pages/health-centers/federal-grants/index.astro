@@ -8,7 +8,6 @@
  */
 import KPage from '../../../components/kit/KPage.astro';
 import KHead from '../../../components/kit/KHead.astro';
-import KActions from '../../../components/kit/KActions.astro';
 import KSection from '../../../components/kit/KSection.astro';
 import KSplit from '../../../components/kit/KSplit.astro';
 import KNoted from '../../../components/kit/KNoted.astro';
@@ -16,10 +15,13 @@ import KAtlasMap from '../../../components/kit/KAtlasMap.astro';
 import KMultiples from '../../../components/kit/KMultiples.astro';
 import KTable from '../../../components/kit/KTable.astro';
 import KDownloads from '../../../components/kit/KDownloads.astro';
+import KEvidence from '../../../components/kit/KEvidence.astro';
+import KSteps from '../../../components/kit/KSteps.astro';
+import KFindings from '../../../components/kit/KFindings.astro';
 import KSideNav from '../../../components/kit/KSideNav.astro';
 import { ACT_PATH } from '../../../lib/act-2290';
 import { atlasMapSvg } from '../../../lib/atlas-map';
-import { count, type Source } from '../../../lib/kit';
+import { count, type Finding, type Source } from '../../../lib/kit';
 import {
   CELLS,
   COVID,
@@ -66,19 +68,18 @@ const day = grantsDay();
 const yearsFile: Source = { href: `${GRANTS_DATA}years.csv`, label: 'Reports to HRSA, by year (years.csv)', date: `copied ${day}` };
 const statesFile: Source = { href: `${GRANTS_DATA}states.csv`, label: 'Reports to HRSA, by state (states.csv)', date: `copied ${day}` };
 
-const lead = {
-  main: {
+const figures: Finding[] = [
+  {
     figure: change(from.all, to.all).replace('−', ''),
     say: `less in federal health center grants in ${to.year} than in ${from.year}, at the ${count(same)} health centers that reported both years: ${bigDollars(to.all)}, down from ${bigDollars(from.all)}. ${COVID} money fell by more than the whole drop.`,
     source: yearsFile,
     calculated: true,
   },
-  rest: [
     { figure: bigDollars(from.covid - to.covid), say: `is the fall in ${COVID} money. The whole drop was smaller, ${bigDollars(from.all - to.all)}, because the base grant went up.`, source: yearsFile, calculated: true },
     { figure: perPatient(to.base, to.patients), say: `was the base grant for each patient in ${to.year}, against ${perPatient(from.base, from.patients)} in ${from.year}. Consumer prices rose ${dearer} in between, so each of those dollars buys less.`, source: yearsFile, calculated: true },
     { figure: `${count(fewerMorePatients)} of ${count(same)}`, say: `health centers saw more patients in ${to.year} than in ${from.year} and drew fewer grant dollars.`, source: { ...yearsFile, href: `${GRANTS_DATA}centers.csv`, label: 'Reports to HRSA, by health center (centers.csv)' }, calculated: true },
-  ],
-};
+  
+];
 
 // The map: every place with a health center opens its own page.
 const onMap = new Map(states.map((s) => [s.code, s]));
@@ -168,15 +169,36 @@ const files = GRANT_FILES.map((f) => ({ href: `${GRANTS_DATA}${f.name}`, file: f
     slot="head"
     title="Federal grants to health centers"
     trail={[{ label: 'ClinX', href: '/' }, { label: HC_NAME, href: HC_HOME }, { label: 'Federal grants' }]}
-    why={`The ${count(same)} federally qualified health centers (FQHCs) with a HRSA grant that filed for both ${from.year} and ${to.year} drew ${bigDollars(to.all)} in health center grants in ${to.year}, down from ${bigDollars(from.all)}, because one-time ${COVID} money is running out. The base grant, which includes the supplements HRSA adds to it, was about the same for each patient in ${to.year} as in ${from.year}, while consumer prices rose ${dearer}.`}
-    reader="Health center managers and board members, and anyone who reports or works on their funding,"
-    use="use this page to find a health center’s five years, see its state, and see what changed across the country, as reported to HRSA."
+    answer={`Health center grants to the ${count(same)} federally qualified health centers (FQHCs) that filed for both years fell from ${bigDollars(from.all)} in ${from.year} to ${bigDollars(to.all)} in ${to.year}, as one-time ${COVID} money runs out.`}
     updated={day}
     source={{ href: books[String(last.year)]!.url, label: `HRSA’s health center reports for ${last.year} (Excel file)` }}
-    lead={lead}
-  >
-    <KActions slot="next" actions={[{ href: '#find', label: 'Find your health center', kind: 'ghost' }, { href: '#law', label: 'The law behind the money', kind: 'ghost' }]} />
-  </KHead>
+  />
+
+  <KEvidence slot="evidence" title="Grants drawn each year">
+    <KMultiples
+      id="years-chart"
+      label="Grants drawn each year, all health centers together"
+      items={[chart('All grants', 'all'), chart('Base grant', 'base'), chart('COVID-19 grants', 'covid')]}
+      scale="shared"
+      ends={[String(first.year), String(last.year)]}
+      source={yearsFile}
+    />
+    <Fragment slot="note">The base grant, which includes the supplements HRSA adds to it, was about the same for each patient in {to.year} as in {from.year}, while consumer prices rose {dearer}. The charts add up every report of each year, so they are not the same health centers throughout.</Fragment>
+  </KEvidence>
+
+  <KSteps
+    slot="next"
+    id="next"
+    title="What to look at next"
+    items={[
+      { title: 'Find your health center', say: 'Pick a state, then open a health center for every year it reported.', href: '#find', action: 'Pick a state' },
+      { title: 'See when the money ends', say: 'Two sources pay these grants, and one has an end date.', href: '#law', action: 'Read the law' },
+    ]}
+  />
+
+  <KSection id="figures" title="The main figures" meta={`${figures.length} figures`}>
+    <KFindings items={figures} />
+  </KSection>
 
   <KSplit id="find" label="Pick a state" title="Find your health center">
     <Fragment slot="say">
@@ -190,14 +212,6 @@ const files = GRANT_FILES.map((f) => ({ href: `${GRANTS_DATA}${f.name}`, file: f
   </KSplit>
 
   <KSection id="years" title="Year by year" point={`The base grant stayed between ${bigDollars(Math.min(...years.map((y) => y.base)))} and ${bigDollars(Math.max(...years.map((y) => y.base)))} a year. The ${COVID} money peaked in ${from.year} and has fallen every year since.`}>
-    <KMultiples
-      id="years-chart"
-      label="Grants drawn each year, all health centers together"
-      items={[chart('All grants', 'all'), chart('Base grant', 'base'), chart('COVID-19 grants', 'covid')]}
-      scale="shared"
-      ends={[String(first.year), String(last.year)]}
-      source={yearsFile}
-    />
     <KTable
       id="years-table"
       title={`Every report of each year, ${first.year} to ${last.year}`}
@@ -320,6 +334,7 @@ const files = GRANT_FILES.map((f) => ({ href: `${GRANTS_DATA}${f.name}`, file: f
       {
         label: 'On this page',
         links: [
+          { href: '#figures', label: 'The main figures' },
           { href: '#find', label: 'Find your health center' },
           { href: '#years', label: 'Year by year' },
           { href: '#same', label: 'The same health centers' },

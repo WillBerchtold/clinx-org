@@ -9,7 +9,6 @@
  */
 import KPage from '../../../components/kit/KPage.astro';
 import KHead from '../../../components/kit/KHead.astro';
-import KActions from '../../../components/kit/KActions.astro';
 import KFindings from '../../../components/kit/KFindings.astro';
 import KSection from '../../../components/kit/KSection.astro';
 import KMultiples from '../../../components/kit/KMultiples.astro';
@@ -17,6 +16,8 @@ import KTable from '../../../components/kit/KTable.astro';
 import KMore from '../../../components/kit/KMore.astro';
 import KMoreList from '../../../components/kit/KMoreList.astro';
 import KDownloads from '../../../components/kit/KDownloads.astro';
+import KEvidence from '../../../components/kit/KEvidence.astro';
+import KSteps from '../../../components/kit/KSteps.astro';
 import KSideNav from '../../../components/kit/KSideNav.astro';
 import { count, type Cell, type Finding, type Source } from '../../../lib/kit';
 import {
@@ -63,7 +64,7 @@ const [dental, schools] = [changesOf('dental'), changesOf('schools')];
 const throughout = dentalThroughout();
 const left = notInLatest();
 
-const findings: Finding[] = [
+const figures: Finding[] = [
   {
     figure: count(throughout.dental),
     say: `of the ${count(throughout.reporting)} health centers that reported every year from ${from.year} to ${to.year} had dental patients in all five. ${count(dental.toSome.length)} went from none to some, and ${count(dental.toNone.length)} from some to none. ClinX does not name ${count(unnamed(dental))} more, because their own reports did not confirm the change.`,
@@ -185,18 +186,12 @@ const files = CARE_FILES.map((f) => ({ href: `${CARE_DATA}${f.name}`, file: f.na
     slot="head"
     title="Where care at health centers changed, by their own reports"
     trail={[{ label: 'ClinX', href: '/' }, { label: HC_NAME, href: HC_HOME }, { label: CARE_NAME }]}
-    why={`In ${to.year}, ${count(to.dental.centers)} of ${count(to.all)} federally qualified health centers (FQHCs) with a HRSA grant reported dental patients, and ${count(to.schools.centers)} reported patients at sites in schools. This page follows four kinds of care from ${from.year} to ${to.year}, and names the health centers whose dental or school figures changed between 0 and some patients, when a second figure agrees.`}
-    reader="Health center planners, primary care associations, state officials and reporters"
-    use="use this page to see where the reports changed, and which health center to ask about it."
+    answer={`In ${to.year}, ${count(to.dental.centers)} of ${count(to.all)} federally qualified health centers (FQHCs) with a HRSA grant reported dental patients, and ${count(to.schools.centers)} reported patients at sites in schools.`}
     updated={day}
     source={{ href: books[String(to.year)]!.url, label: `HRSA’s health center reports for ${to.year} (Excel file)` }}
-  >
-    <KActions slot="next" actions={[{ href: CARE_LIST, label: 'Find a health center', kind: 'ghost' }, { href: '#states', label: 'See each state', kind: 'ghost' }]} />
-  </KHead>
+  />
 
-  <KFindings slot="findings" items={findings} />
-
-  <KSection id="years" title="Year by year" point={`About as many health centers reported dental care in ${to.year} as in ${from.year}. The same is true of prenatal care beyond a referral. More reported care at schools. Opioid medication is in the table and not in the charts, because HRSA changed which patients count three times.`}>
+  <KEvidence slot="evidence" title="Health centers that reported each kind of care">
     <KMultiples
       id="years-chart"
       label="Health centers that reported each kind of care, by year"
@@ -206,6 +201,25 @@ const files = CARE_FILES.map((f) => ({ href: `${CARE_DATA}${f.name}`, file: f.na
       ends={[String(from.year), String(to.year)]}
       source={yearsFile}
     />
+    <Fragment slot="note">Each line counts health centers, not patients. Part of the rise in care at schools may be better counting. Opioid medication is not drawn, because HRSA has changed, three times, which patients it counts.</Fragment>
+  </KEvidence>
+
+  <KSteps
+    slot="next"
+    id="next"
+    title="What to look at next"
+    items={[
+      { title: 'Look up a health center', say: 'See what each one reported, by name, state or kind of care.', href: CARE_LIST, action: 'Open the list' },
+      { title: 'See your state', say: 'Health centers that reported dental care and care at schools.', href: '#states', action: 'State by state' },
+      { title: 'Before you read a change', say: 'A 0 can be a mistake, and these reports do not say why.', href: '#limits', action: 'What they cannot tell you' },
+    ]}
+  />
+
+  <KSection id="figures" title="The main figures" meta={`${figures.length} figures`}>
+    <KFindings items={figures} />
+  </KSection>
+
+  <KSection id="years" title="Year by year" point={`About as many health centers reported dental care in ${to.year} as in ${from.year}. The same is true of prenatal care beyond a referral. More reported care at schools.`}>
     <KTable
       id="years-table"
       title="Health centers and their patients"
@@ -310,7 +324,7 @@ const files = CARE_FILES.map((f) => ({ href: `${CARE_DATA}${f.name}`, file: f.na
     </div>
   </KSection>
 
-  <KSection id="opioid" title="Medication for opioid use disorder" point={`${count(from.opioid.none)} health centers reported 0 patients on this medication in ${from.year}, and ${count(to.opioid.none)} in ${to.year}. HRSA changed which patients count three times in those years, so this is not a count of health centers that began to give it.`}>
+  <KSection id="opioid" title="Medication for opioid use disorder" point={`${count(from.opioid.none)} health centers reported 0 patients on this medication in ${from.year}, and ${count(to.opioid.none)} in ${to.year}. In those years HRSA changed, three times, which patients it counts, so this is not a count of health centers that began to give it.`}>
     <KTable
       id="opioid-table"
       title="The question and the answers, year by year"
@@ -391,6 +405,7 @@ const files = CARE_FILES.map((f) => ({ href: `${CARE_DATA}${f.name}`, file: f.na
       {
         label: 'On this page',
         links: [
+          { href: '#figures', label: 'The main figures' },
           { href: '#years', label: 'Year by year' },
           { href: '#dental', label: 'Dental care' },
           { href: '#schools', label: 'Care at schools' },

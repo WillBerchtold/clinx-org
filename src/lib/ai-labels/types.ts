@@ -52,6 +52,8 @@ export interface Label {
   name: Compared;
   /** The page's title, where "what its public terms say" would not be true of the documents read. */
   title?: string;
+  /** The page's opening line, where "its public terms" or the figure alone would not be true or plain. */
+  limit?: string;
   kind: string;
   maker: string;
   /** "Terms of 22 June 2026", or what stands in for a date. */

@@ -1,19 +1,16 @@
 ---
 /**
  * The sections of the page of one kind of 340B law (src/pages/laws/[slug]): every law of that kind with
- * its state, its name and what it does, each opening on its state's page; what to know before relying on one; the map of the states that have
- * one; and the other kinds. Everything shown comes from the dataset's laws table (src/lib/laws.ts).
+ * its state, its name and what it does, each opening on its state's page; what to know before relying on one; and the other kinds. Everything shown comes from the dataset's laws table (src/lib/laws.ts).
  */
 import KSection from './kit/KSection.astro';
 import KBar from './kit/KBar.astro';
 import KFilter from './kit/KFilter.astro';
 import KTable from './kit/KTable.astro';
 import KLinks from './kit/KLinks.astro';
-import KNoted from './kit/KNoted.astro';
-import KAtlasMap from './kit/KAtlasMap.astro';
 import LawsRely from './LawsRely.astro';
 import { kindRows, lawLinkLabel, lawsSource } from '../lib/kit-laws';
-import { buildDay, checkLine, getLaws, lawName, lawsMapCards, lawsMapSvg, lawsOfKind, lawsPath, type KindInfo } from '../lib/laws';
+import { buildDay, checkLine, getLaws, lawName, lawsOfKind, lawsPath, type KindInfo } from '../lib/laws';
 import { REPORTING_LAWS_PATH } from '../lib/reporting-laws';
 import { stateName } from '../lib/states';
 
@@ -36,7 +33,7 @@ const long = rows.length > 8;
 const hint = `${stateName(own[0]!.state)}, or pharmacy`;
 ---
 
-<KSection id="laws" title="The laws">
+<KSection id="laws" title="The laws" meta={`${own.length} ${own.length === 1 ? 'law' : 'laws'}`}>
   {kind.kind === 'reporting' && (
     <div class="k-prose">
       <p>When each report is due, and what each law says if one is late: <a href={REPORTING_LAWS_PATH}>Report due dates and penalties</a>.</p>
@@ -65,18 +62,6 @@ const hint = `${stateName(own[0]!.state)}, or pharmacy`;
 </KSection>
 
 <LawsRely limitsOnStatePage />
-
-<KSection id="states" title="Where these laws are">
-  <KNoted>
-    <KAtlasMap
-      svg={lawsMapSvg(laws, 'kind-laws-map', { kind: kind.kind })}
-      legend={[{ tone: 'has', label: 'Has a law of this kind' }, { tone: 'none', label: 'None listed' }]}
-      rest="Point at a state to see how many laws of this kind it has."
-      cards={lawsMapCards(laws, { kind: kind.kind })}
-    />
-    <Fragment slot="note">Source: <a href={source.href}>{source.label}</a>, {source.date}.</Fragment>
-  </KNoted>
-</KSection>
 
 <KSection id="kinds" title="Other kinds of law" point="A law that does two things is counted under both.">
   <KLinks rows={kindRows(laws, (k) => k !== kind.kind)} label="Other kinds of law" />

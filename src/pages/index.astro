@@ -1,35 +1,17 @@
 ---
+import '../styles/home.css';
 import KPage from '../components/kit/KPage.astro';
-import KHead from '../components/kit/KHead.astro';
-import KChoice from '../components/kit/KChoice.astro';
-import KSection from '../components/kit/KSection.astro';
-import KSplit from '../components/kit/KSplit.astro';
-import KLinks from '../components/kit/KLinks.astro';
-import Scorecard from '../components/choices/Scorecard.astro';
-import Patients from '../components/choices/Patients.astro';
-import Cover from '../components/choices/Cover.astro';
-import Week from '../components/choices/Week.astro';
+import KEvidence from '../components/kit/KEvidence.astro';
+import MakerGrid from '../components/ai/MakerGrid.astro';
 import { founderNode, organizationNode, siteNode } from '../lib/structured-data';
-import { HC_NAME, PROJECT_NAME } from '../lib/site';
+import { HC_NAME } from '../lib/site';
 import { RECORDS_PATH } from '../lib/hc-records';
-import { COMPARED } from '../lib/ai-samples';
-import { must } from '../lib/kit';
-import { NAV } from '../lib/nav';
 
-// The lead card is the investigation. Its sentence names how many makers were read: a tenth maker stops the build here.
-must(Object.keys(COMPARED).length === 9, 'The home page says nine makers of AI note-takers were read; the count has changed');
-// The other pages of the AI section, as the menu names them.
-const aiPages = NAV.flatMap((item) => ('items' in item && item.home === '/ai/' ? item.items : [])).filter((link) => link.href !== '/ai/who-pays/');
-
+// What most readers come for, after the lead story and the way in for patients. Every other page is in the menu.
 const areas = [
-  { title: 'Who pays when AI goes wrong?', subject: 'who pays when AI goes wrong', href: '/ai/who-pays/', preview: Cover,
-    say: 'Nine AI note-taker makers’ public documents: none promises to cover a clinic over a wrong note. A signed contract may differ.', action: 'Read who pays when AI goes wrong' },
-  { title: PROJECT_NAME, href: '/scorecard/', preview: Scorecard,
-    say: 'Choose a state to see the 340B reports it has made public.', action: 'Open the 340B Scorecard' },
-  { title: HC_NAME, href: RECORDS_PATH, preview: Patients,
-    say: 'Look up a center’s patients, visits and revenue by year.', action: 'Find health centers' },
-  { title: 'Tools', href: '/tools/', preview: Week,
-    say: 'Build a staff schedule or check a workbook for errors.', action: 'Open Tools' },
+  { title: '340B by state', say: 'Pick a state to see what it makes public.', href: '/scorecard/', action: 'Pick a state' },
+  { title: HC_NAME, say: 'Look up a center’s patients, visits and, where HRSA publishes it, revenue.', href: RECORDS_PATH, action: 'Find a center' },
+  { title: 'Tools', say: 'Build a staff schedule or check a workbook for errors.', href: '/tools/', action: 'Open the tools' },
 ];
 ---
 
@@ -40,61 +22,34 @@ const areas = [
   about={[siteNode(), organizationNode(), founderNode()]}
   description="Look up 340B filings and health center records. Plan a clinic schedule or check a workbook in your browser."
 >
-  <KHead
-    slot="head"
-    hero
-    compact
-    title="Open data, reporting and tools for clinics"
-    reader="Clinics, reporters and policy staff"
-    use="can read what 340B filings, health center reports and AI tools’ contracts say, each traced to its source."
-    why="ClinX is built by Will Berchtold, who works at a health center."
-  >
-    <a class="k-head-search" href="/search/" data-search-open>
-      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-        <circle cx="8" cy="8" r="6" /><path d="M12.5 12.5 18 18" />
-      </svg>
-      Search ClinX
-    </a>
-  </KHead>
-  <KChoice id="work" label="Explore ClinX" items={areas} />
+  {/* The home page has no section to go back to and no one answer: its title says what is here, and the two ways in stand beside it. */}
+  <header slot="head" class="k-head home-head" data-k-part="head">
+    <h1 data-k-answer>Open data, reporting and tools for clinics</h1>
+    <div class="k-head-say">
+      <a class="home-search" href="/search/" data-search-open>
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><circle cx="8.5" cy="8.5" r="6" /><path d="M13 13l5 5" /></svg>
+        <span>Search a state, a health center or a law</span>
+      </a>
+      <p class="home-patients"><a href="/patients/"><b>For patients</b> Your insurer said no, or care is stuck? See what to <span class="home-go">do<span aria-hidden="true"> →</span></span></a></p>
+    </div>
+  </header>
 
-  <KSplit id="work-ai" title="AI in Healthcare">
-    <Fragment slot="say">
-      <p>What we know today, the rules by state and what comes next.</p>
-      <div class="btn-row"><a class="btn ghost" href="/ai/">Open AI in Healthcare</a></div>
-    </Fragment>
-    <KLinks label="AI in Healthcare" rows={aiPages.map((link) => ({ href: link.href, title: link.label, ...(link.note ? { say: link.note } : {}) }))} />
-  </KSplit>
+  <KEvidence slot="evidence">
+    <div class="home-lead">
+      <h2><a href="/ai/who-pays/">Who pays when AI goes wrong?</a></h2>
+      <a class="k-go" href="/ai/who-pays/">Read the story<span aria-hidden="true">→</span></a>
+    </div>
+    <MakerGrid />
+    <Fragment slot="note">From public terms and contracts. A contract you signed may say something else.</Fragment>
+  </KEvidence>
 
-  <KSplit id="work-data" title="More public data">
-    <Fragment slot="say">
-      <p>States publish different parts of their 340B reports. The figures aren’t directly comparable across states.</p>
-    </Fragment>
-    <KLinks label="Public data" rows={[
-      { href: '/registry/', title: '340B registry history', say: 'How contract pharmacy arrangements changed month by month.' },
-      { href: '/laws/', title: 'State laws', say: 'What each state has enacted on 340B.' },
-      { href: '/bills/', title: 'Bills', say: 'Proposals in Congress and the states.' },
-      { href: '/calendar/', title: '340B calendar', say: 'Hearings and federal deadlines.' },
-      { href: '/health-centers/', title: 'Health center funding and payment', say: 'Grant opportunities, shortage areas and Medicare rates.' },
-    ]} />
-  </KSplit>
-
-  <KSection id="ways" title="How the work is done" point="ClinX holds itself to the same rules on every page.">
-    <KLinks
-      label="The rules, each with the page that explains it"
-      rows={[
-        { href: '/methods/', meta: 'Methods', title: 'Every figure has a source', say: 'Every 340B report and health center record is read twice, and the two reads are compared. Filed figures are kept as filed and nothing is estimated. Measures are calculated from the filed figures, and small patient counts are withheld.' },
-        { href: '/writing/check-a-page/', meta: 'A guide', title: 'The tools can be tested', say: 'A short guide shows three ways to see for yourself what a tool sends.' },
-        { href: '/about/#rules', meta: 'About', title: 'Analysis is signed', say: 'The data pages show what was filed and how each measure is calculated, and grade no filer. Opinion is kept under Writing, with a name on it and links to the data it uses.' },
-        { href: '/data/', meta: 'Data', title: 'Open to reuse', say: 'The data is free under CC BY 4.0 and the code under MIT, so anyone can check a figure or build their own version.' },
-      ]}
-    />
-  </KSection>
-
-  <KSplit id="maker" title="Built by someone who does the work">
-    <Fragment slot="say">
-      <div class="btn-row"><a class="btn ghost" href="/about/">About Will and ClinX</a></div>
-    </Fragment>
-    <KLinks label="Other products" rows={[{ href: '/products/', title: 'ReferralFinderX', say: 'A directory of specialist offices for referral teams, built by the same person. It is separate from ClinX.' }]} />
-  </KSplit>
+  <ul class="home-areas" aria-label="Explore ClinX">
+    {areas.map((a) => (
+      <li>
+        <h2>{a.title}</h2>
+        <p>{a.say}</p>
+        <a class="k-go" href={a.href}>{a.action}<span aria-hidden="true">→</span></a>
+      </li>
+    ))}
+  </ul>
 </KPage>

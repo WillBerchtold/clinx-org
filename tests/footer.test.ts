@@ -29,9 +29,9 @@ describe('The footer', () => {
     expect(foot(grown)).toEqual(foot());
   });
 
-  it('holds 15 links, and three more that the layout writes: home, the other product and the way back to the top', () => {
+  it('holds 16 links, and three more that the layout writes: home, the other product and the way back to the top', () => {
     const f = foot();
-    expect([f.sections.length, f.work.length, f.maker.length, f.terms.length]).toEqual([3, 4, 5, 2]);
+    expect([f.sections.length, f.work.length, f.maker.length, f.terms.length]).toEqual([3, 5, 5, 2]);
     expect(OTHER_PRODUCTS).toHaveLength(1);
     expect(footer.match(/<a /g)).toHaveLength(4 + 3);
     for (const list of ['sections', 'work', 'maker', 'terms']) expect(footer.match(new RegExp(`footer\\.${list}\\.map\\(`, 'g')), list).toHaveLength(1);
@@ -49,8 +49,6 @@ describe('The footer', () => {
       // A section with a front page leads to it.
       if (groups[i]!.home !== undefined) expect(s.href).toBe(groups[i]!.home);
     }
-    // 340B has no front page: it leads to the Scorecard, the first page of its list.
-    expect(sections.find((s) => s.label === '340B')!.href).toBe(groups.find((g) => g.label === '340B')!.items[0]!.href);
   });
 
   it('takes the names and addresses of the plain links from the menu, and leaves none out', () => {

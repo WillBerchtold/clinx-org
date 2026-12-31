@@ -26,6 +26,7 @@ const side = {
 
 <KPage
   type="story"
+  fold
   title="Data dictionary: the 340B dataset, column by column"
   crumbs={[{ name: 'Data', path: '/data/' }, { name: 'Data dictionary', path: '/data/dictionary/' }]}
   description="What each file of ClinX’s 340B state filings dataset holds, column by column: filings, entities, line items, measures, discrepancies, vendors, attachments and the state laws files."
@@ -34,9 +35,7 @@ const side = {
     slot="head"
     title="Data dictionary"
     trail={[{ label: 'ClinX', href: '/' }, { label: 'Data', href: '/data/' }, { label: 'Data dictionary' }]}
-    why="What each file of the 340B dataset holds, column by column."
-    reader="Anyone reading a file of the 340B dataset"
-    use="can look up what a column means before using it."
+    answer="What each file of the 340B dataset holds, column by column."
   />
 
   <KSection id="about" title="Where these words come from">
@@ -49,7 +48,7 @@ const side = {
   </KSection>
   {
     fileSections.map((s) => (
-      <KSection id={s.id} title={s.title} label="Data dictionary">
+      <KSection id={s.id} title={s.title}>
         <KDoc id={`doc-${s.id}`} blocks={s.blocks} file={DOC_FILE} source={docSource} />
       </KSection>
     ))

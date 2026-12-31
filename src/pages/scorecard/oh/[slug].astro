@@ -4,7 +4,9 @@ import KHead from '../../../components/kit/KHead.astro';
 import KFindings from '../../../components/kit/KFindings.astro';
 import KFacts from '../../../components/kit/KFacts.astro';
 import KSection from '../../../components/kit/KSection.astro';
-import KNoted from '../../../components/kit/KNoted.astro';
+import KEvidence from '../../../components/kit/KEvidence.astro';
+import KBars from '../../../components/kit/KBars.astro';
+import KSteps from '../../../components/kit/KSteps.astro';
 import KTable from '../../../components/kit/KTable.astro';
 import KDownloads from '../../../components/kit/KDownloads.astro';
 import KPager from '../../../components/kit/KPager.astro';
@@ -19,6 +21,7 @@ import { stateName } from '../../../lib/states';
 import { WITHHELD_SENTENCE, besideCells, blankOrDash, filledUses, isDash, otherCellText, showCell, textOf, typedHtml, typedId, formatDollars, type ShownCell } from '../../../lib/workbook';
 import { centerPath } from '../../../lib/hc-records';
 import { listedElsewhere, reportFor } from '../../../lib/ohio-grants';
+import { ACCOUNTING_PATH } from '../../../lib/ohio-pages';
 import { otherSheetsLine, otherSheetsOf } from '../../../lib/workbook-sheets';
 import { costOnlyMark } from '../../../lib/ohio-money';
 import { SPLIT_MARK, SPLIT_MARK_BUT_ONE, payerSplits, saysSplit, splitRatios } from '../../../lib/workbook-split';
@@ -270,13 +273,46 @@ const paid = spec.sections.flatMap((section): Finding[] => {
   const say = PAID[section.id];
   return last && shown?.kind === 'figure' && say ? [{ figure: shown.text, say: say + beside(last.schedule), source: { href: `#${section.id}`, label: section.heading } }] : [];
 });
-const findings: Finding[] =
-  paid.length >= 2
-    ? paid
-    : [
-        { figure: String(sections.filter((s) => s.holds).length), say: `of the template's ${sections.length} sections on drugs hold a figure in this ${spec.noun}.`, source: { href: `#${spec.sections[0]!.id}`, label: spec.sections[0]!.heading }, calculated: true },
-        { figure: count(npis.length), say: `${npis.length === 1 ? 'cell gives' : 'cells give'} the filer's National Provider Identifiers (NPIs).`, source: { href: '#identity', label: `The filer in the ${spec.noun}` }, calculated: true },
-      ];
+// With two payments totals or more the page opens on them, as bars; what each leaves out stands under the picture.
+// With fewer there is nothing to set side by side, so it says what the workbook holds and draws no picture.
+const WAY_NAMES: Readonly<Record<string, string>> = { 'in-house': 'Dispensed in house', contract: 'Contract pharmacies', administered: 'Drugs administered' };
+const NOT_GIVEN: Readonly<Record<string, string>> = { 'in-house': 'on drugs dispensed in house', contract: 'through contract pharmacies', administered: 'on drugs administered' };
+const paidBars = spec.sections.flatMap((section) => {
+  const last = section.tables.filter((t) => t.unit === 'usd').at(-1);
+  if (!last) return [];
+  const blocks = blocksOf(view, last.schedule);
+  if (blocks.length > 1) {
+    const sum = sumCells([view], [[last.schedule, 'total']]);
+    return [{ name: WAY_NAMES[section.id]!, value: Number(scaledToText(sum.value)), shown: sum.shown, note: `the Total cells of ${blocks.length} blocks, added by ClinX.` }];
+  }
+  const shown = showCell(at(last.schedule, 'total'), 'usd');
+  return shown.kind === 'figure' ? [{ name: WAY_NAMES[section.id]!, value: Number(shown.sort), shown: shown.text, note: beside(last.schedule).trim() }] : [];
+});
+// A total the opening cannot give is said beside it, so what it does give is not read as the whole.
+const notGiven = spec.sections.flatMap((section) => {
+  const last = section.tables.filter((t) => t.unit === 'usd').at(-1);
+  if (!last || blocksOf(view, last.schedule).length > 1) return [];
+  const shown = showCell(at(last.schedule, 'total'), 'usd');
+  if (shown.kind === 'figure' || shown.kind === 'withheld' || (section.id === 'administered' && errorTotal !== '')) return [];
+  const cell = `The Total cell for payments ${NOT_GIVEN[section.id]}`;
+  return isDash(shown.text) ? [`${cell} is blank.`] : [`${cell} holds ${shown.text}, which cannot be read as a number, so it is not shown here.`];
+});
+// A row of nothing but zeros is not a picture.
+const totalled = paid.length >= 2;
+const pictured = totalled && paidBars.some((b) => b.value > 0);
+const sparse: Finding[] = [
+  { figure: String(sections.filter((s) => s.holds).length), say: `of the template's ${sections.length} sections on drugs hold a figure in this ${spec.noun}.`, source: { href: `#${spec.sections[0]!.id}`, label: spec.sections[0]!.heading }, calculated: true },
+  { figure: count(npis.length), say: `${npis.length === 1 ? 'cell gives' : 'cells give'} the filer's National Provider Identifiers (NPIs).`, source: { href: '#identity', label: `The filer in the ${spec.noun}` }, calculated: true },
+];
+const kind = first.kindName !== '' ? first.kindName : 'Covered entity';
+const BY: Readonly<Record<string, string>> = { 'Dispensed in house': 'for drugs dispensed in house', 'Contract pharmacies': 'through contract pharmacies', 'Drugs administered': 'for drugs administered' };
+const phrases = paidBars.map((b) => `${b.shown} ${BY[b.name]}`);
+const answer = totalled
+  ? `The Total cells of this ${period} ${spec.noun} give payments of ${listed(phrases)}.`
+  : `${kind}, ${state}, ${period}. This ${spec.noun} holds figures in ${sparse[0]!.figure} of the template’s ${sections.length} sections on drugs.`;
+const nameNote = view.name !== ''
+  ? `The name is HRSA's, from its public list of covered entities read on ${formatDate(listDate)}.${elsewhere ? ` The list gives this ID an address in ${elsewhere.city}, ${stateName(elsewhere.state)}.` : ''} The ${spec.noun} prints the 340B ID and no name.`
+  : `HRSA's list of covered entities does not hold this ID, so the page shows the ID as the ${spec.noun} gives it. The ${spec.noun} prints no name.`;
 
 // A health center whose 340B ID and report to HRSA share one grant number: a link to that report. Never on a name.
 const report = reportFor(filing.filingId);
@@ -311,25 +347,45 @@ const amountColumn = { key: 'amount', label: 'Amount' };
     slot="head"
     title={view.title}
     trail={[{ label: '340B Scorecard', href: '/scorecard/' }, { label: state, href: stateHref }, { label: `${filing.reportingYear} ${spec.noun}` }]}
-    why={`${first.kindName !== '' ? first.kindName : 'Covered entity'}, ${state}, ${period}. Everything below is as the ${spec.noun} ${spec.asWord} it: dollar figures are shown to the cent, counts as ${spec.asWord}. Each section follows the ${spec.agency}'s template, in its order and words.`}
-    reader={`Clinic and hospital 340B program staff, and people who follow ${state}'s reporting law,`}
-    use={`use this page to read one filer's figures by payer, see what it reports for costs and uses of the money, and check any figure against the cell of the ${spec.noun} it was read from.`}
+    answer={answer}
+    {...(pictured ? {} : { caveat: nameNote })}
     updated={retrieved}
     source={{ href: filing.sourceUrl, label: `The ${spec.noun} (Excel)` }}
   />
 
-  <KFindings slot="findings" items={findings}>{errorTotal !== '' && <Fragment slot="note">{errorTotal}</Fragment>}</KFindings>
+  {
+    pictured ? (
+      <KEvidence slot="evidence" title="Payments reported, by how the drug reached the patient" point={`${kind}, ${state}, ${period}. As stored in the ${spec.noun}, not audited.`}>
+        <KBars rows={paidBars.map((b) => ({ name: b.name, value: b.value, shown: b.shown }))} />
+        <Fragment slot="note">
+          {paidBars.filter((b) => b.note !== '').map((b) => <>{b.name}: {b.note} </>)}
+          {errorTotal !== '' && <>{errorTotal} </>}
+          {notGiven.map((t) => <>{t} </>)}
+          {nameNote}
+        </Fragment>
+      </KEvidence>
+    ) : (
+      <KFindings slot="findings" items={sparse}>
+        {(errorTotal !== '' || (totalled && (notGiven.length > 0 || paidBars.some((b) => b.note !== '')))) && (
+          <Fragment slot="note">
+            {totalled && paidBars.filter((b) => b.note !== '').map((b) => <>{b.name}: {b.note} </>)}
+            {errorTotal}{totalled && notGiven.map((t) => <> {t}</>)}
+          </Fragment>
+        )}
+      </KFindings>
+    )
+  }
 
-  <KNoted slot="lead">
-    <KFacts rows={facts} />
-    <Fragment slot="note">
-      {
-        view.name !== ''
-          ? `The name is HRSA's, from its public list of covered entities read on ${formatDate(listDate)}.${elsewhere ? ` The list gives this ID an address in ${elsewhere.city}, ${stateName(elsewhere.state)}.` : ''} The ${spec.noun} prints the 340B ID and no name.`
-          : `HRSA's list of covered entities does not hold this ID, so the page shows the ID as the ${spec.noun} gives it. The ${spec.noun} prints no name.`
-      }
-    </Fragment>
-  </KNoted>
+  <KSteps
+    slot="next"
+    id="next"
+    title="Look further"
+    items={[
+      { title: `All ${state} ${spec.nounPlural}`, say: 'The figures added up, and every filer by name.', href: stateHref, action: `Open the ${state} report` },
+      { title: 'What filers did with the money', say: 'What each one gave as an accounting.', href: ACCOUNTING_PATH, action: 'Read the accounts' },
+      ...(report ? [{ title: 'Health center record', say: `Its report to HRSA for ${report.year}, matched by grant number.`, href: centerPath(report.key, report.year), action: 'Open the report' }] : []),
+    ]}
+  />
 
   {
     others.length > 0 && (
@@ -344,7 +400,7 @@ const amountColumn = { key: 'amount', label: 'Amount' };
 
   {
     sections.map(({ section, holds, blocks, grids }, i) => (
-      <KSection id={section.id} title={section.heading} point={section.about}>
+      <KSection id={section.id} title={section.heading} meta={holds ? 'figures' : 'no figures'} point={section.about}>
         {i === 0 && otherSheets?.hold === 'copies' && <p>{otherSheetsLine(otherSheets)}</p>}
         {!holds && <p>No figures in this section.</p>}
         {copied?.section === section.id && <p>The sheet “{copied.sheet}” fills this table with the same payments, to within a cent, and the same prescription counts as its in-house table, so it appears to repeat those drugs. Its {copied.payer} drug cost there is {formatDollars(copied.cost)}, not {showCell(at('in_house_acquisition_cost', copied.payer), 'usd').text}.</p>}
@@ -354,7 +410,7 @@ const amountColumn = { key: 'amount', label: 'Amount' };
     ))
   }
 
-  <KSection id="reading" title="How to read the figures">
+  <KSection id="reading" title="How to read the figures" meta="as stored">
     <p>Dollar figures are shown to the cent, counts as {spec.asWord}. The downloads keep each figure exactly as it is written in the file, and the <a href={cellsHref}>cell file</a> lists the {spec.noun} cell each one was read from.{(anyFigures || anyBlank) && ' A cell marked “blank” has nothing in it.'}</p>
     {splits.length > 0 && <p><strong>{butOne ? 'One ratio in every payer column but one.' : 'One ratio in every payer column.'}</strong> Payments divided by acquisition cost come to {splitRatios(splits)}, whichever payer is read{butOne && <>, except {butOne.label.toLowerCase()}: a cost of {formatDollars(scaledToText(butOne.cost))} and payments of {formatDollars(scaledToText(butOne.paid))}, too small for a ratio to say much</>}. That is what a total looks like after it is split by a share. {ownSplit ? <>The filer says it splits: cell {ownSplit.cell} reads “{ownSplit.words}”.</> : 'The template does not ask how the payer figures were made, and splitting a total is ordinary accounting.'} <a href="/methods/#ohio-split">Methods</a> gives the test.</p>}
     {typedBeside.length > 0 && <p>The filer also typed in cell{typedBeside.length === 1 ? '' : 's'} {cellNames(typedBeside.map((b) => b.cell))}, beside the figures. What {typedBeside.length === 1 ? 'it holds' : 'they hold'} is under <a href="#other-cells">Cells outside the template</a>.</p>}
@@ -446,6 +502,7 @@ const amountColumn = { key: 'amount', label: 'Amount' };
   <KSection id="identity" title={`The filer in the ${spec.noun}`}>
     <KFacts
       rows={[
+        ...facts,
         { label: '340B ID as typed', value: typedId(at, spec) },
         { label: 'NPIs as typed', value: npis.length === 0 ? `The ${spec.noun} lists none.` : npis.join(' · ') },
       ]}
@@ -454,7 +511,7 @@ const amountColumn = { key: 'amount', label: 'Amount' };
 
   {
     otherCells.length > 0 && (
-      <KSection id="other-cells" title="Cells outside the template" point="The filer typed in cells the template does not ask for. They are listed as found, by cell.">
+      <KSection id="other-cells" title="Cells outside the template" meta={`${otherCells.length} entries`} point="The filer typed in cells the template does not ask for. They are listed as found, by cell.">
         <KTable
           id="table-other-cells"
           title="What the filer typed in other cells"

@@ -8,7 +8,6 @@
 import KPage from '../../../components/kit/KPage.astro';
 import KHead from '../../../components/kit/KHead.astro';
 import KSection from '../../../components/kit/KSection.astro';
-import KFacts from '../../../components/kit/KFacts.astro';
 import KFigure from '../../../components/kit/KFigure.astro';
 import KTable from '../../../components/kit/KTable.astro';
 import KActions from '../../../components/kit/KActions.astro';
@@ -131,9 +130,9 @@ const description = `What the federal 340B registry shows about who owns the con
 const OPAIS: Source = { href: OPAIS_REPORTS, label: 'HRSA 340B OPAIS, Covered Entity Daily Export', date: snapDay };
 /** The head's findings: the headline share large, two readouts beside it. */
 const lead: Lead = {
-  main: { figure: pct(F.insurer_share, 1), say: `of contract pharmacy arrangements were at insurer-owned pharmacies on ${nowDay}: ${fmt(F.insurer)} of ${fmt(F.arrangements)}`, source: OPAIS, calculated: true },
+  main: { figure: pct(F.insurer_share, 1), say: `of contract pharmacy arrangements at insurer-owned pharmacies on ${nowDay}: ${fmt(F.insurer)} of ${fmt(F.arrangements)}`, source: OPAIS, calculated: true },
   rest: [
-    { figure: `1 in ${oneIn(F.entities_insurer / F.entities)}`, say: `Covered entities using these pharmacies: ${fmt(F.entities_insurer)} of ${fmt(F.entities)} with any contract pharmacy`, source: OPAIS, calculated: true },
+    { figure: `1 in ${oneIn(F.entities_insurer / F.entities)}`, say: `covered entities with a contract pharmacy use these: ${fmt(F.entities_insurer)} of ${fmt(F.entities)}`, source: OPAIS, calculated: true },
     { figure: pct(A.now.insurer_part), say: `Insurer groups' share of out-of-state arrangements; ${pct(A.now.share, 1)} of all cross a state line`, source: OPAIS, calculated: true },
   ],
 };
@@ -195,19 +194,13 @@ const bandRows: Row[] = [
     slot="head"
     title={WHOSE_ARTICLE_TITLE}
     trail={[{ label: 'Writing', href: '/writing/' }, { label: 'Analysis' }]}
-    why="Whatever one concludes about 340B, the contract pharmacy debate is now also a debate about the insurer-owned pharmacy groups at the center of American drug coverage."
-    reader="State lawmakers writing contract pharmacy rules, and clinics and associations checking their own networks"
-    use="use this page to see how many contract pharmacy arrangements in the federal registry are at insurer-owned pharmacies."
-    updated={nowDay}
-    source={OPAIS}
+    answer="Whatever one concludes about 340B, the contract pharmacy debate is now also a debate about the insurer-owned pharmacy groups at the center of American drug coverage."
     lead={lead}
   >
-    <KFacts
-      rows={[
-        { label: 'Author', value: MAKER_NAME },
-        { label: 'Length', value: '7 minute read' },
-      ]}
-    />
+    <ul class="k-meta">
+      <li>{MAKER_NAME}</li>
+      <li>7 minute read</li>
+    </ul>
   </KHead>
 
     <div class="k-prose">

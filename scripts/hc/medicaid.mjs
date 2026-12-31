@@ -150,10 +150,13 @@ export function fromFinal(state, rows, address, hand, notes = []) {
     const [sha, other] = r.file_sha256.split(';').map((x) => x.trim());
     const document = hand.documents[sha];
     out.answer = answerWords(r.value);
+    // Which quotes come from the second document, and, where it dates each part by itself, the day of the part quoted.
+    const named = hand.second_quotes?.[`${state}:${r.field}:${sha.slice(0, 12)}`] ?? hand.second_quotes?.[`${state}:${r.field}`] ?? [];
+    const { quotes: theirs = named, ...ownDay } = Array.isArray(named) ? {} : named;
     const second = [];
     for (const i of [1, 2, 3]) {
       const page = r[`page_${i}`] ?? '';
-      if (other && (FILE_NAME.test(page) || (hand.second_quotes?.[`${state}:${r.field}`] ?? []).includes(i))) second.push(i);
+      if (other && (FILE_NAME.test(page) || theirs.includes(i))) second.push(i);
       // Words the copied text ran together or parted, put back as the page image shows them.
       const copied = (hand.spacing?.[state] ?? []).reduce((words, [from, to]) => words.replaceAll(from, to), quoteWords(r[`quote_${i}`] ?? ''));
       // A quote retyped from the page image holds for the copied words it replaces, and for no others.
@@ -177,7 +180,7 @@ export function fromFinal(state, rows, address, hand, notes = []) {
     // A misprint that could read as a slip of ours is marked beside the page number, never inside the quote.
     for (const i of [1, 2, 3]) if ((hand.as_printed?.[state] ?? []).some((misprint) => out[`quote_${i}`].includes(misprint))) out[`page_${i}`] += ', as printed';
     if (second.length > 0) {
-      const also = hand.documents[other];
+      const also = { ...hand.documents[other], ...ownDay };
       if (!also?.title || !also.date) throw new Error(`${state} ${r.field}: by-hand.json gives no title and date for the second document`);
       Object.assign(out, { also_quotes: second.join(' '), also_title: curly(also.title), also_url: address(other) ?? '', also_date_kind: also.date_kind, also_date: also.date });
     }

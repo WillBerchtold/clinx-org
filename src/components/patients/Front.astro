@@ -4,7 +4,7 @@ import Base from '../../layouts/Base.astro';
 import KHead from '../kit/KHead.astro';
 import '../../styles/kit.css';
 import '../../styles/patients.css';
-import { DOORS, FRONT_NOT_COVERED } from '../../lib/patient-front';
+import { DOORS } from '../../lib/patient-front';
 interface Props { staff?: boolean }
 const { staff = false } = Astro.props;
 const title = staff ? 'For clinic staff' : 'For patients';
@@ -17,7 +17,6 @@ const answer = staff
   <div class:list={['wrap', 'pt-page', { 'is-staff': staff }]}>
     <KHead title={title} trail={[{ label: 'Home', href: '/' }]} answer={answer}>
       <p class="pt-911"><b>In an emergency, call 911.</b> Don’t wait for your plan.</p>
-      <p class="pt-not">{FRONT_NOT_COVERED}</p>
     </KHead>
     <ul class="pt-doors">
       {DOORS.map((d) => (

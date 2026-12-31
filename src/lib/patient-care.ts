@@ -1,19 +1,27 @@
 /** "Your plan or your doctor changed in the middle of treatment": every word and source of both pages. */
-import { ADVANTAGE, GOVERNMENT_JOB, INSURED, LABOR, MEDICAID, MEDICAID_PLAN, MEDICAID_STATE, MEDICARE, ORIGINAL, OTHER, SELF_FUNDED, SHIP, STATE_INSURANCE, appeal, cfr, ma, mco, otherSheet, state, usc } from './patient-sources';
+import { moreSheets } from './coverage';
+import { everyKind } from './coverage/kinds';
+import { ADVANTAGE, GOVERNMENT_JOB, INSURED, LABOR, MEDICAID, MEDICAID_PLAN, MEDICAID_STATE, MEDICARE, ORIGINAL, OTHER, SELF_FUNDED, SHIP, STATE_INSURANCE, appeal, cfr, ma, mco, page, unsureSheet, state, usc } from './patient-sources';
 import type { Call, Choice, Rule, Section, Sheet, Staff, Step, Who } from './patient-types';
-
-const NOT_COVERED = 'military, veterans’ or federal employee coverage, short-term plans, the Children’s Health Insurance Program, or one plan for both Medicare and Medicaid.';
 
 /** The continuing care law for insurers and job plans, and the same law for job plans in the labor title. */
 const care = (at: string): Rule => usc(42, '300gg-113', at);
 const careJob: Rule = usc(29, '1185g', '(a), (b)');
 const healthcareGov = (at: string): Rule => cfr(45, 156, '230', at);
 
+const assignment = page('Medicare.gov, does your provider accept Medicare', 'https://www.medicare.gov/basics/costs/medicare-costs/provider-accept-Medicare');
+/** What helps someone who changed private plans, whoever made the change. */
+const SWITCHING: readonly { say: string; rules: readonly Rule[] }[] = [
+  { say: 'Many insurers have promised to honor approvals you already have when you switch. Ask yours to.', rules: [page('U.S. Health Department, June 2025', 'https://www.cms.gov/newsroom/press-releases/hhs-secretary-kennedy-cms-administrator-oz-secure-industry-pledge-fix-broken-prior-authorization')] },
+  { say: 'Left a job? You may be able to keep the old plan, and doctor, for a while (COBRA). You get at least 60 days to choose, and usually pay the full price.', rules: [usc(29, '1165')] },
+];
+
 const LEFT = 'left';
 const CHANGE = 'changing';
 
 const askNow: Step = { do: 'Ask the plan for “continuity of care” now', say: 'That means keeping your doctor for a while. Call the number on your card. Your doctor’s office may be able to help.' };
-const askDoctor: Step = { do: 'Ask your doctor to keep seeing you', say: 'Do this too. We found no rule that says they must.' };
+const askDoctor: Step = { do: 'Ask your doctor to keep seeing you', say: 'Federal law doesn’t make them, so ask. If your doctor drops you in the middle of care with no handover, you can complain to your state medical board.' };
+const askDoctorPrivate: Step = { do: 'Ask your doctor to keep seeing you', say: 'Federal law doesn’t make them, so ask. If they do under the 90 days, they must take the plan’s payment plus your usual share.', rules: [usc(42, '300gg-138')] };
 const beforeSwitch: Step = { do: 'Haven’t switched yet?', say: 'Ask your doctor’s office if it takes the new plan.' };
 const ifNo = (sheet: string, rules: readonly Rule[]): Step => ({ do: 'If the plan says no', say: 'Appeal. Read the date on the letter first.', rules, link: appeal(sheet) });
 
@@ -57,7 +65,7 @@ const privateLeft = (c: Choice, who: readonly Who[], calls: readonly Call[], she
         ...more,
       ],
     },
-    steps: [askNow, askDoctor, ifNo('private-ending', [])],
+    steps: [askNow, askDoctorPrivate, ifNo('private-ending', [])],
     calls,
     letter: LEFT_LETTER,
     staff: { say: [SAY_NOW, SAY_LAST], who, dont: [DONT_WIN, 'Don’t count 90 days from the request. They start with the plan’s notice.'] },
@@ -66,7 +74,7 @@ const privateLeft = (c: Choice, who: readonly Who[], calls: readonly Call[], she
 const privateChange = (c: Choice, clock: Sheet['clock'], lines: readonly { say: string; rules?: readonly Rule[] }[], calls: readonly Call[]): Sheet =>
   sheet(CHANGE, c, {
     clock,
-    facts: { title: 'If your employer made the change', lines },
+    facts: { title: 'What can still help', lines },
     steps: [beforeSwitch, askNow, askDoctor],
     calls,
     letter: JOINED_LETTER,
@@ -83,7 +91,7 @@ const maStaffSwitch: Staff = {
     { ask: 'Treatment under way', can: 'At least 90 days from joining, even out of network, with no new prior authorization. Not Part D drugs. Coordinated care plans (HMOs, PPOs and others).', rules: [ma('112', '(b)(8)(i)(B)')] },
     { ask: 'What counts', can: 'The patient is actively seeing the provider and following the course of treatment.', rules: [ma('112', '(b)(8)(ii)(B)')] },
   ],
-  dont: ['Don’t say what it will cost. The rule doesn’t state the patient’s share.'],
+  dont: ['Don’t say what it will cost. The 90-day rule stops new approvals; it doesn’t set the patient’s share.'],
 };
 
 const sheets: readonly Sheet[] = [
@@ -101,9 +109,10 @@ const sheets: readonly Sheet[] = [
     facts: {
       title: 'What happens next',
       lines: [
-        { say: 'The notice must say how to ask to continue treatment. We found no set number of days you can stay.', rules: [ma('2267', '(e)(12)')] },
+        { say: 'Federal rules set no number of days with a doctor who leaves. The notice must say how to ask to finish your treatment.', rules: [ma('2267', '(e)(12)')] },
         { say: 'If the network can’t meet your need, most plans must cover outside care at in-network cost.', rules: [ma('112', '(a)(1)(iii)')] },
-        { say: 'From January 1 to March 31, you can change plans once. At other times, ask Medicare.', rules: [ma('62', '(a)(3)')] },
+        { say: 'If Medicare finds the network change is a big one, you get about three months to switch plans or go to Original Medicare. Ask 1-800-MEDICARE.', rules: [ma('62', '(b)(23)')] },
+        { say: 'From January 1 to March 31, anyone in one of these plans can change once.', rules: [ma('62', '(a)(3)')] },
       ],
     },
     steps: [{ do: 'Read the notice', say: 'It should name other doctors and say how to ask to continue your treatment.', rules: [ma('2267', '(e)(12)')] }, askNow, askDoctor, ifNo('medicare-advantage-before', [ma('566', '(b)(3)')])],
@@ -112,33 +121,46 @@ const sheets: readonly Sheet[] = [
     staff: {
       say: [SAY_NOW, '“Bring the notice. It says how to ask to continue your treatment.”'],
       who: [
+        { ask: 'Changing plans', can: 'After a network change Medicare calls significant, the patient can switch: the month they’re told and the two after.', rules: [ma('62', '(b)(23)')] },
         { ask: 'The warning', can: 'Goes to recent patients. For a doctor removed for cause, the plan only has to try to meet the dates.', rules: [ma('111', '(e)')] },
         { ask: 'Outside care', can: 'If the network can’t meet the need, ask for it at in-network cost.', rules: [ma('112', '(a)(1)(iii)')] },
       ],
-      dont: [DONT_WIN, 'Don’t promise a number of days. We found none set.'],
+      dont: [DONT_WIN, 'Don’t promise a number of days. Federal rules set none.'],
     },
   }),
   sheet(LEFT, ORIGINAL, {
-    clock: { figure: 'No network', say: 'for your doctor to leave. If your doctor stops taking Medicare, we found no right to stay.', staff: 'for a doctor to leave. If a doctor stops taking Medicare, we found no right to stay.', rules: [usc(42, '1395a', '(a)')] },
+    clock: { figure: 'No network', say: 'for your doctor to leave. What you can do depends on what your doctor changed.', staff: 'for a doctor to leave. What the patient can do depends on what the doctor changed.', rules: [usc(42, '1395a', '(a)')] },
+    facts: {
+      title: 'Ask which one it is',
+      lines: [
+        { say: 'Stopped “taking assignment”? You can stay. Medicare still pays its share, and you may pay up to 15% more.', rules: [assignment] },
+        { say: 'Opted out of Medicare? Medicare won’t pay them, except in an emergency or urgent case.', rules: [cfr(42, 405, '440')] },
+        { say: 'A hospital, nursing facility, home health agency or hospice leaving Medicare? It can keep being paid for your care for up to 30 days.', rules: [cfr(42, 489, '55')] },
+      ],
+    },
     steps: [
-      { do: 'Ask your doctor what happens next', say: 'Ask what you would pay to keep seeing them, and who else could treat you.' },
+      { do: 'Ask your doctor what happens next', say: 'Ask: “Did you stop taking assignment, or opt out of Medicare? What would I pay to stay? Who else could treat me?”' },
       { do: 'Line up the next doctor', say: 'Ask that your records be sent, and that your medicines don’t run out in between.' },
       { do: 'Ask for free advice', say: 'A Medicare counselor in your state can help.' },
     ],
     calls: [MEDICARE, SHIP],
     staff: {
       say: ['“Let’s find your next doctor before your last visit here or there.”'],
-      who: [{ ask: 'A right to stay', can: 'We found none. Help with the handover: records, referrals and refills.', rules: [usc(42, '1395a', '(a)')] }],
+      who: [
+        { ask: 'Staying with the doctor', can: 'Yes, if they still bill Medicare without assignment. If they opted out, only by a private contract the patient pays in full.', rules: [assignment, cfr(42, 405, '440')] },
+        { ask: 'The handover', can: 'Send records, referrals and refills before the last visit.' },
+      ],
       dont: ['Don’t tell the patient Medicare will make the doctor stay.'],
     },
   }),
   sheet(LEFT, MEDICAID_PLAN, {
-    clock: { figure: 'No set days', say: 'We found no set number of days to keep your doctor.', staff: 'We found no set number of days to keep a departing provider.' },
+    clock: { figure: '30 days', say: 'of warning in writing, usually, before a doctor you see leaves. Federal rules set no number of days to stay after that. Your state may: call your state Medicaid agency.', staff: 'of written notice, usually, before a regular provider leaves. Federal rules set no number of days to stay after that; the state may.', rules: [mco('10', '(f)(1)')] },
     facts: {
       title: 'What you can ask for',
       lines: [
         { say: 'If the network can’t provide the care, the plan must cover it outside.', rules: [mco('206', '(b)(4)')] },
         { say: 'You can also ask the state to let you change plans, for a good reason such as no provider with experience in your care.', rules: [mco('56', '(c)(1), (d)(2)(v)')] },
+        { say: 'Get long-term services? If your home, facility or job-support provider leaves the network, that is a reason to change plans.', rules: [mco('56', '(d)(2)(iv)')] },
       ],
     },
     steps: [
@@ -155,11 +177,18 @@ const sheets: readonly Sheet[] = [
         { ask: 'Changing plans for cause', can: 'The patient asks, at any time. Lack of access to providers experienced with their care needs is one cause.', rules: [mco('56', '(c)(1), (d)(2)(v)')] },
         { ask: 'Outside care', can: 'The plan must cover it for as long as its network can’t.', rules: [mco('206', '(b)(4)')] },
       ],
-      dont: [DONT_WIN, 'Don’t promise a number of days. We found none set.'],
+      dont: [DONT_WIN, 'Don’t promise a number of days. Federal rules set none.'],
     },
   }),
   sheet(LEFT, MEDICAID_STATE, {
-    clock: { figure: 'No network', say: 'for your doctor to leave. If your doctor stops taking Medicaid, we found no right to stay.', staff: 'for a doctor to leave. If a doctor stops taking Medicaid, we found no right to stay.', rules: [state('51', '(b)(1)')] },
+    clock: { figure: 'No network', say: 'for your doctor to leave. If your doctor stops taking Medicaid, federal law gives you no time to stay, so start looking now.', staff: 'for a doctor to leave. If a doctor stops taking Medicaid, federal law gives the patient no time to stay.', rules: [state('51', '(b)(1)')] },
+    facts: {
+      title: 'If you live in a facility, you have more rights',
+      lines: [
+        { say: 'Your nursing home is leaving Medicaid by its own choice? You can stay. It can’t move you out for that reason.', rules: [usc(42, '1396r', '(c)(2)(F)')] },
+        { say: 'Your hospital or other facility lost Medicaid? Payment for your care can go on for up to 30 days.', rules: [cfr(42, 441, '11', '(a)')] },
+      ],
+    },
     steps: [
       { do: 'Ask your doctor what happens next', say: 'Ask who else could treat you, and that your records be sent.' },
       { do: 'Find a doctor who takes your Medicaid', say: 'Ask them: “Are you taking new patients? When can you see me?”' },
@@ -168,23 +197,26 @@ const sheets: readonly Sheet[] = [
     calls: [MEDICAID],
     staff: {
       say: ['“Let’s find someone who takes your Medicaid before your medicines run out.”'],
-      who: [{ ask: 'A right to stay', can: 'We found none. Help with the handover and the next appointment.', rules: [state('51', '(b)(1)')] }],
+      who: [
+        { ask: 'A nursing home resident', can: 'Can stay if the home leaves Medicaid by choice. It can’t transfer or discharge them for that.', rules: [usc(42, '1396r', '(c)(2)(F)')] },
+        { ask: 'Everyone else', can: 'Help with records, refills and the next appointment.' },
+      ],
       dont: ['Don’t tell the patient the state will make the doctor stay.'],
     },
   }),
-  otherSheet('other-left', [LEFT, 'other'], { which: 'Something else, or not sure. Your doctor is leaving.', staffWhich: 'Something else, or not sure. Their doctor is leaving.' }, 'Ask whether you can keep your doctor for a while, for how long, and what you’ll pay.', NOT_COVERED),
+  unsureSheet('other-left', [LEFT, 'other'], { which: 'Not sure what you have. Your doctor is leaving.', staffWhich: 'Not sure what they have. Their doctor is leaving.' }, 'Ask whether you can keep your doctor for a while, for how long, and what you’ll pay.'),
   privateChange(INSURED, {
-    figure: 'None found',
-    say: 'We found no federal right to keep your doctor if you switch private insurance yourself. Your state may have one.',
-    staff: 'We found no federal right for a patient who switches private insurance themselves. A state may have one.',
+    figure: 'No federal right',
+    say: 'to keep your doctor when you choose a new plan yourself. Ask anyway. Your state may give you one: call your state insurance department.',
+    staff: 'to keep a doctor when the patient chose the new plan. Ask anyway. The state may give one: call its insurance department.',
     rules: [care('(a)(1)')],
-  }, [{ say: 'If your employer changed insurers, the 90 days may apply. Ask both plans.', rules: [care('(a)(1)(C)')] }], [STATE_INSURANCE, LABOR, GOVERNMENT_JOB]),
+  }, [{ say: 'If your employer changed insurers, the 90 days may apply. Ask both plans.', rules: [care('(a)(1)(C)')] }, ...SWITCHING], [STATE_INSURANCE, LABOR, GOVERNMENT_JOB]),
   privateChange(SELF_FUNDED, {
-    figure: 'None found',
-    say: 'If you switched plans yourself, we found no federal right to keep your doctor.',
-    staff: 'We found no federal right for a patient who switched plans themselves.',
+    figure: 'No federal right',
+    say: 'to keep your doctor when you choose a new plan yourself. State insurance rules don’t reach this kind of plan. Ask the plan anyway.',
+    staff: 'to keep a doctor when the patient chose the new plan. State insurance rules don’t reach this kind of plan. Ask the plan anyway.',
     rules: [care('(a)(1)')],
-  }, [{ say: 'If your employer changed plans, ask both plans.', rules: [care('(a)(1)(C)')] }], [LABOR, GOVERNMENT_JOB]),
+  }, [{ say: 'If your employer changed plans, ask both plans.', rules: [care('(a)(1)(C)')] }, ...SWITCHING], [LABOR, GOVERNMENT_JOB]),
   sheet(CHANGE, ADVANTAGE, {
     clock: {
       figure: '90 days',
@@ -196,7 +228,7 @@ const sheets: readonly Sheet[] = [
       title: 'Before you count on it',
       lines: [
         { say: 'It counts if you’re seeing the doctor now and following the treatment.', rules: [ma('112', '(b)(8)(ii)(B)')] },
-        { say: 'The rule doesn’t state your cost, so ask.', rules: [ma('112', '(b)(8)(i)(B)')] },
+        { say: 'It stops new approvals. It doesn’t set your price, so ask the plan what you’ll pay.', rules: [ma('112', '(b)(8)(i)(B)')] },
         { say: 'This covers you if you’re new to Medicare too.', rules: [ma('112', '(b)(8)(i)(B)')] },
       ],
     },
@@ -261,7 +293,7 @@ const sheets: readonly Sheet[] = [
       dont: ['Don’t promise the same doctor after a move to state-run Medicaid.'],
     },
   }),
-  otherSheet('other-changing', [CHANGE, 'other'], { which: 'Something else, or not sure. Your plan is changing.', staffWhich: 'Something else, or not sure. Their plan is changing.' }, 'Ask whether you can keep your doctor for a while, for how long, and what you’ll pay.', NOT_COVERED),
+  unsureSheet('other-changing', [CHANGE, 'other'], { which: 'Not sure what you have. Your plan is changing.', staffWhich: 'Not sure what they have. Their plan is changing.' }, 'Ask whether you can keep your doctor for a while, for how long, and what you’ll pay.'),
 ];
 
 export const CARE: Section = {
@@ -272,7 +304,6 @@ export const CARE: Section = {
   staffDescription: 'For clinic staff: what to say when a patient’s plan or doctor changes during treatment, what can continue, and a sheet to print.',
   lead: 'You may be able to keep your doctor for a while. Answer two questions to see what to do.',
   staffLead: 'What to say, what may continue, and a sheet to hand over. Start with what changed and the treatment under way.',
-  notCovered: NOT_COVERED,
   urgent: { strong: 'Emergency? Call 911.', rest: 'Don’t wait for your plan.' },
   questions: [
     {
@@ -282,9 +313,9 @@ export const CARE: Section = {
         { id: CHANGE, name: 'My plan is changing', staffName: 'Their plan is changing', hint: 'You’re new to a plan, or about to switch', staffHint: 'New to a plan, or about to switch' },
       ],
     },
-    { legend: 'What’s your coverage? Switching? Pick the new one.', staffLegend: 'What’s their coverage? Switching? Pick the new one.', choices: [INSURED, SELF_FUNDED, ADVANTAGE, ORIGINAL, MEDICAID_PLAN, MEDICAID_STATE, OTHER] },
+    { legend: 'What’s your coverage? Switching? Pick the new one.', staffLegend: 'What’s their coverage? Switching? Pick the new one.', choices: everyKind([INSURED, SELF_FUNDED, ADVANTAGE, ORIGINAL, MEDICAID_PLAN, MEDICAID_STATE, OTHER]) },
   ],
-  sheets,
+  sheets: [...sheets, ...moreSheets('care-interrupted')],
   leave: ['Write down the treatment, the next visit and the doctor’s name.', 'Agree who sends the request, and when you’ll check on it.', 'Check medicines and approvals that could lapse.', 'Give them a name and number to call here.'],
   hard: [],
 };

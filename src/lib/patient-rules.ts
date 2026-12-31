@@ -1,8 +1,8 @@
 /** "Get your plan's rules in writing": every word and source of both pages. */
-import { ADVANTAGE, MEDICAID, MEDICAID_PLAN, MEDICAID_STATE, MEDICARE, ORIGINAL, OTHER, STATE_INSURANCE, cfr, insurer, job, ma, mco, otherSheet, page, state, usc } from './patient-sources';
+import { moreSheets } from './coverage';
+import { everyKind } from './coverage/kinds';
+import { ADVANTAGE, MEDICAID, MEDICAID_PLAN, MEDICAID_STATE, MEDICARE, ORIGINAL, OTHER, STATE_INSURANCE, cfr, insurer, job, ma, mco, unsureSheet, page, state, usc } from './patient-sources';
 import type { Choice, Fact, Rule, Section, Sheet, Step } from './patient-types';
-
-const NOT_COVERED = 'military, veterans’ or government job plans, short-term plans, Medigap, CHIP, or one plan for both Medicare and Medicaid.';
 
 const MARKET: Choice = { id: 'private', name: 'Marketplace, or bought from an insurer', staffName: 'Marketplace or bought from an insurer', hint: 'A policy you buy yourself' };
 const JOB: Choice = { id: 'job', name: 'A plan from a private job', hint: 'Insured, or self-funded (the employer pays the claims)' };
@@ -11,6 +11,7 @@ const sbc = (at: string): Rule => cfr(45, 147, '200', at);
 const coverage = page('Medicare.gov, what’s covered', 'https://www.medicare.gov/coverage');
 const policies = page('CMS, Medicare Coverage Database', 'https://www.cms.gov/medicare-coverage-database/search.aspx');
 const dolDocs = page('U.S. Labor Department, plan documents', 'https://www.dol.gov/node/70048');
+const faq31 = page('Federal departments’ FAQ, part 31', 'https://www.cms.gov/CCIIO/Resources/Fact-Sheets-and-FAQs/Downloads/FAQs-31_Final-4-20-16.pdf');
 const marketList = cfr(45, 156, '223', '(c)(1)');
 const maList = ma('122', '(c)(1)');
 const mcoList = mco('210', '(f)(1)');
@@ -48,12 +49,12 @@ const sheets: readonly Sheet[] = [
   sheet(MARKET, {
     clock: {
       figure: '7 business days',
-      say: 'for the short “Summary of Benefits and Coverage,” after the insurer gets your request. It’s free. We found no deadline for the full policy.',
-      staff: 'for the short “Summary of Benefits and Coverage,” after the insurer gets the request. It’s free. We found no deadline for the full policy.',
+      say: 'for the short “Summary of Benefits and Coverage,” after the insurer gets your request. It’s free. The full policy should already be online, at the web address in the summary.',
+      staff: 'for the short “Summary of Benefits and Coverage,” after the insurer gets the request. It’s free. The full policy should already be online, at the web address in the summary.',
       rules: [sbc('(a)(1)')],
     },
     facts: share([
-      { say: 'The summary must give a web address for your full policy.', rules: [sbc('(a)(2)(i)(J)')] },
+      { say: 'The summary must give a web address for your full policy. Federal law sets no date for mailing it. Your state may: call your state insurance department.', rules: [sbc('(a)(2)(i)(J)')] },
       { say: 'HealthCare.gov plans post an approval list each year, except for drugs.', rules: [marketList] },
       { say: 'Criteria for mental health and addiction care, if you ask.', rules: mentalHealth },
       { say: 'Other care: it may not share criteria until it decides.' },
@@ -81,8 +82,8 @@ const sheets: readonly Sheet[] = [
     facts: share([
       { say: 'The plan document and the “summary plan description.” Copies cost up to 25 cents a page.', rules: [usc(29, '1024', '(b)(4)'), cfr(29, 2520, '104b-30', '(b)')] },
       { say: 'The short “Summary of Benefits and Coverage,” free, within 7 business days.', rules: [cfr(29, 2590, '715-2715', '(a)(1)(ii)(F)')] },
-      { say: 'Mental health, addiction criteria; not all small plans.', rules: [cfr(29, 2590, '712', '(d)(1)')] },
-      { say: 'We found no rule that job plans post an approval list.' },
+      { say: 'What needs approval. A job plan doesn’t have to post a yearly list, but the summary plan description must explain it.', rules: [cfr(29, 2520, '102-3', '(j)(3)'), job('(b)(2)')] },
+      { say: 'The rules it uses to decide if care is needed, for medical care as well as mental health, within 30 days of your letter.', rules: [faq31, usc(29, '1024', '(b)(4)')] },
       afterNo(freeCopies),
       { say: 'Government job plans, and many church plans, are outside the 30-day rule and the 25-cent limit. Ask the plan what applies.', rules: [usc(29, '1003', '(b)')] },
     ]),
@@ -110,7 +111,7 @@ const sheets: readonly Sheet[] = [
       rules: [ma('2267', '(d)(2)(i)(F), (e)(1)')],
     },
     facts: share([
-      { say: 'Its “Evidence of Coverage,” also on its website. The rule names no charge.', rules: [ma('111', '(h)'), ma('2267', '(d)(2)(i)(F)')] },
+      { say: 'Its “Evidence of Coverage,” also on its website.', rules: [ma('111', '(h)'), ma('2267', '(d)(2)(i)(F)')] },
       { say: 'How it controls use of services, such as approval rules, if you ask.', rules: [ma('111', '(c)')] },
       list([maList]),
       { say: 'Any coverage criteria the plan wrote itself, made public.', rules: [ma('101', '(b)(6)(ii)')] },
@@ -168,9 +169,9 @@ const sheets: readonly Sheet[] = [
   }),
   sheet(MEDICAID_STATE, {
     clock: {
-      figure: 'No set time',
-      say: 'We found no federal deadline. Ask for the state’s written policy on your item. Copies are free, or cost what it costs to copy.',
-      staff: 'We found no federal deadline. Ask for the state’s written policy on the item. Copies are free, or cost what it costs to copy.',
+      figure: 'Any workday',
+      say: 'you can read the state’s written policy at a Medicaid office. Copies are free, or cost only what copying costs. No date is set for mailing one, so go in or ask early.',
+      staff: 'the patient can read the state’s written policy at a Medicaid office. Copies are free, or cost only what copying costs. No date is set for mailing one.',
       rules: [state('18', '(c), (g)')],
     },
     facts: share([
@@ -186,7 +187,7 @@ const sheets: readonly Sheet[] = [
       dont: [DONT_OLD],
     },
   }),
-  otherSheet('other', ['other'], { which: 'Something else, or not sure.', staffWhich: 'Something else, or not sure.' }, 'Ask for the document that sets your coverage, the list of things that need approval, and the rules for your item.', NOT_COVERED),
+  unsureSheet('other', ['other'], { which: 'Not sure what you have.', staffWhich: 'Not sure what they have.' }, 'Ask for the document that sets your coverage, the list of things that need approval, and the rules for your item.'),
 ];
 
 export const PLAN_RULES: Section = {
@@ -197,10 +198,9 @@ export const PLAN_RULES: Section = {
   staffDescription: 'For clinic staff: how a patient can get their plan’s rules in writing, what a clinic can ask for, and a sheet to print.',
   lead: 'Don’t rely on a phone answer. Ask for the full document, the approval list and the rules for your item (“criteria”).',
   staffLead: 'What a patient can get on paper, what your clinic can ask for, and a sheet to hand over.',
-  notCovered: NOT_COVERED,
   urgent: { strong: 'In an emergency, call 911.', rest: 'Don’t wait for your plan.' },
-  questions: [{ legend: 'What’s your coverage?', staffLegend: 'What’s their coverage?', choices: [MARKET, JOB, ADVANTAGE, ORIGINAL, MEDICAID_PLAN, MEDICAID_STATE, OTHER] }],
-  sheets,
+  questions: [{ legend: 'What’s your coverage?', staffLegend: 'What’s their coverage?', choices: everyKind([MARKET, JOB, ADVANTAGE, ORIGINAL, MEDICAID_PLAN, MEDICAID_STATE, OTHER]) }],
+  sheets: [...sheets, ...moreSheets('plan-rules')],
   leave: ['Help them fill in the item and the year.', 'Note the day it was sent.', 'Agree when you’ll look at what arrives.', 'Give them a name and number to call here.'],
   hard: [],
 };

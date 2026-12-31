@@ -1,4 +1,6 @@
 /** "If an insurer says no" in the shape every patient section is drawn from. Its words are in insurer-no.ts. */
+import { moreSheets } from './coverage';
+import { everyKind } from './coverage/kinds';
 import { COVERS, HARD, TOLD_CLINIC, WHENS, hasLetter, letter } from './insurer-no';
 import type { Section, Sheet } from './patient-types';
 
@@ -20,8 +22,8 @@ const sheets: Sheet[] = COVERS.flatMap((c) => WHENS.map((w): Sheet => {
   return {
     id: `${c.id}-${w.id}`,
     picks: [w.id, c.id],
-    which: `${c.name}. ${w.name.replace('I’m', 'you’re').replace('I ', 'you ')}.`,
-    staffWhich: `${c.name}. ${w.name.replace('I’m', 'they’re').replace('I ', 'they ')}.`,
+    which: `${c.id === 'other' ? 'Not sure what you have' : c.name}. ${w.name.replace('I’m', 'you’re').replace('I ', 'you ')}.`,
+    staffWhich: `${c.id === 'other' ? 'Not sure what they have' : c.name}. ${w.name.replace('I’m', 'they’re').replace('I ', 'they ')}.`,
     clock: s.clock,
     steps: s.steps,
     calls: c.calls,
@@ -38,13 +40,12 @@ export const INSURER: Section = {
   staffDescription: 'For clinic staff: what to say to a patient whose plan refused care, who may file the appeal, and a sheet to print for them.',
   lead: 'You can usually appeal. Answer two questions to see your deadline and what to do next.',
   staffLead: 'What to say, what your clinic can do, and a sheet to hand over. Start with the letter: who sent it, and the date on it.',
-  notCovered: 'military, veterans’ or federal employee coverage, short-term plans, or one plan for both Medicare and Medicaid.',
   urgent: { strong: 'In an emergency, call 911.', rest: 'Don’t wait for your plan.' },
   questions: [
     { legend: 'What was refused?', staffLegend: 'What was refused?', choices: WHENS.map((w) => ({ ...w, staffName: staffWhen[w.id] })) },
-    { legend: 'What’s your coverage?', staffLegend: 'What’s their coverage?', choices: COVERS.map((c) => ({ id: c.id, name: c.name, hint: c.hint, staffHint: theirs(c.hint) })) },
+    { legend: 'What’s your coverage?', staffLegend: 'What’s their coverage?', choices: everyKind(COVERS.map((c) => ({ id: c.id, name: c.name, hint: c.hint, ...(c.id === 'other' ? { staffName: 'They’re not sure' } : {}), staffHint: theirs(c.hint) }))) },
   ],
-  sheets,
+  sheets: [...sheets, ...moreSheets('insurer-says-no')],
   leave: ['Copy the letter, front and back.', 'Agree who sends the appeal, and by what date.', 'Get a signature if your clinic will act for them.', 'Give them a name and number to call here.'],
   hard: HARD,
 };

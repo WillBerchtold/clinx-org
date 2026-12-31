@@ -12,13 +12,13 @@ export interface Clock { figure: string; say: string; staff: string; rules?: rea
 export interface Fact { say: string; rules?: readonly Rule[] }
 export interface Who { ask: string; can: string; rules?: readonly Rule[] }
 export interface Staff { say: readonly string[]; who: readonly Who[]; dont: readonly string[] }
-export interface Choice { id: string; name: string; hint: string; staffName?: string; staffHint?: string }
+export interface Choice { id: string; name: string; hint: string; staffName?: string; staffHint?: string; /** The heading the choice stands under, where a question has many. */ group?: string }
 export interface Question { legend: string; staffLegend: string; choices: readonly Choice[] }
 export interface Sheet {
   /** The sheet's address on the patient page. */
   id: string;
-  /** One choice id for each question, in the order of the questions. */
-  picks: readonly string[];
+  /** For each question, in order, the choice id the sheet answers, or several where the same rules cover them. */
+  picks: readonly (string | readonly string[])[];
   which: string;
   staffWhich: string;
   clock: Clock;
@@ -37,8 +37,6 @@ export interface Section {
   staffDescription: string;
   lead: string;
   staffLead: string;
-  /** The coverage the page does not cover, in a few words. */
-  notCovered: string;
   /** The emergency line: the part in bold, then the rest. */
   urgent: { strong: string; rest: string };
   /** Said before the reader picks, where it changes what they should do. */
@@ -53,15 +51,15 @@ export interface Section {
 /** The letters that stand for the two questions in a radio button's id and a sheet's classes (a1, b4). */
 export const AXES = ['a', 'b'] as const;
 /** As many choices as src/styles/patients.css knows for one question. */
-export const MOST_CHOICES = 7;
+export const MOST_CHOICES = 24;
 
 /** The classes that say which answers show this sheet. */
 export function positions(section: Section, sheet: Sheet): string[] {
-  return section.questions.map((q, i) => {
-    const at = q.choices.findIndex((c) => c.id === sheet.picks[i]);
+  return section.questions.flatMap((q, i) => [sheet.picks[i] ?? []].flat().map((id) => {
+    const at = q.choices.findIndex((c) => c.id === id);
     if (at < 0) throw new Error(`${section.slug}: sheet ${sheet.id} picks no choice of question ${i + 1}`);
     return `${AXES[i]}${at + 1}`;
-  });
+  }));
 }
 
 export const telHref = (tel: string): string => `tel:+${tel.replaceAll('-', '')}`;

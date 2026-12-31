@@ -16,7 +16,7 @@ import { readFileSync } from 'node:fs';
 /** The one caching rule for the build's named files. */
 export const NAMED_FILES_RULE = { path: '/_astro/*', value: 'public, max-age=31536000, immutable' };
 /** Paths that may carry a shorter Cache-Control of their own: icons, pictures and the theme's few lines, a day. The page waits for theme.js before it draws, so it is not asked for again on every click. */
-export const DAY_CACHED = ['/favicon.ico', '/favicon.svg', '/favicon-32.png', '/apple-touch-icon.png', '/brand/*', '/founder/*', '/icons/*', '/theme.js'];
+export const DAY_CACHED = ['/favicon.ico', '/favicon.svg', '/favicon-32.png', '/apple-touch-icon.png', '/brand/*', '/founder/*', '/icons/*', '/theme.js', '/home-sites.svg'];
 export const DAY_VALUE = 'public, max-age=86400';
 /**
  * Files with a fixed name that a page loads as a script: a browser must ask the site each time

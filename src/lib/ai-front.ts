@@ -160,7 +160,7 @@ export const QUESTIONS: readonly Question[] = [
     say: [
       'Congress had passed no bill mainly about AI in health care, in bill files to 14 November 2026.',
       'A 2025 budget law lets rural health grants pay for AI.',
-      `We have read ${LAWS.length - 1} state laws with AI rules, and the state’s guidance on one more, California’s SB 1120.`,
+      `We have read ${LAWS.length} state laws with AI rules.`,
       `${WORDS[waiting]![0]!.toUpperCase()}${WORDS[waiting]!.slice(1)} of those state laws are not in force yet.`,
       'A federal rule has programs funded by the federal health department check some care decision tools for discrimination.',
     ],

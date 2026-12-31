@@ -23,7 +23,7 @@ export type Visibility = 'posted' | 'named' | 'partial' | 'planned' | 'totals' |
  * own-reports:            each filer's own report is posted.
  * named-in-state-report:  one state report with a figure for each named entity.
  * state-totals:           one state report with totals only (or, by the law, one to come).
- * not-posted-yet:         reports are required and none is public yet.
+ * not-posted-yet:         reports are required and the state itself has posted none.
  */
 export type ReportingGroup = 'own-reports' | 'named-in-state-report' | 'state-totals' | 'not-posted-yet';
 
@@ -56,9 +56,9 @@ export const REPORTING_GROUPS: readonly GroupInfo[] = [
   },
   {
     id: 'not-posted-yet',
-    label: 'Reports are required, none is public yet',
+    label: 'Reports are required, the state has posted none',
     description:
-      'A reporting law is in force or about to be, and covered entities must report. The state has not made a report public, so there is nothing to copy yet. Each entry names the official source where one will appear.',
+      'A reporting law is in force or about to be, and covered entities must report. The state itself has posted no report. Each entry names the official source to look at.',
   },
 ];
 
@@ -136,11 +136,11 @@ export const STATE_REGISTRY: Readonly<Record<string, StateEntry>> = {
   CO: {
     status: 'law',
     reportPosted: false,
-    readOn: FIRST_ROUND,
-    mapNote: 'No 340B figure is known to be public. The first figures were due to the state on 1 July 2026.',
+    readOn: '2026-12-31',
+    mapNote: 'The state posts none itself: each hospital posts its own report. The first with 340B figures were due on 1 July 2026.',
     group: 'not-posted-yet',
     visibility: 'planned',
-    publicNow: 'No 340B figure is known to be public. The first figures were due to the state on 1 July 2026, for fiscal year 2024. The law has each hospital post its own report, and the state keep the reports public.',
+    publicNow: 'The state posts none itself: each hospital posts its own report. The first with 340B figures were due on 1 July 2026, for fiscal year 2024. The state says to look on the hospital’s website, or to ask the state for a copy.',
     stands: "Hospitals add 340B figures to the community benefit report they send the Department of Health Care Policy and Financing each year, under a law passed in 2025. The figures are the hospital's 340B costs at market rates, its 340B purchase costs, its savings, and a description of how the savings are used. Each hospital must post that report on its own website, and the department must keep the hospitals' reports open to the public. Records that the state's open records act protects do not have to be disclosed.",
     sources: [
       { label: 'Senate Bill 25-071', href: 'https://content.leg.colorado.gov/sites/default/files/2025a_071_signed.pdf' },

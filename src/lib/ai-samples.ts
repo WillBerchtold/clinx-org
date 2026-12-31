@@ -145,10 +145,10 @@ export const USES: readonly Use[] = [
   { name: 'Insurer decisions', say: 'Limits on AI in denials, or a duty to say it was used.', law: ['CA', 'IN', 'MD', 'TX', 'WA'], soon: { CO: '2027-01-01', UT: '2027-01-01' } },
 ];
 
-/** The laws behind the grid, each with the official page it was read on. California's SB 1120 was read in its insurance department's guidance. */
+/** The laws behind the grid, each with the official page it was read on. California's SB 1120 was read whole on 31 December 2026. */
 export const LAWS: readonly { state: string; law: string; about: string; from: string; href: string }[] = [
   { state: 'California', law: 'AB 3030', about: 'Messages, phones and chat', from: '1 January 2025', href: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HSC&sectionNum=1339.75' },
-  { state: 'California', law: 'SB 1120, read in the state’s guidance', about: 'Insurer decisions', from: '1 January 2025', href: 'https://www.insurance.ca.gov/0250-insurers/0500-legal-info/0200-regulations/HealthGuidance/upload/SB-1120-1-Guidance-Use-of-Artificial-Intelligence-Algorithms-and-Other-Software-Tools-in-Utilization-Management.pdf' },
+  { state: 'California', law: 'SB 1120', about: 'Insurer decisions', from: '1 January 2025', href: 'https://leginfo.legislature.ca.gov/faces/billTextClient.xhtml?bill_id=202320240SB1120' },
   { state: 'Colorado', law: 'HB26-1139', about: 'Insurer decisions', from: '1 January 2027 (not yet in force)', href: 'https://leg.colorado.gov/bills/HB26-1139' },
   { state: 'Colorado', law: 'HB26-1195', about: 'Notes and treatment, in therapy; AI passed off as therapy', from: '12 August 2026', href: 'https://leg.colorado.gov/bills/HB26-1195' },
   { state: 'Indiana', law: 'HEA 1271', about: 'Billing by providers; insurer decisions. Medicaid is left out', from: '1 July 2026', href: 'https://iga.in.gov/legislative/2026/bills/house/1271/details' },

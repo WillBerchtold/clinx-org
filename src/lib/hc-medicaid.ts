@@ -229,7 +229,7 @@ export const answering = (field: string): number => statePages().filter((s) => s
 export const madeDay = (): string => (JSON.parse(text('index.json')) as { made: string }).made;
 
 export const MEDICAID_DOWNLOADS = [
-  { name: TABLE, what: 'Each state’s answers to seven questions on Medicaid payment to health centers: every answer with the document’s words, their pages, its address and its date' },
+  { name: TABLE, what: 'Each state’s answers to seven questions on Medicaid payment to health centers: every answer with the document’s words, their pages, its address and its date where it gives one' },
   { name: 'medicaid-by-state.json', what: 'The same answers in JSON, state by state and question by question' },
 ] as const;
 

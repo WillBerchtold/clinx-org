@@ -253,7 +253,7 @@ One row for each filled sheet of an Ohio workbook beside the sheet its filing is
 
 ## other_sheet_cells.csv
 
-One row for each filled cell of those sheets. These rows are not line items: do not add them to a filing's figures.
+One row for each filled cell of those sheets, except the template's own labels and the contact cells. These rows are not line items: do not add them to a filing's figures.
 
 | Column | Meaning |
 |---|---|

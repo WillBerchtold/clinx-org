@@ -352,7 +352,7 @@ const HC_DATASETS: Record<HcDatasetGroup['id'], { name: string; alternateName: s
     alternateName: 'ClinX health centers: Medicaid',
     description:
       'How state Medicaid programs pay federally qualified health centers, as answers to seven questions: the method, how each center’s rate was first set, the yearly update, changes of services, managed care differences, what counts as a visit and where rates are posted. ' +
-      'Each answer carries the words of the state’s own document, their pages, the document’s address and its date. A question the documents do not answer is marked, and a state not listed has not been read.',
+      'Each answer carries the words of the state’s own document, their pages, the document’s address and its date where it gives one. A question the documents do not answer is marked.',
     keywords: ['federally qualified health center', 'FQHC', 'Medicaid', 'prospective payment system', 'alternative payment method', 'wrap-around payment', 'state plan'],
   },
   workrule: {

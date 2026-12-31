@@ -459,7 +459,7 @@ export function fileGroups(): HcFileGroup[] {
       page: MEDICAID_PATH,
       day: `The table was made on ${formatDay(madeDay())}`,
       files: MEDICAID_DOWNLOADS.map((d) => ({ name: d.name, href: `${MEDICAID_DATA}${d.name}`, what: d.what, text: medicaidFile(d.name), date: formatDay(madeDay()) })),
-      note: 'Each answer is as of the date its document carries. A state not listed has not been read. The words in quotation are the documents’ own; the answers beside them are ClinX’s reading.',
+      note: 'Each answer is as of the date its document carries; where a document gives no date, the page says so. The words in quotation are the documents’ own; the answers beside them are ClinX’s reading.',
     },
     {
       id: 'workrule',

@@ -171,6 +171,45 @@ export interface Attachment {
   documentCoverPageUrl: string;
   documentSha256: string;
   documentBytes: number | null;
+  /** The data file that holds the pages line by line ("drug_lists.csv"); blank when they are not copied. */
+  transcribedIn: string;
+}
+
+/** One printed line of the drug lists a filer added to its form (drug_lists.csv). Detail behind a schedule: never added to its totals. */
+export interface DrugListLine {
+  filingId: string;
+  /** Which list: "walgreens" or "wellpartner". */
+  list: string;
+  line: number;
+  rowKind: 'drug' | 'ndc' | 'total';
+  labelAsFiled: string;
+  drugNameAsFiled: string;
+  /** Blank on the line that prints no figure. */
+  amountAsFiled: string;
+  amountCents: Cents | null;
+  claimsAsFiled: string;
+  claims: number | null;
+  claimsStatus: ClaimsStatus;
+  page: number;
+}
+
+/** A filled sheet of a workbook beside the one its filing is read from (other_sheets.csv). */
+export interface OtherSheet {
+  filingId: string;
+  sheetNumber: number;
+  name: string;
+  kind: 'words' | 'income_and_expenses' | 'template_copy';
+  relation: 'adds_words' | 'restates_figures' | 'part_of_filed_sheet' | 'other_340b_id';
+  note: string;
+}
+
+/** A filled cell of a sheet that holds words (other_sheet_cells.csv). */
+export interface OtherSheetWords {
+  filingId: string;
+  sheetNumber: number;
+  label: string;
+  text: string;
+  cell: string;
 }
 
 export interface Dataset {
@@ -188,6 +227,10 @@ export interface Dataset {
   measures: Measure[];
   discrepancies: Discrepancy[];
   attachments: Attachment[];
+  drugListLines: DrugListLine[];
+  otherSheets: OtherSheet[];
+  /** The cells of the sheets that hold words only, in the order of the sheet. */
+  otherSheetWords: OtherSheetWords[];
   /** Every row in line_items.csv, all schedules. */
   rowCount: number;
   verificationCounts: Record<string, number>;
@@ -285,6 +328,43 @@ function readDrugRow(r: Record<string, string>, spec: DrugScheduleSpec, pageCoun
     claimsStatus,
     page,
     note: r['note']!,
+  };
+}
+
+function readDrugListLine(r: Record<string, string>, pageCount: number): DrugListLine {
+  const where = `${r['filing_id']} list ${r['list']} line ${r['line']}`;
+  const rowKind = r['row_kind'];
+  if (rowKind !== 'drug' && rowKind !== 'ndc' && rowKind !== 'total') throw new Error(`${where}: unknown row kind "${rowKind}"`);
+  if (r['unit'] !== 'usd') throw new Error(`${where}: the amount is not in dollars`);
+  const page = toPage(r['page']!, where);
+  if (!(page <= pageCount)) throw new Error(`${where}: page ${page} is beyond the pages of the filing`);
+  const withheld = r['claims_withheld']!;
+  const claimsAsFiled = r['claims_as_filed']!;
+  let claimsStatus: ClaimsStatus = 'count';
+  let claims: number | null = null;
+  if (withheld === 'fewer_than_6' || withheld === 'beside_small') {
+    if (claimsAsFiled !== '' || r['claims'] !== '') throw new Error(`${where}: the claim count is marked ${withheld} but a number is there`);
+    claimsStatus = withheld;
+  } else if (withheld !== '') {
+    throw new Error(`${where}: unknown claims_withheld "${withheld}"`);
+  } else if (claimsAsFiled !== '') {
+    claims = Number(claimsAsFiled.replaceAll(',', ''));
+    if (String(claims) !== r['claims']) throw new Error(`${where}: "claims" differs from "claims_as_filed"`);
+    if (claims >= 1 && claims <= 5) throw new Error(`${where}: carries a claim count of 1 to 5; the dataset should have left it out (METHODS section 9)`);
+  }
+  return {
+    filingId: r['filing_id']!,
+    list: r['list']!,
+    line: Number(r['line']),
+    rowKind,
+    labelAsFiled: r['label_as_filed']!,
+    drugNameAsFiled: r['drug_name_as_filed']!,
+    amountAsFiled: r['amount_as_filed']!,
+    amountCents: parseCents(r['amount']!),
+    claimsAsFiled,
+    claims,
+    claimsStatus,
+    page,
   };
 }
 
@@ -459,7 +539,24 @@ export function buildDataset(raw: RawDataset): Dataset {
     documentCoverPageUrl: r['document_cover_page_url']!,
     documentSha256: r['document_sha256']!,
     documentBytes: r['document_bytes']! === '' ? null : Number(r['document_bytes']),
+    transcribedIn: r['transcribed_in']!,
   }));
+
+  const drugListLines: DrugListLine[] = parseCsv(need(files, 'drug_lists.csv')).map((r) => readDrugListLine(r, pageCountOf.get(r['filing_id']!)!));
+
+  const otherSheets: OtherSheet[] = parseCsv(need(files, 'other_sheets.csv')).map((r) => {
+    const where = `${r['filing_id']} sheet ${r['sheet_number']}`;
+    if (!pageCountOf.has(r['filing_id']!)) throw new Error(`${where}: no such filing`);
+    const kind = r['kind'];
+    if (kind !== 'words' && kind !== 'income_and_expenses' && kind !== 'template_copy') throw new Error(`${where}: unknown kind "${kind}"`);
+    const relation = r['relation'];
+    if (relation !== 'adds_words' && relation !== 'restates_figures' && relation !== 'part_of_filed_sheet' && relation !== 'other_340b_id') throw new Error(`${where}: unknown relation "${relation}"`);
+    return { filingId: r['filing_id']!, sheetNumber: Number(r['sheet_number']), name: r['sheet_name']!, kind, relation, note: r['note']! };
+  });
+  const wordSheets = new Set(otherSheets.filter((o) => o.kind === 'words').map((o) => `${o.filingId} ${o.sheetNumber}`));
+  const otherSheetWords: OtherSheetWords[] = parseCsv(need(files, 'other_sheet_cells.csv'))
+    .filter((r) => wordSheets.has(`${r['filing_id']} ${r['sheet_number']}`))
+    .map((r) => ({ filingId: r['filing_id']!, sheetNumber: Number(r['sheet_number']), label: r['label_as_filed']!, text: r['answer_as_filed']!, cell: r['source_cell']! }));
 
   const dates = filings.map((f) => dayOf(f.retrievedAt)).sort();
 
@@ -475,6 +572,9 @@ export function buildDataset(raw: RawDataset): Dataset {
     measures,
     discrepancies,
     attachments,
+    drugListLines,
+    otherSheets,
+    otherSheetWords,
     rowCount: allRows.length,
     verificationCounts,
     dataDate: dates[dates.length - 1]!,

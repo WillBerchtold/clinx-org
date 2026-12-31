@@ -1,0 +1,126 @@
+---
+/**
+ * Medicaid payment to health centers, every state with a page. Page type: report (STANDARD.md): the state
+ * map, what the counts show, one question compared at a time, and the files.
+ * Everything comes from src/lib/hc-medicaid.ts.
+ */
+import KPage from '../../../components/kit/KPage.astro';
+import KHead from '../../../components/kit/KHead.astro';
+import KSection from '../../../components/kit/KSection.astro';
+import KTable from '../../../components/kit/KTable.astro';
+import KMap from '../../../components/kit/KMap.astro';
+import KEvidence from '../../../components/kit/KEvidence.astro';
+import KFindings from '../../../components/kit/KFindings.astro';
+import KSteps from '../../../components/kit/KSteps.astro';
+import KDownloads from '../../../components/kit/KDownloads.astro';
+import KSideNav from '../../../components/kit/KSideNav.astro';
+import type { Finding, Source } from '../../../lib/kit';
+import { sizeOf } from '../../../lib/hc-hub';
+import { formatDay } from '../../../lib/hc-records';
+import { hcNeighbors } from '../../../lib/hc-neighbors';
+import { HC_HOME, HC_NAME } from '../../../lib/site';
+import { STATES, stateMapSvg, type TileTone } from '../../../lib/state-map';
+import { MEDICAID_DATA, MEDICAID_DOWNLOADS, MEDICAID_PATH, METHOD_WORDS, QUESTIONS, STATUTE, TABLE, answering, comparisons, madeDay, medicaidFile, methodKind, statePages, statePath, type MethodKind } from '../../../lib/hc-medicaid';
+
+const states = statePages();
+const count = states.length;
+const day = formatDay(madeDay());
+const table: Source = { href: `${MEDICAID_DATA}${TABLE}`, label: `The answers (${TABLE})`, date: day };
+const compared = comparisons().map((c) => ({ ...c, rows: [...c.rows].sort((a, b) => a.name.localeCompare(b.name, 'en')) }));
+const alternative = states.filter((s) => methodKind(s.code) === 'alternative').length;
+
+const tribal = states.filter((s) => methodKind(s.code) === 'tribal').length;
+
+const byCost = states.filter((s) => methodKind(s.code) === 'cost').map((s) => s.name);
+const onMap = new Map(states.map((s) => [s.code, s]));
+const TONES: Record<MethodKind, TileTone> = { alternative: 'has', pps: 'next', tribal: 'next', cost: 'open', unstated: 'open' };
+const questions = (n: number): string => `${n} of ${QUESTIONS.length} questions answered`;
+const mapSvg = stateMapSvg({
+  id: 'medicaid-map',
+  title: 'How each state’s Medicaid pays health centers',
+  desc: `A map of the states and the District of Columbia. Each opens a page of its own.`,
+  tile: (place) => {
+    const s = onMap.get(place.code)!;
+    return { tone: TONES[methodKind(s.code)], href: statePath(s.code), label: `${METHOD_WORDS[methodKind(s.code)]}. ${questions(s.answered)}`, card: true };
+  },
+});
+const mapCards = STATES.map((p) => ({ code: p.code, name: p.name, note: `${METHOD_WORDS[methodKind(p.code)]}. ${questions(onMap.get(p.code)!.answered)}.` }));
+const sectionId = (field: string): string => `compare-${field.replace(/_/g, '-')}`;
+const figures: Finding[] = [
+  { figure: `${answering('managed_care')} of ${count}`, say: 'programs say how the difference is made up when a managed care plan pays less than the full rate.', source: { href: `#${sectionId('managed_care')}`, label: 'Compared state by state' }, calculated: true },
+  { figure: `${answering('billable_visit')} of ${count}`, say: 'say what a visit is or how many one day can hold.', source: { href: `#${sectionId('billable_visit')}`, label: 'Same-day visits, compared' }, calculated: true },
+  { figure: `${answering('published_rates')} of ${count}`, say: 'point to where health center rates are posted.', source: table, calculated: true },
+];
+const files = MEDICAID_DOWNLOADS.map((d) => ({ href: `${MEDICAID_DATA}${d.name}`, file: d.name, holds: d.what, date: day, size: sizeOf(medicaidFile(d.name)) }));
+---
+
+<KPage
+  type="report"
+  title="FQHC Medicaid payment by state: PPS, alternative methods and wrap payments"
+  description={`How ${count} state Medicaid programs pay federally qualified health centers (FQHCs): the rate, the yearly update, scope changes, managed care differences and visits, in the documents’ own words.`}
+>
+  <KHead
+    slot="head"
+    title="Medicaid"
+    trail={[{ label: 'ClinX', href: '/' }, { label: HC_NAME, href: HC_HOME }, { label: 'Medicaid' }]}
+    answer={`Medicaid pays a health center (FQHC) a rate for each visit: the federal prospective payment system (PPS), or a state’s alternative method that pays at least as much. Of the ${count} programs (50 states and the District of Columbia), ${alternative} describe an alternative method, not counting ${tribal} whose only one is for tribal centers.${byCost.length > 0 ? ` ${byCost.join(' and ')} pays reasonable cost instead.` : ''}`}
+    updated={day}
+    source={STATUTE}
+  />
+
+  <KEvidence slot="evidence" title="Pick a state" source={table}>
+    <KMap
+      svg={mapSvg}
+      legend={[
+        { tone: 'has', label: 'PPS with an alternative method' },
+        { tone: 'next', label: 'PPS; no other method, or one for tribal centers only' },
+        ...(states.some((s) => TONES[methodKind(s.code)] === 'open') ? [{ tone: 'open' as const, label: byCost.length > 0 ? 'Reasonable cost' : 'Method not stated' }] : []),
+      ]}
+      rest="Every state has a page. A tile opens it."
+      cards={mapCards}
+    >
+      <KFindings slot="beside" items={figures} />
+    </KMap>
+    <Fragment slot="note">The color says which payment method a state’s own documents state, not how well it pays. The District of Columbia is counted among the {count}.</Fragment>
+  </KEvidence>
+
+  <KSteps
+    slot="next"
+    id="next"
+    title="What to look at next"
+    items={[
+      { title: 'Compare one question', say: 'Set the states side by side on a single point.', href: `#${sectionId('method')}`, action: 'Start comparing' },
+      { title: 'Check Medicare too', say: 'One national base rate, times a factor for the area.', href: `${HC_HOME}medicare-medicaid/`, action: 'How Medicare pays' },
+    ]}
+  />
+
+  {
+    compared.map((thing) => (
+      <KSection id={sectionId(thing.field)} title={thing.title} meta={`${thing.rows.filter((r) => r.answered).length} of ${count} answer`}>
+        <KTable
+          id={`${sectionId(thing.field)}-table`}
+          title={`${thing.column}, state by state`}
+          opens="A state’s name opens its answer and the words behind it."
+          columns={[
+            { key: 'state', label: 'State' },
+            { key: 'says', label: thing.column, kind: 'words', room: 'sentence' },
+            { key: 'dated', label: 'Date of the document', kind: 'words' },
+          ]}
+          rows={thing.rows.map((r) => ({ state: { text: r.name, href: `${statePath(r.code)}#${thing.field}` }, says: r.says, dated: r.dated || 'None' }))}
+          source={table}
+        />
+      </KSection>
+    ))
+  }
+
+  <KDownloads id="files" title="Downloads" files={files} point="The words in quotation are each document’s own. The answers beside them are ClinX’s reading." />
+
+  <KSideNav
+    slot="aside"
+    back={{ href: HC_HOME, label: HC_NAME }}
+    groups={[
+      { label: 'Every state', columns: true, links: states.map((s) => ({ href: statePath(s.code), label: s.name })).sort((a, b) => a.label.localeCompare(b.label, 'en')) },
+      { label: HC_NAME, links: hcNeighbors(MEDICAID_PATH) },
+    ]}
+  />
+</KPage>

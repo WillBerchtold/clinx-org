@@ -20,6 +20,7 @@ import { rateLine } from '../../lib/hc-medicare';
 import { coverageRows, recordsSource } from '../../lib/hc-records';
 import { PICTURE_NAME, PICTURE_PATH } from '../../lib/clinic-picture-shared';
 import { WORK_RULE_PATH } from '../../lib/hc-work-rule';
+import { MEDICAID_PATH } from '../../lib/hc-medicaid';
 
 const rates = rateLine();
 const latest = recordsSource().latest_year;
@@ -29,15 +30,22 @@ const MEDICARE_PAGE = `${HC_HOME}medicare-medicaid/`;
 
 /** Where this page words a part more closely than the library's card, so the sentence says no more than the part's page. */
 const AREAS_SAY = 'Shortage areas and underserved areas that HRSA has designated, the ones it marks Proposed For Withdrawal, what HRSA’s own dates say happened in the last 365 days, and the health center sites added to scope in that time.';
-/** The parts: the ones the library describes, then Medicare and Medicaid and the work rule. */
+/** The parts: the ones the library describes, then Medicare, Medicaid and the work rule. */
 const parts = [
   ...partCards().map((c) => ({ id: c.id as string, label: c.label, title: c.title, say: c.id === 'areas' ? AREAS_SAY : c.say, href: c.href })),
   {
     id: 'medicare',
-    label: 'Medicare and Medicaid',
-    title: 'Medicare’s rate, cost reports and Medicaid',
-    say: `Medicare’s national base rate per visit since ${rates[0]!.year}, the Rhode Island and Massachusetts cost reports CMS publishes, and the Medicaid payment fields read so far in both states.`,
+    label: 'Medicare',
+    title: 'Medicare’s rate and cost reports',
+    say: `Medicare’s national base rate per visit since ${rates[0]!.year}, and the Rhode Island and Massachusetts cost reports CMS publishes.`,
     href: MEDICARE_PAGE,
+  },
+  {
+    id: 'medicaid',
+    label: 'Medicaid',
+    title: 'How each state’s Medicaid pays health centers',
+    say: 'The rate, the yearly update, changes of services, managed care differences and what counts as a visit, in each state’s own words.',
+    href: MEDICAID_PATH,
   },
   {
     id: 'workrule',
@@ -55,7 +63,7 @@ const GROUPS = [
   { id: 'one', title: 'One health center, and those like it', ids: ['peers', 'grants', 'systems', 'report'] },
   { id: 'who', title: 'Who comes and who pays', ids: ['zips', 'patients', 'insurance', 'payers'] },
   { id: 'care', title: 'Care and its cost', ids: ['care', 'opioid', 'sites', 'costs'] },
-  { id: 'pay', title: 'Funding, payment and rules', ids: ['funding', 'medicare', 'workrule', 'areas'] },
+  { id: 'pay', title: 'Funding, payment and rules', ids: ['funding', 'medicare', 'medicaid', 'workrule', 'areas'] },
 ];
 /** A page of the bills section that is about health centers too, listed after the parts on funding. */
 const ACT_ROW = { href: ACT_PATH, title: 'What H.R. 2290 means for health centers', say: 'The new money and the new required service in the health care extenders act, section by section, and when each part starts.', meta: 'Bills' };

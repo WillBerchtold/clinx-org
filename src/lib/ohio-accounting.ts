@@ -84,7 +84,7 @@ function firstLine(view: WorkbookView, cells: string): { use: string; amount: st
   const withAmount = uses.filter((u) => { const read = readCell(u.amount); return read.kind === 'figure' && read.value !== 0n; }).length;
   return { use: tidy(label || textOf(words)), amount: formatDollars(scaledToText(value)), more: at ? withAmount - 1 : 0 };
 }
-/** What ClinX adds to an answer about the sheets of the workbook it has not copied. */
+/** What ClinX adds to an answer about the other sheets of the workbook. */
 export function sheetNote(view: WorkbookView): string {
   const other = otherSheetsOf(view.filing.sourceFile);
   if (!other) return '';
@@ -95,7 +95,11 @@ export function sheetNote(view: WorkbookView): string {
     const lower = moneyOf(view).left + used.value - toScaled(cost)!;
     return `The sheet “${sheet}” gives two ${payer} drug costs, each beside ${Number(scaledToText(count.value)).toLocaleString('en-US')} prescriptions: ${dollars(used.value)}, used here, and ${formatDollars(cost)}. With the lower one this amount would be ${dollars(lower)}.`;
   }
-  return `The workbook also has ${other.sheets.length === 1 ? 'a sheet' : 'sheets'} named ${sheetNames(other.sheets)}.${other.read ? ` The figures here are from the sheet named “${other.read}”.` : ' Its words are not part of the answer shown here. Open the file to read them.'}`;
+  const named = `The workbook also has ${other.sheets.length === 1 ? 'a sheet' : 'sheets'} named ${sheetNames(other.sheets)}`;
+  if (other.otherId) return `${named}, made out to another 340B ID, ${other.otherId}. The figures here are from the sheet named “${other.read}”.`;
+  if (other.read) return `${named}. The figures here are from the sheet named “${other.read}”. The filer’s page says where the sheets differ from it.`;
+  if (other.hold === 'figures') return `${named}, with the filer’s own sums of income and expenses. They are not part of the answer shown here. The filer’s page says what the sheet shows.`;
+  return `${named}. Its words are not part of the answer shown here. The filer’s page has them.`;
 }
 
 /** The one workbook whose other sheet is the answer itself, a picture that the answers file describes. */

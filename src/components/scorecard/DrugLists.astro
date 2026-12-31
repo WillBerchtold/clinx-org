@@ -1,0 +1,98 @@
+---
+/**
+ * The drug lists a filer added behind its drug schedule (drug_lists.csv): for each list, its drug lines with
+ * the cost and claim count as printed. They are the detail behind the schedule's rows, so nothing here is
+ * added to the filing's totals. The NDC lines under each drug are not drawn; a search finds a drug by them,
+ * and the data file holds them.
+ */
+import KSection from '../kit/KSection.astro';
+import KFilter from '../kit/KFilter.astro';
+import KTable from '../kit/KTable.astro';
+import { pdfHref, type DrugListLine, type Filing } from '../../lib/data';
+import { claimsCell, codeSpellings, escapeHtml, hiddenWords, typedName } from '../../lib/drug-cells';
+import { CLAIMS_WORDS } from '../../lib/drugs';
+import { filedDrugShown } from '../../lib/filed-drug-display';
+import { count, usd, type Cell } from '../../lib/kit';
+import { drawFigure } from '../../lib/money';
+
+export const DRUG_LISTS_PART = 'drug-lists';
+/** Each list's name as shown. */
+export const DRUG_LIST_NAMES: Readonly<Record<string, string>> = { walgreens: 'Walgreens', wellpartner: 'Wellpartner' };
+
+interface Props {
+  lines: readonly DrugListLine[];
+  filing: Filing;
+  scheduleName: string;
+  noun: string;
+  scheduleRows: number;
+}
+const { lines, filing, scheduleName, noun, scheduleRows } = Astro.props;
+
+const size = (cents: number): number => Math.abs(cents);
+
+const lists = [...new Set(lines.map((l) => l.list))].map((id) => {
+  const name = DRUG_LIST_NAMES[id];
+  if (!name) throw new Error(`${filing.filingId}: no name for the drug list "${id}"`);
+  const own = lines.filter((l) => l.list === id);
+  // A list prints its own grand total first.
+  const total = own.find((l) => l.rowKind === 'total');
+  if (!total || total.amountCents === null) throw new Error(`${filing.filingId}: the ${name} list prints no total`);
+  const drugs = own.filter((l) => l.rowKind === 'drug' && l.amountCents !== null);
+  const blank = own.filter((l) => l.rowKind === 'drug' && l.amountCents === null).length;
+  // The codes under each drug, for the search box.
+  const codes = new Map<number, string[]>();
+  let at = 0;
+  for (const l of own) {
+    if (l.rowKind === 'drug') at = l.line;
+    else if (l.rowKind === 'ndc' && l.amountCents !== null) codes.set(at, [...(codes.get(at) ?? []), l.labelAsFiled, ...codeSpellings(l.labelAsFiled)]);
+  }
+  // One list prints its costs in parentheses, as a reduction: a cost sorts by its size, whichever way it is printed.
+  const sign = total.amountCents < 0 ? -1 : 1;
+  const sum = drugs.reduce((n, l) => n + l.amountCents!, 0);
+  const first = Math.min(...own.map((l) => l.page));
+  const last = Math.max(...own.map((l) => l.page));
+  // Drawn A to Z by the name as shown, the order a sortable table has to be in to say so.
+  const byName = [...drugs].sort((a, b) => filedDrugShown(a.drugNameAsFiled).localeCompare(filedDrugShown(b.drugNameAsFiled), 'en', { sensitivity: 'base', numeric: true }));
+  const rows = byName.map((l): Record<string, Cell> => ({
+    name: { text: filedDrugShown(l.drugNameAsFiled), marked: `${escapeHtml(filedDrugShown(l.drugNameAsFiled))}${hiddenWords([...typedName(l.drugNameAsFiled), ...(codes.get(l.line) ?? [])])}` },
+    cost: { text: l.amountAsFiled, value: sign * l.amountCents!, href: pdfHref(filing, l.page), label: `${l.amountAsFiled}, ${name} list, page ${l.page} of the PDF` },
+    claims: claimsCell(l),
+  }));
+  return { id, name, rows, total, blank, sum, first, last, parentheses: total.amountCents < 0, apart: size(sum - total.amountCents) };
+});
+---
+
+<KSection
+  id={DRUG_LISTS_PART}
+  title={`The ${noun} lists behind ${scheduleName}`}
+  meta={lists.map((l) => `${l.name} ${count(l.rows.length)}`).join(' · ')}
+>
+  <p>These lists are the detail behind the {scheduleRows === 2 ? 'two ' : ''}rows of {scheduleName}. Their costs and claims are already in those rows, so they are not added to the filing’s totals.</p>
+  <p>Each row here is a {noun}, with its cost and claim count. “{CLAIMS_WORDS.beside_small}” marks a {noun}’s count of 6 or more that would give away a smaller count on one of its NDC lines. <a href="/data/drug_lists.csv">drug_lists.csv</a> holds every printed line, the NDC lines too.</p>
+  {
+    lists.map((l) => (
+      <div class="k-block">
+        <h3>{l.name} contract</h3>
+        <p>
+          Pages {l.first} to {l.last} of the PDF. Printed total: <a href={pdfHref(filing, l.total.page)}>{l.total.amountAsFiled}</a> for {drawFigure(l.total.claimsAsFiled)} claims.
+          {l.parentheses && ' This list prints its costs in parentheses, and they are shown that way.'}
+          {l.apart !== 0 && ` Its ${noun} lines add to ${usd(size(l.sum))}, ${usd(l.apart)} from that total.`}
+          {l.blank > 0 && ` One line that prints “(blank)” and no figure is left out of the table.`}
+        </p>
+        <KFilter list={`table-list-${l.id}-rows`} label={`Search the ${l.name} list by name or NDC`} things={`${noun}s`} />
+        <KTable
+          id={`table-list-${l.id}`}
+          title={`The ${l.name} list, A to Z by ${noun} name`}
+          sorted={{ key: 'name', dir: 'ascending' }}
+          columns={[
+            { key: 'name', label: noun[0]!.toUpperCase() + noun.slice(1), full: 'Name as filed', sort: true },
+            { key: 'cost', label: 'Cost', full: 'Drug cost as printed, in US dollars', sort: true },
+            { key: 'claims', label: 'Claims', full: 'Claim count', sort: true },
+          ]}
+          rows={l.rows}
+          source={{ href: pdfHref(filing, l.first), label: `The ${l.name} list, page ${l.first} of the PDF` }}
+        />
+      </div>
+    ))
+  }
+</KSection>

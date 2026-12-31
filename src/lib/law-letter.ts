@@ -54,12 +54,14 @@ const EITHER: readonly Row[] = [
 
 /**
  * Whom the letter goes to: the office that takes complaints, else the one office the law names to act on this rule. Empty
- * where the clinic has to choose, and where the law gives an office a part but does not say who enforces it.
+ * where the clinic has to choose, and where the law gives an office a part but does not say who enforces it. A complaint
+ * page that names two offices, each for its own rules, does not say which one a letter goes to: the letter's own office does.
  */
 export function letterTo(b: Broken): string {
   const { complaint, agencies } = b.law.whoCanAct;
   if (b.letter?.choice) return '';
-  const name = complaint?.to ?? b.letter?.office ?? (agencies.length === 1 && !b.part ? agencies[0]!.name : '');
+  const several = complaint?.to.includes(';') === true && b.letter?.office !== undefined;
+  const name = (several ? undefined : complaint?.to) ?? b.letter?.office ?? (agencies.length === 1 && !b.part ? agencies[0]!.name : '');
   return name === '' || name.includes(b.name) ? name : `${name}, ${b.name}`;
 }
 
@@ -97,7 +99,13 @@ export function lawLetter(b: Broken): Doc {
     const names = letter.choice ?? (agencies.length === 0 ? 'The law names none.' : b.part ? `${NO_ENFORCER} ${powers}` : `The law names ${numberWord(agencies.length)}: ${agencies.map((a) => a.name).join('; ')}.`);
     fill(`the office you write to, and its address. ${names}`);
   }
-  if (complaint) fill(`${to ? 'its' : `the ${complaint.to}’s`} page for complaints is ${complaint.url}${complaint.note ? `. ${complaint.note.replace(/\.$/, '')}` : ''}. Delete this line.`);
+  // Where the page serves two offices, the note's sentences on the office this letter does not go to are left out.
+  const others = letter.office && complaint?.to.includes(';') ? agencies.map((a) => a.name).filter((name) => name !== letter.office) : [];
+  const note = (complaint?.note ?? '').split(/(?<=\.) (?=[A-Z])/).filter((sentence) => !others.some((name) => sentence.includes(name)))
+    // With one office left, what the note asks of a complaint to either office is asked of this one.
+    .map((sentence) => (others.length > 0 ? sentence.replace(/^Either must cite\b/, 'A complaint must cite').replace(/, whose (section [\d.]+) sets out both routes/, ', at $1') : sentence))
+    .join(' ');
+  if (complaint) fill(`${to ? 'its' : `the ${complaint.to}’s`} page for complaints is ${complaint.url}${note ? `. ${note.replace(/\.$/, '')}` : ''}. Delete this line.`);
   if (letter.suit) fill(`${lowerFirst(letter.suit)} Delete this line.`);
   fill('your name and address, your 340B ID, and the day you write');
   say(`About: ${law_}`);

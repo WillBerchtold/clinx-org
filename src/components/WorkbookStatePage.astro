@@ -430,7 +430,7 @@ if (dayOf(data.dataDate) < days.at(-1)!.day) throw new Error(`${name}: the datas
       <p>
         The figures are what the filers reported, not audited figures. Each filer made its {spec.noun} in its own way: some left cells empty, some typed words where a figure goes. An empty cell is left out of a total and counted under the figure; a zero is a figure and is added.
       </p>
-      <p>{numberWordCap(OTHER_SHEETS.length)} {spec.nounPlural} have other sheets with words or figures. The page of each one names them and links the file.</p>
+      <p>{numberWordCap(OTHER_SHEETS.length)} {spec.nounPlural} have {OTHER_SHEETS.reduce((n, o) => n + o.sheets.length, 0)} other sheets with words or figures. The page of each filer says what each sheet is and, where a sheet holds words, gives them. <a href="/data/other_sheets.csv">other_sheets.csv</a> lists them.</p>
       <Fragment slot="note">
         {
           leftOut.length > 0 && (

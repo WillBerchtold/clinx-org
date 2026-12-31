@@ -3,12 +3,15 @@
 
 /** The columns each CSV file must have, in order. */
 export const CSV_HEADERS = {
-  'attachments.csv': ['filing_id', 'first_page', 'last_page', 'kind', 'title_as_filed', 'note', 'document_file', 'document_url', 'document_cover_page_url', 'document_sha256', 'document_bytes'],
+  'attachments.csv': ['filing_id', 'first_page', 'last_page', 'kind', 'title_as_filed', 'note', 'document_file', 'document_url', 'document_cover_page_url', 'document_sha256', 'document_bytes', 'transcribed_in'],
   'discrepancies.csv': ['filing_id', 'rule', 'basis', 'description', 'expected', 'filed', 'difference', 'unit', 'note'],
+  'drug_lists.csv': ['filing_id', 'list', 'list_title_as_filed', 'line', 'row_kind', 'label_as_filed', 'drug_name_as_filed', 'amount_as_filed', 'amount', 'unit', 'claims_as_filed', 'claims', 'claims_withheld', 'page', 'verification', 'note'],
   'entities.csv': ['entity_id', 'state', 'entity_type', 'name_as_filed', 'opais_ids_as_filed', 'entity_type_as_filed', 'city_as_filed', 'hrsa_name', 'hrsa_id_spelling', 'hrsa_list_date', 'hrsa_match'],
   'filings.csv': ['filing_id', 'entity_id', 'state', 'reporting_year', 'form_revision', 'reporting_basis_as_filed', 'recertification_date_as_filed', 'corporate_address_as_filed', 'source_url', 'source_file', 'retrieved_at', 'pdf_sha256', 'pdf_bytes', 'page_count', 'scanned', 'form', 'status_as_filed', 'status_notice_as_filed', 'period_as_filed', 'submission_as_filed', 'cover_page_url', 'record_kind', 'other_entity_ids'],
   'line_items.csv': ['filing_id', 'schedule', 'line', 'row_kind', 'label_as_filed', 'name_as_filed', 'normalized_vendor', 'category', 'description_as_filed', 'ndc_as_filed', 'amount_as_filed', 'amount', 'unit', 'claims_as_filed', 'claims', 'claims_withheld', 'answer_as_filed', 'page', 'verification', 'note', 'source_cell'],
   'measures.csv': ['filing_id', 'measure', 'formula', 'value'],
+  'other_sheet_cells.csv': ['filing_id', 'sheet_number', 'schedule', 'line', 'row_kind', 'label_as_filed', 'description_as_filed', 'amount_as_filed', 'amount', 'unit', 'claims_as_filed', 'claims', 'claims_withheld', 'answer_as_filed', 'verification', 'note', 'source_cell'],
+  'other_sheets.csv': ['filing_id', 'sheet_number', 'sheet_name', 'kind', 'relation', 'filled_cells', 'row_count', 'note'],
   'state-laws-checked.csv': ['law_id', 'checked', 'how', 'last_tried', 'last_result'],
   'state-laws-not-listed.csv': ['state', 'name', 'reason', 'source_url'],
   'state-laws-who-can-act.csv': ['law_id', 'clinic_can_sue', 'pharmacy_can_sue', 'sue_for', 'sue_section', 'sue_quote', 'sue_text', 'agency', 'agency_can', 'penalty', 'penalty_section', 'penalty_quote', 'penalty_text', 'complaint_to', 'complaint_url', 'complaint_note', 'open_point', 'read_on'],
@@ -42,6 +45,13 @@ export const KNOWN_WITHHELD = ['', 'fewer_than_6', 'beside_small', 'reveals_smal
 
 /** How a row was checked (line_items.csv `verification`). two_file_reads is a workbook cell read by two programs that agree. */
 export const KNOWN_VERIFICATION = ['text_and_image', 'two_image_reads', 'two_file_reads', 'adjudicated'];
+
+/** The files with claim counts, and how a row of each is named in a message. */
+const CLAIM_FILES = {
+  'line_items.csv': (cell) => `schedule ${cell('schedule')} line ${cell('line')}`,
+  'drug_lists.csv': (cell) => `list ${cell('list')} line ${cell('line')}`,
+  'other_sheet_cells.csv': (cell) => `sheet ${cell('sheet_number')} schedule ${cell('schedule')} line ${cell('line')}`,
+};
 
 /** The small-number rule: a claim count from 1 up to this is never published. */
 export const SMALL_CLAIMS_HIGHEST = 5;
@@ -78,33 +88,34 @@ export function maskSmallClaimCounts(files) {
     return true;
   };
 
-  const csvName = 'line_items.csv';
-  if (csvName in files) {
+  for (const [csvName, whereOf] of Object.entries(CLAIM_FILES)) {
+    if (!(csvName in files)) continue;
     const [header, ...rows] = readCsv(files[csvName]);
     const at = Object.fromEntries(header.map((h, i) => [h, i]));
-    if ('claims' in at && 'claims_as_filed' in at && 'claims_withheld' in at) {
-      let touched = false;
-      for (const cells of rows) {
-        const row = { claims: cells[at.claims], claims_as_filed: cells[at.claims_as_filed], claims_withheld: cells[at.claims_withheld] };
-        if (!mask(row)) continue;
-        cells[at.claims] = row.claims;
-        cells[at.claims_as_filed] = row.claims_as_filed;
-        cells[at.claims_withheld] = row.claims_withheld;
-        changed.push(`${csvName}: ${cells[at.filing_id]} schedule ${cells[at.schedule]} line ${cells[at.line]}`);
-        touched = true;
-      }
-      if (touched) out[csvName] = writeCsv([header, ...rows], files[csvName].includes('\r\n') ? '\r\n' : '\n');
+    if (!('claims' in at && 'claims_as_filed' in at && 'claims_withheld' in at)) continue;
+    let touched = false;
+    for (const cells of rows) {
+      const row = { claims: cells[at.claims], claims_as_filed: cells[at.claims_as_filed], claims_withheld: cells[at.claims_withheld] };
+      if (!mask(row)) continue;
+      cells[at.claims] = row.claims;
+      cells[at.claims_as_filed] = row.claims_as_filed;
+      cells[at.claims_withheld] = row.claims_withheld;
+      changed.push(`${csvName}: ${cells[at.filing_id]} ${whereOf((name) => cells[at[name]])}`);
+      touched = true;
     }
+    if (touched) out[csvName] = writeCsv([header, ...rows], files[csvName].includes('\r\n') ? '\r\n' : '\n');
   }
 
   const jsonName = '340b-state-filings.json';
   if (jsonName in files) {
     const document = JSON.parse(files[jsonName]);
     let touched = false;
-    for (const row of Array.isArray(document.line_items) ? document.line_items : []) {
-      if (!('claims_withheld' in row) || !mask(row)) continue;
-      changed.push(`${jsonName}: ${row.filing_id} schedule ${row.schedule} line ${row.line}`);
-      touched = true;
+    for (const table of ['line_items', 'other_sheet_cells']) {
+      for (const row of Array.isArray(document[table]) ? document[table] : []) {
+        if (!('claims_withheld' in row) || !mask(row)) continue;
+        changed.push(`${jsonName}: ${row.filing_id} schedule ${row.schedule} line ${row.line}`);
+        touched = true;
+      }
     }
     if (touched) out[jsonName] = JSON.stringify(document, null, 2) + '\n';
   }
@@ -181,8 +192,8 @@ export function valueProblems(files) {
   for (const r of records('entities.csv')) {
     if (!KNOWN_ENTITY_TYPES.includes(r.entity_type)) problems.push(`entities.csv: ${r.entity_id} has the entity type "${r.entity_type}", which this site does not know`);
   }
-  for (const name of ['line_items.csv', 'discrepancies.csv']) {
-    for (const r of records(name)) {
+  for (const name of ['line_items.csv', 'discrepancies.csv', 'drug_lists.csv', 'other_sheet_cells.csv']) {
+    for (const r of name in files ? records(name) : []) {
       if (!KNOWN_UNITS.includes(r.unit)) problems.push(`${name}: ${r.filing_id} has the unit "${r.unit}", which this site does not know`);
     }
   }
@@ -211,14 +222,16 @@ export function valueProblems(files) {
   }
   // The small-number rule, on a finished copy. Sync leaves these counts out on the way in
   // (maskSmallClaimCounts), so this only speaks if a copy was changed by hand afterwards.
-  for (const r of records('line_items.csv')) {
-    const where = `line_items.csv: ${r.filing_id} schedule ${r.schedule} line ${r.line}`;
-    // (A file with no such column is caught by the column check; only a value this site does not know is reported here.)
-    if (r.verification !== undefined && !KNOWN_VERIFICATION.includes(r.verification)) problems.push(`${where} has the verification "${r.verification}", which this site does not know`);
-    // A workbook form carries a count or a percentage in the amount, not in a claims column: a row marked withheld must carry no figure there.
-    if (r.claims_withheld !== '' && (r.unit === 'count' || r.unit === 'percent') && (r.amount !== '' || r.amount_as_filed !== '')) problems.push(`${where} is marked ${r.claims_withheld} but still carries a figure`);
-    if (!KNOWN_WITHHELD.includes(r.claims_withheld)) problems.push(`${where} has claims_withheld "${r.claims_withheld}", which this site does not know`);
-    if (isSmallClaimCount(r.claims) || isSmallClaimCount(r.claims_as_filed)) problems.push(`${where} carries a claim count of 1 to ${SMALL_CLAIMS_HIGHEST}. Run: npm run sync (it leaves the count out and keeps the row)`);
+  for (const [name, whereOf] of Object.entries(CLAIM_FILES)) {
+    for (const r of name in files ? records(name) : []) {
+      const where = `${name}: ${r.filing_id} ${whereOf((column) => r[column])}`;
+      // (A file with no such column is caught by the column check; only a value this site does not know is reported here.)
+      if (r.verification !== undefined && !KNOWN_VERIFICATION.includes(r.verification)) problems.push(`${where} has the verification "${r.verification}", which this site does not know`);
+      // A workbook form carries a count or a percentage in the amount, not in a claims column: a row marked withheld must carry no figure there.
+      if (r.claims_withheld !== '' && (r.unit === 'count' || r.unit === 'percent') && (r.amount !== '' || r.amount_as_filed !== '')) problems.push(`${where} is marked ${r.claims_withheld} but still carries a figure`);
+      if (!KNOWN_WITHHELD.includes(r.claims_withheld)) problems.push(`${where} has claims_withheld "${r.claims_withheld}", which this site does not know`);
+      if (isSmallClaimCount(r.claims) || isSmallClaimCount(r.claims_as_filed)) problems.push(`${where} carries a claim count of 1 to ${SMALL_CLAIMS_HIGHEST}. Run: npm run sync (it leaves the count out and keeps the row)`);
+    }
   }
   return problems;
 }

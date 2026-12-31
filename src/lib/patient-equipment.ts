@@ -34,27 +34,27 @@ const complain = (...calls: Call[]): readonly Call[] => calls;
 const reason = (who: string, rules: readonly Rule[]): Who => ({ ask: 'The reason for a denial', can: `${who} must give your clinic a specific reason, except for drugs.`, rules });
 const medicareOrder: Who = { ask: 'A Medicare order', can: 'Patient’s name or Medicare number, a general description, quantity if it applies, date, the practitioner’s name or NPI, and their signature. A physician, physician assistant, nurse practitioner or clinical nurse specialist can be the treating practitioner.', rules: [dmepos('(c), (d)(1)(i)')] };
 const medicareVisit: Who = { ask: 'The visit and the chart', can: 'For listed items, a visit, in person or by video, within 6 months before the order, written in the chart with what was found. The order must reach the supplier before delivery. For other items, before the claim.', rules: [dmepos('(d)(1)(ii), (d)(2), (d)(3)')] };
-const medicareReplace: Who = { ask: 'Replacements, from January 4, 2027', can: 'An item ordered as a replacement won’t need a new visit.', rules: [{ label: '91 FR 72167', href: 'https://www.govinfo.gov/bulkdata/FR/2026/11/FR-2026-11-09.xml' }] };
+const medicareReplace: Who = { ask: 'Replacements, from January 4, 2027', can: 'A same-code replacement won’t need a new visit.', rules: [{ label: '91 FR 72167', href: 'https://www.govinfo.gov/bulkdata/FR/2026/11/FR-2026-11-09.xml' }, { label: '91 FR 85227', href: 'https://www.govinfo.gov/link/fr/91/85227' }] };
 
 const sheets: readonly Sheet[] = [
   sheet(PRIVATE, {
     clock: {
       figure: '15 days',
-      say: 'usually, for your plan to decide once the request arrives. It can take 30 if it explains the delay. Missing papers can stop the clock. Urgent: 72 hours.',
-      staff: 'usually, for the plan to decide once the request arrives. It can take 30 if it explains the delay. Missing papers can stop the clock. Urgent: 72 hours.',
+      say: 'usually, if approval is required, from when it’s asked for. It can take 30 if it explains the delay. Missing papers can stop the clock. Urgent: 72 hours.',
+      staff: 'usually, if approval is required, from when it’s asked for. It can take 30 if it explains the delay. Missing papers can stop the clock. Urgent: 72 hours.',
       rules: [job('(f)(2)(i), (f)(2)(iii)(A), (f)(4)'), insurer],
     },
     facts: why([ORDER]),
     steps: [
       askSupplier, askDoctor, askPlan,
-      { do: 'No supplier will take it?', say: 'Ask the plan to cover an outside supplier at your in-network cost. We found no federal rule that makes it agree. Marketplace plans must have a large enough network, so report the gap.', rules: [cfr(45, 156, '230', '(a)(1)(ii)')] },
+      { do: 'No supplier will take it?', say: 'Ask the plan to cover an outside supplier at your in-network cost. It usually must, free, for preventive items like breast pumps. Otherwise we found no rule. Report network gaps.', rules: [cfr(45, 147, '130', '(a)(3)(ii)'), cfr(29, 2590, '715-2713', '(a)(3)(ii)'), cfr(45, 156, '230', '(a)(1)(ii)')] },
       answerNo('private-before'),
     ],
     calls: complain(LABOR, { ...STATE_INSURANCE, who: 'Insurance policy' }, { who: 'Government job', say: 'Ask the plan who oversees it' }),
     staff: {
       say: [SAY_WHO, SAY_WAIT],
       who: [
-        { ask: 'Fast request', can: 'A health care professional who knows the patient’s condition can ask for them.', rules: [job('(b)(4)')] },
+        { ask: 'Fast request', can: 'A health care professional who knows the patient’s condition can ask on their behalf.', rules: [job('(b)(4)')] },
         reason('HealthCare.gov plans', [cfr(45, 156, '223', '(a)')]),
       ],
       dont: [DONT_DATE, 'Don’t say the plan must cover any supplier the patient finds.'],
@@ -87,8 +87,8 @@ const sheets: readonly Sheet[] = [
   sheet(ORIGINAL, {
     clock: {
       figure: '7 days',
-      say: 'for Medicare to answer, for items that need approval. Only some do. Urgent, if the supplier asks: 2 business days.',
-      staff: 'for Medicare to answer, for items that need approval. Only some do. Urgent, if the supplier asks: 2 business days.',
+      say: 'after it gets the request, for items needing approval. Only some do. Urgent, if Medicare agrees: 2 business days.',
+      staff: 'after it gets the request, for items needing approval. Only some do. Urgent, if Medicare agrees: 2 business days.',
       rules: [cmsApproval, approval('(c), (e)(5)')],
     },
     facts: why([
@@ -119,8 +119,8 @@ const sheets: readonly Sheet[] = [
   sheet(MEDICAID_PLAN, {
     clock: {
       figure: '7 days',
-      say: 'at most, plus up to 14 more. Urgent: 72 hours, plus up to 14 days. Your state may set less.',
-      staff: 'at most, plus up to 14 more. Urgent: 72 hours, plus up to 14 days. The state may set less.',
+      say: 'from the request; up to 14 more. Urgent: 72 hours, up to 14 more. Your state may set less.',
+      staff: 'from the request; up to 14 more. Urgent: 72 hours, up to 14 more. The state may set less.',
       rules: [mco('210', '(d)(1), (d)(2)')],
     },
     facts: why([ORDER]),
@@ -142,8 +142,8 @@ const sheets: readonly Sheet[] = [
   sheet(MEDICAID_STATE, {
     clock: {
       figure: '7 days',
-      say: 'for the state to decide, plus up to 14 more. Urgent: 72 hours. Your state may set less.',
-      staff: 'for the state to decide, plus up to 14 more. Urgent: 72 hours. The state may set less.',
+      say: 'from the request, plus up to 14 more. Urgent: 72 hours. Your state may set less.',
+      staff: 'from the request, plus up to 14 more. Urgent: 72 hours. The state may set less.',
       rules: [cfr(42, 440, '230', '(e)(1)')],
     },
     facts: why([
@@ -178,7 +178,7 @@ export const EQUIPMENT: Section = {
   lead: 'Often someone can fix it. Pick your coverage to see who to ask and what to say.',
   staffLead: 'Who has to act, what the order needs, and a sheet to hand over. Start with the patient’s coverage and the supplier’s name.',
   notCovered: NOT_COVERED,
-  urgent: { strong: 'Emergency? Call 911.', rest: 'Don’t wait for your plan.' },
+  urgent: { strong: 'Trouble breathing? Call 911.', rest: 'Or any emergency.' },
   questions: [{ legend: 'What’s your coverage?', staffLegend: 'What’s their coverage?', choices: [PRIVATE, ADVANTAGE, ORIGINAL, MEDICAID_PLAN, MEDICAID_STATE, OTHER] }],
   sheets,
   leave: ['Name the one thing that is missing, and who will send it.', 'Agree when you’ll check again.', 'Make sure they have something safe to use meanwhile.', 'Give them a name and number to call here.'],

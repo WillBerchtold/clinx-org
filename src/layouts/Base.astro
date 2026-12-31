@@ -8,7 +8,7 @@ import bodyFont from '../../node_modules/@fontsource-variable/instrument-sans/fi
 // The dialog's styles come with its script, on first use (src/scripts/search-door.ts).
 import searchStyles from '../styles/search-link.css?url';
 import { CSP_FORM_META, CSP_META, PREVIEW, SITE_NAME, SITE_URL } from '../lib/site';
-import { FRONT_LABEL, NAV, OTHER_PRODUCTS, SEARCH_LINK, currentIn, foot, searchQuiet } from '../lib/nav';
+import { FRONT_LABEL, NAV, OTHER_PRODUCTS, SEARCH_LINK, currentIn, foot, pagesOf, searchQuiet, type NavGroup } from '../lib/nav';
 import SiteSearch from '../components/SiteSearch.astro';
 import { shareCard, shareCardFor } from '../lib/share-cards';
 import { formatDate, getDataset } from '../lib/data';
@@ -37,7 +37,7 @@ const path = Astro.url.pathname;
 /** The menu's mark for this page: "page" on its own link, "true" on the link of the section it is in. */
 const here = currentIn(path);
 /** True for the menu group the page is in: one of its pages, or the group's own front page. */
-const groupOn = (group: { items: readonly { href: string }[]; home?: string }): boolean => group.items.some((link) => here(link) !== undefined) || (group.home !== undefined && path === group.home);
+const groupOn = (group: NavGroup): boolean => pagesOf(group).some((link) => here(link) !== undefined) || (group.home !== undefined && path === group.home);
 // The foot of the page names the sections, never their pages (src/lib/nav.ts, foot).
 const footer = foot();
 // Search opens in place on most pages; on the tools, the demo and the contact pages its link is only a link.
@@ -100,7 +100,7 @@ const labels: Node[] = unlisted ? [] : [...about, ...(crumbs.length > 0 ? [trail
                         <div class="nav-panel nav-parted">
                           {item.home && item.front && (
                             <a href={item.home} aria-current={path === item.home ? 'page' : undefined}>
-                              <strong>{FRONT_LABEL}<span class="visually-hidden"> of {item.label}</span></strong>
+                              <strong>{item.frontLabel ?? <>{FRONT_LABEL}<span class="visually-hidden"> of {item.label}</span></>}</strong>
                               <span>{item.front}</span>
                             </a>
                           )}
@@ -127,7 +127,7 @@ const labels: Node[] = unlisted ? [] : [...about, ...(crumbs.length > 0 ? [trail
                           {item.home && item.front && (
                             <li>
                               <a href={item.home} aria-current={path === item.home ? 'page' : undefined}>
-                                <strong>{FRONT_LABEL}<span class="visually-hidden"> of {item.label}</span></strong>
+                                <strong>{item.frontLabel ?? <>{FRONT_LABEL}<span class="visually-hidden"> of {item.label}</span></>}</strong>
                                 <span>{item.front}</span>
                               </a>
                             </li>
@@ -181,7 +181,7 @@ const labels: Node[] = unlisted ? [] : [...about, ...(crumbs.length > 0 ? [trail
                             {item.home && item.front && (
                               <li class="nav-front">
                                 <a href={item.home} aria-current={path === item.home ? 'page' : undefined}>
-                                  {FRONT_LABEL}<span class="visually-hidden"> of {item.label}</span>
+                                  {item.frontLabel ?? <>{FRONT_LABEL}<span class="visually-hidden"> of {item.label}</span></>}
                                 </a>
                               </li>
                             )}
@@ -205,7 +205,7 @@ const labels: Node[] = unlisted ? [] : [...about, ...(crumbs.length > 0 ? [trail
                             {item.home && item.front && (
                               <li>
                                 <a href={item.home} aria-current={path === item.home ? 'page' : undefined}>
-                                  {FRONT_LABEL}<span class="visually-hidden"> of {item.label}</span>
+                                  {item.frontLabel ?? <>{FRONT_LABEL}<span class="visually-hidden"> of {item.label}</span></>}
                                 </a>
                               </li>
                             )}

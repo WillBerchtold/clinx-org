@@ -474,8 +474,8 @@ export function repeatedPhrases(html, size = 5, min = 2) {
 }
 
 /**
- * What a built kit page must hold, read off its HTML: a valid type, the head with its why and its
- * named reader, findings where the type needs them, a source line on every table, no styles typed
+ * What a built kit page must hold, read off its HTML: a valid type, the head with the page's answer,
+ * its evidence where the type needs it, a source line on every table, no styles typed
  * into a tag. Returns one sentence for each fault.
  */
 export function pageProblems(html) {
@@ -485,14 +485,13 @@ export function pageProblems(html) {
   if (!PAGE_TYPES.includes(type)) problems.push(`"${type}" is not a page type`);
   const main = mainOf(html);
   const filled = (attr) => {
-    const m = new RegExp(`<p\\b[^>]*\\b${attr}\\b[^>]*>([\\s\\S]*?)</p>`).exec(main);
-    return m ? textOf(m[1]).length > 0 : false;
+    const m = new RegExp(`<(p|h1)\\b[^>]*\\b${attr}\\b[^>]*>([\\s\\S]*?)</\\1>`).exec(main);
+    return m ? textOf(m[2]).length > 0 : false;
   };
   if (!/data-k-part="head"/.test(main)) problems.push('has no page head (KHead)');
-  if (!filled('data-k-why')) problems.push('the head does not say why the page matters');
-  if (!filled('data-k-reader')) problems.push('the head names no reader');
+  if (!filled('data-k-answer')) problems.push('the head does not give the page’s answer (KHead, answer)');
   const findings = /<section\b[^>]*data-k-part="findings"[\s\S]*?<\/section>/.exec(main)?.[0];
-  if (type === 'report' && !findings) problems.push('a report page leads with its findings (KFindings)');
+  if (type === 'report' && !findings && !/data-k-part="evidence"/.test(main)) problems.push('a report page opens on its evidence (KEvidence, KFindings, or a lead in KHead)');
   if (findings) {
     const items = findings.split('class="k-finding"').slice(1);
     if (items.length < 2 || items.length > 5) problems.push(`the findings row holds ${items.length} figures; it holds two to five`);
@@ -510,6 +509,8 @@ export function pageProblems(html) {
   const lines = new Set((main.match(/<p\b[^>]*\sdata-k-source(?=[\s>])[^>]*>/g) ?? []).map((tag) => /\sid="([^"]+)"/.exec(tag)?.[1]).filter(Boolean));
   for (const at of new Set(shared)) if (!lines.has(at)) problems.push(`a table names the source line "${at}", which is not on the page`);
   if (sources < kitTables - shared.length + new Set(shared).size) problems.push('a table has no source line');
+  // What changes an answer's meaning is never in a row that opens: a picture's note stands under it.
+  if (/<details\b[^>]*class="k-fold"(?:(?!<\/details>)[\s\S])*?data-k-part="evidence"/.test(main)) problems.push('a picture of the evidence sits in a row that opens; it stands under the head');
   const styled = main.match(/<[a-z][^>]*\sstyle="[^"]*"/gi) ?? [];
   if (styled.length > 0) problems.push(`${styled.length} tag(s) carry a style of their own, e.g. ${styled[0].slice(0, 80)}`);
   const kitMain = dropLegacy(main);

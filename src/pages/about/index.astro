@@ -8,7 +8,7 @@ import KActions from '../../components/kit/KActions.astro';
 import KPerson from '../../components/kit/KPerson.astro';
 import KCode from '../../components/kit/KCode.astro';
 import { CITE_SITE, LINKEDIN_URL, MAKER_NAME, REPOSITORIES, TOOL_LINKS, X_URL, citeLine } from '../../lib/site';
-import { NAV, type NavGroup } from '../../lib/nav';
+import { NAV, pagesOf, type NavGroup } from '../../lib/nav';
 import { aboutPageNode, founderNode, organizationNode } from '../../lib/structured-data';
 
 /**
@@ -16,7 +16,7 @@ import { aboutPageNode, founderNode, organizationNode } from '../../lib/structur
  * when a section or a tool is added and cannot fall behind the rest of the site.
  */
 const groups: { label: string; home: string | undefined; items: readonly { href: string; label: string; note?: string }[] }[] = [
-  ...NAV.filter((entry): entry is NavGroup => 'items' in entry).map((g) => ({ label: g.label, home: g.home, items: g.items })),
+  ...NAV.filter((entry): entry is NavGroup => 'items' in entry).map((g) => ({ label: g.label, home: g.home, items: pagesOf(g) })),
   { label: 'Tools', home: '/tools/', items: TOOL_LINKS },
 ];
 // A tool page with no line in TOOL_LINKS stops the build here.

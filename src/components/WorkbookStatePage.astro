@@ -123,12 +123,6 @@ const perDollarCell = (paid: SumResult, cost: SumResult, pairs: readonly Pair[],
   return { text: `$${cents / 100n}.${String(cents % 100n).padStart(2, '0')}`, value: Number(cents), ...(zero > 0 ? { sub: `${zero} ${zeroWord}` } : {}) };
 };
 const perDollar = (perDollarCell(allPaid, allCost, []) as { text: string }).text;
-/** A sum in millions, rounded to a tenth of a million. */
-const millions = (value: bigint): string => {
-  const tenths = (value * 10n + (1_000_000n * UNIT) / 2n) / (1_000_000n * UNIT);
-  return `$${tenths / 10n}.${tenths % 10n} million`;
-};
-
 // By payer: the payer cells of the three kinds of dispensing, added together, and the Indeterminate column.
 const NOT_STATED = 'Payer not stated';
 const payers = [

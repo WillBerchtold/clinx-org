@@ -4,13 +4,13 @@ import KHead from '../../components/kit/KHead.astro';
 import KSection from '../../components/kit/KSection.astro';
 import KLinks from '../../components/kit/KLinks.astro';
 import { ARTICLE_TITLE, CHECKING_ARTICLE_TITLE, CLEANER_COPY, CLEANER_COPY_ARTICLE_TITLE, RENTING_ARTICLE_TITLE, SCHEDULE_DESIGNER, SCHEDULE_DESIGNER_ARTICLE_TITLE, WHOSE_ARTICLE_TITLE, WORKBOOK_ARTICLE_TITLE } from '../../lib/site';
-import { NAV } from '../../lib/nav';
+import { NAV, pagesOf } from '../../lib/nav';
 
 /** The investigations stand in their own sections. The menu's words name them here too, so the two cannot disagree. */
 const INVESTIGATIONS = ['/ai/who-pays/', '/scorecard/oh/money/', '/scorecard/oh/accounting/'];
 const investigations = INVESTIGATIONS.map((href) => {
   for (const group of NAV) {
-    const link = 'items' in group ? group.items.find((item) => item.href === href) : undefined;
+    const link = 'items' in group ? pagesOf(group).find((item) => item.href === href) : undefined;
     if (link?.note) return { href, title: link.label, say: link.note, meta: group.label };
   }
   throw new Error(`The Writing page names an investigation the menu does not have: ${href}`);

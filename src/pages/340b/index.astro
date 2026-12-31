@@ -1,0 +1,33 @@
+---
+/** The front page of 340B: every page of the section, under the subjects the menu's list is cut from. */
+import KPage from '../../components/kit/KPage.astro';
+import KHead from '../../components/kit/KHead.astro';
+import KSection from '../../components/kit/KSection.astro';
+import KLinks from '../../components/kit/KLinks.astro';
+import { NAV, P340B_PATH, type NavGroup } from '../../lib/nav';
+
+const group = NAV.find((item): item is NavGroup => 'items' in item && item.home === P340B_PATH);
+if (!group?.pages) throw new Error('The menu has no list of 340B pages');
+const idOf = (label: string): string => label.toLowerCase().replace(/[^a-z]+/g, '-');
+---
+
+<KPage
+  type="hub"
+  title="340B: every page"
+  crumbs={[{ name: '340B', path: P340B_PATH }]}
+  description="Every ClinX page on the federal 340B drug pricing program: what states report, state laws, bills, notices and dates, and the federal registry."
+>
+  <KHead
+    slot="head"
+    title="340B"
+    trail={[{ label: 'Home', href: '/' }]}
+    answer="340B is the federal program that lets some hospitals and clinics buy outpatient drugs at a discount. These pages show what is reported, what the law says and what is changing."
+  />
+  <div class="k-hub-parts">
+    {group.pages.map((part) => (
+      <KSection id={idOf(part.label)} title={part.label}>
+        <KLinks label={part.label} rows={part.items.map((link) => ({ href: link.href, title: link.label, ...(link.note ? { say: link.note } : {}) }))} />
+      </KSection>
+    ))}
+  </div>
+</KPage>

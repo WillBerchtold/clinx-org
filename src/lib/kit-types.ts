@@ -6,6 +6,7 @@
 import type { PageType } from './kit';
 
 export const TEMPLATE_TYPES: Readonly<Record<string, PageType>> = {
+  '340b/index': 'hub',
   '404': 'story',
   'about/index': 'story',
   'bills/119-hr-2290/index': 'report',

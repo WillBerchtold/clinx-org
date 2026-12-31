@@ -1,7 +1,7 @@
 // Comforts on top of the two pages of "If an insurer says no". The pages work without this file.
-// It opens the sheet named in the address (#medicaid-plan.before), prints, and copies. It saves and sends nothing.
+// It opens the sheet named in the address (#medicaid-plan-before), prints, and copies. It saves and sends nothing.
 const pick = (): void => {
-  const [cover, when] = decodeURIComponent(location.hash.slice(1)).split('.');
+  const [, cover, when] = /^#(.+)-(before|after|ending)$/.exec(location.hash) ?? [];
   const c = document.getElementById(`cover-${cover}`);
   const w = document.getElementById(`when-${when}`);
   if (!(c instanceof HTMLInputElement) || !(w instanceof HTMLInputElement)) return;

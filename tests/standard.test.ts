@@ -15,7 +15,7 @@ const read = (path: string): string => readFileSync(join(dirname(fileURLToPath(i
 const sources: Record<string, string> = Object.fromEntries(['../STANDARD.md', '../src/lib/kit-types.ts', '../src/styles/kit.css'].map((p) => [p, read(p)]));
 
 const page = (inner: string, type = 'hub'): string =>
-  `<main><div data-k-type="${type}"><header data-k-part="head"><h1>T</h1><p class="k-why" data-k-why>Why it matters.</p><p data-k-reader><b>Clinic staff</b> use it.</p></header>${inner}</div></main>`;
+  `<main><div data-k-type="${type}"><header data-k-part="head"><h1>T</h1><p class="k-answer" data-k-answer>What the page found.</p></header>${inner}</div></main>`;
 
 describe('the page types', () => {
   it('are the same in the kit and in the checks', () => {
@@ -63,7 +63,7 @@ describe('dollar figures', () => {
   });
   it('are a page problem only with a long decimal tail', () => {
     const page = (body: string): string =>
-      `<html><body data-k-type="story"><main><header data-k-part="head"><p data-k-why>Why it matters.</p><p data-k-reader>For a reader.</p></header>${body}</main></body></html>`;
+      `<html><body data-k-type="story"><main><header data-k-part="head"><p data-k-answer>What the page found.</p></header>${body}</main></body></html>`;
     expect(pageProblems(page('<p>The state reported $1,234, then $1,234.5 and $1,234.56.</p>')).join(' | ')).not.toContain('dollar figures');
     expect(pageProblems(page('<p>The state reported $9,764.98509282327 in one cell and $9,764.98509282327 in the next.</p>')).join(' | ')).toContain('dollar figures with more than two decimals: $9,764.98509282327');
   });
@@ -116,8 +116,9 @@ describe('a built kit page', () => {
   it('passes with its head', () => {
     expect(pageProblems(page('<p>Body.</p>'))).toEqual([]);
   });
-  it('fails without a reader, with a bare table, a typed style or a report without findings', () => {
-    expect(pageProblems(page('').replace('<b>Clinic staff</b> use it.', ''))).toContain('the head names no reader');
+  it('fails without an answer, with a bare table, a typed style or a report without findings', () => {
+    expect(pageProblems(page('').replace('What the page found.', '')).join(' ')).toContain('does not give the page’s answer');
+    expect(pageProblems(page('<details class="k-fold" id="x"><summary><h2>X</h2></summary><figure data-k-part="evidence"></figure></details>')).join(' ')).toContain('in a row that opens');
     expect(pageProblems(page('<table><tr><td>1</td></tr></table>')).join(' ')).toContain('not drawn by KTable');
     // A run of tables may share one source line, which has to be on the page.
     const run = '<figure data-k-part="table" data-k-shares="s"><table><tr><td>1</td></tr></table></figure>'.repeat(2);
@@ -126,7 +127,7 @@ describe('a built kit page', () => {
     expect(pageProblems(page(`${run}<p id="other" data-k-source>Source: a file.</p>`)).join(' ')).toContain('names the source line "s"');
     expect(pageProblems(page(`${run}<figure data-k-part="table"><table><tr><td>1</td></tr></table></figure><p id="s" data-k-source>Source: a file.</p>`)).join(' ')).toContain('a table has no source line');
     expect(pageProblems(page('<p style="margin:3px">x</p>')).join(' ')).toContain('style of their own');
-    expect(pageProblems(page('', 'report')).join(' ')).toContain('leads with its findings');
+    expect(pageProblems(page('', 'report')).join(' ')).toContain('opens on its evidence');
     expect(pageProblems(page('', 'poster')).join(' ')).toContain('is not a page type');
   });
   it('fails a picture without alt text, a crowded row of actions and tags without a legend', () => {
@@ -319,7 +320,7 @@ describe('an outside document on a page (KDoc)', () => {
   const words = '<p>The program paid <strong>$812.9M</strong> in 2024, as the report prints it.</p>';
   const table = '<figure data-k-part="table"><div><table><caption>Methods: a table</caption><tr><th>Value</th><th>Meaning</th></tr><tr><th><code>both</code></th><td>The two reads agree</td></tr></table></div><p data-k-note data-k-source>Source: <a href="/x">METHODS.md</a>.</p></figure>';
   const page = (body: string): string =>
-    `<html><body data-k-type="story"><main><header data-k-part="head"><p data-k-why>Why it matters.</p><p data-k-reader>For a reader.</p></header>${body}</main></body></html>`;
+    `<html><body data-k-type="story"><main><header data-k-part="head"><p data-k-answer>What the page found.</p></header>${body}</main></body></html>`;
 
   it('drops the part and nothing around it', () => {
     expect(dropDocs(`<p>a</p>${doc('<div><p>x</p></div>')}<p>b</p>`)).toBe('<p>a</p><p>b</p>');
@@ -422,7 +423,7 @@ describe('a quotation from an outside document (KQuote)', () => {
     `${open}<blockquote class="k-quote" cite="/files/report.pdf">${words}</blockquote>${source}</div>`;
   const words = '<p>The program reported $409.98765 in net revenue for the year.</p>';
   const page = (body: string): string =>
-    `<html><body data-k-type="story"><main><header data-k-part="head"><p data-k-why>Why it matters.</p><p data-k-reader>For a reader.</p></header>${body}</main></body></html>`;
+    `<html><body data-k-type="story"><main><header data-k-part="head"><p data-k-answer>What the page found.</p></header>${body}</main></body></html>`;
   const found = (body: string): string => pageProblems(page(body)).join(' | ');
 
   it('drops the quoted words and keeps the rest of the part and the page', () => {

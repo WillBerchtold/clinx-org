@@ -101,6 +101,7 @@ export const BUDGET_DEFAULT = { kb: 70, requests: 9 };
 export const BUDGETS = {
   '/': { kb: 58, requests: 9 }, // main 60 KB, 8 files; this build 55 KB, 8 files, a third of it the menu and the footer, which gain a link with each new page (22 December 2026)
   '/about/': { kb: 55, requests: 10 }, // 45 KB, 9 files, a third of it the menu and the footer, which gain a link with each new page (22 December 2026)
+  '/patients/*/': { kb: 115, requests: 10 }, // every answer for every kind of coverage is in the page, so it works with no script and prints: 93 KB
   '/ai/': { kb: 170, requests: 16 }, // the section's front page holds its answers, the grid of states and every source with no script
   '/ai/*/': { kb: 165, requests: 11 }, // the policy guide is one page so that it prints as one handout, sources and all, with no script: 151 KB; the investigation is 58 KB
   '/ai/*/*/': { kb: 90, requests: 10 }, // a tool's label holds the sentences of its contracts and its record, so none waits on a script (Greenway's 84 KB with nine contracts side by side and the corrections of 22 December 2026); the Texas answer 22 KB

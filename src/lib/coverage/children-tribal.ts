@@ -36,7 +36,7 @@ const chipClock = {
 };
 const chipOutside: Step = {
   do: 'Still no, or no answer on time? Go outside the plan',
-  say: 'Ask the state for an “external review.” Someone other than the plan decides. The plan’s appeal and this review must both be done within 90 days of when you first asked. Some states use their insurance review instead, with its own dates.',
+  say: 'Ask the state for an “external review.” Someone other than the plan decides. Your state sets the last day to ask. It’s on the plan’s answer. The plan’s appeal and this review must both be decided within 90 days of when you first asked. Some states use their insurance review instead, with its own dates.',
   rules: [...outsideTime, chip('1150', '(b)'), chip('1120', '(a)(2)')],
 };
 const chipFile: Step = {
@@ -97,7 +97,7 @@ const ihsNext: Step = {
 };
 const ihsOther: Step = {
   do: 'Use or apply for other coverage',
-  say: 'IHS pays last. It can refuse to pay if you have, or could get, Medicaid, Medicare, private insurance or a state program. Apply now if you may qualify, and keep proof that you did.',
+  say: 'IHS pays last. It won’t pay the part that Medicaid, Medicare, private insurance or a state program pays, or would pay if you applied. It can still pay the rest. Apply now if you may qualify, and keep proof that you did.',
   rules: lastPayer,
 };
 const ihsNo: Step = { do: 'If the answer is no', say: 'Ask for it in writing, with the reason. You have 30 days from the day you get the letter to ask again or appeal.', rules: [prc('25', '(a)')], link: appeal('ihs-before') };
@@ -162,16 +162,16 @@ export const CHILDREN_AND_TRIBAL: Family = {
       which: `${CHIP}. Care your child is getting now.`, staffWhich: `${CHIP}. Care the child is getting now.`,
       clock: {
         figure: 'Ask today',
-        say: 'Appeal, and ask for the care to go on until there’s a decision. Your letter must say when that can happen. CHIP’s federal rules don’t promise it when one service is cut.',
-        staff: 'The family appeals and asks for the care to go on. The notice must say when that can happen. CHIP’s federal rules don’t promise it when one service is cut.',
-        rules: [chip('1170'), chip('1180')],
+        say: 'Appeal, and ask for the care to go on until there’s a decision. Ask the plan and the state if they allow that. CHIP’s federal rules don’t promise it when one service is cut.',
+        staff: 'The family appeals and asks for the care to go on. Ask the plan and the state if they allow that. CHIP’s federal rules don’t promise it when one service is cut.',
+        rules: [chip('1170'), chip('1260', '(c)(1)')],
       },
       steps: [
         { do: 'Call the number on the letter', say: 'Say: “I’m appealing for my child. Will you keep this care going while you decide? Please tell me in writing.” Write down the date and who you spoke to.' },
         which('/patients/insurer-says-no/#medicaid-plan-ending'),
         { do: 'Ask for a fast answer', say: 'Ask your child’s doctor to say how stopping could seriously harm them. A health plan then has 72 hours, and can add 14 days. With no plan, ask the state for a fast review: 72 hours. A regular plan appeal can be filed up to 60 days from the date on the letter.', rules: [...planTime, chip('1160', '(b)(2)'), ...appealRules] },
         { do: 'Plan still says no? Go outside it', say: 'Ask the state for a fast “external review” the same day. Someone other than the plan decides, within 72 hours if the doctor says it’s urgent.', rules: [...outsideTime, chip('1150', '(b)')] },
-        { do: 'Being dropped from CHIP altogether?', say: 'That’s different. Ask for a review and to stay covered until it’s decided. The state must give you the chance to keep coverage during the review, even if you’re behind on premiums.', rules: [chip('1130', '(a)(3)'), chip('1170', '(a)')] },
+        { do: 'Being dropped from CHIP altogether?', say: 'That’s different. Ask for a review and to stay covered until it’s decided. Do it before the coverage ends, and no later than the date on the letter. The state must give you the chance to keep coverage during the review, even if you’re behind on premiums.', rules: [chip('1130', '(a)(3)'), chip('1170', '(a)')] },
       ],
       calls: CHIP_CALLS,
       letter: chipLetter('____, which my child is getting now', `Please keep this care going while you decide. If you won’t, tell me why in writing.\n${FAST_LINE}`),
@@ -242,7 +242,7 @@ export const CHILDREN_AND_TRIBAL: Family = {
       steps: [
         { do: 'Ask what is ending, and why', say: 'Ask the PRC office: “Did my approval run out, or was more care denied? What do you need to approve more? Will you pay while you decide?” Ask for the answers in writing.' },
         { do: 'Get more visits approved before you go', say: 'Ask your doctor to send the PRC office a new request that says what would happen if care stopped. Check that a purchase order was sent. Without one, PRC won’t pay.', rules: firstYes },
-        { do: 'Is it Medicaid or a plan that’s cutting the care?', say: 'Follow that coverage’s steps first. With a Medicaid health plan, you may have only 10 days to ask it to keep the care going.', rules: [mco('420', '(a)')], link: appeal('medicaid-plan-ending', 'Medicaid: keep care going') },
+        { do: 'Is it Medicaid or a plan that’s cutting the care?', say: 'Follow that coverage’s steps first. With a Medicaid health plan, you may have only 10 days to ask it to keep the care going. With Medicare, call the reviewer on a hospital notice before you leave, or on a nursing facility or home health notice by noon the next day.', rules: [mco('420', '(a)'), cfr(42, 405, '1206', '(b)(1)'), cfr(42, 422, '626', '(a)(1)')], link: appeal('medicaid-plan-ending', 'Medicaid: keep care going') },
         ihsAsk, ihsNext,
       ],
       calls: IHS_CALLS,
@@ -299,7 +299,7 @@ export const CHILDREN_AND_TRIBAL: Family = {
         rules: [prc('23', '(a), (e)')],
       },
       facts: ihsFacts(
-        { say: 'PRC depends on where you live. You usually must live in its service area, on or near a reservation. Off the reservation, you also need ties to a local Tribe.', rules: [prc('23', '(a)')] },
+        { say: 'PRC depends on where you live. You must live in its service area. All of Alaska, Nevada and Oklahoma are service areas. In many other places it’s a reservation and the counties around it. Off a reservation, you also need to belong to the local Tribe or have close ties to it.', rules: [prc('22', '(a)'), prc('23', '(a)')] },
       ),
       steps: [
         { do: 'Ask your clinic for the first opening', say: 'Ask: “Is there an earlier visit, a video visit, or another IHS or tribal clinic? If not, will you refer me outside?”' },
@@ -533,7 +533,7 @@ If you can’t send something, please tell me why. My address is [address].
         lines: [
           { say: 'Not an emergency: get approval before you go.', rules: firstYes },
           { say: 'Emergency: tell the PRC office within 72 hours. Elders and people with disabilities have 30 days.', rules: emergency },
-          { say: 'Other coverage pays first, even coverage you could get but haven’t applied for.', rules: lastPayer },
+          { say: 'Other coverage pays first. PRC won’t pay the part that coverage you could get would have paid. So apply, and still call the PRC office on time.', rules: lastPayer },
           { say: 'When money is short, medical need decides who goes first.', rules: [prc('23', '(e)')] },
           OTHER_RIGHTS,
         ],

@@ -26,7 +26,7 @@ export const MORE: readonly Choice[] = [
   { id: 'short-term', name: 'Short-term plan', hint: 'Sold for a few months at a time' },
   { id: 'sharing', name: 'Health care sharing ministry', hint: 'Members share each other’s bills' },
   { id: 'medigap', name: 'Medicare and a Medigap policy', hint: 'A supplement that pays after Original Medicare' },
-  { id: 'dual-one', name: 'Medicare and Medicaid in one plan', hint: 'One card for both' },
+  { id: 'dual-one', name: 'Medicare and Medicaid in one plan', hint: 'One plan runs both, with one appeal' },
   { id: 'dual-two', name: 'Medicare and Medicaid, separately', hint: 'A card for each' },
   { id: 'pace', name: 'PACE', hint: 'Care through a PACE center' },
   { id: 'chip', name: 'CHIP', hint: 'Children’s coverage, often under your state’s own name', staffHint: 'Children’s coverage, often under the state’s own name' },

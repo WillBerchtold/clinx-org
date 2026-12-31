@@ -60,7 +60,7 @@ const qmbStaff: Who = { ask: 'Billing a QMB', can: 'Not allowed for Medicare cos
 const ride: Step = { do: 'Need a ride?', say: 'Ask your Medicaid office. Medicaid must make sure you can get to and from your care.', rules: [rides] };
 
 /* ---------- One plan for both ---------- */
-const checkOne: Fact = { say: 'Not sure it’s one plan for both? Ask it, “Do I have one appeal for both Medicare and Medicaid?” If not, go back and pick “Medicare and Medicaid, separately.”' };
+const checkOne: Fact = { say: 'This is for a plan with one appeal for both. A single card doesn’t prove it. Ask your plan, “Do I have one appeal for both Medicare and Medicaid?” If not, go back and pick “Medicare and Medicaid, separately.”', rules: [ma('561'), ma('629', '(a)')] };
 const drugApart: Step = { do: 'Is it a drug from the pharmacy?', say: 'Medicare’s drug coverage has its own appeal, even inside one plan. Start by asking the plan for a written decision on the drug.', link: appeal('medicare-drugs-before', 'How to appeal a drug') };
 const oneStillNo: Step = {
   do: 'Still no? There are two ways forward',
@@ -79,7 +79,7 @@ const oneNo: Step = { do: 'If the plan says no', say: 'Appeal. One appeal covers
 const helper: Fact = { say: 'Is your Medicare plan a “D-SNP,” a plan for people with both? Then it must help you with Medicaid too: asking for care, filing an appeal and getting papers. It doesn’t have to speak for you.', rules: [ma('562', '(a)(5)(i), (a)(5)(v)')] };
 const helperStaff: Who = { ask: 'Help from a D-SNP', can: 'It must offer help with Medicaid requests and appeals once it knows of the need, whichever kind of Medicaid the patient has.', rules: [ma('562', '(a)(5)(i), (a)(5)(ii)')] };
 const askMedicaidToo: Fact = { say: 'Medicare said no? Ask Medicaid to cover the care too, and get its answer in writing. That is a separate decision, with its own appeal.', rules: [mco('402', '(c)'), state('220', '(a)')] };
-const medicareStaff: Who = { ask: 'Appeal to a Medicare health plan', can: 'The patient, their representative, or the physician treating them once the patient has been told.', rules: [ma('578', '(c)(1)(ii)')] };
+const medicareStaff: Who = { ask: 'Appeal to a Medicare health plan', can: 'The patient, their representative, or the physician treating them once the patient has been told.', rules: [ma('578')] };
 const medicaidStaff: Who = { ask: 'Appeal to a Medicaid health plan', can: 'The patient. Your clinic can too, if state law allows it and the patient agrees in writing.', rules: [mco('402', '(c)(1)(ii)')] };
 const twoNo: Step = { do: 'If either one says no', say: 'Appeal to the one that said no. Then ask the other whether it will cover the care.', link: appeal('dual-two-before') };
 const TWO_SAY = '“You have two kinds of coverage, so there may be two appeals. Let’s put both dates on the calendar.”';
@@ -90,7 +90,7 @@ const DONT_ONE = 'Don’t assume an appeal to Medicare or its plan also covers M
 const PACE_TIME = 'Staff must bring it to your team within 3 days. The team then has 3 days to decide, and can add 5.';
 const paceAsk = (what: string): Step => ({ do: 'Ask any PACE staff who care for you', say: `${what} You can say it or write it. ${PACE_TIME}`, rules: [pace('121', '(d), (e)(1), (i)')] });
 const paceFast: Step = { do: 'Can’t safely wait? Ask for a fast appeal', say: 'Say that waiting could seriously harm your health. PACE then has 72 hours to answer, and can add 14 days.', rules: [pace('122', '(f)')] };
-const paceOutside: Step = { do: 'Still no? Go outside PACE', say: 'With Medicare, an independent reviewer can look. Your written request must be in within 60 days of the date of PACE’s decision. With Medicaid, you can have a state hearing. Have both? Pick one. PACE must help you choose and send your case on.', rules: [pace('124')] };
+const paceOutside: Step = { do: 'Still no? Go outside PACE', say: 'With Medicare, an independent reviewer can look. Write within 60 days of the date of PACE’s decision. With Medicaid, you can have a state hearing. Your state sets the last day, never more than 90 days, so ask PACE for it today. Have both? Pick one. PACE must help you choose and send your case on.', rules: [pace('124'), state('221', '(d)')] };
 const paceNo: Step = { do: 'If the answer is no, or late', say: 'Appeal to PACE. It can’t leave you without an answer: a late one must be handled as an appeal.', rules: [pace('121', '(l)'), pace('122')], link: appeal('pace-before') };
 const paceRequest: Who = { ask: 'Asking for care', can: 'The patient, their representative or their caregiver, by voice or in writing. Your clinic can send a note to back it up.', rules: [pace('121', '(c), (d)')] };
 const paceAppeal: Who = { ask: 'Appeal', can: 'The patient or their representative, by voice or in writing.', rules: [pace('122', '(c)(2)')] };
@@ -108,7 +108,7 @@ const insurer: readonly Sheet[] = [
     },
     facts: { title: 'Good to know', lines: [checkOne, oneLate] },
     steps: [
-      { do: 'Call the plan and say you’re appealing', say: 'Say, “I want to appeal, for both Medicare and Medicaid.” The call counts, so write down the date and who you spoke to. The plan has 30 days to answer, and can add 14.', rules: [ma('633', '(d)(2), (f)(1), (f)(3)')] },
+      { do: 'Call the plan and say you’re appealing', say: 'Say, “I want to appeal, for both Medicare and Medicaid.” The call counts, so write down the date and who you spoke to. The plan has 30 days to answer, and can add 14. For a drug a clinic or doctor gives you, it has 7 days, or 72 hours if fast, and can’t add any.', rules: [ma('633', '(d)(2), (f)(1), (f)(3)'), ma('590', '(c), (e)(2)')] },
       { do: 'Can’t safely wait? Ask for a fast appeal', say: 'The plan then has 72 hours, and can add 14 days. If your doctor says waiting could seriously harm you, it must go fast.', rules: [ma('633', '(e)(3), (f)(2), (f)(3)')] },
       oneFile,
       oneStillNo,
@@ -129,7 +129,7 @@ const insurer: readonly Sheet[] = [
       staff: 'to appeal, from the day the patient gets the letter. The plan must have it by then.',
       rules: [ma('633', '(d)(1)')],
     },
-    facts: { title: 'What you may not owe', lines: [qmb, { say: 'Already paid a bill like that? You have a right to a refund. Tell the plan too, and ask it to stop the charges.', rules: [handbook] }] },
+    facts: { title: 'What you may not owe', lines: [checkOne, qmb, { say: 'Already paid a bill like that? You have a right to a refund. Tell the plan too, and ask it to stop the charges.', rules: [handbook] }] },
     steps: [
       { do: 'Tell the billing office you have both', say: 'Say, “My plan covers both Medicare and Medicaid. Please bill the plan, not me.” Show your card.' },
       { do: 'Ask the clinic to check the claim', say: 'A wrong code or a missing paper may be the whole problem. The clinic can fix it and send it again. Your deadline keeps running.' },
@@ -157,6 +157,8 @@ const insurer: readonly Sheet[] = [
     facts: {
       title: 'When your care must keep going',
       lines: [
+        checkOne,
+        { say: 'Can’t find out today? Do both. Ask your plan to keep the care, before the cut starts. And call the reviewer named on any hospital, nursing facility or home health notice.', rules: [ma('632', '(a)'), mco('420', '(a)'), ...reviewer] },
         { say: 'All four must be true: the plan approved the care before, your provider ordered it, the approval hasn’t run out, and you asked in time.', rules: [ma('632', '(b)')] },
         { say: 'In most cases the plan must send its letter at least 10 days before the cut.', rules: [ma('631', '(d)(2)(i)(A)')] },
       ],
@@ -165,7 +167,7 @@ const insurer: readonly Sheet[] = [
       { do: 'Call the plan and ask for two things', say: 'Say, “I am appealing, and I want to keep my care while you decide.” Can’t safely wait for an answer? Ask for a fast appeal too. The plan then has 72 hours, and can add 14 days.', rules: [ma('632', '(b)'), ma('633', '(d)(2), (f)(2), (f)(3)')] },
       { do: 'Leaving a hospital or nursing facility, or losing home health?', say: 'Also call the reviewer named on that notice. In a hospital, call no later than the day you’re due to go home, before you leave. For the others, call by noon the day after you get the notice.', rules: reviewer, link: appeal('medicare-advantage-ending', 'More on these deadlines') },
       { do: 'Missed the 10 days? Still appeal', say: 'You have 60 days from the day you get the letter. Your care may stop meanwhile.', rules: [ma('633', '(d)(1)')] },
-      { do: 'Still no? Act within 10 days', say: 'For care Medicaid covers, ask for a state hearing and ask again to keep your care, within 10 days of the day the plan sent its answer. For care Medicare covers, your case goes to an outside reviewer by itself, but the plan can stop the care meanwhile.', rules: [ma('632', '(c)(2), (c)(3)(i)'), ma('634', '(b)')] },
+      { do: 'Still no? Act within 10 days', say: 'Care Medicaid covers: ask for a state hearing and to keep your care, within 10 days of the day the plan sent its answer. After that you can still ask for a hearing, for at least 90 days, but the care may stop. Care Medicare covers: your case goes to an outside reviewer by itself, but the plan can stop the care meanwhile.', rules: [ma('632', '(c)(2), (c)(3)(i)'), ma('634', '(b)'), mco('408', '(f)(2)')] },
       { do: 'Know the risk', say: 'If you lose the plan appeal, you don’t owe for care kept going only because you asked in time. If you keep it going through a state hearing and lose, your state may let the plan charge you for that later time.', rules: [ma('632', '(d)')] },
     ],
     calls: PLAN_CALLS,
@@ -246,9 +248,9 @@ const insurer: readonly Sheet[] = [
       lines: [{ say: 'Medicare’s part is ending? Ask Medicaid the same day if it will cover the care from there. Get its answer in writing.' }, helper],
     },
     steps: [
-      { do: 'Your Medicare health plan is ending it', say: 'In a hospital, call the reviewer named on your notice before you leave, no later than the day you’re due to go home. For a nursing facility or home health, call by noon the day after you get the notice.', rules: reviewer, link: appeal('medicare-advantage-ending', 'What to do') },
-      { do: 'Original Medicare is ending it', say: 'You also call the reviewer named on the notice. It can be due by noon the day after you get it.', rules: [cfr(42, 405, '1202', '(b)(1)')], link: appeal('medicare-ending', 'What to do') },
-      { do: 'Your Medicaid health plan is cutting it', say: 'Appeal and ask to keep your care. Do both within 10 days of the day the plan sent the letter, or before the cut starts if that’s later. You must ask to keep the care yourself. Your clinic can’t.', rules: [mco('420', '(a), (b)'), mco('402', '(c)(1)(ii)')], link: appeal('medicaid-plan-ending', 'What to do') },
+      { do: 'Your Medicare health plan is ending it', say: 'In a hospital, call the reviewer named on your notice before you leave, no later than the day you’re due to go home. For a nursing facility or home health, call by noon the day after you get the notice. Any other care? Ask the plan today for a fast appeal. It has 72 hours to answer, and can add 14 days.', rules: [...reviewer, ma('584'), ma('590', '(e)(1), (f)')], link: appeal('medicare-advantage-ending', 'What to do') },
+      { do: 'Original Medicare is ending it', say: 'Call the reviewer named on your notice. In a hospital, call no later than the day you’re due to go home, before you leave. For a nursing facility or home health, call by noon the day after you get the notice.', rules: [cfr(42, 405, '1202', '(b)(1)'), cfr(42, 405, '1206', '(b)(1)')], link: appeal('medicare-ending', 'What to do') },
+      { do: 'Your Medicaid health plan is cutting it', say: 'Appeal and ask to keep your care, within 10 days of the day the plan sent the letter, or before the cut starts if that’s later. You or someone you name must ask to keep it. Your clinic can’t. Still no? You have 10 days from the day that answer was sent to ask the state for a hearing and to keep your care.', rules: [mco('420', '(a), (b), (c)(2)'), mco('402', '(c)(1)(ii)')], link: appeal('medicaid-plan-ending', 'What to do') },
       { do: 'The state Medicaid office is cutting it', say: 'Ask for a hearing before the date the cut starts. In most cases your care must then go on until the decision. The state usually has to warn you at least 10 days ahead.', rules: [state('230', '(a)'), state('211')], link: appeal('medicaid-state-ending', 'What to do') },
       { do: 'Know the risk', say: 'If Medicaid keeps your care going and you lose, you may be asked to pay for the care you got while you waited.', rules: [mco('420', '(d)'), state('230', '(b)')] },
     ],
@@ -296,7 +298,7 @@ const insurer: readonly Sheet[] = [
       staff: 'The patient never owes a deductible or copay for care the PACE team approved. Send the bill to PACE.',
       rules: [handbook],
     },
-    facts: { title: 'Good to know', lines: [emergency, { say: 'If PACE won’t pay for care you had, you can appeal that too.', rules: [pace('122')] }] },
+    facts: { title: 'Good to know', lines: [emergency, { say: 'If PACE won’t pay for care you had, you can appeal that too.', rules: [pace('122')] }, { say: 'Got a bill for emergency care that PACE didn’t pay? You don’t owe it. Send the bill to PACE.', rules: [pace('100', '(a)')] }] },
     steps: [
       { do: 'Give PACE the bill', say: 'Ask, “Did you approve this care? Will you pay it?” Ask for the answer in writing.' },
       { do: 'Tell the billing office', say: 'Say, “I’m in PACE. Please send this bill to PACE, not to me.”' },
@@ -316,7 +318,7 @@ const insurer: readonly Sheet[] = [
     },
     steps: [
       { do: 'Ask PACE not to cut it', say: 'Tell any staff who care for you, “I want to keep this care.” ' + PACE_TIME, rules: [pace('121', '(b)(1)(iii), (d), (e)(1), (i)')] },
-      { do: 'Told no? Appeal, and ask to keep the care', say: 'Say both: “I’m appealing. Keep my care going until there’s a final decision.” PACE has 30 days to answer the appeal.', rules: [pace('122', '(c)(6), (e)(1)')] },
+      { do: 'Told no? Appeal, and ask to keep the care', say: 'Say, “I’m appealing.” With Medicaid, also say, “Keep my care going until there’s a final decision.” PACE has 30 days to answer the appeal.', rules: [pace('122', '(c)(6), (e)(1)')] },
       { do: 'Know the risk', say: 'If you lose, you may owe for the care you kept while you waited.', rules: [pace('122', '(e)(1)(ii)')] },
       paceFast,
       paceOutside,
@@ -342,6 +344,7 @@ const doctor: readonly Sheet[] = [
     facts: {
       title: 'What your plan owes you',
       lines: [
+        checkOne,
         { say: 'If its network can’t give you covered care you need, the plan must cover it outside, at your in-network cost. An outside office can still say no.', rules: [outside, mco('206', '(b)(4), (b)(5)')] },
         { say: 'If the care needs approval, the plan has 7 days to answer. Otherwise 14. Urgent: 72 hours. It can add 14 days to any of these.', rules: [ma('631', '(d)(2)')] },
       ],
@@ -396,8 +399,8 @@ const doctor: readonly Sheet[] = [
   one(PACE, {
     clock: {
       figure: '7 days',
-      say: 'at most for PACE to arrange care your team has approved. Medicine: 24 hours after it’s ordered. A routine visit can take longer if the delay is out of PACE’s hands.',
-      staff: 'at most for PACE to arrange care the team has approved. Medicine: 24 hours after it’s ordered. A routine visit can take longer if the delay is out of PACE’s hands.',
+      say: 'at most for PACE to schedule or arrange care your team has approved. The visit can be later, but no later than your health needs. Medicine: arranged within 24 hours of the order. A routine visit can take longer to schedule if the delay is out of PACE’s hands.',
+      staff: 'at most for PACE to schedule or arrange care the team has approved. Medicine: arranged within 24 hours of the order. A routine visit can take longer if the delay is out of PACE’s hands.',
       rules: [pace('98', '(c)')],
     },
     facts: {
@@ -410,7 +413,7 @@ const doctor: readonly Sheet[] = [
     },
     steps: [
       paceAsk('Say what care you need, and by when.'),
-      { do: 'Already approved? Ask for the date', say: 'Ask, “When was this approved? When will I be seen?” Count 7 days from the approval.', rules: [pace('98', '(c)(2)')] },
+      { do: 'Already approved? Ask for the date', say: 'Ask, “When was this approved? What day is it scheduled for?” PACE has 7 days from the approval to schedule it. If that day is too late for your health, say so and ask for a sooner one.', rules: [pace('98', '(c)(2)')] },
       { do: 'Ask about a doctor outside PACE', say: 'If no one at PACE can see you in time, ask the team to approve someone else. Get the yes before you go.' },
       paceNo,
     ],
@@ -435,8 +438,9 @@ const care: readonly Sheet[] = [
     facts: {
       title: 'What you can ask for',
       lines: [
+        checkOne,
         { say: 'If the network can’t give you covered care you need, the plan must cover it outside, at your in-network cost.', rules: [outside, mco('206', '(b)(4), (b)(5)')] },
-        { say: 'With full Medicaid, you can usually switch, once a month, to a plan that runs both your Medicare and your Medicaid.', rules: [joinMonthly] },
+        { say: 'With full Medicaid, you can join a plan that runs both, once a month, but only one that matches your Medicaid plan. A free counselor can tell you which one does.', rules: [joinMonthly] },
       ],
     },
     steps: [
@@ -465,7 +469,7 @@ const care: readonly Sheet[] = [
     facts: {
       title: 'Because you have both',
       lines: [
-        { say: 'Your doctor takes Medicare but not Medicaid? You can often still go. In the QMB program, they can’t bill you for Medicare deductibles, coinsurance or copays.', rules: [qmbLaw, handbook] },
+        { say: 'Your doctor takes Medicare but not Medicaid? You can often still go. In the QMB program, they can’t bill you for Medicare deductibles, coinsurance or copays. Not in QMB? Ask the office what you’ll owe before you go.', rules: [qmbLaw, handbook] },
         { say: 'A Medicare health plan must warn you in writing before a doctor leaves. A Medicaid health plan must try to, usually 30 days ahead.', rules: [ma('111', '(e)'), mco('10', '(f)(1)')] },
       ],
     },
@@ -507,13 +511,14 @@ const care: readonly Sheet[] = [
   two('changing', ONE, {
     clock: {
       figure: '90 days',
-      say: 'at least, after you join, for medical treatment already under way. No new approval, even if your doctor is outside the network. Drugs from the pharmacy aren’t part of this.',
-      staff: 'at least, after joining, for medical treatment already under way. No new approval, even with a doctor outside the network. Part D drugs aren’t part of this.',
+      say: 'at least, after you join, for treatment Medicare covers that’s already under way. No new approval, even if your doctor is outside the network. Drugs from the pharmacy and care only Medicaid covers aren’t part of this.',
+      staff: 'at least, after joining, for Medicare-covered treatment already under way. No new approval, even with a doctor outside the network. Part D drugs and Medicaid-only care aren’t part of this.',
       rules: [ninety],
     },
     facts: {
       title: 'Before you count on it',
       lines: [
+        checkOne,
         { say: 'It counts if you’re seeing the doctor now and following the treatment.', rules: [ma('112', '(b)(8)(ii)(B)')] },
         { say: 'For care Medicaid covers, you can keep your provider for a time if stopping could seriously harm you. Your state sets how long.', rules: [mco('62', '(b)')] },
         { say: 'Some companies take new members into their Medicare plan only if you’re in their Medicaid plan too. Ask before you switch.', rules: [ma('514', '(h)(1)(ii)')] },
@@ -536,8 +541,8 @@ const care: readonly Sheet[] = [
   two('changing', TWO, {
     clock: {
       figure: '90 days',
-      say: 'at least, if you’re joining a Medicare health plan: treatment already under way goes on with no new approval, even outside the network. Drugs from the pharmacy aren’t part of this. Medicaid has its own rule.',
-      staff: 'at least, if the patient is joining a Medicare health plan: treatment under way goes on with no new approval, even out of network. Not Part D drugs. Medicaid has its own rule.',
+      say: 'at least, if you’re joining a Medicare health plan: treatment Medicare covers that’s already under way goes on with no new approval, even outside the network. Drugs from the pharmacy aren’t part of this. Care Medicaid covers has its own rule.',
+      staff: 'at least, if the patient is joining a Medicare health plan: Medicare-covered treatment under way goes on with no new approval, even out of network. Not Part D drugs. Medicaid care has its own rule.',
       rules: [ninety],
     },
     facts: {
@@ -611,6 +616,7 @@ const equipment: readonly Sheet[] = [
     facts: {
       title: 'Good to know',
       lines: [
+        checkOne,
         { say: 'Your plan covers both Medicare and Medicaid items. Medicaid can cover some equipment that Medicare won’t, so ask it to check both.', rules: [notOnList] },
         { say: 'No answer in time counts as a no. You can appeal it.', rules: [ma('634', '(a)')] },
       ],

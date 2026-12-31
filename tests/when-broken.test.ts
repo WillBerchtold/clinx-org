@@ -128,7 +128,7 @@ describe('the rows of a law', () => {
   });
 
   it('names the office that may look into a complaint where no page for one was found', () => {
-    expect(all.filter(looksInto).map((b) => b.law.lawId).sort()).toEqual(['az-2022-sb1176', 'co-2025-sb25-071', 'ri-2025-s114', 'wv-2024-sb325']);
+    expect(all.filter(looksInto).map((b) => b.law.lawId).sort()).toEqual(['az-2022-sb1176', 'co-2025-sb25-071', 'wv-2024-sb325']);
     for (const b of all.filter(looksInto)) expect(rowsOf(b.law.lawId).at(-1)![1], b.law.lawId).toMatch(/^The .+ may look into one\. Ask that office/);
   });
 
@@ -380,7 +380,7 @@ describe('the letters', () => {
     const askOf = (id: string): string => lawLetter(letters.find((b) => b.law.lawId === id)!).blocks.map((x) => ('pieces' in x ? x.pieces.join('') : '')).find((t) => / can[, ]/.test(t) && !t.startsWith('We '))!;
     for (const id of ['nm-2023-sb51', 'tn-2025-sb1414', 'tn-2021-hb1398']) expect(askOf(id), id).toMatch(/^As we read the law, the (?:Superintendent|Attorney general|Commissioner)/);
     for (const id of ['vt-2025-h266', 'vt-2026-h611', 'ut-2026-hb356']) expect(askOf(id), id).toMatch(/^As we read the law, the .* A federal court said in [A-Z][a-z]+ 202\d that .* \([^)]* v\. [^)]*\)\.$/);
-    for (const [id, to] of [['tn-2025-sb1414', 'Attorney general and reporter, Tennessee'], ['tn-2021-hb1398', 'Commissioner of Commerce and Insurance, Tennessee'], ['ut-2026-hb356', 'Utah Insurance Department']]) expect(letterTo(letters.find((b) => b.law.lawId === id)!), id).toBe(to);
+    for (const [id, to] of [['tn-2025-sb1414', 'Attorney general and reporter, Tennessee'], ['tn-2021-hb1398', 'Tennessee Department of Commerce and Insurance'], ['ut-2026-hb356', 'Utah Insurance Department']]) expect(letterTo(letters.find((b) => b.law.lawId === id)!), id).toBe(to);
     // Virginia's general law gives no new suit, so nothing in the letter leans on it.
     expect(JSON.stringify(lawLetter(letters.find((b) => b.law.lawId === 'va-2022-hb1162')!))).not.toContain('8.01-221');
   });

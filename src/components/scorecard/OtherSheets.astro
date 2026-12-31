@@ -1,0 +1,104 @@
+---
+/**
+ * The other sheets of one Ohio workbook (other_sheets.csv): what each one is and what it shows, in the
+ * dataset's words. A sheet that holds words is given whole, in a part that opens. A sheet with figures
+ * is not set out cell by cell: its note says how it relates to the filed sheet, and the data holds each cell.
+ */
+import KSection from '../kit/KSection.astro';
+import ReportQuote from './ReportQuote.astro';
+import type { Filing, OtherSheet, OtherSheetWords } from '../../lib/data';
+
+export const OTHER_SHEETS_PART = 'other-sheets';
+
+interface Props {
+  sheets: readonly OtherSheet[];
+  words: readonly OtherSheetWords[];
+  filing: Filing;
+  /** Every filing of the state, to name a workbook a note points to by its id. */
+  filings: readonly Filing[];
+  pathOf: (filing: Filing) => string;
+}
+const { sheets, words, filing, filings, pathOf } = Astro.props;
+
+const WHAT: Readonly<Record<OtherSheet['relation'], string>> = {
+  adds_words: 'Words the filer typed.',
+  restates_figures: 'Income and expenses as the filer set them out.',
+  part_of_filed_sheet: 'The state’s template, filled in for one part of the filed sheet. Do not add its figures to those on this page.',
+  other_340b_id: 'The state’s template, filled in for another 340B ID.',
+};
+
+/** What is so of several sheets of one workbook, said once above them, after their names. */
+const WHAT_EACH: Readonly<Record<OtherSheet['relation'], string>> = {
+  adds_words: 'each hold words the filer typed.',
+  restates_figures: 'each set out income and expenses as the filer did.',
+  part_of_filed_sheet: 'are each the state’s template, filled in for one part of the filed sheet. Do not add their figures to those on this page.',
+  other_340b_id: 'are each the state’s template, filled in for another 340B ID.',
+};
+
+/** A sheet whose picture the data does not hold, said beside its note. */
+const PICTURES: Readonly<Record<string, string>> = {
+  'oh-2025-ped36330300': 'The sheet also holds a picture, a one-page flyer that names amounts. The words in the picture are not in the data. Open the file to see it.',
+};
+
+/** A note of the dataset, with curly quotes, and a link where it names another workbook by its id. */
+function drawn(note: string): Array<string | { href: string; file: string }> {
+  const text = note
+    // The id in brackets after a file name adds nothing a reader can use.
+    .replace(/(\.xlsx) \(oh-\d{4}-[a-z0-9]+\)/g, '$1')
+    .replace(/"([^"]*)"/g, '“$1”')
+    .replaceAll("'", '’')
+    .replace('It names no amount', 'The typed words name no amount');
+  return text.split(/(oh-\d{4}-[a-z0-9]+)/).map((part) => {
+    if (!/^oh-\d{4}-[a-z0-9]+$/.test(part)) return part;
+    const other = filings.find((f) => f.filingId === part);
+    if (!other) throw new Error(`${filing.filingId}: a note names the filing ${part}, which the data does not hold`);
+    return { href: pathOf(other), file: other.sourceFile };
+  });
+}
+
+const paragraphs = (sheet: OtherSheet) =>
+  words
+    .filter((w) => w.sheetNumber === sheet.sheetNumber)
+    .flatMap((w) => [w.label, w.text].filter((t) => t !== '').join(' ').split(/\n/))
+    .map((t) => t.trim())
+    .filter((t) => t !== '')
+    .map((text) => ({ text }));
+const one = sheets.length === 1;
+const named = (names: readonly string[]) => names.map((n) => `“${n}”`).join(', ').replace(/, ([^,]*)$/, ' and $1');
+const shared = [...new Set(sheets.map((s) => s.relation))]
+  .map((relation) => ({ relation, names: sheets.filter((s) => s.relation === relation).map((s) => s.name) }))
+  .filter((g) => g.names.length > 1);
+const isShared = (sheet: OtherSheet) => shared.some((g) => g.relation === sheet.relation);
+---
+
+<KSection
+  id={OTHER_SHEETS_PART}
+  title={one ? 'Another sheet in this workbook' : 'Other sheets in this workbook'}
+  meta={`${sheets.length} ${one ? 'sheet' : 'sheets'}`}
+  point="The filed sheet is the one the figures on this page were read from."
+>
+  {shared.map((g) => <p>{named(g.names)} {WHAT_EACH[g.relation]}</p>)}
+  {
+    sheets.map((sheet) => (
+      <div class="k-block">
+        <h3>“{sheet.name}”</h3>
+        {!isShared(sheet) && <p>{WHAT[sheet.relation]}</p>}
+        <p>{drawn(sheet.note).map((part) => (typeof part === 'string' ? part : <a href={part.href}>file {part.file}</a>))}</p>
+        {PICTURES[filing.filingId] && <p>{PICTURES[filing.filingId]}</p>}
+        {sheet.kind === 'words' && (
+          <details class="k-entry-more">
+            <summary>
+              <span>Read the words</span>
+              <span class="visually-hidden">, sheet “{sheet.name}”</span>
+              <svg width="16" height="16" viewBox="0 0 18 18" fill="none" aria-hidden="true" focusable="false">
+                <path d="M4 7l5 5 5-5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </summary>
+            <ReportQuote paragraphs={paragraphs(sheet)} filing={filing} at={`sheet “${sheet.name}”`} link={{ href: filing.sourceUrl, label: filing.sourceFile }} />
+          </details>
+        )}
+      </div>
+    ))
+  }
+  <p>Each filled cell of {one ? 'this sheet' : 'these sheets'} is in <a href="/data/other_sheet_cells.csv">other_sheet_cells.csv</a>, and what each sheet is, in <a href="/data/other_sheets.csv">other_sheets.csv</a>.</p>
+</KSection>

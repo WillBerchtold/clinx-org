@@ -127,10 +127,13 @@ const schedLabel: Record<string, string> = { D: 'Schedule D, contract pharmacy',
 // The drug schedule, when the form has one: a section here and a page of its own.
 const drugView = drugViewFor(data, id);
 const noDrugs = drugView?.noDrugs ?? null;
+// The filer's own drug lists, where the dataset holds them line by line: they stand on the drugs page.
+const hasLists = data.drugListLines.some((l) => l.filingId === id);
+const listsHref = drugView && hasLists ? `${drugView.path}#drug-lists` : '';
 const drugPoint = !drugView
   ? ''
   : noDrugs
-    ? `${drugView.drug.scheduleName} has ${numberWord(drugView.rows.length)} ${drugView.rows.length === 1 ? 'row' : 'rows'}, ${noDrugs.names}, and names no drug.${noDrugs.lists ? ` The drug lists are on pages ${noDrugs.lists.firstPage} to ${noDrugs.lists.lastPage} of the PDF.` : ''}`
+    ? `${drugView.drug.scheduleName} has ${numberWord(drugView.rows.length)} ${drugView.rows.length === 1 ? 'row' : 'rows'}, ${noDrugs.names}, and names no drug.${noDrugs.lists ? ` The drug lists are on pages ${noDrugs.lists.firstPage} to ${noDrugs.lists.lastPage} of the PDF.` : ''}${hasLists ? ' Each drug in them, with its cost and claims, is on a page of its own. They are the detail behind those rows and are not added to the totals.' : ''}`
     : `${drugView.drug.scheduleName} lists the drugs, with an amount and a number of claims for each, as filed. The full list is on its own page.`;
 const drugAmounts = !drugView || drugView.largest.length === LARGEST_COUNT ? 'five largest amounts' : `${numberWord(drugView.largest.length)} amounts`;
 
@@ -237,7 +240,8 @@ const measureRows: Record<string, Cell>[] = [
     id="next"
     title="Look further"
     items={[
-      ...(drugView ? [{ title: `This ${spec.noun}’s ${drugView.noDrugs ? drugView.drug.scheduleName : 'drug list'}`, say: 'Each row with its amount and number of claims.', href: drugView.path, action: 'Open the rows' }] : []),
+      ...(listsHref ? [{ title: `This ${spec.noun}’s drug lists`, say: 'Each drug with its cost and number of claims.', href: listsHref, action: 'Open the lists' }]
+        : drugView ? [{ title: `This ${spec.noun}’s ${drugView.noDrugs ? drugView.drug.scheduleName : 'drug list'}`, say: 'Each row with its amount and number of claims.', href: drugView.path, action: 'Open the rows' }] : []),
       { title: `All ${state} ${spec.nounPlural}`, say: 'Listed A to Z, not ranked.', href: stateHref, action: `Open ${state}` },
       { title: 'How the measures work', say: 'What gross margin, external cost and share are.', href: '/methods/#5-measures', action: 'Read Methods' },
     ]}
@@ -405,6 +409,7 @@ const measureRows: Record<string, Cell>[] = [
         </KFigure>
         <KLinks
           rows={[
+            ...(listsHref ? [{ href: listsHref, title: 'See the drug lists', say: 'By drug, with cost and claims.' }] : []),
             drugView.noDrugs
               ? { href: drugView.path, title: `See the ${count(drugView.rows.length)} rows of ${drugView.drug.scheduleName}`, say: 'Each with its amount and claims.' }
               : { href: drugView.path, title: `See all ${count(drugView.rows.length)} drug rows`, say: 'Each with its code, amount and claims, to search and sort.' },
@@ -431,7 +436,7 @@ const measureRows: Record<string, Cell>[] = [
           <KTable
             id="table-attachments"
             title="Pages added to the form"
-            point="These pages are in the PDF. Open it to read them."
+            point={hasLists ? 'These pages are in the PDF. The drug lists among them are also on this site.' : 'These pages are in the PDF. Open it to read them.'}
             columns={[
               { key: 'pages', label: 'Pages' },
               { key: 'kind', label: 'Kind', kind: 'words' },
@@ -442,7 +447,7 @@ const measureRows: Record<string, Cell>[] = [
               pages: { text: a.firstPage === a.lastPage ? `${a.firstPage}` : `${a.firstPage} to ${a.lastPage}`, href: pdf(a.firstPage) },
               kind: a.kind.replaceAll('_', ' '),
               title: a.titleAsFiled || 'None',
-              what: drawFiguresInText(a.note),
+              what: a.transcribedIn !== '' && listsHref ? { text: drawFiguresInText(a.note), sub: 'Read the drug lists on this site', href: listsHref } : drawFiguresInText(a.note),
             }))}
             source={pageOf(attachments[0]!.firstPage)}
           />

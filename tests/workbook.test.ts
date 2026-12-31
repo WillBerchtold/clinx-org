@@ -527,20 +527,32 @@ describe('the days the workbooks were retrieved', () => {
   });
 });
 
-describe('sheets the dataset does not hold', () => {
-  const methods = methodsMd.split('\n').find((l) => l.startsWith("What the dataset does not hold from Ohio's workbooks"))!;
-  it('are the ones the methods name, workbook by workbook', () => {
+describe('the other sheets of the workbooks', () => {
+  const methods = methodsMd.slice(methodsMd.indexOf("**The other sheets of Ohio's workbooks.**"), methodsMd.indexOf('\n## 7.'));
+  it('are the ones the methods name and the data holds, workbook by workbook', () => {
     expect(OTHER_SHEETS).toHaveLength(11);
     expect(OTHER_SHEETS.reduce((n, o) => n + o.sheets.length, 0)).toBe(14);
-    expect(methods).toContain('14 other sheets in 11 workbooks');
+    expect(methods).toContain('Eleven workbooks fill in 14 more sheets');
     const named = [...methods.matchAll(/`([A-Z0-9]+)` \(((?:"[^"]+"(?:, )?)+)\)/g)].map((m) => `${m[1]}.xlsx: ${m[2]!.replace(/"/g, '')}`).sort();
     expect(OTHER_SHEETS.map((o) => `${o.file}: ${o.sheets.join(', ')}`).sort()).toEqual(named);
     for (const o of OTHER_SHEETS) expect(books.filter((b) => b.filing.sourceFile === o.file), o.file).toHaveLength(1);
+    expect(data.otherSheets).toHaveLength(14);
+    for (const o of OTHER_SHEETS) {
+      const { filingId } = books.find((b) => b.filing.sourceFile === o.file)!.filing;
+      const held = data.otherSheets.filter((s) => s.filingId === filingId);
+      expect(held.map((s) => s.name), o.file).toEqual(o.sheets);
+      expect([...new Set(held.map((s) => s.kind))], o.file).toEqual([{ words: 'words', figures: 'income_and_expenses', copies: 'template_copy' }[o.hold]]);
+      expect(held.some((s) => s.relation === 'other_340b_id'), o.file).toBe(o.otherId !== undefined);
+      // A sheet of words is given whole on the page, so every one of them has words to give.
+      for (const s of held.filter((x) => x.kind === 'words')) expect(data.otherSheetWords.filter((w) => w.filingId === filingId && w.sheetNumber === s.sheetNumber).length, `${o.file} ${s.name}`).toBeGreaterThan(0);
+    }
   });
 
   it('are said on the page of each filing, and a sheet that repeats a table only where the page shows 0', () => {
-    expect(otherSheetsLine(OTHER_SHEETS.find((o) => o.file === 'CH052900.xlsx')!)).toBe('The workbook also has sheets named “Omnicell”, “Pillr” and “WP”, each another filled copy of the template. The figures here are from the sheet named “Submission”. Open the file to read them.');
-    expect(otherSheetsLine(OTHER_SHEETS.find((o) => o.file === 'CAH361302.xlsx')!)).toBe('The workbook also has a sheet named “Notes”. Open the file to read it.');
+    expect(otherSheetsLine(OTHER_SHEETS.find((o) => o.file === 'CH052900.xlsx')!)).toBe('The workbook also has sheets named “Omnicell”, “Pillr” and “WP”, each another filled copy of the template. The figures here are from the sheet named “Submission”.');
+    expect(otherSheetsLine(OTHER_SHEETS.find((o) => o.file === 'CAH361302.xlsx')!)).toBe('The workbook also has a sheet named “Notes”, with words the filer typed.');
+    expect(otherSheetsLine(OTHER_SHEETS.find((o) => o.file === 'CAH361309.xlsx')!)).toBe('The workbook also has a sheet named “Use of 340B Funds”, with the filer’s own sums of income and expenses.');
+    expect(otherSheetsLine(OTHER_SHEETS.find((o) => o.file === 'STD44857.xlsx')!)).toContain('another 340B ID, FP448570. It is not part of the figures here.');
     for (const o of OTHER_SHEETS.filter((x) => x.repeats)) {
       const b = books.find((x) => x.filing.sourceFile === o.file)!;
       expect(showCell(b.cell('administered_acquisition_cost', 'total'), 'usd').text, o.file).toBe('$0');

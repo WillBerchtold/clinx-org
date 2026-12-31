@@ -130,6 +130,11 @@ for (const { slug, file } of pages) {
   const wantClosing = schedG.filter((r) => r[col('filing_id')] === filingId && r[col('row_kind')] !== 'detail').length;
   if (closing.length !== wantClosing) fail(where, `${closing.length} closing rows in the page, ${wantClosing} in the data`);
   for (const r of closing) checkClaims(where, r.cells.get('Claims') ?? { text: '' });
+
+  // A filer's own drug lists, where the page draws them: the same rule, cell by cell.
+  for (const [, list] of html.matchAll(/<tbody id="table-list-([a-z]+)-rows"/g)) {
+    for (const r of tableRows(html, `table-list-${list}`) ?? []) checkClaims(`${where} (${list} list)`, r.cells.get('Claims') ?? { text: '' });
+  }
 }
 
 // The largest and the smallest page, by name.

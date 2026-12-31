@@ -1,6 +1,6 @@
 # Data dictionary
 
-Every file in `data/` is UTF-8 with a header row and `\n` line ends. `340b-state-filings.json` holds the filings tables in one document, with `dataset_version` and `license`; `340b-state-laws.json` does the same for the state laws. Columns ending `_as_filed` are copied from the filing without correction.
+Every file in `data/` is UTF-8 with a header row and `\n` line ends. `340b-state-filings.json` holds the filings tables in one document, with `dataset_version` and `license`, except `drug_lists.csv`, which is a file of its own; `340b-state-laws.json` does the same for the state laws. Columns ending `_as_filed` are copied from the filing without correction.
 
 Seven states are in the dataset (Minnesota with two reports), and each record names the form it was made on (`filings.csv`, column `form`). Rhode Island's form prints schedule letters and line numbers. Vermont's page, Minnesota's tables, Idaho's, Maine's and Indiana's reports and Ohio's workbooks print none, so for those states `schedule` and `line` in `line_items.csv` hold short keys assigned by this dataset (listed under `line_items.csv` below). A column that does not apply to a form is blank for that form's records; a blank is never a zero.
 
@@ -230,9 +230,37 @@ Each of the 244 workbooks is one filing on the form `oh-odh-340b-report` (the Oh
 
 One workbook, `oh-2025-dsh360003`, uses an earlier layout that has a block of rows for each contract pharmacy in place of one table. Its rows in the five contract pharmacy schedules have the lines `pharmacy_<n>_<payer>`, where `<n>` is the block's place in the workbook, 1 to 11, and `name_as_filed` is the pharmacy. There is one `total` row for each pharmacy and none for all of them: add the `row_kind` `total` rows of the schedule to get the entity's total. No other Ohio filing has more than one `total` row in a schedule.
 
+The other filled sheets of eleven workbooks are not in `line_items.csv`. They are in `other_sheets.csv` and `other_sheet_cells.csv`, below.
+
 The three contact cells (name, e-mail address, telephone number) are never copied into any file; the cells files show `[contact detail withheld]` in their place, and any e-mail address or telephone number anywhere is replaced by a marker.
 
 A withheld Ohio cell has an empty `amount_as_filed`, `amount`, `claims_as_filed` and `claims` and a `claims_withheld` reason: `fewer_than_6` (the count is 1 to 5, or a fraction above 0 and below 6), `beside_small` (a count or total withheld so that a small count cannot be worked out from the printed sums, or any other count of a contract pharmacy that has a small one, in the workbook that lists them one by one) or `reveals_small` (a percentage that would give a withheld count away; its figure is the percentage, in `amount`, and is empty). Rows that print words keep them.
+
+## other_sheets.csv
+
+One row for each filled sheet of an Ohio workbook beside the sheet its filing is read from: 14 sheets of 11 workbooks. [METHODS.md](METHODS.md) section 6 says what each one is.
+
+| Column | Meaning |
+|---|---|
+| `filing_id` | The filing whose workbook holds the sheet |
+| `sheet_number` | The sheet's place in the workbook, from 1 |
+| `sheet_name` | The sheet's name, as the workbook has it |
+| `kind` | `words`: the filer's own text. `income_and_expenses`: dollar figures of income and expenses, set out by the filer. `template_copy`: the State's template, filled in once more |
+| `relation` | What the sheet is to the filing's own rows. `adds_words`: text that the filing's rows do not hold; an amount in it stays in the sentence it is in. `restates_figures`: figures the filed sheet holds too, and sums of them. `part_of_filed_sheet`: one part (a site or a pharmacy arrangement) of the filed sheet, so its figures are already in the filing's, except where `note` says they differ. `other_340b_id`: a report made out to another 340B ID |
+| `filled_cells` | The number of filled cells on the sheet |
+| `row_count` | The number of its rows in `other_sheet_cells.csv`. The template's own labels and the contact cells have no row |
+| `note` | What the figures show: what adds up to the filed sheet and each place that does not, with both figures |
+
+## other_sheet_cells.csv
+
+One row for each filled cell of those sheets. These rows are not line items: do not add them to a filing's figures.
+
+| Column | Meaning |
+|---|---|
+| `filing_id`, `sheet_number` | The sheet, as in `other_sheets.csv` |
+| `schedule`, `line` | On a `template_copy`, Ohio's keys, the same as in `line_items.csv`: the filed sheet's cell for the same line has the same `filing_id`, `schedule` and `line` there. On the other kinds, `line` is `cell_<address>` and `schedule` is `income_and_expenses` for a dollar figure on an `income_and_expenses` sheet and `other_cells` for everything else |
+| `source_cell` | The address of the cell |
+| `row_kind`, `label_as_filed`, `description_as_filed`, `amount_as_filed`, `amount`, `unit`, `claims_as_filed`, `claims`, `claims_withheld`, `answer_as_filed`, `verification`, `note` | As in `line_items.csv`. On an `income_and_expenses` sheet `label_as_filed` is the text beside the figure and `description_as_filed` the filer's reference to the template's row and column |
 
 ## discrepancies.csv
 
@@ -274,7 +302,7 @@ One row per name as filed that has a normalized name.
 
 ## attachments.csv
 
-One row per run of pages a filer added to the form. These pages are archived in the PDF and are not transcribed.
+One row per run of pages a filer added to the form. These pages are archived in the PDF. They are not transcribed, except where `transcribed_in` names a file.
 
 | Column | Meaning |
 |---|---|
@@ -288,6 +316,31 @@ One row per run of pages a filer added to the form. These pages are archived in 
 | `document_cover_page_url` | The state web page that lists it |
 | `document_sha256` | SHA-256 of the archived PDF |
 | `document_bytes` | Size of the PDF. Its page count is `last_page` (`first_page` is 1) |
+| `transcribed_in` | The file in `data/` that holds the pages, line by line: `drug_lists.csv` for `ri-2025-wellone`. Blank for every other row: those pages are not transcribed |
+
+## drug_lists.csv
+
+One row per printed line of the drug lists a filer added to its form. One filing has them, `ri-2025-wellone` (PDF pages 9 to 80), with two lists.
+
+**Do not add these rows to `line_items.csv`, or to each other.** The lists are detail behind the two Schedule G rows of the same filing, whose costs and claims `line_items.csv` already holds. Each drug is in a list twice: on its own line, and again as the NDC lines under it. For one total, keep one list and one `row_kind`. METHODS.md section 2 says what the lists add up to and how that compares with the printed totals.
+
+| Column | Meaning |
+|---|---|
+| `filing_id` | The filing |
+| `list` | `walgreens` (pages 9 to 35) or `wellpartner` (pages 36 to 80) |
+| `list_title_as_filed` | The title printed on the list's pages |
+| `line` | The line's place in its list, from 1, in printed order. Assigned by this dataset |
+| `row_kind` | `drug`: a drug, with its cost and claims. `ndc`: one NDC of the drug above it. `total`: a grand total. The Walgreens list prints three: its own, the Wellpartner list's, and that of all contracts |
+| `label_as_filed` | The first column as printed: a drug name, an NDC or the words of a total. An NDC is printed as eleven digits in the Walgreens list and with dashes in the Wellpartner list. Four NDCs are in the Walgreens list under two drugs each. `(blank)` is what the page prints on one drug line and the NDC line under it |
+| `drug_name_as_filed` | The name on the drug line this line belongs to. Blank on a total |
+| `amount_as_filed` | The drug cost as printed, without the dollar sign. The Walgreens list prints almost every cost in parentheses |
+| `amount` | The same figure as a number, negative where it is printed in parentheses. Schedule G prints the Walgreens total without them |
+| `unit` | `usd` |
+| `claims_as_filed`, `claims` | The claim count as printed, and as a number. Both empty where the count is withheld |
+| `claims_withheld` | `fewer_than_6`: the count is 1 to 5. `beside_small`: the count of a drug is 6 or more, and an NDC line under it is withheld. Empty where the count is published. METHODS.md section 9 |
+| `page` | The PDF page |
+| `verification` | `text_and_image` or `adjudicated`, as in `line_items.csv` |
+| `note` | On an `adjudicated` line, what was seen |
 
 ## state-laws.csv
 
@@ -334,7 +387,7 @@ Who can act when a law is broken: one row for each row of `state-laws.csv`, in t
 | `agency_can` | What each agency can do, with the section that gives the power in parentheses. Where a court ruling says what an agency can do, the cell names the court, the case, the docket and the date |
 | `penalty` | Each amount or class of offense, what it is counted by, and any condition the section puts on it. Amounts for breaking an order already made are not listed |
 | `penalty_section`, `penalty_quote`, `penalty_text` | For each penalty: its section, its words and the saved file |
-| `complaint_to`, `complaint_url` | The office whose page takes complaints of this kind, and the page. Blank where no such page was read |
+| `complaint_to`, `complaint_url` | The office whose page takes complaints of this kind, and the page. Rhode Island's names two offices, and the page is the regulation that sets out both routes. Blank where no page that fits was read |
 | `complaint_note` | Who may use the page and what it asks for |
 | `open_point` | What the law's words leave open, or what a court has said about it. Blank where there is nothing to say |
 | `read_on` | The day the sections were read, `YYYY-MM-DD` |
@@ -360,9 +413,13 @@ These are not part of the published data, but they are in the repository.
 
 - `transcriptions/<state>/<year>/<filing_id>.csv`: the columns are those of the transcription, in the order the file has them. A file that leaves out any claim count has a last column, `claims_withheld`, with the same values as in `line_items.csv`. On such a row `claims_as_filed` is empty. A file with no left-out count has no such column.
 - `verification/oh/2025/<filing_id>.file-read.csv`: for an Ohio workbook, the second read (made by a different program) in the layout of an image read: `page`, `schedule`, `line`, `amount`, `claims`, `answer`, and the same last column when a cell is withheld.
-- `sources/oh/2025/manifest.csv`, `cells/<name>.csv` (`sheet`, `cell`, `value`: every filled cell of the template sheet, contact cells masked and withheld cells marked), `workbook-contents.csv` (every sheet of every workbook by name, state and number of filled cells) and `workbook-objects.csv` (every picture, drawing, embedded object, macro or link found inside a workbook). The workbooks themselves are not committed.
+- `sources/oh/2025/manifest.csv`, `cells/<name>.csv` (`sheet`, `cell`, `value`: every filled cell of the template sheet and then of the workbook's other sheets, contact cells masked and withheld cells marked), `workbook-contents.csv` (every sheet of every workbook by name, state and number of filled cells) and `workbook-objects.csv` (every picture, drawing, embedded object, macro or link found inside a workbook). The workbooks themselves are not committed.
+- `transcriptions/oh/2025/<filing_id>.sheet-<n>.csv` and `verification/oh/2025/<filing_id>.sheet-<n>.file-read.csv`: the two reads of sheet `<n>` of a workbook, for the 14 sheets of `other_sheets.csv`, in the layouts above. `page` is the sheet's number.
+- `reference/oh-other-sheets.csv`: `filing_id`, `sheet_number`, `kind`, `relation` and `note` of those sheets, kept by hand.
 - `reference/hrsa-oh-extract.csv` and `.source.toml`: what HRSA's list holds for each Ohio ID, with the day of the list and the size and SHA-256 of the export it was made from.
 - `verification/<state>/<year>/<filing_id>.image-read.csv`: `page`, `schedule`, `line`, `amount`, `claims`, `answer`, and the same last column `claims_withheld` when a row is left out. On such a row `claims` is empty.
+- `transcriptions/ri/2025/ri-2025-wellone.drug-lists.csv`: the first read of the drug lists, with the columns `drug_lists.csv` is built from.
+- `verification/ri/2025/ri-2025-wellone.drug-lists.image-read.csv`: the second read of the same lines, made from pictures of the pages: `page`, `list`, `line`, `label`, `amount`, `claims`, `claims_withheld`. A name is kept as the character reader wrote it.
 - `verification/<state>/<year>/claim-sums.csv`: `filing_id`, `schedule`, and `claim_sum`, the sum of the claim counts of the schedule's rows, not counting the printed total. It has a row for each filing and schedule that has a left-out count.
 - `laws/laws.csv`, `laws/who-can-act.csv`, `laws/not-listed.csv`: the three published laws tables, as kept by hand. `laws/kinds.csv`: `kind`, `label`, `description`. `laws/hosts.csv`: `host`, `state`, `owner`, one row for each official site a law, a code section or a complaint page links to. `laws/code-sections.csv`: `state`, `section`, `url`, `text`, `sha256`, `read_on`; `url` is the page the section was read on or, for sections of the Arkansas and Tennessee codes, the state's page that links to the code.
 - `sources/laws/<state>/<law_id>.txt` and `<law_id>.more.txt`: the saved text of a law's official page and of its second page. `sources/laws/<state>/code/<section>.txt`: a section of the state code that a row of `who-can-act.csv` quotes or names.

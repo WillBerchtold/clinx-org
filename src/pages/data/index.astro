@@ -81,14 +81,17 @@ const hcDatasets = healthCenterDatasetNodes(hcGroups, recordsSource().years).map
 });
 
 const describe: Record<string, string> = {
-  '340b-state-filings.json': 'The filings tables (filings, entities, line items, measures, discrepancies, vendors and attachments) in one document, with the dataset version and license',
+  '340b-state-filings.json': 'The filings tables (filings, entities, line items, measures, discrepancies, vendors and attachments) and the two tables of Ohio’s other sheets in one document, with the dataset version and license',
+  'drug_lists.csv': 'The drug lists one Rhode Island filer added behind its Schedule G, one row for each printed line, by drug and by NDC, with cost and claim count. Do not add these rows to line_items.csv: the two Schedule G rows already hold these costs and claims',
+  'other_sheets.csv': 'One row for each other filled sheet in an Ohio workbook: what it is to the filed sheet, and what its figures show',
+  'other_sheet_cells.csv': 'One row for each filled cell of those sheets, with its address. Do not add these rows to a filing’s figures',
   'filings.csv': 'One row per filing, or per row a state printed about an entity, with the form it was made on and its kind of record',
   'entities.csv': 'One row per filer, or per entity a state names, with the type and city as printed where a state prints them',
   'line_items.csv': 'One row per printed row of a schedule, of a one-page report, or of a state report\'s tables',
   'measures.csv': 'One row per filing and measure, with its formula (a state report has none)',
   'discrepancies.csv': 'Each place where two figures of one filing or report differ',
   'vendors.csv': 'Each name as filed that has a normalized name',
-  'attachments.csv': 'Pages of a filing or report that are in the PDF and not in these tables, such as a cover letter, notes or an appendix, and documents a state lists beside a report',
+  'attachments.csv': 'Pages of a filing or report that are in the PDF and not in these tables, such as a cover letter, notes or an appendix, and documents a state lists beside a report. The column transcribed_in names the file that holds a run of pages line by line, and is blank where no file does',
   '340b-state-laws.json': 'The state laws table in one document: the kinds, every law, the laws left out and why, and who publishes each official site',
   'state-laws.csv': 'One row per enacted state law that names the 340B program: what it does, who it applies to, its dates, the passage that names 340B and its official link',
   'state-laws-who-can-act.csv': 'For each law in the table, who can act when it is broken: whether the clinic and the pharmacy may go to court, the agency and what it can do, the amounts, where a complaint goes, and the words of the law',

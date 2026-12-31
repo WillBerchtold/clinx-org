@@ -12,6 +12,7 @@ import KPager from '../../../../components/kit/KPager.astro';
 import LongFigures from '../../../../components/scorecard/LongFigures.astro';
 import RowsSum from '../../../../components/scorecard/RowsSum.astro';
 import ScorecardSide from '../../../../components/scorecard/ScorecardSide.astro';
+import DrugLists, { DRUG_LISTS_PART } from '../../../../components/scorecard/DrugLists.astro';
 import { buildDrugViews, compareNames, formatDate, getDataset, pdfHref, printedNote, type DrugRow, type DrugView } from '../../../../lib/data';
 import { drawFigure } from '../../../../lib/money';
 import { filedDrugShown } from '../../../../lib/filed-drug-display';
@@ -90,12 +91,16 @@ const closing = [...(below ? [{ r: below, what: 'row for amounts under $5,000' }
 const few = view.fewerThan6 === 0 ? 'No row shows' : view.fewerThan6 === 1 ? '1 row shows' : `${count(view.fewerThan6)} rows show`;
 // Where the rows name no drug: what they are, and where the filer's own drug lists stand.
 const lists = noDrugs?.lists ?? null;
+// The filer's own drug lists, where the dataset holds them line by line.
+const listLines = getDataset().drugListLines.filter((l) => l.filingId === filing.filingId);
+const copied = listLines.length > 0;
 const why = noDrugs
   ? `${drug.scheduleName} of this filer's ${spec.noun} for ${spec.periodWord} ${year} names no ${drug.noun}: its ${numberWord(rows.length)} ${rows.length === 1 ? 'row is' : 'rows are'} ${noDrugs.names}, marked “${noDrugs.marked}”.`
   : `${drug.scheduleName} of this filer's ${spec.noun} for ${spec.periodWord} ${year} lists ${listed} ${rows.length === 1 ? 'row' : 'rows'}, with a total of $${money(total)} and ${drawFigure(total.claimsAsFiled)} claims, as filed.`;
 
 const parts = [
   { id: 'drug-rows', label: noDrugs ? 'The rows' : `The ${drug.noun} rows` },
+  ...(copied ? [{ id: DRUG_LISTS_PART, label: `The ${drug.noun} lists` }] : []),
   { id: 'reading', label: 'How to read the rows' },
   { id: 'source', label: 'Source' },
 ];
@@ -105,7 +110,9 @@ const parts = [
   type="report"
   title={`${name}: ${drug.nounPlural} in the ${year} 340B filing`}
   crumbs={[{ name: 'Scorecard', path: '/scorecard/' }, { name: state, path: stateHref }, { name, path: Astro.url.pathname.replace(/drugs\/$/, '') }, { name: drug.nounPlural[0]!.toUpperCase() + drug.nounPlural.slice(1), path: Astro.url.pathname }]}
-  description={`Every ${noDrugs ? '' : `${drug.noun} `}row of ${drug.scheduleName} of the ${name} 340B filing for calendar year ${year}, as filed, with its amount and number of claims. Search the rows. Every amount links to its page of the filing.`}
+  description={copied
+    ? `The ${drug.noun} lists behind ${drug.scheduleName} of the ${name} 340B filing for calendar year ${year}: each ${drug.noun} with its cost and number of claims, as filed, and the ${drug.scheduleName} rows.`
+    : `Every ${noDrugs ? '' : `${drug.noun} `}row of ${drug.scheduleName} of the ${name} 340B filing for calendar year ${year}, as filed, with its amount and number of claims. Search the rows. Every amount links to its page of the filing.`}
 >
   <KHead
     slot="head"
@@ -119,7 +126,7 @@ const parts = [
   <KEvidence slot="evidence" title={noDrugs ? `The rows of ${drug.scheduleName}` : largest.length === 1 ? 'The one amount, as filed' : `The ${numberWord(largest.length)} largest amounts, as filed`}>
     <KBars rows={largest.map((r) => ({ name: r.nameAsFiled === '' ? '(no name printed)' : filedDrugShown(r.nameAsFiled), value: r.amountCents, shown: money(r), href: pdf(r.page) }))} />
     <Fragment slot="note">
-      {noDrugs ? `These rows are not ${drug.nounPlural}.${lists ? ` The ${drug.noun} lists are on pages ${lists.firstPage} to ${lists.lastPage} of the PDF.` : ''}` : `${listed === '1' ? 'One row' : `${listed} rows`} in all. The filings describe the amounts in more than one way.`}
+      {noDrugs ? `These rows are not ${drug.nounPlural}.${copied ? ` The filer’s ${drug.noun} lists are further down this page.` : lists ? ` The ${drug.noun} lists are on pages ${lists.firstPage} to ${lists.lastPage} of the PDF.` : ''}` :`${listed === '1' ? 'One row' : `${listed} rows`} in all. The filings describe the amounts in more than one way.`}
     </Fragment>
   </KEvidence>
 
@@ -128,7 +135,9 @@ const parts = [
     id="next"
     title="Look further"
     items={[
-      { title: 'Search the rows', say: 'Every row, in the order filed.', href: '#drug-rows', action: 'Open the rows' },
+      copied
+        ? { title: `The ${drug.noun} lists`, say: `Each ${drug.noun} with its cost and claims.`, href: `#${DRUG_LISTS_PART}`, action: 'Open the lists' }
+        : { title: 'Search the rows', say: 'Every row, in the order filed.', href: '#drug-rows', action: 'Open the rows' },
       { title: `The whole ${spec.noun}`, say: 'The filer’s other figures, as filed.', href: entity.path, action: `Open the ${spec.noun}` },
       { title: `All ${state} filers`, say: 'Their drug rows side by side, by code.', href: allHref, action: 'Compare the rows' },
     ]}
@@ -140,7 +149,7 @@ const parts = [
     meta={`${listed} ${rows.length === 1 ? 'row' : 'rows'}`}
     {...(noDrugs ? {} : { point: `${few} “${CLAIMS_WORDS.fewer_than_6}” for claims. How to read the rows, below, says more.` })}
   >
-    {lists && <p>The filer's {drug.noun} lists <a href={pdf(lists.firstPage)}>start on page {lists.firstPage} of the PDF</a>.</p>}
+    {lists && <p>The filer's {drug.noun} lists <a href={pdf(lists.firstPage)}>start on page {lists.firstPage} of the PDF</a>.{copied && <> They are also <a href={`#${DRUG_LISTS_PART}`}>on this page</a>.</>}</p>}
     <KFilter
       list="table-drugs-rows"
       label="Search name, ingredient, labeler or NDC"
@@ -179,6 +188,8 @@ const parts = [
       <Fragment slot="note">A search does not narrow these rows, and the sum it gives does not include them.{' '}</Fragment>
     </KTable>
   </KSection>
+
+  {copied && <DrugLists lines={listLines} filing={filing} scheduleName={drug.scheduleName} noun={drug.noun} scheduleRows={rows.length} />}
 
   <KSection id="reading" title="How to read the rows" meta="claims, amounts, names">
     <p><strong>What “{CLAIMS_WORDS.fewer_than_6}” means.</strong> A count of 1 to 5 is not shown on this site or in its data files. <a href="/methods/#9-small-claim-counts">Methods, section 9</a>, says how.</p>

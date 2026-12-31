@@ -23,6 +23,7 @@ import { centerPath } from '../../../lib/hc-records';
 import { listedElsewhere, reportFor } from '../../../lib/ohio-grants';
 import { ACCOUNTING_PATH } from '../../../lib/ohio-pages';
 import { otherSheetsLine, otherSheetsOf } from '../../../lib/workbook-sheets';
+import OtherSheets, { OTHER_SHEETS_PART } from '../../../components/scorecard/OtherSheets.astro';
 import { costOnlyMark } from '../../../lib/ohio-money';
 import { SPLIT_MARK, SPLIT_MARK_BUT_ONE, payerSplits, saysSplit, splitRatios } from '../../../lib/workbook-split';
 import { administeredAdded, administeredError, blocksOf, chooseWorkbooks, costBesideTable, indeterminateInTotal, scaledToText, sumCells } from '../../../lib/workbook-totals';
@@ -107,8 +108,13 @@ const cellNames = (cells: readonly string[]): string => {
 const longAmounts = (tables: (typeof spec.sections)[number]['tables'], columns: (typeof spec.sections)[number]['columns']): boolean =>
   tables.some((t) => columns.some((c) => { const shown = showCell(at(t.schedule, c.id), t.unit); return shown.kind === 'figure' && shown.text.length > 15; }));
 const TITLES: Readonly<Record<string, string>> = { 'in-house': 'In-house dispensing', contract: 'Contract pharmacies', administered: 'Drugs administered' };
-// Sheets of this workbook that the dataset does not hold: one line beside the part they bear on.
+// The other sheets of this workbook: one line beside the part they bear on, and a part of their own.
 const otherSheets = otherSheetsOf(filing.sourceFile);
+const sheetRows = data.otherSheets.filter((s) => s.filingId === filing.filingId);
+if ((otherSheets?.sheets.join() ?? '') !== sheetRows.map((s) => s.name).join()) throw new Error(`${filing.filingId}: the other sheets named for the page are not those of other_sheets.csv`);
+const sheetWords = data.otherSheetWords.filter((w) => w.filingId === filing.filingId);
+/** Sheets that bear on the question on uses: the filer's words or sums. */
+const bearsOnUses = otherSheets !== undefined && otherSheets.hold !== 'copies';
 // Drug tables that repeat one ratio of payments to cost for every payer: marked on the table, and explained once below.
 const splits = payerSplits(view);
 const butOne = splits.find((s) => s.butOne)?.butOne;
@@ -328,7 +334,8 @@ const parts = [
   { id: 'reading', label: 'How to read the figures' },
   ...(costsAny ? [{ id: 'costs', label: 'Costs of running the program' }] : []),
   { id: 'pharmacies', label: 'Contract pharmacies' },
-  ...(usesAny || otherSheets?.hold === 'words' ? [{ id: 'uses', label: 'Uses of 340B funds' }] : []),
+  ...(usesAny || bearsOnUses ? [{ id: 'uses', label: 'Uses of 340B funds' }] : []),
+  ...(otherSheets ? [{ id: OTHER_SHEETS_PART, label: otherSheets.sheets.length === 1 ? 'Another sheet' : 'Other sheets' }] : []),
   { id: 'identity', label: `The filer in the ${spec.noun}` },
   ...(otherCells.length > 0 ? [{ id: 'other-cells', label: 'Cells outside the template' }] : []),
   { id: 'differences', label: 'Differences' },
@@ -401,7 +408,7 @@ const amountColumn = { key: 'amount', label: 'Amount' };
   {
     sections.map(({ section, holds, blocks, grids }, i) => (
       <KSection id={section.id} title={section.heading} meta={holds ? 'figures' : 'no figures'} point={section.about}>
-        {i === 0 && otherSheets?.hold === 'copies' && <p>{otherSheetsLine(otherSheets)}</p>}
+        {i === 0 && otherSheets?.hold === 'copies' && <p>{otherSheetsLine(otherSheets)} <a href={`#${OTHER_SHEETS_PART}`}>What each one shows</a>.</p>}
         {!holds && <p>No figures in this section.</p>}
         {copied?.section === section.id && <p>The sheet “{copied.sheet}” fills this table with the same payments, to within a cent, and the same prescription counts as its in-house table, so it appears to repeat those drugs. Its {copied.payer} drug cost there is {formatDollars(copied.cost)}, not {showCell(at('in_house_acquisition_cost', copied.payer), 'usd').text}.</p>}
         {blocks.length > 0 && <p>This {spec.noun} uses an earlier layout of the template. It has a block of figures for each contract pharmacy it names and one for all others, and no total over the {blocks.length} blocks. The name and number of each pharmacy are as the filer typed them. {grids.some((g) => g.rows.some((r) => Object.values(r).some((c) => typeof c === 'object' && 'text' in c && c.text === 'Withheld'))) && <>The reasons for a count marked Withheld are under <a href="#reading">How to read the figures</a>.</>}</p>}
@@ -469,9 +476,9 @@ const amountColumn = { key: 'amount', label: 'Amount' };
   </KSection>
 
   {
-    (usesAny || otherSheets?.hold === 'words') && (
+    (usesAny || bearsOnUses) && (
       <KSection id="uses" title="Uses of 340B funds" point="What the filer typed under the template's questions about how it uses the money 340B brings in. A row of dashes or empty cells is left out.">
-        {otherSheets?.hold === 'words' && <p>{otherSheetsLine(otherSheets)}</p>}
+        {bearsOnUses && <p>{otherSheetsLine(otherSheets!)} <a href={`#${OTHER_SHEETS_PART}`}>{otherSheets!.hold === 'words' ? 'Read them below' : 'What it shows'}</a>.</p>}
         {uses.length > 0 && (
           <KTable
             id="table-uses"
@@ -498,6 +505,8 @@ const amountColumn = { key: 'amount', label: 'Amount' };
       </KSection>
     )
   }
+
+  {otherSheets && <OtherSheets sheets={sheetRows} words={sheetWords} filing={filing} filings={data.filings} pathOf={(f) => f.path} />}
 
   <KSection id="identity" title={`The filer in the ${spec.noun}`}>
     <KFacts

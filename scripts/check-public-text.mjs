@@ -40,6 +40,9 @@ export const ALLOW = [
   { path: 'src/styles/whose-pharmacies.css', term: 'site-owner', text: 'the owner heads its names', why: "a pharmacy's parent company" },
   // State codes on the owner of a seized article or of a licensed facility, as printed.
   { path: 'src/data/wording/340b-wording.json', term: 'site-owner', text: 'The owner of the article or the owner\'s agent', why: 'the words of state laws and bills' },
+  // Two state Medicaid documents, quoted as printed.
+  { path: 'src/data/health-centers/medicaid/medicaid-by-state.csv', term: 'site-owner', text: "the new owner will adopt the previous owner's Medicaid PPS encounter rate", why: "Florida's plan, on a health center that changes hands" },
+  { path: 'src/data/health-centers/medicaid/medicaid-by-state.csv', term: 'rulebook', text: 'Pharmaceutical Services Program Rulebook', why: "the name of a set of Oregon's rules" },
   // Towns in Pennsylvania and Hawaii, in the Census Bureau's lists.
   { path: 'src/data/health-centers/picture/zip-areas.csv', term: 'model-name', text: ',Muse,Washington County,PA,', why: 'a town in Pennsylvania' },
   { path: 'src/data/health-centers/picture/towns.csv', term: 'model-name', text: 'Muse,-80', why: 'a town in Pennsylvania' },

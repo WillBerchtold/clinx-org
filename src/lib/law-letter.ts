@@ -103,7 +103,7 @@ export function lawLetter(b: Broken): Doc {
   const others = letter.office && complaint?.to.includes(';') ? agencies.map((a) => a.name).filter((name) => name !== letter.office) : [];
   const note = (complaint?.note ?? '').split(/(?<=\.) (?=[A-Z])/).filter((sentence) => !others.some((name) => sentence.includes(name)))
     // With one office left, what the note asks of a complaint to either office is asked of this one.
-    .map((sentence) => (others.length > 0 ? sentence.replace(/^Either must cite\b/, 'A complaint must cite') : sentence))
+    .map((sentence) => (others.length > 0 ? sentence.replace(/^Either must cite\b/, 'A complaint must cite').replace(/, whose (section [\d.]+) sets out both routes/, ', at $1') : sentence))
     .join(' ');
   if (complaint) fill(`${to ? 'its' : `the ${complaint.to}’s`} page for complaints is ${complaint.url}${note ? `. ${note.replace(/\.$/, '')}` : ''}. Delete this line.`);
   if (letter.suit) fill(`${lowerFirst(letter.suit)} Delete this line.`);

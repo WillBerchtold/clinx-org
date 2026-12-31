@@ -371,7 +371,7 @@ In this version the rule leaves out 310 counts of the filings' own rows as `fewe
 
 - A drug line or an NDC line whose count is 1 to 5 is `fewer_than_6`.
 - A drug line of 6 or more is `beside_small` whenever an NDC line under it is `fewer_than_6`, because the drug's count less its other NDC lines would give the small one away or narrow it. This holds whatever the small counts are, so the mark tells a reader nothing about them. NDC lines of 6 or more and the grand totals are published.
-- The build plays a reader who has the published lines and the printed grand totals, works out the lowest and highest value each withheld count may still have, and stops if any is left with one.
+- The build plays a reader who has the published lines and the printed grand totals, works out the smallest and largest value each withheld count may still have, and stops if any is left with one.
 
 This leaves out 2,243 counts: 2,076 as `fewer_than_6` and 167 as `beside_small`. They are not in `private/small-counts.csv`. The saved page text is one of the State's public records named above, so `filings340b textcheck` reads each count there again, with or without the private file, and stops if the published marks are not the ones the counts give. No message prints a count.
 

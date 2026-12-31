@@ -135,12 +135,14 @@ const PRINTED_NOTICE_WORDS = existsSync(noticesFile)
 // Where one of them holds a word this check bans ("the highest quality care"), exactly that text is let through on the
 // Ohio pages; our own words on those pages are still checked. A cell typed on several lines is drawn as several
 // paragraphs, so each line that holds such a word is let through on its own, whole.
+// What a filer typed on another sheet of the workbook is the same thing as what it typed on the filed sheet.
 const filedPath = join(root, 'src', 'data', 'dataset', '340b-state-filings.json');
 const PRINTED_WORKBOOK_WORDS = existsSync(filedPath)
   ? [
       ...new Set(
-        JSON.parse(readFileSync(filedPath, 'utf8'))
-          .line_items.filter((r) => String(r.filing_id).startsWith('oh-'))
+        // Both tables of what a workbook's cells hold: the filed sheet's rows and the cells of its other sheets.
+        ((filed) => [...filed.line_items, ...(filed.other_sheet_cells ?? [])])(JSON.parse(readFileSync(filedPath, 'utf8')))
+          .filter((r) => String(r.filing_id).startsWith('oh-'))
           .flatMap((r) => [r.answer_as_filed, r.description_as_filed, r.label_as_filed, r.name_as_filed, r.note])
           .filter((words) => typeof words === 'string')
           .flatMap((words) => [words, ...words.split('\n').map((line) => line.trim())])

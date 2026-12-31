@@ -500,11 +500,12 @@ export function pageProblems(html) {
     });
   }
   const tables = (main.match(/<table\b/g) ?? []).length;
-  // A grid of answers and a row of blocks are tables too; their key and their source stand in the picture that holds them.
-  const kitTables = (main.match(/data-k-part="(?:table|grid|blocks)"/g) ?? []).length;
+  const kitTables = (main.match(/data-k-part="table"/g) ?? []).length;
+  // A grid of answers and a row of blocks hold a table too; their key and their source stand in the picture around them.
+  const drawn = kitTables + (main.match(/data-k-part="(?:grid|blocks)"/g) ?? []).length;
   const sources = (main.match(/data-k-source/g) ?? []).length;
   const legacy = /data-k-legacy/.test(main);
-  if (tables > kitTables && !legacy) problems.push(`${tables - kitTables} table(s) are not drawn by KTable, so they carry no key or source line`);
+  if (tables > drawn && !legacy) problems.push(`${tables - drawn} table(s) are not drawn by KTable, so they carry no key or source line`);
   // A run of tables from one source may share one line: each names its id, and the line stands on the page.
   const shared = [...main.matchAll(/data-k-shares="([^"]*)"/g)].map((m) => m[1]);
   const lines = new Set((main.match(/<p\b[^>]*\sdata-k-source(?=[\s>])[^>]*>/g) ?? []).map((tag) => /\sid="([^"]+)"/.exec(tag)?.[1]).filter(Boolean));

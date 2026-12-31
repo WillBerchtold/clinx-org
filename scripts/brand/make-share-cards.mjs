@@ -30,6 +30,7 @@ import { homedir } from 'node:os';
 import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { createServer } from 'vite';
 import { panels } from './share-proof.mjs';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
@@ -55,6 +56,21 @@ function browserProgram() {
   return join(cache, shell, inner, 'headless_shell');
 }
 
+/** The home page's map: its state outlines and its dots, from the same code the page is built with. */
+async function homeMap() {
+  const site = resolve(here, '../..');
+  process.chdir(site);
+  const vite = await createServer({ root: site, configFile: false, appType: 'custom', logLevel: 'error', server: { middlewareMode: true, hmr: false, watch: null, ws: false } });
+  try {
+    const { sitesSvg } = await vite.ssrLoadModule('/src/lib/home-pictures.ts');
+    const { SHAPE_FRAME, STATE_SHAPES } = await vite.ssrLoadModule('/src/lib/state-shapes.ts');
+    return { frame: SHAPE_FRAME, states: Object.values(STATE_SHAPES).map((s) => s.d), dots: sitesSvg() };
+  } finally {
+    await vite.close();
+  }
+}
+const map = only.length === 0 || only.includes('home') ? await homeMap() : undefined;
+
 mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({ executablePath: browserProgram(), args: ['--no-sandbox', '--disable-dev-shm-usage', '--allow-file-access-from-files'] });
 try {
@@ -62,7 +78,7 @@ try {
     if (only.length > 0 && !only.includes(card.id)) continue;
     // A fresh page for each card, so the card handed in is the one the page draws.
     const page = await browser.newPage({ viewport: { width: list.width, height: list.height }, deviceScaleFactor: 1 });
-    await page.addInitScript((c) => { window.CARD = c; }, { ...card, panel: drawn[card.id], where: card.id === 'home' ? 'clinx.org' : `clinx.org${card.paths[0]}` });
+    await page.addInitScript((c) => { window.CARD = c; }, { ...card, panel: drawn[card.id], map: drawn[card.id].kind === 'map' ? map : undefined, where: card.id === 'home' ? 'clinx.org' : `clinx.org${card.paths[0]}` });
     await page.goto(pathToFileURL(join(here, 'share-cards.html')).href, { waitUntil: 'load' });
     await page.evaluate(() => document.fonts.ready);
     const file = join(out, `${card.id}.png`);

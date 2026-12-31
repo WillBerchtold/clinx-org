@@ -2,22 +2,57 @@
 /**
  * A section of a page. Its heading says what it shows and `point` gives the point of it in a sentence,
  * so nothing reads as a dump (rubric U5). The blocks inside sit one gap apart.
+ *
+ * In a page's details (KPage, `fold`) the section is a row that opens: its heading on the left, a short
+ * count or date on the right (`meta`), and everything else inside. It is the browser's own <details>, so it
+ * opens with scripts off, and its words are in the page for search engines and a find in the page.
+ * `open` keeps a section out of the rows: always shown, in its place.
  */
+import { must } from '../../lib/kit';
+
 interface Props {
   id: string;
   title: string;
   point?: string;
   /** A small label over the heading: the kind of thing this is. */
   label?: string;
+  /** In a row that opens: a few words at its right, "9 contracts", "to 30 June 2026". */
+  meta?: string;
+  open?: boolean;
 }
-const { id, title, point, label } = Astro.props;
+const { id, title, point, label, meta, open = false } = Astro.props;
+const fold = Astro.locals.kFold === true && !open;
+const body = await Astro.slots.render('default');
+// A row never opens onto more rows of its own kind: a section inside one is marked `open`.
+must(!fold || !body.includes('<details class="k-fold"'), `${Astro.url.pathname}: the section "${id}" holds another section; mark the inner one open`);
 ---
 
-<section class="k-section" aria-labelledby={`${id}-h`} id={id} data-k-part="section">
-  <div class="k-section-head">
-    {label && <p class="k-label">{label}</p>}
-    <h2 id={`${id}-h`}>{title}</h2>
-    {point && <p class="k-point">{point}</p>}
-  </div>
-  <slot />
-</section>
+{
+  fold ? (
+    <details class="k-fold" id={id} data-k-part="section">
+      <summary>
+        <h2 id={`${id}-h`}>{title}</h2>
+        {meta && <span class="k-fold-meta">{meta}</span>}
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true" focusable="false"><path d="M5 8l5 5 5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+      </summary>
+      <div class="k-fold-body">
+        {(label || point) && (
+          <div class="k-block">
+            {label && <p class="k-label">{label}</p>}
+            {point && <p class="k-point">{point}</p>}
+          </div>
+        )}
+        <Fragment set:html={body} />
+      </div>
+    </details>
+  ) : (
+    <section class="k-section" aria-labelledby={`${id}-h`} id={id} data-k-part="section">
+      <div class="k-section-head">
+        {label && <p class="k-label">{label}</p>}
+        <h2 id={`${id}-h`}>{title}</h2>
+        {point && <p class="k-point">{point}</p>}
+      </div>
+      <Fragment set:html={body} />
+    </section>
+  )
+}

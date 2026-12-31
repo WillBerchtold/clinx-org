@@ -1,6 +1,9 @@
 ---
 import KPage from './kit/KPage.astro';
 import KHead from './kit/KHead.astro';
+import KEvidence from './kit/KEvidence.astro';
+import KBlocks from './kit/KBlocks.astro';
+import KSteps from './kit/KSteps.astro';
 import KSection from './kit/KSection.astro';
 import KTable from './kit/KTable.astro';
 import KFilter from './kit/KFilter.astro';
@@ -11,11 +14,10 @@ import KDownloads from './kit/KDownloads.astro';
 import ScorecardSide from './scorecard/ScorecardSide.astro';
 import ReportChecks from './scorecard/ReportChecks.astro';
 import HowRead from './scorecard/HowRead.astro';
-import KActions from './kit/KActions.astro';
 import { stateReportTitle } from '../lib/state-report-title';
 import { buildWorkbookViews, dayOf, formatDate, getDataset, sharedValue, type WorkbookView } from '../lib/data';
 import { workbookFormSpec } from '../lib/forms';
-import { type Cell, type Finding } from '../lib/kit';
+import { type Cell } from '../lib/kit';
 import { numberWord, numberWordCap } from '../lib/site';
 import { STATE_REGISTRY, stateName } from '../lib/states';
 import { formatDollars, roundDecimal, showCell, typedHtml, type ShownCell } from '../lib/workbook';
@@ -25,6 +27,8 @@ import { clarkCounty, knox, payerTotals, sameCostTwice } from '../lib/ohio-ways'
 import { OTHER_SHEETS } from '../lib/workbook-sheets';
 import { CHANNELS, PAYERS, SUM_SCALE, blocksOf, countedWorkbooks, lineAnswers, payerCellsAgree, readCell, repeatedFilers, sumCells, type SumResult } from '../lib/workbook-totals';
 import { asList, retrievalDays } from '../lib/retrieval-days';
+import { calendarPath, getCalendar } from '../lib/calendar';
+import { nextDue } from '../lib/report-year';
 
 /**
  * A state whose covered entities each send an Excel workbook (Ohio): what the filers' own figures add
@@ -226,21 +230,18 @@ const filerRows = listed.map((v): Record<string, Cell> => {
 const filerFacets = listed.map((v) => ({ kind: facetOf(kindOf(v)) }));
 const filterKinds = [...new Set(listed.map(kindOf))].sort((a, b) => a.localeCompare(b, 'en')).map((k) => ({ value: facetOf(k), label: k }));
 
-// ---- The head's findings: calculated by ClinX from the totals below ----
-const toTable = { href: '#table-channels', label: 'The totals below' };
-const lead = {
-  main: {
-    figure: perDollar,
-    say: `in payments the filers totaled, for each dollar of acquisition cost they reported, all ${numberWord(counted.length)} filers together. That includes ${numberWord(allNoPay.count)} tables whose payments Total is 0 against ${millions(allNoPay.cost)} of cost.`,
-    source: toTable,
-    calculated: true,
-  },
-  rest: [
-    { figure: billions(allPaid), say: `Total payments for 340B drugs across the three ways of dispensing, all ${numberWord(counted.length)} filers together, rounded to ten million dollars.`, source: toTable, calculated: true },
-    { figure: billions(allCost), say: `Acquisition cost of the same drugs, for the same ${numberWord(counted.length)} filers, rounded the same way.`, source: toTable, calculated: true },
-    { figure: pct(administered.paid.value, allPaid.value), say: 'of those payments were for drugs administered, for example by infusion or injection.', source: toTable, calculated: true },
-  ] satisfies Finding[],
-};
+// ---- The picture: payments for each dollar of drug cost, a block for each way a drug reached the patient ----
+const WAYS: Record<string, string> = { 'in-house': 'Dispensed in house', contract: 'Contract pharmacies', administered: 'Given to the patient, such as by infusion or injection' };
+/** A sum of dollars in a few words: "$1.54 billion", "$690 million". */
+const short = (s: SumResult): string => (s.value >= 1_000_000_000n * UNIT ? billions(s) : `$${(s.value + (1_000_000n * UNIT) / 2n) / (1_000_000n * UNIT)} million`);
+const blocks = channels.map(({ ch, cost, paid }) => {
+  const title = WAYS[ch.id];
+  if (!title) throw new Error(`${name}: no words for drugs ${ch.label}`);
+  const per = perDollarCell(paid, cost, []) as { text: string; value: number };
+  return { title, wide: centsOf(cost), tall: per.value, figure: per.text, say: `${short(cost)} of drugs` };
+});
+const due = nextDue(getCalendar(), code);
+if (code === 'OH' && !due) throw new Error(`${name}: the calendar has no next report due`);
 
 const parts = [
   { id: 'by-channel', label: 'By how the drug reached the patient' },
@@ -268,27 +269,36 @@ if (dayOf(data.dataDate) < days.at(-1)!.day) throw new Error(`${name}: the datas
     slot="head"
     title={stateReportTitle(name)}
     trail={[{ label: '340B Scorecard', href: '/scorecard/' }, { label: `${spec.periodWord[0]!.toUpperCase()}${spec.periodWord.slice(1)} ${year} ${spec.nounPlural}` }]}
-    why={`${name}'s law has each covered entity report its 340B figures to the ${spec.agency}, which posts every report: ${numberWord(views.length)} ${spec.nounPlural} for ${spec.periodWord} ${year}. Added together, they show the acquisition cost of the filers' 340B drugs and the payments the filers totaled for them.`}
-    reader={`Hospital and health center 340B program staff, and people who follow ${name}'s reporting law,`}
-    use={`use this page to read what the filers' own figures add up to, to find any filer's ${spec.noun}, and to open it at the department.`}
+    answer={`For every $1 of 340B drug cost that ${name}’s ${numberWord(counted.length)} filers reported, they reported ${perDollar} in payments.`}
     updated={lastDay}
-    lead={lead}
-  >
-    <Fragment slot="next">
-      <KActions actions={[{ href: '#filers', label: `Find a ${spec.noun}`, kind: 'ghost' }]} />
-      <ReportChecks code={code} />
-    </Fragment>
-  </KHead>
+    source={{ href: collection.href, label: spec.agency }}
+  />
+
+  <KEvidence slot="evidence" title="Payments reported for each $1 of drug cost" point="A wider block means more was spent on drugs that way.">
+    <KBlocks blocks={blocks} line={{ at: 100, label: '$1 of drug cost' }} />
+    <Fragment slot="note">That isn’t what they kept: don’t subtract one total from the other. In {numberWord(allNoPay.count)} tables, payments are 0 beside a cost. Figures are for {year}, as filed and not audited.</Fragment>
+  </KEvidence>
+
+  <KSteps
+    slot="next"
+    id="further"
+    title="Look further"
+    items={[
+      { title: `Find a filer’s ${spec.noun}`, say: `${numberWordCap(views.length)} ${spec.nounPlural}, by name or 340B ID.`, href: '#filers', action: `Find a ${spec.noun}` },
+      ...(code === 'OH' ? [{ title: 'Where did the money go?', say: 'What each filer said it did with its 340B money.', href: ACCOUNTING_PATH, action: 'Read the accounts' }] : []),
+      ...(due ? [{ title: `Next report due ${due.date}`, say: 'Under Ohio Revised Code 3701.88.', href: calendarPath(code), action: 'See the calendar' }] : []),
+    ]}
+  />
 
   {
     code === 'OH' && (
-      <KSection id="read-together" title="The workbooks, read together" point="What the filers show side by side, beyond the totals on this page.">
+      <KSection id="read-together" title="The workbooks, read together" meta={`${OHIO_PAGES.length} pages`} point="What the filers show side by side, beyond the totals on this page.">
         <KLinks rows={OHIO_PAGES.map((p) => ({ href: p.href, title: p.label, say: p.say }))} />
       </KSection>
     )
   }
 
-  <KSection id="by-channel" title="By how the drug reached the patient" point={`Drugs administered are ${pct(administered.cost.value, allCost.value)} of the acquisition cost${mostPerDollar === administered ? ' and have the most payments for each dollar of cost' : ''}.${smallest ? ` Drugs ${smallest.ch.label.toLowerCase()} are the smallest part of both cost and payments.` : ''}`}>
+  <KSection id="by-channel" title="By how the drug reached the patient" meta="exact figures" point={`Drugs administered are ${pct(administered.cost.value, allCost.value)} of the acquisition cost${mostPerDollar === administered ? ' and have the most payments for each dollar of cost' : ''}.${smallest ? ` Drugs ${smallest.ch.label.toLowerCase()} are the smallest part of both cost and payments.` : ''}`}>
     <KTable
       id="table-channels"
       title={`Acquisition cost and payments received, ${numberWord(counted.length)} filers, ${spec.periodWord} ${year}`}
@@ -319,7 +329,7 @@ if (dayOf(data.dataDate) < days.at(-1)!.day) throw new Error(`${name}: the datas
     </KTable>
   </KSection>
 
-  <KSection id="by-payer" title="By payer" point={`${leadPayer.label} accounts for ${pct(leadPayer.paid.value, payerPaid)} of the payments in this table, more than any other payer.`}>
+  <KSection id="by-payer" title="By payer" meta={`${payers.length} payers`} point={`${leadPayer.label} accounts for ${pct(leadPayer.paid.value, payerPaid)} of the payments in this table, more than any other payer.`}>
     <KTable
       id="table-payers"
       title={`Acquisition cost and payments by payer, ${spec.periodWord} ${year}`}
@@ -372,7 +382,7 @@ if (dayOf(data.dataDate) < days.at(-1)!.day) throw new Error(`${name}: the datas
     </KTable>
   </KSection>
 
-  <KSection id="who-filed" title="Who filed" point={`The ${numberWord(counted.length)} filers counted above, by the kind of entity HRSA lists for the first 340B ID in each workbook.${kinds[0]![0] !== NOT_LISTED ? ` ${kinds[0]![0]}s are the largest group, ${kinds[0]![1]} of the ${counted.length}.` : ''}${hcLine}`}>
+  <KSection id="who-filed" title="Who filed" meta={`${counted.length} filers`} point={`The ${numberWord(counted.length)} filers counted above, by the kind of entity HRSA lists for the first 340B ID in each workbook.${kinds[0]![0] !== NOT_LISTED ? ` ${kinds[0]![0]}s are the largest group, ${kinds[0]![1]} of the ${counted.length}.` : ''}${hcLine}`}>
     <KTable
       id="table-kinds"
       title={`Filers counted in the totals, by kind of entity`}
@@ -388,7 +398,7 @@ if (dayOf(data.dataDate) < days.at(-1)!.day) throw new Error(`${name}: the datas
     </KTable>
   </KSection>
 
-  <KSection id="filers" title={`The ${spec.nounPlural}`} point={`One row for each of the ${numberWord(views.length)} ${spec.nounPlural}, A to Z by the name HRSA gives the filer, with three cells of each.`}>
+  <KSection id="filers" title={`The ${spec.nounPlural}`} meta={`${views.length} ${spec.nounPlural}`} point={`One row for each of the ${numberWord(views.length)} ${spec.nounPlural}, A to Z by the name HRSA gives the filer, with three cells of each.`}>
     <KFilter
       list="table-filers-rows"
       label="Name or 340B ID"
@@ -418,7 +428,7 @@ if (dayOf(data.dataDate) < days.at(-1)!.day) throw new Error(`${name}: the datas
     </KTable>
   </KSection>
 
-  <KSection id="read-with-care" title="Read it with care">
+  <KSection id="read-with-care" title="How to read these figures">
     <KNoted>
       <p>
         The figures are what the filers reported, and ClinX has not audited them. Each filer made its {spec.noun} in its own way: some left cells empty, some typed words where a figure goes. An empty cell is left out of a total and counted under the figure; a zero is a figure and is added.
@@ -446,6 +456,7 @@ if (dayOf(data.dataDate) < days.at(-1)!.day) throw new Error(`${name}: the datas
   </KSection>
 
   <KSection id="sources" title={`Where the ${spec.nounPlural} come from`} {...(entry?.stands ? { point: entry.stands } : {})}>
+    <ReportChecks code={code} />
     {entry?.sources && <KLinks rows={entry.sources.map((src) => ({ href: src.href, title: src.label }))} />}
     <KFacts
       rows={[

@@ -1,12 +1,11 @@
 ---
 /**
- * The side panel of a page inside a section (rubric D3, S3): the way back, the sibling choices (other
- * states, other years, the other pieces), and the parts of this page. On a narrow window it follows the content,
- * and KPage draws the parts again as a bar that stays at the top (KParts).
+ * The rest of the section, at the end of a page inside it (rubric D3, S3): the sibling choices (other states,
+ * other years, the other pieces) and the way to the section's front page, side by side under one line. The
+ * page's own parts are its rows, so a group of links into the page is not drawn again.
  * A group that shares its name with a list in the footer ("Sections") says for a screen reader that it
  * is this section's, so no two landmarks of a page have one name.
  */
-import Arrow from '../Arrow.astro';
 import { FOOT_LISTS } from '../../lib/nav';
 
 interface Group {
@@ -18,15 +17,15 @@ interface Props {
   back: { href: string; label: string };
   groups: readonly Group[];
 }
-const { back, groups } = Astro.props;
+const { back } = Astro.props;
+const groups = Astro.props.groups.filter((g) => g.links.length > 0 && !g.links.every((l) => l.href.startsWith('#')));
 const nameOf = (label: string): string => (FOOT_LISTS.includes(label) ? `${label}, this section` : label);
 ---
 
 <aside class="k-side" aria-label="In this section" data-k-part="side">
-  <a class="k-back" href={back.href}><Arrow />{back.label}</a>
   {
     groups.map((g) => (
-      <nav class="k-side-group" aria-label={nameOf(g.label)} data-k-parts={g.links.length > 0 && g.links.every((l) => l.href.startsWith('#')) ? '' : undefined}>
+      <nav class="k-side-group" aria-label={nameOf(g.label)}>
         <p class="k-label">{g.label}</p>
         <ul>
           {g.links.map((l) => <li><a href={l.href} aria-current={l.current ? 'page' : undefined}>{l.label}</a></li>)}
@@ -34,4 +33,5 @@ const nameOf = (label: string): string => (FOOT_LISTS.includes(label) ? `${label
       </nav>
     ))
   }
+  <a class="k-go" href={back.href}>{back.label}<span aria-hidden="true">→</span></a>
 </aside>

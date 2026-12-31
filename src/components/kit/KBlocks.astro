@@ -1,0 +1,62 @@
+---
+/**
+ * Blocks sized by two figures of the data: a block's width is its share of one amount (what was spent), its
+ * height a figure for each unit of that amount (what was paid for each dollar). A line marks one unit. Two
+ * to four blocks. Drawn as an SVG on the server, with every figure in words under it, so nothing is told by
+ * size alone.
+ */
+import { must } from '../../lib/kit';
+
+interface Props {
+  blocks: readonly {
+    title: string;
+    /** The amount the width stands for. */
+    wide: number;
+    /** The figure the height stands for. */
+    tall: number;
+    /** The height's figure as shown: "$2.03". */
+    figure: string;
+    /** The width's figure as shown: "$1.54 billion of drugs". */
+    say: string;
+  }[];
+  /** The line across the blocks: at which height, and what it stands for. */
+  line?: { at: number; label: string };
+}
+const { blocks, line } = Astro.props;
+must(blocks.length >= 2 && blocks.length <= 4, `${Astro.url.pathname}: a picture of blocks holds two to four`);
+must(blocks.every((b) => b.wide > 0 && b.tall > 0), `${Astro.url.pathname}: a block has a width and a height above zero`);
+// Everything is a share of the drawing, so the blocks stretch with the page and the figures in them do not.
+const GAP = 0.45;
+const all = blocks.reduce((t, b) => t + b.wide, 0);
+const top = Math.max(...blocks.map((b) => b.tall));
+const room = 100 - GAP * (blocks.length - 1);
+let x = 0;
+const drawn = blocks.map((b) => {
+  const w = (b.wide / all) * room;
+  const at = { ...b, x, w, y: 100 - (b.tall / top) * 100 };
+  x += w + GAP;
+  return at;
+});
+const pct = (v: number): string => `${v.toFixed(2)}%`;
+const lineY = line ? 100 - (line.at / top) * 100 : 0;
+---
+
+<div class="k-blocks" data-k-part="blocks">
+  <svg class="k-blocks-draw" aria-hidden="true" focusable="false">
+    {drawn.map((b) => (
+      <g>
+        <rect class="k-blocks-fill" x={pct(b.x)} y={pct(b.y)} width={pct(b.w)} height={pct(100 - b.y)} />
+        <rect class="k-blocks-top" x={pct(b.x)} y={pct(b.y)} width={pct(b.w)} height="3" />
+        <text x={pct(b.x)} y={pct(b.y)} dx="16" dy="1.25em" class:list={{ 'is-narrow': b.w < 24 }}>{b.figure}</text>
+      </g>
+    ))}
+    {line && <rect class="k-blocks-line" x="0" y={pct(lineY)} width="100%" height="2" />}
+    {line && <text class="k-blocks-unit" x="0" y={pct(lineY)} dx="16" dy="1.75em">{line.label}</text>}
+  </svg>
+  {/* One cell under each block, as wide as the block: a table only to take the blocks' widths, so it is not read out as one. */}
+  <table role="presentation" data-k-words>
+    <tbody>
+      <tr>{drawn.map((b, i) => <td width={pct(b.w + (i < drawn.length - 1 ? GAP : 0))}><strong>{b.figure}</strong> <b>{b.title}</b> <span>{b.say}</span></td>)}</tr>
+    </tbody>
+  </table>
+</div>

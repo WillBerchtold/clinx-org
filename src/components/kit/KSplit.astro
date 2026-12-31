@@ -2,23 +2,42 @@
 /**
  * Two columns: the words on the left, what they point at on the right (a list of doors, a map, a
  * figure). Both columns start at the top, so neither leaves an empty area above the other (rubric S3).
+ * In a page's details it is a row that opens, as KSection is.
  */
+import KSection from './KSection.astro';
+
 interface Props {
   id: string;
   label?: string;
   title: string;
   /** 3 when the split sits inside a KSection, whose heading is the level above. */
   level?: 2 | 3;
+  /** In a row that opens: a few words at its right. */
+  meta?: string;
+  /** Always shown, in its place, on a page whose sections are rows. */
+  open?: boolean;
 }
-const { id, label, title, level = 2 } = Astro.props;
+const { id, label, title, level = 2, meta, open = false } = Astro.props;
 const H = `h${level}` as 'h2' | 'h3';
+const fold = Astro.locals.kFold === true && !open && level === 2;
 ---
 
-<section class="k-split k-ruled" aria-labelledby={`${id}-h`} id={id} data-k-part="split">
-  <div class="k-split-say">
-    {label && <p class="k-label">{label}</p>}
-    <H id={`${id}-h`}>{title}</H>
-    <slot name="say" />
-  </div>
-  <div class="k-split-show"><slot /></div>
-</section>
+{
+  fold ? (
+    <KSection id={id} title={title} {...(label ? { label } : {})} {...(meta ? { meta } : {})}>
+      <div class="k-split" data-k-part="split">
+        <div class="k-split-say"><slot name="say" /></div>
+        <div class="k-split-show"><slot /></div>
+      </div>
+    </KSection>
+  ) : (
+    <section class="k-split k-ruled" aria-labelledby={`${id}-h`} id={id} data-k-part="split">
+      <div class="k-split-say">
+        {label && <p class="k-label">{label}</p>}
+        <H id={`${id}-h`}>{title}</H>
+        <slot name="say" />
+      </div>
+      <div class="k-split-show"><slot /></div>
+    </section>
+  )
+}

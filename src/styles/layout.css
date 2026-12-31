@@ -254,12 +254,31 @@ code {
   text-decoration: none;
   transition: background 0.2s;
 }
-.site-nav a:hover {
-  background: var(--accent-wash);
+/* The page or section a reader is in carries a line under its name; the pointer brings a paler one. */
+.site-nav > ul > li > a,
+.nav-drop > summary {
+  position: relative;
 }
-.site-nav a[aria-current] {
-  background: var(--cta);
-  color: var(--cta-ink);
+.site-nav > ul > li > a::before,
+.nav-drop > summary::before {
+  content: '';
+  position: absolute;
+  inset: auto 0.75rem 2px;
+  height: 2px;
+  background: transparent;
+  transition: background 0.2s;
+}
+.site-nav > ul > li > a:hover::before,
+.nav-drop > summary:hover::before,
+.nav-drop[open] > summary::before {
+  background: var(--line);
+}
+.site-nav > ul > li > a[aria-current]::before,
+.nav-drop.on > summary::before {
+  background: var(--accent);
+}
+.site-nav .nav-panel a:hover {
+  background: var(--accent-wash);
 }
 
 /* A menu entry that opens a short list (340B: the Scorecard and the state laws). It is a
@@ -301,14 +320,6 @@ code {
 .nav-drop[open] summary::after,
 .nav-fold[open] summary::after {
   transform: translateY(1.4px) rotate(225deg);
-}
-.nav-drop summary:hover,
-.nav-drop[open] summary {
-  background: var(--accent-wash);
-}
-.nav-drop.on summary {
-  background: var(--cta);
-  color: var(--cta-ink);
 }
 .site-nav .nav-panel {
   position: absolute;
@@ -598,11 +609,9 @@ code {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.625rem;
-  font-weight: 600;
-  font-size: 0.875rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  gap: 0.5rem;
+  font-weight: 500;
+  font-size: var(--text-sm);
   color: var(--muted);
 }
 .kicker a {

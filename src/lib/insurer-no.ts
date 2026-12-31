@@ -255,7 +255,7 @@ export const COVERS: readonly Cover[] = [
         steps: [
           { do: 'Ask what was missing', say: 'The supplier or hospital can fix the request and send it again.', rules: [cfr(42, 414, '234', '(e)(4)'), cfr(42, 419, '82', '(e)(1)')] },
           { do: 'Can’t safely wait? Ask for a fast review', say: 'The supplier or hospital has to request it, and show the danger to your health.', rules: [cfr(42, 414, '234', '(e)(5)'), cfr(42, 419, '82', '(c)(2)')] },
-          { do: 'Asked to sign a notice that Medicare may not pay?', say: 'If you still want the item, pick the choice that sends Medicare a claim. Without a claim, you can’t appeal. If Medicare says no, you pay. If you have Medicaid too, you can’t be billed until both have decided.', rules: [om('904', '(a)(2)'), cfr(42, 411, '404'), manual('50.17')] },
+          { do: 'Asked to sign a notice that Medicare may not pay?', say: 'If you still want the item, pick the choice that sends Medicare a claim. Without a claim, you can’t appeal. If Medicare says no, you usually pay. If you have Medicaid too, you can’t be billed until both have decided, and Medicaid may pay.', rules: [om('904', '(a)(2)'), cfr(42, 411, '404'), manual('50.17')] },
           { do: 'Claim denied? Then you can appeal', say: 'Your written request must arrive within 120 days after you get the notice.', rules: [om('942', '(a)')] },
         ],
         staff: {
@@ -269,7 +269,7 @@ export const COVERS: readonly Cover[] = [
       },
       after: {
         clock: { figure: '120 days', say: 'to appeal, from the day you get the notice. Medicare’s contractor must have it by then.', staff: 'to appeal, from the day the patient gets the notice. Medicare’s contractor must have it by then.', rules: [om('942', '(a)')] },
-        steps: [{ do: 'Read the notice', say: 'Look for the reason, the deadline and where to send your appeal.' }, { do: 'Have Medicaid too? Don’t pay the bill yet', say: 'Tell the billing office. In some programs you can’t be billed for Medicare costs at all.', rules: [usc('1396a', '(n)(3)(B)')] }, checkClaim, omFile, omNext],
+        steps: [{ do: 'Read the notice', say: 'Look for the reason, the deadline and where to send your appeal.' }, { do: 'Have Medicaid too? Don’t pay the bill yet', say: 'Tell the billing office you have both. If you’re a Qualified Medicare Beneficiary (QMB), you can’t be billed for Medicare deductibles, coinsurance or copays.', rules: [usc('1396a', '(n)(3)(B)')] }, checkClaim, omFile, omNext],
         staff: {
           say: ['“Let us check the claim first. We may be able to fix it or appeal it ourselves.”', '“If you’d like us to speak for you, there’s a form we both sign.”'],
           who: [
@@ -285,8 +285,8 @@ export const COVERS: readonly Cover[] = [
           hospital('the hospital', [om('1206', '(b)(1)')]),
           { do: 'Home health, nursing facility, hospice or a comprehensive outpatient rehab facility (CORF)', say: 'Call the reviewer named on the notice and ask for a fast appeal by noon the day after you got it, or later if the notice says so. For home health or a CORF, a doctor must also certify that stopping could put your health at significant risk. Call first; don’t wait for the doctor.', rules: [om('1200', '(a)'), om('1202', '(a), (b)(1)'), manual('260.4.1')] },
           { do: 'Any other care, or care cut back but not stopped', say: 'This fast appeal doesn’t cover it. Ask Medicare what you can do.', rules: [om('1200', '(a)')] },
-          { do: 'Switched from inpatient to observation?', say: 'You may be able to appeal that too. Call the reviewer before leaving.', rules: [om('1210', '(a)(3)'), om('1211', '(b)')] },
-          { ...risk([om('1206', '(f)(2)'), om('1202', '(c), (g)')]), say: `${risk([]).say} You can’t be billed for it until the review is done.` },
+          { do: 'Switched from inpatient to observation?', say: 'You may be able to appeal that too. Call the reviewer before leaving. Already left? You can still ask.', rules: [om('1210', '(a)(3)'), om('1211', '(b)')] },
+          { ...risk([om('1206', '(f)(2)'), om('1202', '(c), (g)')]), say: `${risk([]).say} If you asked in time, you can’t be billed for it until the review is done.` },
           { do: 'Missed the deadline? Ask anyway', say: 'You may owe for the care you get while you wait. If you’ve left the hospital, ask within 30 days. For other care, ask within 60 days of the end date on the notice.', rules: [om('1202', '(b)(4)'), om('1206', '(b)(5), (b)(6)'), manual('260.4.3')] },
           { do: 'Still no? Ask again by noon the next day', say: 'The clock starts when they tell you, even by phone. Ask them how. If you miss it, you can still use the slower appeal.', rules: [om('1204', '(b)(1), (b)(4)')] },
         ],

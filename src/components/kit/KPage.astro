@@ -1,25 +1,27 @@
 ---
 /**
- * The one frame of a kit page (STANDARD.md, "Page types"). It puts the head, the findings, the lead
- * figure, the content, the downloads, the corrections and the side panel where they sit on every page
- * of the same type, and it stops the build when a required part is missing.
+ * The one frame of a kit page (STANDARD.md, "Page types"). Every page opens on its answer and a picture of
+ * the evidence, then what to do next, then the details. It puts each part where it sits on every page of the
+ * same type, and it stops the build when a required part is missing.
  *
  * Slots, in the order they are drawn:
  *   head         KHead (required)
- *   (parts)      KParts, drawn here and not by the page: on a narrow window, the bar of the page's
- *                parts, when it has four or more (the page's own list, the side panel's, or else its sections)
- *   findings     KFindings (required on a report, expected on a hub and a data story), unless the head carries a lead
+ *   evidence     KEvidence: the picture the answer rests on
+ *   findings     KFindings (a report has these, a lead in KHead, or the evidence)
  *   bar          KBar: the pickers and filters
- *   lead         KFigure: the visual that carries the point
- *   (default)    KSection after KSection
+ *   lead         KFigure: a second visual
+ *   next         KSteps, and any section that is always shown
+ *   (default)    KSection after KSection. On a report or a record each is a row that opens, under
+ *                "The details", with the switch that opens them all
  *   downloads    KDownloads
+ *   after        what follows the details: how the page is kept, what to read next
  *   corrections  KCorrection
- *   aside        KSideNav (required on every type but a hub, unless the page stands alone or is wide)
+ *   aside        KSideNav: the rest of the section (required on every type but a hub, unless the page stands alone or is wide)
  */
 import '../../styles/kit.css';
 import Base from '../../layouts/Base.astro';
 import KParts from './KParts.astro';
-import { NEEDS_SIDE, PAGE_TYPES, PARTS_MIN, must, pageParts, type PagePart, type PageType } from '../../lib/kit';
+import { FOLDS, NEEDS_SIDE, PAGE_TYPES, PARTS_MIN, must, pageParts, type PagePart, type PageType } from '../../lib/kit';
 import type { ComponentProps } from 'astro/types';
 
 type BaseProps = Omit<ComponentProps<typeof Base>, 'bleed'>;
@@ -32,45 +34,74 @@ interface Props extends BaseProps {
    * so the page carries no side panel and the way back is the trail in its head.
    */
   wide?: boolean;
-  /** The parts for the bar, on a page whose side panel lists its parts in several groups. The panel's first list alone would leave parts out. */
+  /** The parts for the bar, where the page's own sections do not name them all. */
   parts?: readonly PagePart[];
+  /** Whether the page's sections are rows that open. Left out, a report's and a record's are. */
+  fold?: boolean;
+  /** The heading over the rows, where "The details" does not fit. */
+  details?: string;
 }
-const { type, alone = false, wide = false, parts: given, ...base } = Astro.props;
+const { type, alone = false, wide = false, parts: given, fold = FOLDS.includes(Astro.props.type), details = 'The details', ...base } = Astro.props;
+// The parts inside read this while they are drawn: KHead hands over its date, KSection draws a row.
+Astro.locals.kFold = fold;
 must(!wide || type === 'tool', `${Astro.url.pathname}: only a tool page is wide`);
 must(PAGE_TYPES.includes(type), `"${type}" is not a page type`);
-// A slot filled from a condition counts as present even when it draws nothing, so each is drawn to see.
-const drawn = async (name: string): Promise<boolean> => Astro.slots.has(name) && (await Astro.slots.render(name)).trim() !== '';
-must(await drawn('head'), `${Astro.url.pathname}: a kit page needs its head (KHead in the "head" slot)`);
+// A slot filled from a condition counts as present even when it draws nothing, so each is drawn to see, once.
+const head = await Astro.slots.render('head');
+must(head.trim() !== '', `${Astro.url.pathname}: a kit page needs its head (KHead in the "head" slot)`);
 const aside = Astro.slots.has('aside') ? await Astro.slots.render('aside') : '';
 const side = aside.trim() !== '';
 must(!(wide && side), `${Astro.url.pathname}: a wide tool page takes the whole width, so it has no side panel`);
 must(side || alone || wide || !NEEDS_SIDE.includes(type), `${Astro.url.pathname}: a ${type} page needs the side panel (KSideNav in the "aside" slot)`);
-// The findings sit in their own slot, or in the head as its lead; never both.
-const led = (await Astro.slots.render('head')).includes('data-k-part="findings"');
-const found = await drawn('findings');
-must(type !== 'report' || found || led, `${Astro.url.pathname}: a report page leads with its findings (KFindings in the "findings" slot, or a lead in KHead)`);
+// The head, the evidence and what comes next are always shown; only the sections after them are rows.
+const seen = Astro.locals.kMeta;
+Astro.locals.kFold = false;
+const led = head.includes('data-k-part="findings"');
+const once = async (name: string): Promise<string> => (Astro.slots.has(name) ? await Astro.slots.render(name) : '');
+const findings = await once('findings');
+const evidence = await once('evidence');
+const found = findings.trim() !== '';
+const pictured = evidence.trim() !== '';
+must(type !== 'report' || found || led || pictured, `${Astro.url.pathname}: a report page opens on its evidence (KEvidence, KFindings, or a lead in KHead)`);
 must(!(found && led), `${Astro.url.pathname}: the head's lead is the page's findings, so the page has no KFindings as well`);
+const next = await once('next');
+Astro.locals.kFold = fold;
 // The sections are drawn once, here, and read for their headings; a second drawing would lose a part's script.
-const main = Astro.slots.has('default') ? await Astro.slots.render('default') : '';
-const parts = given ?? pageParts(aside, main);
+const main = await once('default');
+const downloads = await once('downloads');
+Astro.locals.kFold = false;
+const rows = `${main}${downloads}`.split('<details class="k-fold"').length - 1;
+const parts = given ?? pageParts(main);
 for (const p of given ?? []) must(main.includes(`id="${p.id}"`), `${Astro.url.pathname}: the bar names a part "${p.id}" that the page does not draw`);
-const nav = parts.length >= PARTS_MIN;
+const nav = parts.length >= PARTS_MIN && rows === 0;
 ---
 
 <Base bleed {...base}>
   <div class:list={['wrap', 'k-page', `k-type-${type}`, { 'has-parts': nav, 'is-wide': wide }]} data-k-type={type}>
-    <slot name="head" />
+    <Fragment set:html={head} />
     {nav && <KParts parts={parts} />}
-    <div class:list={['k-frame', { 'has-side': side }]}>
-      <div class="k-main">
-        <slot name="findings" />
-        <slot name="bar" />
-        <slot name="lead" />
-        <Fragment set:html={main} />
-        <slot name="downloads" />
-        <slot name="corrections" />
-      </div>
-      {side && <slot name="aside" />}
+    <div class="k-main">
+      <Fragment set:html={evidence} />
+      <Fragment set:html={findings} />
+      <slot name="bar" />
+      <slot name="lead" />
+      <Fragment set:html={next} />
+      {rows > 0 ? (
+        <section class="k-details" aria-labelledby="details-h">
+          <div class="k-details-head">
+            <h2 id="details-h">{details}</h2>
+            {seen?.updated && <p>Data as of {seen.updated}</p>}
+            {seen?.source && <p>Source: <a href={seen.source.href}>{seen.source.label}</a>{seen.source.date ? `, ${seen.source.date}` : ''}</p>}
+            {rows > 1 && <button class="k-all" type="button" role="switch" aria-checked="false" data-show-all hidden><i aria-hidden="true"></i>Show all sources</button>}
+          </div>
+          <div class="k-folds"><Fragment set:html={main} /><Fragment set:html={downloads} /></div>
+        </section>
+      ) : (
+        <Fragment><Fragment set:html={main} /><Fragment set:html={downloads} /></Fragment>
+      )}
+      <slot name="after" />
+      <slot name="corrections" />
     </div>
+    {side && <slot name="aside" />}
   </div>
 </Base>

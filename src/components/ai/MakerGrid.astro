@@ -1,0 +1,27 @@
+---
+/** The nine makers and the three claims, as a grid of answers: what each one's published terms say about covering the clinic. */
+import KGrid from '../kit/KGrid.astro';
+import { must } from '../../lib/kit';
+import { numberWord, numberWordCap } from '../../lib/site';
+import { COMPARED, type Compared } from '../../lib/ai-samples';
+import { CLAIMS } from '../../lib/ai-who-pays';
+
+const makers = (Object.keys(COMPARED) as Compared[]).sort((a, b) => a.localeCompare(b));
+// The claims as this picture words them, in the order of CLAIMS; the section on the contracts has each in full.
+const ASKED = ['A wrong note harms a patient', 'A visit is recorded without consent', 'The product copies someone’s patent, copyright or trade secret'];
+must(ASKED.length === CLAIMS.length, 'The grid of makers words each claim once');
+/** A maker's name as it fits its column: a long name takes two lines. */
+const short: Partial<Record<Compared, string>> = { 'Greenway Clinical Assist': 'Greenway', 'NextGen Ambient Assist': 'NextGen' };
+const rows = CLAIMS.map((c, i) => ({
+  title: ASKED[i]!,
+  sub: c.by.length === 0 ? `None of the ${numberWord(makers.length)}` : `${numberWordCap(c.by.length)} of the ${numberWord(makers.length)}`,
+  answers: makers.map((m) => (c.by.includes(m) ? ('yes' as const) : c.silent.includes(m) ? ('none' as const) : ('no' as const))),
+}));
+---
+
+<KGrid
+  asks="Will the maker cover the clinic?"
+  columns={makers.map((m) => ({ label: (short[m] ?? m).replace(/(?<=^athena)(?=[A-Z])/, '\u00ad') }))}
+  rows={rows}
+  means={{ yes: 'Promises to cover the clinic', no: 'No such promise', none: 'Doesn’t say' }}
+/>

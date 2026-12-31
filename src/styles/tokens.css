@@ -1,7 +1,8 @@
 /*
   The ClinX look ("Pulse"): every colour, typeface, radius and spacing value lives here.
   Other stylesheets use these custom properties and nothing else.
-  Light values first; the dark block redefines colours only.
+  Light values first, and light is what every reader gets, whatever their system asks for. The dark
+  block redefines colours only; the button in the header turns it on (public/theme.js, src/scripts/theme.ts).
 */
 
 @font-face {
@@ -20,40 +21,43 @@
 }
 
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
 
   /* Colour */
-  --bg: #f4f5fc;
+  --bg: #fbfbfe;
   --surface: #ffffff;
-  --surface-2: #e9ebf8;
-  --ink: #0b0d24;
-  --muted: #51567a;
-  --line: #d7daec;
-  --tick: #c5c9e2;
-  --hc: #3437e6; /* health centers, and the site accent */
+  --surface-2: #f1f1fb;
+  --ink: #12142e;
+  --muted: #474c6e;
+  --line: #dcdeee;
+  --tick: #c9cce3;
+  --hc: #3a3ddb; /* health centers, and the site accent */
   --hosp: #b85f00; /* hospitals (marks only, never text) */
-  --accent: #3437e6;
-  --accent-wash: #e6e7fb;
-  --cta: #0b0d24;
+  --accent: #3a3ddb;
+  --accent-wash: #ececfc;
+  --cta: #3a3ddb;
   --cta-ink: #ffffff;
-  --focus: #3437e6;
-  --band: #0b0d24;
+  --focus: #3a3ddb;
+  --band: #1c2048;
   --band-ink: #f1f2fb;
   --band-muted: #b6bad9;
-  --band-line: #2a2e55;
-  --band-accent: #8f96ff;
-  --ok: #0f7a4d;
+  --band-line: #363b6e;
+  --band-accent: #a9adff;
+  --ok: #127a51;
   --warn: #8a4a00;
   --warn-wash: #fdf0dc;
+  --ok-ink: #ffffff; /* words on --ok */
+  --rule: #12142e; /* the strong line that opens a part */
 
   /* Type */
   --display: 'Bricolage Grotesque', 'Avenir Next', 'Segoe UI', system-ui, sans-serif;
   --body: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
-  --text-xs: 0.8125rem;
-  --text-sm: 0.9375rem;
-  --text-base: 1.0625rem;
-  --text-lg: 1.25rem;
+  --text-xs: 0.875rem;
+  --text-sm: 1rem;
+  --text-base: 1.125rem;
+  --text-lg: 1.3125rem;
+  --text-answer: clamp(1.25rem, 1.75vw, 1.4375rem);
 
   /* Space */
   --s1: 0.25rem;
@@ -94,32 +98,32 @@
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #080a1a;
-    --surface: #11142b;
-    --surface-2: #181c3a;
-    --ink: #f1f2fb;
-    --muted: #a9adcf;
-    --line: #262a4b;
-    --tick: #2b3058;
-    --hc: #8f96ff;
-    --hosp: #ffb547;
-    --accent: #8f96ff;
-    --accent-wash: #1b1f47;
-    --cta: #f1f2fb;
-    --cta-ink: #080a1a;
-    --focus: #b9bdff;
-    --choice-on-ink: #080a1a;
-    --band: #151936;
-    --band-ink: #f1f2fb;
-    --band-muted: #b6bad9;
-    --band-line: #2f3463;
-    --band-accent: #8f96ff;
-    --ok: #5fd39c;
-    --warn: #ffc670;
-    --warn-wash: #2c2110;
-  }
+:root[data-theme='dark'] {
+  --bg: #14172e;
+  --surface: #1c203d;
+  --surface-2: #23284c;
+  --ink: #eff0fb;
+  --muted: #bcc0dc;
+  --line: #333861;
+  --tick: #3b4170;
+  --hc: #a9adff;
+  --hosp: #ffb547;
+  --accent: #a9adff;
+  --accent-wash: #272c55;
+  --cta: #a9adff;
+  --cta-ink: #14172e;
+  --focus: #c6c9ff;
+  --choice-on-ink: #14172e;
+  --band: #1f2447;
+  --band-ink: #f1f2fb;
+  --band-muted: #b6bad9;
+  --band-line: #3b4179;
+  --band-accent: #a9adff;
+  --ok: #6fd6a5;
+  --warn: #ffc670;
+  --warn-wash: #2c2110;
+  --ok-ink: #14172e;
+  --rule: #7d83b4;
 }
 
 /*
@@ -155,31 +159,29 @@
   --sw-12: #e4e4e4;
   --sw-12-ink: #3a3a3a;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --sw-1: #32266e;
-    --sw-1-ink: #dcd2ff;
-    --sw-2: #17366b;
-    --sw-2-ink: #cfe2ff;
-    --sw-3: #0f4744;
-    --sw-3-ink: #bff0ea;
-    --sw-4: #1d4a22;
-    --sw-4-ink: #c8f0c8;
-    --sw-5: #3a4a0e;
-    --sw-5-ink: #e0f2ae;
-    --sw-6: #54430a;
-    --sw-6-ink: #fbe9a0;
-    --sw-7: #663310;
-    --sw-7-ink: #ffd9b5;
-    --sw-8: #6b1f1b;
-    --sw-8-ink: #ffd0cc;
-    --sw-9: #66184a;
-    --sw-9-ink: #ffd0e8;
-    --sw-10: #4a3d28;
-    --sw-10-ink: #eedfc4;
-    --sw-11: #2c394d;
-    --sw-11-ink: #d5deeb;
-    --sw-12: #3a3a40;
-    --sw-12-ink: #e3e3e8;
-  }
+:root[data-theme='dark'] {
+  --sw-1: #32266e;
+  --sw-1-ink: #dcd2ff;
+  --sw-2: #17366b;
+  --sw-2-ink: #cfe2ff;
+  --sw-3: #0f4744;
+  --sw-3-ink: #bff0ea;
+  --sw-4: #1d4a22;
+  --sw-4-ink: #c8f0c8;
+  --sw-5: #3a4a0e;
+  --sw-5-ink: #e0f2ae;
+  --sw-6: #54430a;
+  --sw-6-ink: #fbe9a0;
+  --sw-7: #663310;
+  --sw-7-ink: #ffd9b5;
+  --sw-8: #6b1f1b;
+  --sw-8-ink: #ffd0cc;
+  --sw-9: #66184a;
+  --sw-9-ink: #ffd0e8;
+  --sw-10: #4a3d28;
+  --sw-10-ink: #eedfc4;
+  --sw-11: #2c394d;
+  --sw-11-ink: #d5deeb;
+  --sw-12: #3a3a40;
+  --sw-12-ink: #e3e3e8;
 }

@@ -603,7 +603,7 @@ function start(root: HTMLElement): PictureMapHandle {
   performance.mark('cp-live');
   buttons();
   new ResizeObserver(() => { measure(); fences(); clamp(); draw(); }).observe(box);
-  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { readInk(); draw(); });
+  document.addEventListener('clinx-theme', () => { readInk(); draw(); });
 
   // ---- the finer shapes and the counts
   const ready = import(/* @vite-ignore */ root.dataset['live']!).then((m: { default: LiveFile }) => {

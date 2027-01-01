@@ -22,7 +22,11 @@ const law = (title: 10 | 38, section: string, at = ''): Rule => ({
 });
 const tri = (section: string, at = ''): Rule => military(32, 199, section, at);
 const vet = (section: string, at = ''): Rule => military(38, 17, section, at);
-const records: readonly Rule[] = [cfr(45, 164, '524', '(b)(2)'), cfr(45, 160, '103')];
+const records: readonly Rule[] = [
+  cfr(45, 164, '524', '(b)(2)'),
+  cfr(45, 160, '103'),
+  page('91 FR 74848, new 45 CFR 164.524(b)(2)', 'https://www.federalregister.gov/d/2026-23429'),
+];
 
 const triAppeals = page('TRICARE: appeals', 'https://tricare.mil/appeals');
 const triFast: readonly Rule[] = [
@@ -349,7 +353,7 @@ const tricareRules = one('tricare', {
       { say: 'An answer in writing to every request for approval. A yes must say what is approved and for how many days.', rules: [tri('15', '(b)(4)(ii)(B), (C)')] },
       { say: 'If it’s a no, the reason and how to appeal.', rules: [tri('10', '(a)(1)(i)')] },
       { say: 'Action on claims: 95 of every 100 complete claims within 30 days, and all of them within 100 days.', rules: [law(10, '1095c', '(a)(1)')] },
-      { say: 'Copies of your records within 30 days of asking. It can take 30 more if it tells you why in writing.', rules: records },
+      { say: 'Copies of your records within 30 days of asking. Starting July 19, 2027, it’s 15 days. It can take 30 more if it tells you why in writing.', rules: records },
     ],
   },
   steps: [
@@ -554,7 +558,7 @@ const lifeRules = one('tricare-life', {
       { say: 'An explanation of benefits that shows what TRICARE did with each claim. You have 90 days from its date to appeal.', rules: [life('p. 33')] },
       { say: 'A written reason when it refuses care or cuts a payment.', rules: [life('p. 38')] },
       { say: 'An answer to a written complaint (a “grievance”) about service or quality, generally within 60 days.', rules: [life('p. 40')] },
-      { say: 'Copies of your records within 30 days of asking. It can take 30 more if it tells you why in writing.', rules: records },
+      { say: 'Copies of your records within 30 days of asking. Starting July 19, 2027, it’s 15 days. It can take 30 more if it tells you why in writing.', rules: records },
     ],
   },
   steps: [
@@ -819,8 +823,8 @@ const vaEquipment = one('va', {
 const vaRules = one('va', {
   clock: {
     figure: '30 days',
-    say: 'for VA to give you your records after you ask. It can take 30 more if it tells you why in writing. VA’s rules themselves are public.',
-    staff: 'for VA to give the patient their records after they ask. It can take 30 more if it says why in writing. VA’s rules themselves are public.',
+    say: 'for VA to give you your records after you ask. Starting July 19, 2027, it’s 15 days. It can take 30 more if it tells you why in writing. VA’s rules themselves are public.',
+    staff: 'for VA to give the patient their records after they ask. Starting July 19, 2027, it’s 15 days. It can take 30 more if it says why in writing. VA’s rules themselves are public.',
     rules: records,
   },
   facts: {
@@ -1059,7 +1063,7 @@ const champRules = one('champva', {
       { say: 'An explanation of benefits (EOB) for each claim, unless you got the care through VA itself.', rules: [guide('pp. 59–60')] },
       { say: 'A limit on your costs: $3,000 a year for covered care.', rules: [guide('p. 19')] },
       { say: 'Help gathering records for your claim, if you ask in writing.', rules: [guide('p. 61')] },
-      { say: 'Copies of your records within 30 days of asking. It can take 30 more if it tells you why in writing.', rules: records },
+      { say: 'Copies of your records within 30 days of asking. Starting July 19, 2027, it’s 15 days. It can take 30 more if it tells you why in writing.', rules: records },
     ],
   },
   steps: [

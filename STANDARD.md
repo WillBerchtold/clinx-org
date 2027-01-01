@@ -106,6 +106,11 @@ switch "Show all sources" opens them all and keeps that choice in the reader's b
 figure's meaning is always in view, beside the answer or under the picture. The rows are in the page with scripts
 off, and an address that names a part inside one opens it.
 
+The opening stands on the blue band, from the site header down to the end of the picture, and the page is light
+below it. The band runs to both edges of the window and hands its own colours to the parts inside it (`kit.css`,
+"The blue top"), so a part needs no rule of its own there. A page with no picture carries its title and answer on the
+band. On paper there is no band.
+
 A page outside every section (the home page, a page that is not listed) passes `alone` and needs no side panel.
 
 A working tool is a page where a person puts something in (a file, pasted text, choices), sees it

@@ -114,6 +114,78 @@
   margin-bottom: calc(var(--s6) - var(--k-gap-section));
 }
 
+/* ---------- The blue top: the header, the title, the answer and the picture stand on the band ---------- */
+
+@media screen {
+  /* Each piece of the opening carries the band to both edges of the window, and hands its parts the band's colours.
+     On a narrow window the bar of parts stands between two pieces, so it takes the same colours. */
+  .k-head,
+  .k-head + .k-lead,
+  .k-head ~ .k-parts,
+  .k-head ~ .k-main > :is(.k-evidence, .k-findings):first-child {
+    --bg: var(--band);
+    --surface: color-mix(in srgb, var(--band-ink) 5%, var(--band));
+    --surface-2: color-mix(in srgb, var(--band-ink) 9%, var(--band));
+    --ink: var(--band-ink);
+    --muted: var(--band-muted);
+    --line: var(--band-line);
+    --tick: color-mix(in srgb, var(--band-ink) 26%, var(--band));
+    --hc: var(--band-accent);
+    --hosp: var(--band-hosp);
+    --accent: var(--band-accent);
+    --accent-wash: color-mix(in srgb, var(--band-accent) 16%, var(--band));
+    --cta: var(--band-accent);
+    --cta-ink: var(--band);
+    --focus: var(--band-ink);
+    --ok: var(--band-ok);
+    --ok-ink: var(--band);
+    --warn: var(--band-warn);
+    --warn-wash: color-mix(in srgb, var(--band-warn) 14%, var(--band));
+    --rule: var(--band-line);
+    --choice-edge: var(--band-muted);
+    --choice-on: var(--band-accent);
+    --choice-on-ink: var(--band);
+    --choice-frame: var(--band-ink);
+    background: var(--band);
+    color: var(--band-ink);
+  }
+  .k-head,
+  .k-head + .k-lead,
+  .k-head ~ .k-main > :is(.k-evidence, .k-findings):first-child {
+    box-shadow: 0 0 0 100vmax var(--band);
+    clip-path: inset(0 -100vmax);
+  }
+  :is(.k-page, .pt-page):has(> .k-head) {
+    padding-top: 0;
+  }
+  :is(.k-page, .pt-page) > .k-head {
+    padding-block: var(--s5) var(--s7);
+  }
+  .k-page > .k-head:has(+ .k-lead),
+  .k-page > .k-head:has(~ .k-main > :is(.k-evidence, .k-findings):first-child) {
+    margin-bottom: 0;
+    padding-bottom: var(--s6);
+  }
+  .k-page > .k-head + .k-lead,
+  .k-page > .k-head ~ .k-main > :is(.k-evidence, .k-findings):first-child {
+    /* The pieces lap by a hair, so no seam shows between them at any zoom. */
+    margin-top: calc(-1 * (var(--k-gap-section) + var(--s1)));
+    padding-block: var(--s1) var(--s7);
+    border-top: 0;
+  }
+  .k-page > .k-head ~ .k-main > .k-evidence:first-child .k-bars svg {
+    height: var(--s5);
+  }
+  @media (max-width: 1000px) {
+    .k-page > .k-head + .k-parts {
+      margin-top: calc(-1 * (var(--k-gap-section) + var(--s1)));
+    }
+    .k-page > .k-parts + .k-main > :is(.k-evidence, .k-findings):first-child {
+      padding-top: var(--s5);
+    }
+  }
+}
+
 /* ---------- The picture of the evidence ---------- */
 
 .k-evidence {

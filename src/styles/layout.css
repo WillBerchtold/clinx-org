@@ -581,6 +581,40 @@ code {
   }
 }
 
+/* ---------- The header on a page that opens on the band ---------- */
+
+/* The header joins the band. Its open lists keep the page's own colours. */
+@media screen {
+  body:has(:is(.home-hero, .k-head, .rx-head)) .site-header {
+    background: var(--band);
+  }
+  body:has(:is(.home-hero, .k-head, .rx-head)) .site-header .mark,
+  body:has(:is(.home-hero, .k-head, .rx-head)) .site-nav > ul > li > a,
+  body:has(:is(.home-hero, .k-head, .rx-head)) .nav-drop > summary,
+  body:has(:is(.home-hero, .k-head, .rx-head)) .nav-menu:not([open]) > summary {
+    color: var(--band-ink);
+  }
+  body:has(:is(.home-hero, .k-head, .rx-head)) .site-header .wordmark-dot {
+    fill: var(--band-accent);
+  }
+  body:has(:is(.home-hero, .k-head, .rx-head)) .site-nav > ul > li > a[aria-current]::before,
+  body:has(:is(.home-hero, .k-head, .rx-head)) .nav-drop.on > summary::before {
+    background: var(--band-accent);
+  }
+  body:has(:is(.home-hero, .k-head, .rx-head)) .site-header :is(.site-search, .site-theme),
+  body:has(:is(.home-hero, .k-head, .rx-head)) .nav-menu:not([open]) > summary {
+    border-color: color-mix(in srgb, var(--band-ink) 28%, var(--band));
+    background: transparent;
+    color: var(--band-ink);
+  }
+  body:has(:is(.home-hero, .k-head, .rx-head)) .site-header :is(.site-search, .site-theme):hover {
+    border-color: var(--band-ink);
+  }
+  body:has(:is(.home-hero, .k-head, .rx-head)) .site-header :focus-visible {
+    outline-color: var(--band-ink);
+  }
+}
+
 /* ---------- Page head (every page but the home page) ---------- */
 
 .page {

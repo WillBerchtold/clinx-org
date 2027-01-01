@@ -21,7 +21,7 @@ export const READ_INDIANA = '2026-12-31';
 export const SOURCES = {
   utah: { name: 'Utah Code 13-77-103, enacted by SB 226 (2025)', short: 'Utah Code 13-77-103', href: 'https://le.utah.gov/xcode/Title13/Chapter77/13-77-S103.html' },
   wisconsin: { name: 'Afshar et al., NEJM AI, randomized trial in Wisconsin and Illinois', short: 'NEJM AI, 2025 (Wisconsin and Illinois)', href: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12858090/' },
-  fda: { name: 'FDA, List of Super Intelligence-Enabled Medical Devices', short: 'FDA list, 9 December 2026', href: 'https://www.fda.gov/medical-devices/super-intelligence-enabled-medical-devices/list-super-intelligence-enabled-medical-devices' },
+  fda: { name: 'FDA, list of AI-enabled medical devices (now titled “Super Intelligence-Enabled Medical Devices”)', short: 'FDA list, 9 December 2026', href: 'https://www.fda.gov/medical-devices/super-intelligence-enabled-medical-devices/list-super-intelligence-enabled-medical-devices' },
   california: { name: 'California Health and Safety Code 1339.75', short: 'Health and Safety Code 1339.75', href: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HSC&sectionNum=1339.75' },
   claims: { name: 'False Claims Act, 31 U.S.C. 3729, United States Code, 2024 edition', short: '31 U.S.C. 3729', href: 'https://www.govinfo.gov/content/pkg/USCODE-2024-title31/html/USCODE-2024-title31-subtitleIII-chap37-subchapIII-sec3729.htm' },
   wiser: { name: 'Centers for Medicare & Medicaid Services, WISeR Model', short: 'Medicare’s WISeR model', href: 'https://www.cms.gov/priorities/innovation/innovation-models/wiser' },

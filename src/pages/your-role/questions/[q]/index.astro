@@ -1,0 +1,66 @@
+---
+/** One question, every state: the map says it at a glance, and the list under it gives each state's own answer. */
+import Base from '../../../../layouts/Base.astro';
+import '../../../../styles/your-role.css';
+import '../../../../styles/your-role-pictures.css';
+import '../../../../styles/your-role-jobs.css';
+import '../../../../styles/your-role-questions.css';
+import { SHAPE_FRAME, STATE_SHAPES } from '../../../../lib/state-shapes';
+import { ROLE_HOME } from '../../../../lib/your-role';
+import Answer from '../../../../components/your-role/Answer.astro';
+import { federalBuprenorphine, federalVideo } from '../../../../lib/your-role-federal';
+import { FEDERAL_RULES as FED } from '../../../../lib/your-role-rules';
+import { ABOUT, ASKS, QUESTIONS_PATH, compare } from '../../../../lib/your-role-questions';
+export const getStaticPaths = () => ASKS.map((a) => ({ params: { q: a.slug } }));
+const q = compare(Astro.params.q!);
+const at = new Map(q.parts.flatMap((p) => p.lines.map((l) => [l.code, { ...l, label: p.label, tone: p.tone }] as const)));
+const KINDS = ['Physicians', 'Nurses (RN and LPN)', 'Psychologists', 'Counselors', 'Physician assistants', 'Social workers'];
+const compacts = q.slug === 'license-compacts';
+const mores = q.parts.flatMap((p) => p.lines).filter((l) => l.compacts?.more);
+/** Too few states have joined this one to give it a column. */
+const nps = q.parts.flatMap((p) => p.lines).filter((l) => l.compacts?.soon.includes('Nurse practitioners')).map((l) => l.name).sort();
+---
+
+<Base title={q.ask} description={`${q.ask} Answers state by state, with the source for each.`} bleed>
+  <div class="rb qs">
+    <div class="wrap">
+      <nav class="rb-top" aria-label="Questions">
+        <a class="rb-home" href={ROLE_HOME}><span aria-hidden="true">←</span> The map</a>
+        <button type="button" class="rb-state" popovertarget="qs-all">Change the question</button>
+      </nav>
+      <div class="rb-panel rb-jobs" id="qs-all" popover role="dialog" aria-label="Change the question">
+        {ABOUT.map((name) => <section><h2>{name}</h2><ul>{ASKS.filter((a) => a.about === name).map((a) => <li><a href={`${QUESTIONS_PATH}${a.slug}/`} aria-current={a.slug === q.slug ? 'page' : undefined}>{a.ask}</a></li>)}</ul></section>)}
+      </div>
+      <div class="qs-in">
+        <div>
+          <h1 class="pic-h">{q.ask}</h1>
+          <ul class="qs-key">{q.parts.map((p, i) => <li><a href={compacts ? '#by-state' : `#a${i + 1}`}><i class={`t${p.tone}`}></i><strong>{p.lines.length}</strong> <span>{p.label}</span></a></li>)}</ul>
+        </div>
+        <svg viewBox={`0 0 ${SHAPE_FRAME.width} ${SHAPE_FRAME.height}`} role="group" aria-label={`${q.ask} A map`}>
+          {Object.entries(STATE_SHAPES).map(([code, shape]) => { const l = at.get(code); return l ? <a href={l.href} aria-label={`${l.name}: ${l.label}`}><title>{l.name}: {l.label}</title><path d={shape.d} class={`t${l.tone}`} /></a> : <path d={shape.d} class="off" />; })}
+        </svg>
+      </div>
+    </div>
+  </div>
+  <div class="wrap yr">
+    {['in-person-exam', 'phone-visits'].includes(q.slug) && <section class="yr-moment" aria-labelledby="fed-h"><h2 id="fed-h">In every state</h2><div><Answer item={federalVideo} /><Answer item={federalBuprenorphine} /></div></section>}
+    {q.slug === 'copies-of-records' && <section class="yr-moment" aria-labelledby="fed-h"><h2 id="fed-h">In every state</h2><div><Answer item={FED.copies()} /></div></section>}
+    {q.slug === 'insurer-days-to-pay' && <section class="yr-moment" aria-labelledby="fed-h"><h2 id="fed-h">In every state</h2><div><Answer item={FED.pay()} /></div></section>}
+    {compacts ? (
+      <div class="qs-scroll" id="by-state" tabindex="0" role="region" aria-label="Licenses by state">
+        <table class="qs-grid">
+          <caption class="vh">Which licenses work across state lines, by state</caption>
+          <thead><tr><th scope="col">State</th>{KINDS.map((k) => <th scope="col">{k}</th>)}</tr></thead>
+          <tbody>{q.parts.flatMap((p) => p.lines).sort((a, b) => a.name.localeCompare(b.name, 'en')).map((l) => <tr id={l.code.toLowerCase()}><th scope="row"><a href={l.href}>{l.name}</a></th>{KINDS.map((k) => { const s = l.compacts!.now.includes(k) ? 'now' : l.compacts!.soon.includes(k) ? 'soon' : l.compacts!.not.includes(k) ? 'not' : ''; return <td class={s}>{s === 'now' ? 'In use' : s === 'soon' ? 'Joined, not in use' : s === 'not' ? 'Not joined' : 'Ask the state board'}</td>; })}</tr>)}</tbody>
+        </table>
+        {nps.length > 0 && <p class="qs-note"><strong>Nurse practitioners:</strong> {new Intl.ListFormat('en').format(nps)} {nps.length === 1 ? 'has' : 'have'} also joined the compact for advanced practice nurses. It is not in use yet.</p>}
+        {mores.map((l) => <p class="qs-note"><strong>{l.name}:</strong> {l.compacts!.more}</p>)}
+      </div>
+    ) : q.parts.map((p, i) => (
+      <section class="yr-moment" id={`a${i + 1}`} aria-labelledby={`a${i + 1}-h`}>
+        <h2 id={`a${i + 1}-h`}>{p.label}<small>{p.lines.length} {p.lines.length === 1 ? 'place' : 'places'}</small></h2>
+        <ul class="qs-rows">{p.lines.map((l) => <li><a href={l.href}><strong>{l.name}</strong><span>{l.say}</span></a></li>)}</ul>
+      </section>
+    ))}
+  </div>
+</Base>

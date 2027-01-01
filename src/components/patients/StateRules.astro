@@ -1,0 +1,13 @@
+---
+/** The way to the state's own rules, for a plan they can reach. The stylesheet shows the state and the plan picked on the page; the script puts that state's rules here in place of the link. */
+import { PLACES, type Happening } from '../../lib/patient-happened';
+import { RULE_PARTS, formOf, rulesPath, setsFor } from '../../lib/patient-state-rules';
+interface Props { h: Happening }
+const { h } = Astro.props;
+const sets = setsFor(h), part = RULE_PARTS.find((p) => p.set === sets[0])!;
+---
+<section class="wh-own" aria-label="Your state’s own rules" data-rules={sets.join(' ')} data-leaving={h.slug === 'doctor-leaving'}>
+  <p class="wh-own-none">Pick your state to see its own rules too.</p>
+  <div data-rules-links>{PLACES.map((p) => { const form = formOf(p.code.toUpperCase()); return <p class={`wh-here st-${p.code}`}><span>{p.head}’s own rules for your plan</span> <a href={`${rulesPath(p.code)}#${part.id}`}>Read them</a>{form && <a href={form} data-form={p.code}>Complain online</a>}</p>; })}</div>
+  <div class="wh-law" data-rules-here hidden></div>
+</section>

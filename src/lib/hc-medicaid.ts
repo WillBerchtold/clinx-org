@@ -98,7 +98,7 @@ export function dateWords(kind: string, date: string): string {
   }
   if (kind === 'edition') return `${date} edition`;
   if (kind === 'none') return 'no date given';
-  const named: Record<string, string> = { effective: 'effective', approved: 'approved', revised: 'revised', section: 'section revised', published: 'handbook published', history: 'rule last amended', dated: 'dated', updated: 'updated', filed: 'filed' };
+  const named: Record<string, string> = { effective: 'effective', approved: 'approved', revised: 'revised', section: 'section revised', published: 'published', history: 'rule last amended', dated: 'dated', updated: 'updated', filed: 'filed' };
   if (!named[kind]) throw new Error(`medicaid: unknown kind of date "${kind}"`);
   return `${named[kind]} ${both(date.split(';').map(when))}`;
 }

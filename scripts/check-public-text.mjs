@@ -40,6 +40,14 @@ export const ALLOW = [
   { path: 'src/styles/whose-pharmacies.css', term: 'site-owner', text: 'the owner heads its names', why: "a pharmacy's parent company" },
   // State codes on the owner of a seized article or of a licensed facility, as printed.
   { path: 'src/data/wording/340b-wording.json', term: 'site-owner', text: 'The owner of the article or the owner\'s agent', why: 'the words of state laws and bills' },
+  // The owner of a record, a pharmacy or a practice, in state laws and the plain words on them.
+  { path: 'src/data/your-role/behavioral.json', term: 'site-owner', text: 'is the owner or custodian of client records', why: 'a state board’s rule on who keeps client records' },
+  { path: 'src/data/your-role/rules-clinic.json', term: 'site-owner', text: 'tell the owner', why: 'the owner of the personal information a vendor holds, in state breach laws' },
+  { path: 'src/data/your-role/rules-clinic.json', term: 'site-owner', text: 'owner or representative of the owner', why: 'the owner of a pharmacy, in a state licensing rule' },
+  { path: 'src/data/your-role/rules-money.json', term: 'site-owner', text: 'the owner keeps that amount', why: 'the owner of a home, in a state debt law' },
+  { path: 'src/data/your-role/rules-jobs.json', term: 'site-owner', text: 'need the owner’s written approval', why: 'the owner of a pharmacy, in a state rule' },
+  { path: 'src/data/your-role/rules-jobs.json', term: 'site-owner', text: 'the owner or owners of the facility must also submit', why: 'the owner of a facility, in a state licensing law' },
+  { path: 'src/data/your-role/rules-jobs.json', term: 'site-owner', text: 'unless the owner elects licensure', why: 'the owner of a practice, in a state licensing law' },
   // Two state Medicaid documents, quoted as printed.
   { path: 'src/data/health-centers/medicaid/medicaid-by-state.csv', term: 'site-owner', text: "the new owner will adopt the previous owner's Medicaid PPS encounter rate", why: "Florida's plan, on a health center that changes hands" },
   { path: 'src/data/health-centers/medicaid/medicaid-by-state.csv', term: 'rulebook', text: 'Pharmaceutical Services Program Rulebook', why: "the name of a set of Oregon's rules" },

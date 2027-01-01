@@ -123,7 +123,7 @@ const stStaff = { ask: 'Hearing', can: 'The patient, or a representative they au
 
 /* ---------- Anything else ---------- */
 const otherSheet: Sheet = {
-  clock: { figure: 'On the letter', say: 'is where your deadline is. Go by that date while you find out what coverage you have.', staff: 'is where the deadline is. Go by that date while you find out what coverage they have.' },
+  clock: { figure: 'On the letter', say: 'Your deadline is there. Go by that date while you find out what coverage you have.', staff: 'The deadline is there. Go by that date while you find out what coverage they have.' },
   steps: [
     { do: 'Not sure what you have?', say: 'Call the number on your insurance card and ask, “What kind of plan do I have?” Then come back and pick it.' },
     { do: 'Ask three things', say: 'What’s my deadline? Where do I send my appeal? Can I get a fast decision?' },

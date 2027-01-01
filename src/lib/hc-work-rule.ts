@@ -58,6 +58,10 @@ export interface MonthsChecked {
 export interface StateStatus {
   state: string;
   group: RuleGroup;
+  /** The day this state’s standing was last checked. */
+  checked: string;
+  /** The first day a delayed start can fall on, where the state says it starts no sooner than that. */
+  no_sooner?: string;
   /** The day the rule starts in the state. */
   start?: string;
   /** With no pause: the day coverage can first be refused or ended over the rule, or the month ("2026-10") when the state gives no day. */
@@ -139,7 +143,9 @@ export function ruleStatus(): RuleStatus {
     seen.add(s.state);
     if (!GROUPS.includes(s.group)) fail(`${s.state} is in no known group (${s.group})`);
     if (s.enforced && !DAY_OR_MONTH.test(s.enforced)) fail(`${s.state}: "${s.enforced}" is neither a day nor a month`);
-    for (const d of [s.start, s.pause_end, s.quote?.day]) if (d && !DAY.test(d)) fail(`${s.state}: "${d}" is not a day`);
+    if (!DAY.test(s.checked ?? '') || s.checked > doc.checked) fail(`${s.state} needs the day it was checked, no later than the file’s own`);
+    if (s.no_sooner && (s.group !== 'delay' || monthFrom(s.pause_end!, 1) !== s.no_sooner)) fail(`${s.state}: a start no sooner than a day is a delay through the day before`);
+    for (const d of [s.start, s.pause_end, s.no_sooner, s.quote?.day]) if (d && !DAY.test(d)) fail(`${s.state}: "${d}" is not a day`);
     if (s.group === 'no_pause' && (!s.start || !s.enforced)) fail(`${s.state} has no pause, so it needs its start and the day coverage can end`);
     if ((s.group === 'pause' || s.group === 'delay') && !s.pause_end) fail(`${s.state} needs the last day of its ${s.group}`);
     if (s.group === 'no_pause' && (!s.first || !s.months)) fail(`${s.state} has no pause, so it needs who comes first and the months it looks at`);
@@ -174,11 +180,15 @@ export function kitSource(id: string): { href: string; label: string; date: stri
 /** The states where the rule applies broadly: to every adult covered by the 2010 expansion of Medicaid. */
 export const isBroad = (group: RuleGroup): boolean => group === 'no_pause' || group === 'pause' || group === 'delay';
 
-/** The day the status was checked, as the pages print it. */
-export const checkedDay = (): string => formatDay(ruleStatus().checked);
+/** The day a state was checked, or the latest check of them all, as the pages print it. */
+export const checkedDay = (s?: StateStatus): string => formatDay(s?.checked ?? ruleStatus().checked);
+/** The states whose own pages could not be opened at the latest check, so that an earlier day stands. */
+export const checkedEarlier = (): StateStatus[] => ruleStatus().states.filter((s) => s.checked < ruleStatus().checked);
 /** The line every page carries: when the check was made, and that a state may have moved since. */
-export function checkSentence(): string {
-  return `ClinX last checked where each state stands on ${checkedDay()}. A state may have changed course since. Ask the state Medicaid agency before acting on a date here.`;
+export function checkSentence(s?: StateStatus): string {
+  if (s) return `ClinX last checked this on ${checkedDay(s)}. A state may have changed course since. Ask the state Medicaid agency before acting on a date here.`;
+  const early = checkedEarlier(), days = [...new Set(early.map((x) => x.checked))].sort();
+  return `ClinX last checked where each state stands on ${checkedDay()}${days.length === 0 ? '' : `, or for ${days.map((d) => `${listWords(early.filter((x) => x.checked === d).map((x) => inWords(x.state)))} on ${formatDay(d)}`).join(', and for ')}`}. A state may have changed course since. Ask the state Medicaid agency before acting on a date here.`;
 }
 /** Whether a standing rests on KFF's tracker alone. */
 export const fromTracker = (s: StateStatus): boolean => s.said_by === 'tracker';
@@ -189,9 +199,9 @@ export function standing(s: StateStatus): string {
     case 'no_pause':
       return 'No pause';
     case 'pause':
-      return `Pause to ${formatDay(s.pause_end!)}`;
+      return `Pause to ${formatDay(s.pause_end!)}${s.pending ? ', if the federal agency approves' : ''}`;
     case 'delay':
-      return `Start put off to after ${formatDay(s.pause_end!)}`;
+      return s.no_sooner ? `Start no sooner than ${formatDay(s.no_sooner)}` : `Start put off to after ${formatDay(s.pause_end!)}`;
     case 'waiver':
       return 'Waiver members only';
     case 'not_required':
@@ -203,6 +213,7 @@ export function standing(s: StateStatus): string {
 /** From when a person can be refused or lose Medicaid over the rule. */
 export function bites(s: StateStatus): string {
   if (s.group === 'no_pause') return dayOrMonth(s.enforced!);
+  if (s.no_sooner) return `${formatDay(s.no_sooner)} at the earliest`;
   if (s.pause_end) return `After ${formatDay(s.pause_end)}`;
   return s.group === 'waiver' ? 'Met by income on file' : 'Does not apply';
 }
@@ -216,18 +227,21 @@ const WHILE_PAUSED = 'While the pause lasts, no one there is turned down or lose
 /** Where a state stands and what that means for a person, in two to four sentences that name their day. */
 export function stateSentence(s: StateStatus): string {
   const place = inWords(s.state);
-  const on = `On ${checkedDay()}`;
+  const on = `On ${checkedDay(s)}`;
   const end = s.pause_end ? formatDay(s.pause_end) : '';
   switch (s.group) {
     case 'no_pause':
-      return `As of ${checkedDay()}, adults in ${place} covered by Medicaid’s work rule can be turned down, or lose Medicaid, from ${dayOrMonth(s.enforced!)} if they do not show they meet it. The state was not using the federal pause.`;
+      return `As of ${checkedDay(s)}, adults in ${place} covered by Medicaid’s work rule can be turned down, or lose Medicaid,${s.enforced === s.checked ? '' : ` from ${dayOrMonth(s.enforced!)}`} if they do not show they meet it. The state was not using the federal pause.`;
     case 'pause': {
       const uses = s.pending
         ? `${on} ${place} planned to use the federal pause on Medicaid’s work rule, subject to federal approval. It was due to end on ${end}.`
-        : `${on} ${place} was using the federal pause on Medicaid’s work rule, which was due to end on ${end}.`;
+        : s.start! > ruleStatus().start
+          ? `${on} ${place} was due to start Medicaid’s work rule on ${formatDay(s.start!)} and to use the federal pause until it ends on ${end}.`
+          : `${on} ${place} was using the federal pause on Medicaid’s work rule, which was due to end on ${end}.`;
       return [uses, WHILE_PAUSED, askedSentence(s)].filter((x) => x !== '').join(' ');
     }
     case 'delay':
+      if (s.no_sooner) return `${on} ${place} had federal approval for more time before Medicaid’s work rule starts there, and gave a start date no sooner than ${formatDay(s.no_sooner)}. Before it starts, no one there is turned down or loses Medicaid over the rule. Someone who applies after it starts can be asked about the month before.`;
       return `${on} ${place} had federal approval to put off Medicaid’s work rule through ${end}. Under it, no one there is turned down or loses Medicaid over the rule through that day. Someone who applies after that day can be asked about the month before.`;
     case 'waiver':
       return s.pause_end
@@ -243,7 +257,7 @@ export function stateSentence(s: StateStatus): string {
 function askedSentence(s: StateStatus): string {
   if (!s.asked) return '';
   return s.asked.start
-    ? `The state had also asked to start the rule on ${formatDay(s.asked.start)} instead of ${formatDay(ruleStatus().start).replace(/ \d{4}$/, '')}. On ${formatDay(ruleStatus().checked)} ClinX had found no approval.`
+    ? `The state had also asked to start the rule on ${formatDay(s.asked.start)} instead of ${formatDay(ruleStatus().start).replace(/ \d{4}$/, '')}. On ${checkedDay(s)} ClinX had found no approval.`
     : 'The state had also asked to start the rule later. Its own page said the request had not yet been approved.';
 }
 /** What MACPAC's map says of a request to start later, for a place whose own request or approval is not already told. */
@@ -274,7 +288,7 @@ export function dateSentence(s: StateStatus): string {
     case 'no_pause':
       return `${cost}, by the state’s own page.${first}${s.enforced === ruleStatus().start ? ' An application the state receives before that day is judged without the rule, even if it is decided later.' : ''}`;
     case 'delay':
-      return `${cost}, under the approval the state had on ${checkedDay()}.`;
+      return `${cost}, under the approval the state had on ${checkedDay(s)}.`;
     default:
       if (!s.pause_end) return s.group === 'waiver' ? 'is how members of the waiver program meet the rule, by the state’s account.' : 'is where the rule stands there.';
       return `${cost}, if the pause runs to its last day.${first} ${lookBackSentence()}`;
@@ -474,12 +488,19 @@ export function adultsByInsurance(): InsuranceRow[] {
   return insuranceCache;
 }
 
+/** The months the states were checked in: “December 2026 and January 2027”. */
+export const checkedMonths = (): string => listWords([...new Set([ruleStatus().checked, ...ruleStatus().states.map((s) => s.checked)].map((d) => d.slice(0, 7)))].sort().map((m) => formatDay(`${m}-01`).replace(/^\d+ /, '')));
+
 /** The states with no pause, in one sentence: those that had started when it was checked, and the first day in the others. */
 export function noPauseSentence(): string {
   const { checked } = ruleStatus();
   const places = placeRows().filter((p) => p.status.group === 'no_pause');
+  const first = ruleStatus().start;
+  const early = places.filter((p) => p.status.enforced! < first);
   const going = places.filter((p) => p.status.enforced! <= checked);
   const ahead = places.filter((p) => p.status.enforced! > checked);
+  // Once the rule's own first day has come, the states that started on it are told from those that started before it.
+  if (ahead.length === 0 && early.length > 0 && early.length < places.length) return `${namesOf(early)} started in ${listWords([...new Set(early.map((p) => p.status.enforced!.slice(0, 4)))].sort())}; the other ${places.length - early.length} started on ${formatDay(first)}.`;
   const years = listWords([...new Set(going.map((p) => p.status.enforced!.slice(0, 4)))].sort());
   const days = listWords([...new Set(ahead.map((p) => dayOrMonth(p.status.enforced!)))]);
   const started = going.length > 0 ? `${namesOf(going)} started in ${years}` : '';
@@ -497,12 +518,17 @@ export function januarySentence(): string {
 export function laterStartSummary(): string {
   const list = ruleStatus().later_start;
   const more = placeRows().filter((p) => p.status.asked && !list.states.includes(p.code));
-  const approved = placeRows().filter((p) => p.status.group === 'delay' || p.status.approved_through).map((p) => `${p.name}, through ${formatDay(p.status.approved_through ?? p.status.pause_end!)}`);
-  return `By MACPAC’s count, ${list.states.length} places, with the District of Columbia among them, had asked CMS for a later start by ${formatDay(list.day)}.${more.length > 0 ? ` ${namesOf(more)} is not on that list, but ${more.length === 1 ? 'its' : 'their'} own page says it had asked.` : ''} Approval is public for ${approved.join(', and for ')}.`;
+  const approved = placeRows().filter((p) => p.status.group === 'delay' || p.status.approved_through).map((p) => (p.status.no_sooner ? `${p.name}, to no sooner than ${formatDay(p.status.no_sooner)}` : `${p.name}, through ${formatDay(p.status.approved_through ?? p.status.pause_end!)}`));
+  return `By MACPAC’s count, ${list.states.length} places, with the District of Columbia among them, had asked CMS for a later start by ${formatDay(list.day)}.${more.length > 0 ? ` ${namesOf(more)} is not on that list, but ${more.length === 1 ? 'its' : 'their'} own page says it had asked.` : ''} Approval is public for ${approved.length > 2 ? `${approved.slice(0, -1).join('; for ')}; and for ${approved.at(-1)}` : approved.join(', and for ')}.`;
 }
 /** The places KFF's tracker lists with the pause where the state's own page did not say so. */
 export function pauseByTracker(): PlaceRow[] {
   return placeRows().filter((p) => p.status.group === 'pause' && p.status.said_by === 'tracker');
+}
+/** The days of the check in a few words, for a page that shows every state at once: "1 January 2027, or 21 December 2026 for 8 states". */
+export function checkedDays(): string {
+  const early = checkedEarlier(), days = [...new Set(early.map((s) => s.checked))].sort();
+  return [checkedDay(), ...days.map((d) => { const n = early.filter((s) => s.checked === d).length; return `${formatDay(d)} for ${n === 1 ? 'one state' : `${n} states`}`; })].join(', or ');
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -528,7 +554,7 @@ export function workRuleFile(name: string): string {
       const rule = ruleStatus();
       return csv(
         ['state', 'name', 'standing', 'rule_starts', 'can_cost_coverage_from', 'who_comes_first', 'months_checked_when_applying', 'months_checked_for_members', 'months_page', 'asked_for_a_later_start', 'takes_no_signed_statement_for_frailty', 'said_by', 'state_page', 'state_page_day', 'checked', 'year', 'health_centers', 'health_centers_with_a_count', 'adult_medicaid_patients', 'their_total_patients', 'share_percent'],
-        placeRows().map((p) => [p.code, p.name, standing(p.status), p.status.start, bites(p.status), p.status.first, p.status.months?.before, p.status.months?.members, p.status.months?.url, p.status.asked ? 'state' : rule.later_start.states.includes(p.code) ? 'MACPAC' : '', rule.no_signed_statement.states.includes(p.code) ? 'MACPAC' : '', { state: 'state', tracker: 'KFF', rule: 'federal rule' }[p.status.said_by], p.status.quote?.url, p.status.quote?.day, rule.checked, year, p.centers, p.counted, p.counted > 0 ? p.medicaid : '', p.counted > 0 ? p.patients : '', share3(p.share)]),
+        placeRows().map((p) => [p.code, p.name, standing(p.status), p.status.start, bites(p.status), p.status.first, p.status.months?.before, p.status.months?.members, p.status.months?.url, p.status.asked ? 'state' : rule.later_start.states.includes(p.code) ? 'MACPAC' : '', rule.no_signed_statement.states.includes(p.code) ? 'MACPAC' : '', { state: 'state', tracker: 'KFF', rule: 'federal rule' }[p.status.said_by], p.status.quote?.url, p.status.quote?.day, p.status.checked, year, p.centers, p.counted, p.counted > 0 ? p.medicaid : '', p.counted > 0 ? p.patients : '', share3(p.share)]),
       );
     }
     case 'by-insurance.csv': {

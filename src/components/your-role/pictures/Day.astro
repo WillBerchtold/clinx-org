@@ -1,0 +1,15 @@
+---
+/** One patient on one day: the visits Medicaid pays for, side by side. */
+import { VISITS } from '../../../lib/your-role-pictures';
+interface Props { paid: readonly string[]; job?: string | undefined; short: string }
+const { paid, job, short } = Astro.props;
+const H = job ? 'h1' : 'h2';
+const only = paid.length === 1;
+---
+<div class="pic dy">
+  <H class="pic-h">{job && <small>{job}</small>} One patient, one day</H>
+  <div class:list={['dy-row', { only }]} aria-hidden="true">
+    {only ? <span class="on"><b>1</b>visit a day for medical, behavioral and dental together</span> : VISITS.map((v) => (paid.includes(v) ? <span class="on"><b>{paid.indexOf(v) + 1}</b>{v}</span> : <span class="off">{v}</span>))}
+  </div>
+  <p class="pic-say"><a href="#billable-visit">{short}</a></p>
+</div>

@@ -1,0 +1,14 @@
+---
+/** Who works on their own license and who works under someone, side by side, with the clock on an emergency hold beneath. */
+import { benchOf } from '../../../lib/your-role-clinical';
+interface Props { code: string; job: string }
+const { code, job } = Astro.props;
+const b = benchOf(code);
+const sides = b ? ([['own', 'On their own license', b.own, '#own-license'], ['under', 'Under supervision', b.under, '#supervised']] as const).filter(([, , list]) => list.length > 0) : [];
+const title = sides.length === 2 ? 'Who works alone, and who doesn’t' : sides[0]?.[0] === 'own' ? 'Who can work alone' : sides.length === 1 ? 'Who works under supervision' : 'When someone is in danger';
+---
+<div class="pic bn">
+  <h1 class="pic-h"><small>{job}</small> {title}</h1>
+  {sides.length > 0 && <div class="bn-sides">{sides.map(([id, name, list, href]) => <section class={id}>{sides.length > 1 && <h2><a href={href}>{name}</a></h2>}<ul class:list={[{ many: list.length > 7 }]}>{list.map((x) => <li>{x}</li>)}</ul></section>)}</div>}
+  {b?.hold && <a class:list={['bn-hold', { steps: !b.hold.big }]} href="#hold"><span>{b.hold.head ?? (b.hold.big ? 'First time limit on an emergency hold' : 'An emergency hold, step by step')}</span>{b.hold.big && <strong>{b.hold.big}</strong>}<em>{b.hold.say}</em></a>}
+</div>

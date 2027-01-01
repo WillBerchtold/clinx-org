@@ -62,4 +62,5 @@ export function positions(section: Section, sheet: Sheet): string[] {
   }));
 }
 
-export const telHref = (tel: string): string => `tel:+${tel.replaceAll('-', '')}`;
+/** A number to call, with the country's 1 whether or not it is printed. */
+export const telHref = (tel: string): string => `tel:+${tel.replaceAll('-', '').replace(/^(?=\d{10}$)/, '1')}`;

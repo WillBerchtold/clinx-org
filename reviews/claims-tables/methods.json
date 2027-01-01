@@ -17,7 +17,7 @@
     {
       "id": "C146",
       "page": "/methods/",
-      "text": "This page has twelve parts. The first is the 340B dataset's methods file, drawn from METHODS.md in the dataset repository when the site is built; its words are the dataset's. The second says how ClinX adds up Ohio's workbooks, the third how it reads Indiana's report, the fourth how it sets Minnesota's two years side by side, the fifth what ClinX counts as a penalty in a reporting law, the sixth how it sorts states by two kinds of law, the seventh how it tells where a contract pharmacy is, the eighth how the health centers pages are made, the ninth how the AI tool labels are made, the tenth how the bills of the 119th Congress are counted, the eleventh how Pharmacy Payments compares a claims file with Medicaid's public price, and the last how ClinX fetches public files.",
+      "text": "This page has thirteen parts. The first is the 340B dataset's methods file, drawn from METHODS.md in the dataset repository when the site is built; its words are the dataset's. The second says how ClinX adds up Ohio's workbooks, the third how it reads Indiana's report, the fourth how it sets Minnesota's two years side by side, the fifth what ClinX counts as a penalty in a reporting law, the sixth how it sorts states by two kinds of law, the seventh how it tells where a contract pharmacy is, the eighth how the health centers pages are made, the ninth how the AI tool labels are made, the tenth how the pages for clinic jobs and for patients are made, the eleventh how the bills of the 119th Congress are counted, the twelfth how Pharmacy Payments compares a claims file with Medicaid's public price, and the last how ClinX fetches public files.",
       "source": "src/pages/methods/index.astro (KDoc parts, file src/data/dataset/METHODS.md); src/data/dataset/METHODS.md",
       "check": "The page's own order: the dataset's sections, #ohio, #indiana-report, #minnesota-two-years, #late-reports, #law-pairs, #pharmacy-reach, #health-centers, #ai-labels, #congress-119, #pharmacy-payments, #fetching."
     },
@@ -1298,7 +1298,7 @@
     {
       "id": "C186",
       "page": "/methods/",
-      "text": "Where each state stands is kept in one small file with the day it was checked. The choice on the federal pause comes from the state's own page where that page says it, and otherwise from KFF's tracker; each state's page says which. Any words quoted from a state are copied from its page. Every page gives the day of that check, and every sentence about a state is written to stay true after it.",
+      "text": "Where each state stands is kept in one small file with the day that state was last checked. Where a state's page could not be opened again, its earlier day stays. The choice on the federal pause comes from the state's own page where that page says it, and otherwise from KFF's tracker; each state's page says which. Any words quoted from a state are copied from its page. Every page gives the day of that check, and every sentence about a state is written to stay true after it.",
       "source": "src/data/health-centers/work-rule/status.json; src/lib/hc-work-rule.ts (saidBy, checkSentence)",
       "check": "said_by is state, tracker or rule on every row; the test builds every sentence on five days up to March 2028 and finds them the same."
     },
@@ -1896,6 +1896,76 @@
       "text": "Where two figures of one filing or report do not agree.",
       "source": "the discrepancies of the dataset (section all-differences)",
       "check": "The section linked lists them by filing."
+    },
+    {
+      "id": "C276",
+      "page": "/methods/",
+      "text": "How the pages for clinic jobs and for patients are made",
+      "source": "src/pages/methods/index.astro (section jobs-and-patients)",
+      "check": "The heading, the menu line and the count of parts in the opening are written in the same file."
+    },
+    {
+      "id": "C277",
+      "page": "/methods/",
+      "text": "A state’s answer is a short sentence in ClinX’s words, tied to the law it comes from. On a job’s page the passage opens under the answer, with its citation and a link. On a patient’s page the citations stand together under the state’s rules.",
+      "source": "src/data/your-role/ (say, words, cite, href); src/components/your-role/; src/lib/patient-state-rules.ts",
+      "check": "Open any answer on /your-role/front-desk/oh/, and the laws under the rules on /patients/what-happened/state-rules/oh/. tests/your-role.test.ts asks a citation of every answer."
+    },
+    {
+      "id": "C278",
+      "page": "/methods/",
+      "text": "A change already passed is listed with the day it starts.",
+      "source": "src/data/your-role/ (later)",
+      "check": "The lines under “Dates to know” are the file’s, whole. tests/search-roles.test.ts."
+    },
+    {
+      "id": "C279",
+      "page": "/methods/",
+      "text": "Where a rule has more to it than a sentence can hold, the page names the office that decides.",
+      "source": "src/data/your-role/ (part); src/lib/your-role-rules.ts",
+      "check": "tests/your-role.test.ts: each such row sends the reader to the office."
+    },
+    {
+      "id": "C280",
+      "page": "/methods/",
+      "text": "Medicaid’s rules for paying health centers come from the Medicaid pages , and 340B laws and bills from the tables on this site.",
+      "source": "src/lib/hc-medicaid.ts; src/data/dataset/340b-state-laws.json; src/data/bills/340b-bills.json",
+      "check": "src/lib/your-role.ts reads the three."
+    },
+    {
+      "id": "C281",
+      "page": "/methods/",
+      "text": "One question put to every state counts each state and the District of Columbia once, under the answer its law gives.",
+      "source": "src/lib/your-role-questions.ts; src/lib/your-role-map.ts",
+      "check": "tests/your-role.test.ts compares the states, each once."
+    },
+    {
+      "id": "C282",
+      "page": "/methods/",
+      "text": "A patient’s deadline, steps and calls follow the kind of insurance, by the rules on the pages for patients .",
+      "source": "src/lib/patient-happened.ts (groupsOf)",
+      "check": "Each kind of insurance draws the sheet of the same plan on the pages under /patients/."
+    },
+    {
+      "id": "C283",
+      "page": "/methods/",
+      "text": "State insurance rules are added for a plan a person bought, or a job plan that buys insurance. A job plan that pays claims itself follows federal rules.",
+      "source": "29 U.S.C. 1144(b)(2)(A), (B): https://www.govinfo.gov/link/uscode/29/1144?link-type=html",
+      "check": "The law leaves state insurance law in place for insurers and says a job plan shall not “be deemed to be an insurance company or other insurer”."
+    },
+    {
+      "id": "C284",
+      "page": "/methods/",
+      "text": "Figures about clinics come from health centers’ reports to HRSA, and the sliding fee from the federal poverty guidelines and HRSA’s Compliance Manual.",
+      "source": "src/data/health-centers/records/; src/lib/poverty-guidelines.ts; https://bphc.hrsa.gov/sites/default/files/bphc/hc-compliance-manual.pdf",
+      "check": "tests/your-role-numbers.test.ts reads the reports; the manual’s chapter 9 is on pages 32 to 36."
+    },
+    {
+      "id": "C285",
+      "page": "/methods/",
+      "text": "What a person picks or types on these pages stays in the browser.",
+      "source": "src/scripts/your-role.ts; src/scripts/what-happened.ts; src/scripts/near.ts; src/lib/site.ts (CSP)",
+      "check": "The scripts keep nothing and make no request with an answer; the policy is connect-src ’none’. A state’s rules and a ZIP list load by a two-letter or two-digit name."
     }
   ]
 }

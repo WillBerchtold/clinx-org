@@ -1,0 +1,10 @@
+---
+/** The same map with a job already chosen, for a link that names the job. */
+import Base from '../../../layouts/Base.astro';
+import JobsMap from '../../../components/your-role/JobsMap.astro';
+import { ROLES, lowerFirst, roleOf } from '../../../lib/your-role';
+import { mapTitle } from '../../../lib/your-role-map';
+export const getStaticPaths = () => ROLES.map((r) => ({ params: { role: r.slug } }));
+const role = roleOf(Astro.params.role!);
+---
+<Base title={mapTitle(role.name)} description={`The state rules that touch this job: ${lowerFirst(role.hint)}.`} bleed><JobsMap pick={role.slug} /></Base>

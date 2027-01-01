@@ -20,7 +20,7 @@ import { PAYERS_DATA, PAYERS_FILES, PAYERS_NAME, PAYERS_PATH, SINCE as PAID_SINC
 import { PEERS_DATA, PEERS_NAME, PEERS_PATH, PEER_FILES, peerFile, peersDay, peersYear, reachOf } from './hc-peers';
 import { REPORT_CHANGES_DATA, REPORT_CHANGES_NAME, REPORT_CHANGES_PATH, REPORT_CHANGE_FILES, reportChangeFile, reportChangesDay, tally } from './hc-report-changes';
 import { FUNDING_FEED, FUNDING_HOME, DOWNLOADS as FUNDING_DOWNLOADS, ahead, dayText, downloadPath, fundingFile, getFunding } from './hc-funding';
-import { WORK_RULE_DATA, WORK_RULE_DOWNLOADS, WORK_RULE_PATH, fileDay, ruleStatus, workRuleFile } from './hc-work-rule';
+import { WORK_RULE_DATA, WORK_RULE_DOWNLOADS, WORK_RULE_PATH, checkedDays, fileDay, workRuleFile } from './hc-work-rule';
 import { DATA_PATH, DOWNLOADS as RECORDS_DOWNLOADS, RECORDS_PATH, formatDay, headerRows, listRows, placesWords, rawFile as recordsFile, recordsSource, refreshDay } from './hc-records';
 
 export { HC_HOME, HC_NAME } from './site';
@@ -465,7 +465,7 @@ export function fileGroups(): HcFileGroup[] {
       id: 'workrule',
       title: 'Medicaid’s work rule',
       page: WORK_RULE_PATH,
-      day: `Where each state stands was checked on ${formatDay(ruleStatus().checked)}`,
+      day: `Where each state stands was checked on ${checkedDays()}`,
       files: WORK_RULE_DOWNLOADS.map((d) => ({ name: d.name, href: `${WORK_RULE_DATA}${d.name}`, what: d.what, text: workRuleFile(d.name), date: formatDay(fileDay(d.name)) })),
       note: 'The numbers are as the health centers reported them to HRSA; the totals and shares are ClinX’s. Where each state stands is from KFF’s tracker and the states’ own pages.',
     },

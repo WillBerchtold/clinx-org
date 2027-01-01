@@ -1,0 +1,21 @@
+---
+/** The year ahead: the work rule, the rates and the reports on one line of months. */
+import { YEAR, itemOf, reportMarks, rateMarks, ruleSpans } from '../../../lib/your-role-pictures';
+import { dayOnly } from '../../../lib/us-days';
+import { rolePath, type Item } from '../../../lib/your-role';
+import { atX, roomOf, wide } from '../../../lib/your-role-scale';
+interface Props { code: string; job: string; change?: Item | undefined; /** Rates beside the work rule, for whoever keeps the books. */ money?: boolean }
+const { code, job, change, money = false } = Astro.props;
+const lanes = (money ? [{ name: 'Rates', marks: rateMarks(code), href: itemOf('finance', code, 'yearly-update') ? '#yearly-update' : undefined }, { name: '340B report', marks: reportMarks(code), href: `${rolePath('yearly-report', code)}#reporting` }] : []).filter((l) => l.marks.length > 0);
+const off = ruleSpans(code)[0]!.tone === 'off';
+const percent = /(\d+(?:\.\d+)?)(?:%| percent)/.exec(change?.short ?? '')?.[1];
+---
+<div class="pic ye">
+  <h1 class="pic-h"><small>{job}</small> {money ? `What ${YEAR} brings` : off ? 'No work rule for Medicaid here' : 'When patients must show work'}</h1>
+  <div class="ye-chart">
+    <ol class="ye-months" aria-hidden="true">{['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'].map((m) => <li>{m}</li>)}</ol>
+    <section><h2>Medicaid’s work rule</h2><a class="ye-lane" href="#work-rule">{ruleSpans(code).map((s) => <span class={`${s.tone} ${atX(s.from)} ${wide(s.to - s.from)}`}><b>{s.say}</b></span>)}</a></section>
+    {lanes.map((l) => <section><h2>{l.name}</h2><a class="ye-lane is-marks" href={l.href}>{l.marks.map((m, n) => <span class:list={['ye-day', { end: m.at > 62, near: (l.marks[n + 1]?.at ?? 100) - m.at < 40 }, atX(m.at), roomOf((l.marks[n + 1]?.at ?? 100) - m.at)]}><b>{m.before && 'Before '}{dayOnly(m.day)}</b> {m.say}</span>)}</a></section>)}
+  </div>
+  {change && <p class:list={['ye-change', { has: percent }]}>{percent && <strong>{percent}%</strong>}<a href="#scope-change"><small>You add, drop or change a service. What moves your rate?</small>{change.short}</a></p>}
+</div>

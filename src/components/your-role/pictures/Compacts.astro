@@ -1,0 +1,14 @@
+---
+/** Which licenses cross the state line, in three states of readiness: working, joined and waiting, not joined. */
+import { compactsOf } from '../../../lib/your-role-clinical';
+interface Props { code: string; job: string }
+const { code, job } = Astro.props;
+const c = compactsOf(code)!;
+const lanes = [['now', 'Works now', c.now], ['soon', 'Joined, not in use yet', c.soon], ['not', 'Not joined', c.not]] as const;
+---
+<div class="pic co">
+  <h1 class="pic-h"><small>{job}</small> Licenses that cross the state line</h1>
+  <div class="co-lanes">{lanes.filter(([, , list]) => list.length > 0).map(([tone, name, list]) => <section class={tone}><h2>{name}</h2><ul>{list.map((x) => <li><a href="#compacts">{x}</a></li>)}</ul></section>)}</div>
+  {c.more && <p class="pic-say co-more">{c.more}</p>}
+  <p class="pic-say">States join a compact for each kind of license. Some let a clinician from one member state care for patients in another. The doctors’ compact is a quicker way to get each state’s license.</p>
+</div>

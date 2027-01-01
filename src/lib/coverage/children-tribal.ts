@@ -19,7 +19,7 @@ const CHIP_CALLS: readonly Call[] = [CHIP_PLAN, KIDS, CHIP_AGENCY];
 /** CHIP that is run as Medicaid has Medicaid's rules, so the reader is sent to that sheet of the same section. */
 const which = (href: string): Step => ({
   do: 'Find out which CHIP your child has',
-  say: 'Ask your state’s CHIP office: “Is this Medicaid, or separate CHIP? Is my child in a health plan?” If it’s Medicaid, use a Medicaid sheet: “through a health plan” if the card names one, “run by the state” if not. This sheet is for separate CHIP.',
+  say: 'Ask your state’s CHIP office: “Is this Medicaid, or separate CHIP? Is my child in a health plan?” If it’s Medicaid, use the Medicaid steps: “through a health plan” if the card names one, “run by the state” if not. These steps are for separate CHIP.',
   rules: [chip('70', '(a), (c)')],
   link: { href, label: 'Medicaid through a health plan' },
 });

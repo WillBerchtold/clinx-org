@@ -13,7 +13,8 @@
 //   4. the names in HRSA's shortage area and site files (of a designation, a site or a health center), as the
 //      shortage area pages and the list of every health center's sites print them, and
 //   5. the names of towns, sites and health centers on the clinic picture's pages and maps, from HRSA's site file
-//      and the Census Bureau's lists of places (Rocky Top in Tennessee, for example).
+//      and the Census Bureau's lists of places (Rocky Top in Tennessee, for example), and the same names on the
+//      role pages.
 // Exactly that text is let through, on exactly those pages. ClinX's own sentences on the same pages are still
 // held to the rule: only a stretch of text equal to the agency's phrase is taken out before the rule is applied.
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
@@ -40,6 +41,8 @@ export const AREAS_PAGES = '/health-centers/shortage-areas/';
 /** The work rule's pages list the same health centers as the records, by the same published names and cities. */
 export const WORK_RULE_PAGES = '/health-centers/work-rule/';
 export const PICTURE_PAGES = '/health-centers/picture/';
+/** The role pages list a state's health centers, and the towns their patients live in, by the same names. */
+export const ROLE_PAGES = '/your-role/';
 
 /** HRSA's own titles, as its workbooks print them, that hold a banned word. Longer first. */
 export const RECORDS_TITLES = [
@@ -171,7 +174,7 @@ export function withoutPrintedHcWords(page, text, words) {
   if (page === REPORT_CHANGES_PAGE) for (const words of both(CATEGORY_WORDS)) checked = checked.replaceAll(words, ' ');
   if (page.startsWith(GRANTS_PAGES) || page.startsWith(CARE_PAGES) || page.startsWith(INSURANCE_PAGES) || page.startsWith(PAYERS_PAGES) || page.startsWith(SYSTEMS_PAGES) || page.startsWith(PEERS_PAGES)) for (const name of words.names ?? []) checked = checked.replaceAll(name, ' ');
   // The picture sets HRSA's capitals as ordinary words.
-  if (page.startsWith(PICTURE_PAGES)) for (const name of words.picture ?? []) checked = checked.replace(new RegExp(escapeRule(name), 'gi'), ' ');
+  if (page.startsWith(PICTURE_PAGES) || page.startsWith(ROLE_PAGES)) for (const name of words.picture ?? []) checked = checked.replace(new RegExp(escapeRule(name), 'gi'), ' ');
   if (page.startsWith(COST_PAGES)) for (const name of words.costs ?? []) checked = checked.replace(new RegExp(escapeRule(name), 'gi'), ' ');
   if (page.startsWith(FUNDING_PAGES)) for (const paragraph of words.funding) checked = checked.replaceAll(paragraph, ' ');
   if (page.startsWith(WORK_RULE_PAGES)) for (const name of words.names ?? []) checked = checked.replaceAll(name, ' ');

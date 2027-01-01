@@ -1,0 +1,14 @@
+---
+/** Where a person who works in a clinic says which job is theirs: the map of the country answers that job's own question. Under it, one question can be asked of every state. */
+import Base from '../../layouts/Base.astro';
+import JobsMap from '../../components/your-role/JobsMap.astro';
+import '../../styles/your-role-questions.css';
+import { ABOUT, ASKS, QUESTIONS_PATH } from '../../lib/your-role-questions';
+---
+<Base title="What is your role?" description="Pick the job you do at a clinic and your state, and read which laws and rules touch it." bleed>
+  <JobsMap />
+  <section class="wrap qs-more" aria-labelledby="qs-h">
+    <h2 id="qs-h">One question, every state</h2>
+    <div>{ABOUT.map((name) => <div><h3>{name}</h3><ul>{ASKS.filter((a) => a.about === name).map((a) => <li><a href={`${QUESTIONS_PATH}${a.slug}/`}>{a.ask}</a></li>)}</ul></div>)}</div>
+  </section>
+</Base>

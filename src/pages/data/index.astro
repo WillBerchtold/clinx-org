@@ -34,7 +34,7 @@ import { READ_ON, REPORTING_LAWS_CSV, REPORTING_LAWS_PATH, reportingLawsCsv } fr
 import { MONEY_CSV, moneyCsv } from '../../lib/ohio-ways';
 import { PAIRS_CSV, PAIRS_PATH, READ_ON as PAIRS_READ_ON, pairsCsv } from '../../lib/law-pairs';
 import { REACH_CSV, REACH_DAY, REACH_PATH, reachCsv } from '../../lib/reach';
-import { ruleStatus } from '../../lib/hc-work-rule';
+import { checkedDays } from '../../lib/hc-work-rule';
 import type { Download, DownloadGroup } from '../../lib/kit';
 
 const data = getDataset();
@@ -424,7 +424,7 @@ const fileIndex = [...filingGroups, ...healthCenterGroups].map((g) => {
         { label: 'Filings and reports retrieved up to', value: formatDate(data.dataDate) },
         { label: 'Bills retrieved', value: `${formatDate(billsRecord.retrieved)} (${billsRecord.bills} bills, ${billsRecord.events.toLocaleString('en-US')} calendar dates)` },
         { label: 'Federal notices retrieved', value: `${formatDate(noticesRetrieved)} (${billsRecord.notices} federal notices)` },
-        { label: 'Health centers files', value: `Records: files of ${hcDays.records}. Funding: files of ${hcDays.funding}. Shortage areas: files of ${hcDays.areas}. Medicare: CMS's cost report file retrieved on ${costDay}. Work rule: states checked on ${formatDay(ruleStatus().checked)}.` },
+        { label: 'Health centers files', value: `Records: files of ${hcDays.records}. Funding: files of ${hcDays.funding}. Shortage areas: files of ${hcDays.areas}. Medicare: CMS's cost report file retrieved on ${costDay}. Work rule: states checked on ${checkedDays()}.` },
         { label: 'License', value: 'Data: Creative Commons Attribution 4.0 (CC BY 4.0). Code: MIT.' },
       ]}
     />

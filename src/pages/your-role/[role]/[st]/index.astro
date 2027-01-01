@@ -1,0 +1,52 @@
+---
+/** One role in one state: the answers in the order the work happens. */
+import Base from '../../../../layouts/Base.astro';
+import Answer from '../../../../components/your-role/Answer.astro';
+import Band from '../../../../components/your-role/Band.astro';
+import Numbers from '../../../../components/your-role/Numbers.astro';
+import Picture from '../../../../components/your-role/Picture.astro';
+import '../../../../styles/your-role.css';
+import '../../../../styles/your-role-pictures.css';
+import '../../../../styles/your-role-jobs.css';
+import { AGENCIES, ROLES, lowerFirst, rolePage, statesOf } from '../../../../lib/your-role';
+import { everyState } from '../../../../lib/your-role-questions';
+import { centersOf } from '../../../../lib/your-role-numbers';
+import { formatDay } from '../../../../lib/us-days';
+export const getStaticPaths = () => ROLES.flatMap((r) => statesOf(r.slug).map((code) => ({ params: { role: r.slug, st: code.toLowerCase() } })));
+const page = rolePage(Astro.params.role!, Astro.params.st!.toUpperCase())!;
+const { role, code, name, moments, silent, dates } = page;
+const has = (id: string): boolean => moments.some((m) => m.items.some((i) => i.id === id));
+// The description names only what this state's page holds.
+const about = role.slug === 'leadership' && !has('bills') && !has('laws') ? `The ${name} rules that touch this job, and what your board should hear.` : `The ${name} rules that touch this job: ${role.slug === 'yearly-report' && !has('reporting') ? 'what left the HRSA report, what is new, and any report the state asks for' : lowerFirst(role.hint)}.`;
+---
+
+<Base title={`${role.name} in ${page.the}`} description={about} bleed>
+  <Band code={code} role={role.slug} centers={centersOf(code)}><Picture page={page} /><Numbers code={code} role={role.slug} /></Band>
+  <div class="wrap yr">
+    {dates.length > 0 && !['enrollment', 'finance'].includes(role.slug) && (
+      <ol class="yr-dates" aria-label="Next dates">
+        {dates.map((d) => <li><a href={d.href}><time datetime={d.day}>{d.before && 'Before '}{formatDay(d.day)}</time><span>{d.say}</span></a></li>)}
+      </ol>
+    )}
+    {moments.map((m) => (
+      <section class="yr-moment" id={m.id} aria-labelledby={`${m.id}-h`}>
+        <h2 id={`${m.id}-h`}>{m.name}</h2>
+        <div>{m.items.map((item) => <Answer item={item} every={everyState(role.slug, item.id)} />)}{m.later && <div class="yr-later"><h3>Dates to know</h3>{m.later.map((line) => <p>{line}</p>)}</div>}{m.end && <div class="yr-end">{m.end.map((line) => <p>{line}</p>)}</div>}{m.link && <a class="yr-onward" href={m.link.href}><strong>{m.link.label} <span aria-hidden="true">→</span></strong><span>{m.link.say}</span></a>}</div>
+      </section>
+    ))}
+    {silent.length > 0 && (
+      <section class="yr-moment yr-silent" aria-labelledby="silent-h">
+        <h2 id="silent-h">Ask the state</h2>
+        <div>
+          <p>{page.the.charAt(0).toUpperCase()}{page.the.slice(1)}’s Medicaid documents leave {silent.length === 1 ? 'this question' : 'these questions'} open. Put {silent.length === 1 ? 'it' : 'them'} to the <a href={AGENCIES}>state Medicaid agency</a>.</p>
+          <ul>{silent.map((q) => <li>{q}</li>)}</ul>
+        </div>
+      </section>
+    )}
+    <section class="yr-moment yr-also" aria-labelledby="also-h">
+      <h2 id="also-h">More for this job</h2>
+      <ul>{role.also.map((a) => <li><a href={a.href}><strong>{a.label}</strong><span>{a.say}</span></a></li>)}</ul>
+    </section>
+  </div>
+  <script>import '../../../../scripts/your-role'; import '../../../../scripts/your-role-numbers';</script>
+</Base>

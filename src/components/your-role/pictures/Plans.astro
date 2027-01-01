@@ -1,0 +1,43 @@
+---
+/** Every kind of plan on one scale of days: a bar is a button, and opens what to do for that plan. Works with no script. */
+import Rules from '../../patients/Rules.astro';
+import { plansOf } from '../../../lib/your-role-plans';
+import { wide } from '../../../lib/your-role-scale';
+interface Props { role: string; job?: string | undefined; title: string }
+const { role, job, title } = Astro.props;
+const sets = plansOf(role);
+const H = job ? 'h1' : 'h2';
+---
+<div class="pic pl" data-pl>
+  <H class="pic-h">{job && <small>{job}</small>} {title}</H>
+  {sets.length > 1 && (
+    <div class="pl-tabs" role="radiogroup" aria-label="What happened">
+      {sets.map((s, n) => <label><input type="radio" name="pl-set" value={String(n + 1)} checked={n === 0} /><span>{s.tab}</span></label>)}
+    </div>
+  )}
+  {sets.map((s, n) => (
+    <section class="pl-set" data-set={String(n + 1)} aria-label={s.tab}>
+      <h2>{s.ask} <small>Pick the patient’s plan. Federal rules, the same in every state.</small></h2>
+      <div class="pl-rows">
+        {s.rows.map((r, at) => (
+          <div class:list={['pl-row', { more: !r.main }]}>
+            <label><input type="radio" name={`pl-${s.id}`} value={r.id} checked={at === 0} /><span class="pl-name">{r.name}</span><span class="pl-bar">{r.days !== null && <i class={wide(Math.max(2, (r.days / s.most) * 62))}></i>}<b>{r.figure}</b></span></label>
+            <div class="pl-open">
+              <h3><small>{r.name}</small> {r.figure}</h3>
+              <p class="pl-lead">{r.say} <Rules rules={r.rules} /></p>
+              <h4>Say</h4>
+              {r.sheet.staff.say.map((line) => <p>{line}</p>)}
+              <h4>Who can ask</h4>
+              <ul>{r.sheet.staff.who.map((w) => <li><b>{w.ask}</b> {w.can}</li>)}</ul>
+              <h4>Avoid</h4>
+              <ul>{r.sheet.staff.dont.map((line) => <li>{line}</li>)}</ul>
+              {r.sheet.letter && <details><summary>Words to send</summary><p data-pl-letter>{r.sheet.letter}</p><button type="button" data-pl-copy hidden>Copy</button></details>}
+              <a class="pl-go" href={r.href}>The patient’s steps, to print <span aria-hidden="true">→</span></a>
+            </div>
+          </div>
+        ))}
+        <label class="pl-all"><input type="checkbox" /><span>{s.rows.filter((r) => !r.main).length} more kinds of plan</span></label>
+      </div>
+    </section>
+  ))}
+</div>

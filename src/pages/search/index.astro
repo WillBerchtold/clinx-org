@@ -19,6 +19,8 @@ import { STATE_REGISTRY, STATES } from '../../lib/states';
 import { SECTION_ROWS } from '../../lib/search-index';
 import { TOOL_LINKS } from '../../lib/site';
 import type { LinkRow } from '../../lib/kit';
+import { HAPPENED_PATH } from '../../lib/patient-happened';
+import { ROLE_HOME } from '../../lib/your-role';
 
 const count = (n: number, one: string, many: string): string => `${n.toLocaleString('en-US')} ${n === 1 ? one : many}`;
 
@@ -82,6 +84,12 @@ const lawStates: LinkRow[] = statesByLaws(laws).withLaws.map((s) => ({ href: law
 // The pages of AI in Healthcare, as the box above finds them.
 const ai: LinkRow[] = SECTION_ROWS.filter((r) => r.href.startsWith('/ai/')).map((r): LinkRow => ({ href: r.href, title: r.title, say: r.meta }));
 
+// The front page of each, which lists its own; the box above finds every situation and job by name.
+const people: LinkRow[] = [
+  { href: HAPPENED_PATH, title: 'What happened?', say: 'A denied claim, a surprise bill, a long wait: what a patient can do next' },
+  { href: ROLE_HOME, title: 'What is your role?', say: 'The rules that touch each job at a clinic, state by state' },
+];
+
 // The pages about ClinX itself.
 const site: LinkRow[] = [
   { href: '/about/', title: 'About', say: 'Who builds ClinX, and its rules' },
@@ -121,6 +129,10 @@ const more: LinkRow[] = [
   />
 
   <KSearch slot="bar" />
+
+  <KSection id="people" title="For patients and clinic staff" point="What to do when insurance or care goes wrong, and the rules for each job at a clinic.">
+    <KLinks label="For patients and clinic staff" rows={people} />
+  </KSection>
 
   <KSection id="ai" title="AI in Healthcare" point="The front page, the guides, and one page for each note-taking product read so far.">
     <KLinks label="AI in Healthcare" rows={ai} />

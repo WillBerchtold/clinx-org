@@ -1,0 +1,97 @@
+/*
+  The role pages under the picture. The answers stand as a ledger: the question small, the answer large, the law one step in.
+*/
+@view-transition { navigation: auto; }
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
+
+.yr { padding-block: var(--s4) var(--s8); }
+.yr a { color: inherit; }
+
+@media (prefers-reduced-motion: reduce) { .yr-row > summary::after { transition: none; } }
+
+/* ---------- Next dates ---------- */
+.yr-dates { display: flex; flex-wrap: wrap; gap: 0 var(--s6); margin: 0 0 var(--s6); padding: 0; list-style: none; font-size: var(--text-sm); }
+.yr-dates a { display: flex; align-items: center; gap: var(--s2); min-height: var(--control); text-decoration: none; }
+.yr-dates time { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.yr-dates span { color: var(--muted); }
+.yr-dates a:hover span { color: var(--accent); text-decoration: underline; }
+@media (max-width: 47.99rem) {
+  .yr-dates { display: block; border-block-start: 1px solid var(--line); }
+  .yr-dates a { display: grid; grid-template-columns: 8.75rem 1fr; align-items: baseline; padding-block: var(--s2); min-height: 0; }
+  .yr-dates li + li { border-block-start: 1px solid var(--line); }
+}
+
+/* ---------- The ledger ---------- */
+.yr-moment { display: grid; gap: 0 var(--s6); border-block-start: 2px solid var(--rule); }
+.yr-moment + .yr-moment { margin-block-start: var(--s5); }
+.yr-moment > h2 { margin: 0; padding-block: var(--s4); font-family: var(--body); font-size: var(--text-sm); font-weight: 700; line-height: 1.4; letter-spacing: 0; }
+@media (min-width: 60rem) { .yr-moment { grid-template-columns: 11rem minmax(0, 1fr); } .yr-moment > h2 { position: sticky; top: var(--s4); align-self: start; } }
+
+.yr-row { border-block-start: 1px solid var(--line); scroll-margin-block-start: var(--s5); }
+.yr-row:first-child { border-block-start: 0; }
+.yr-row > summary { position: relative; padding-block: var(--s4); padding-inline-end: var(--s7); list-style: none; cursor: pointer; }
+.yr-row > summary::-webkit-details-marker { display: none; }
+.yr-row > summary::after { content: ''; position: absolute; inset-inline-end: var(--s3); top: 2.25rem; width: 0.625rem; height: 0.625rem; border: solid var(--accent); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform 0.18s var(--ease); }
+.yr-row[open] > summary::after { transform: translateY(0.25rem) rotate(225deg); }
+.yr-row h3 { display: grid; gap: var(--s1); margin: 0; font-weight: 400; letter-spacing: 0; }
+.yr-ask { font-family: var(--body); font-size: var(--text-sm); line-height: 1.4; color: var(--muted); }
+.yr-short { font-family: var(--display); font-size: clamp(1.25rem, 2vw, 1.5625rem); font-weight: 600; line-height: 1.25; letter-spacing: -0.012em; text-wrap: pretty; }
+.yr-row > summary:hover .yr-short { color: var(--accent); }
+
+.yr-onward { display: grid; gap: 0.125rem; padding-block: var(--s4); border-block-start: 1px solid var(--line); text-decoration: none; }
+.yr-onward strong { color: var(--accent); }
+.yr-onward > span { font-size: var(--text-sm); color: var(--muted); }
+.yr-onward:hover strong { text-decoration: underline; }
+.yr-body { padding-block: var(--s2) var(--s6); }
+.yr-part { display: grid; gap: var(--s4) var(--s6); }
+.yr-part + .yr-part { margin-block-start: var(--s5); border-block-start: 1px solid var(--line); padding-block-start: var(--s5); }
+@media (min-width: 60rem) { .yr-part { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .yr-part.is-alone { grid-template-columns: minmax(0, 1fr); } }
+.yr-plain > * { margin-block: 0; max-width: 60ch; }
+.yr-plain > * + * { margin-block-start: var(--s3); }
+.yr-plain h4 { font-family: var(--body); font-size: var(--text-base); font-weight: 700; line-height: 1.35; }
+.yr-plain p { overflow-wrap: anywhere; font-size: 1.0625rem; line-height: 1.55; }
+.yr-plain ul { padding: 0; list-style: none; }
+.yr-plain li { position: relative; padding-inline-start: 1.125rem; font-size: 1.0625rem; line-height: 1.5; }
+.yr-plain li + li { margin-block-start: var(--s2); }
+.yr-plain li::before { content: ''; position: absolute; inset-inline-start: 0; top: 0.75em; width: 0.5rem; height: 2px; background: var(--tick); }
+.yr-plain details > summary { display: inline-flex; align-items: center; min-height: var(--control); color: var(--accent); font-size: var(--text-sm); font-weight: 600; cursor: pointer; list-style: none; text-decoration: underline; text-underline-offset: 0.2em; }
+.yr-plain details > summary::-webkit-details-marker { display: none; }
+.yr-plain details[open]:not(.yr-full) > summary { display: none; }
+.yr-full p { margin: 0 0 var(--s3); font-size: var(--text-sm); color: var(--muted); }
+.yr-law { display: grid; gap: var(--s5); align-content: start; }
+.yr-law figure { margin: 0; padding-inline-start: var(--s4); border-inline-start: 2px solid var(--accent); }
+.yr-law blockquote { margin: 0; padding: 0; border: 0; font-size: var(--text-sm); line-height: 1.6; color: var(--ink); overflow-wrap: anywhere; }
+.yr-law blockquote::before { content: '“'; }
+.yr-law blockquote::after { content: '”'; }
+.yr-law figcaption { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s3); margin-block-start: var(--s2); font-size: var(--text-xs); color: var(--muted); }
+.yr-law figcaption a { color: var(--accent); overflow-wrap: anywhere; }
+.yr-copy { appearance: none; min-height: 1.75rem; padding: 0; border: 0; background: none; color: var(--muted); font: inherit; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
+.yr-copy:hover { color: var(--accent); }
+.yr a.yr-read { color: var(--accent); }
+.yr-more { margin: var(--s5) 0 0; }
+.yr-more a { color: var(--accent); font-weight: 600; font-size: var(--text-sm); }
+
+.yr-silent p { margin: 0; padding-block: var(--s4) var(--s2); max-width: 66ch; }
+.yr-silent ul { margin: 0; padding-inline-start: 1.1em; }
+.yr-silent li { padding-block: var(--s1); }
+.yr-silent a { color: var(--accent); }
+
+.yr-also ul { display: grid; gap: 0 var(--s6); margin: 0; padding: 0; list-style: none; }
+.yr-also a { display: grid; gap: 0.125rem; padding-block: var(--s4); text-decoration: none; }
+.yr-also strong { color: var(--accent); }
+.yr-also span { font-size: var(--text-sm); color: var(--muted); }
+.yr-also a:hover strong { text-decoration: underline; }
+@media (min-width: 48rem) { .yr-also ul { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 47.99rem) { .yr-also li + li { border-block-start: 1px solid var(--line); } }
+.yr-short.long { font-size: clamp(1.125rem, 1.5vw, 1.25rem); line-height: 1.35; }
+
+/* ---------- A rule that has run out ---------- */
+.yr-row.is-expired { --gone: #c4122f; margin-block: var(--s3); padding-inline-start: var(--s5); border: 1px solid var(--line); border-inline-start: 0.75rem solid transparent; border-image: repeating-linear-gradient(135deg, var(--gone) 0 5px, transparent 5px 10px) 0 0 0 12 / 0 0 0 0.75rem; }
+.yr-row.is-expired + .yr-row:not(.is-expired) { border-block-start: 0; }
+.yr-gone { display: inline-flex; width: fit-content; white-space: nowrap; align-items: stretch; justify-self: start; margin-block: var(--s2); border: 2px solid var(--gone); }
+.yr-gone b { padding: 0.15rem 0.75rem 0.25rem; background: var(--gone); color: var(--bg); font: 700 1.75rem/1.15 var(--display); letter-spacing: -0.03em; } .yr-gone time { align-self: center; padding: 0.15rem 0.75rem; font: 600 1.125rem/1.2 var(--display); }
+.yr-said { font-size: var(--text-sm); color: var(--muted); } .is-expired .yr-short { font-size: clamp(1.125rem, 1.5vw, 1.25rem); font-weight: 500; }
+.yr-ran { margin-block: 0 var(--s4); }
+@media (max-width: 800px) { .yr-gone b { font-size: 1.375rem; padding-inline: 0.6rem; } .yr-gone time { font-size: 1rem; padding-inline: 0.6rem; } .yr-row.is-expired { padding-inline-start: var(--s4); } }
+@media screen { :root[data-theme='dark'] .yr-row.is-expired { --gone: #ff6b74; }}
+.yr-fed { display: inline-block; margin-inline-end: 0.35rem; padding: 0.05rem 0.5rem; border: 1px solid currentColor; border-radius: var(--r-xs); color: var(--accent); font-size: 0.9375rem; font-weight: 700; }

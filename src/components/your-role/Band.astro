@@ -1,0 +1,29 @@
+---
+/** The dark top of a role page: which state, which job, and one picture. Both lists are the browser's own popovers, full of links, so they work with no script. */
+import { GROUPS, ROLE_HOME, nameOf, rolePath, rolesIn, statesOf, theOf } from '../../lib/your-role';
+import { jobName } from '../../lib/your-role-pictures';
+import { PLACES } from '../../lib/patient-happened';
+interface Props { code: string; role?: string; centers?: readonly { k: string; n: string; c: string }[] }
+const { code, role, centers } = Astro.props;
+const states = role ? statesOf(role) : PLACES.map((p) => p.code.toUpperCase());
+const jobs = rolesIn(code);
+const to = (c: string): string => (role ? rolePath(role, c) : `${ROLE_HOME}states/${c.toLowerCase()}/`);
+---
+<div class="rb">
+  <div class="wrap">
+    <nav class="rb-top" aria-label="Your role and state">
+      <a class="rb-home" href={ROLE_HOME}><span aria-hidden="true">←</span> The map</a>
+      <button type="button" class="rb-state" popovertarget="rb-states" aria-label={`${nameOf(code)}. Change the state`}>{nameOf(code)}</button>
+      <button type="button" class="rb-state rb-job" popovertarget="rb-jobs" aria-label={role ? `${jobName(role)}. Change the job` : undefined}>{role ? jobName(role) : 'Pick your job'}</button>
+      {role && <a class="rb-over" href={`${ROLE_HOME}states/${code.toLowerCase()}/`}>All of {theOf(code)}</a>}
+      {centers && centers.length > 0 && <label class="rb-at" data-nu-pick data-st={code.toLowerCase()} data-role={role} hidden><span class="vh">Your health center</span><select><option value="">Pick your health center</option>{centers.map((c) => <option value={c.k}>{c.n}, {c.c}</option>)}</select></label>}
+    </nav>
+    <div class="rb-panel" id="rb-states" popover role="dialog" aria-label="Change the state">
+      <ul>{states.map((c) => <li><a href={to(c)} aria-current={c === code ? 'true' : undefined}>{nameOf(c)}</a></li>)}</ul>
+    </div>
+    <div class="rb-panel rb-jobs" id="rb-jobs" popover role="dialog" aria-label="Change the job">
+      {GROUPS.map(([id, name]) => { const list = jobs.filter((r) => r.group === id); return list.length > 0 && <section><h2>{name}</h2><ul>{list.map((r) => <li><a href={rolePath(r.slug, code)} aria-current={r.slug === role ? 'page' : undefined}>{r.job}</a></li>)}</ul></section>; })}
+    </div>
+    <slot />
+  </div>
+</div>

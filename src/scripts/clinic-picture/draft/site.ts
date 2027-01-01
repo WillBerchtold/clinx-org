@@ -128,9 +128,9 @@ function workRuleOf(state: string): SiteFigures['workRule'] {
   const page = ownPage(s);
   const tracker = sourceOf('tracker');
   const by = [page && `${page.label}${page.day ? `, ${ourDays(formatDay(page.day))}` : ''}`, (s.said_by === 'tracker' || !page) && `${tracker.who}, ${tracker.label}, ${ourDays(formatDay(tracker.day))}`].filter(Boolean).join('; ');
-  const more = [!reaches && says, asked && full(ourDays(stateSentence(s))).slice(says.length).trim(), full(ourDays(laterStartSentence(s))), ourDays(checkSentence())].filter(Boolean).join(' ');
+  const more = [!reaches && says, asked && full(ourDays(stateSentence(s))).slice(says.length).trim(), full(ourDays(laterStartSentence(s))), ourDays(checkSentence(s))].filter(Boolean).join(' ');
   // The first sentence is the one of the site's insurance page.
-  const what = 'Under a 2025 law, many adults will have to show work, school or service to have Medicaid.';
+  const what = 'Under a 2025 law, many adults must show work, school or service to have Medicaid.';
   return { text: reaches ? `${what} ${says}` : '', by: `${sourceOf('law').label}; ${by}`, more, urls: [SITE + statePagePath(state), ...(page ? [page.url] : [])] };
 }
 

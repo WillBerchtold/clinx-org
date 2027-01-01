@@ -97,7 +97,7 @@ const sheets: readonly Sheet[] = [
     staff: {
       say: [SAY_WRITE, '“Ask HR who the plan administrator is. That’s who gets the letter.”'],
       who: [
-        { ask: 'Mental health and addiction criteria', can: 'A plan provider can too. Some small plans are exempt.', rules: [cfr(29, 2590, '712', '(d)(1), (f)(1)')] },
+        { ask: 'Mental health and addiction criteria', can: 'The patient can ask for them, and so can a plan provider. Some small plans are exempt.', rules: [cfr(29, 2590, '712', '(d)(1), (f)(1)')] },
         { ask: 'Plan documents', can: 'A participant or beneficiary, in writing to the administrator.', rules: [usc(29, '1024', '(b)(4)')] },
       ],
       dont: [DONT_ALL, 'Don’t promise the documents in 30 days, or a penalty. A court decides.'],

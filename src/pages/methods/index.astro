@@ -45,6 +45,7 @@ import { REPORTING_LAWS_PATH, reportingLaws } from '../../lib/reporting-laws';
 import { MIN_PRESCRIPTIONS, filerWays, tablesThat } from '../../lib/ohio-ways';
 import { totalsViewFor } from '../../lib/data';
 import nadac from '../../data/nadac/about.json';
+import { asOf as rulesOn } from '../../data/your-role/state-answers.json';
 
 // Where a contract pharmacy is: the laws that keep their definition of a pharmacy in another section, read and not read.
 const defined = definitions();
@@ -169,12 +170,13 @@ const side = {
       ],
     },
     { label: 'AI in Healthcare', links: [{ href: '#ai-labels', label: 'How the labels are made' }] },
+    { label: 'Jobs and patients', links: [{ href: '#jobs-and-patients', label: 'How the pages are made' }] },
     { label: 'Federal bills', links: [{ href: '#congress-119', label: 'The 119th Congress' }] },
     { label: 'Tools', links: [{ href: '#pharmacy-payments', label: 'Pharmacy Payments' }] },
     { label: 'All ClinX data', links: [{ href: '#fetching', label: 'How ClinX fetches public files' }] },
   ],
 };
-// The twelve parts the opening paragraph names, in its order, for the bar on a narrow window.
+// The thirteen parts the opening paragraph names, in its order, for the bar on a narrow window.
 const parts = [
   { id: numbered[0]?.id ?? '', label: '340B Scorecard' },
   { id: 'ohio', label: "Ohio's workbooks" },
@@ -185,6 +187,7 @@ const parts = [
   { id: 'pharmacy-reach', label: 'The 340B registry' },
   { id: 'health-centers', label: 'Health centers' },
   { id: 'ai-labels', label: 'AI tool labels' },
+  { id: 'jobs-and-patients', label: 'Clinic jobs and patients' },
   { id: 'congress-119', label: 'The 119th Congress' },
   { id: 'pharmacy-payments', label: 'Pharmacy Payments' },
   { id: 'fetching', label: 'How ClinX fetches public files' },
@@ -224,7 +227,7 @@ const ohioEstimates = estimates(ohioFilers());
   <KSection id="parts" title="What is on this page">
   <div class="k-prose">
     <p>
-      This page has twelve parts. The first is the 340B dataset's methods file, drawn from <a href={docSource.href}>{docSource.label}</a> when the site is built; its words are the dataset's. The second says how ClinX adds up Ohio's workbooks, the third how it reads Indiana's report, the fourth how it sets Minnesota's two years side by side, the fifth what ClinX counts as a penalty in a reporting law, the sixth how it sorts states by two kinds of law, the seventh how it tells where a contract pharmacy is, the eighth how the health centers pages are made, the ninth how the AI tool labels are made, the tenth how the bills of the 119th Congress are counted, the eleventh how Pharmacy Payments compares a claims file with Medicaid's public price, and the last how ClinX fetches public files.
+      This page has thirteen parts. The first is the 340B dataset's methods file, drawn from <a href={docSource.href}>{docSource.label}</a> when the site is built; its words are the dataset's. The second says how ClinX adds up Ohio's workbooks, the third how it reads Indiana's report, the fourth how it sets Minnesota's two years side by side, the fifth what ClinX counts as a penalty in a reporting law, the sixth how it sorts states by two kinds of law, the seventh how it tells where a contract pharmacy is, the eighth how the health centers pages are made, the ninth how the AI tool labels are made, the tenth how the pages for clinic jobs and for patients are made, the eleventh how the bills of the 119th Congress are counted, the twelfth how Pharmacy Payments compares a claims file with Medicaid's public price, and the last how ClinX fetches public files.
     </p>
   </div>
   {intro && <KDoc id="doc-intro" blocks={intro.blocks} file={DOC_FILE} source={docSource} />}
@@ -537,7 +540,7 @@ const ohioEstimates = estimates(ohioFilers());
         The <a href={`${HC_HOME}work-rule/`}>work rule pages</a> take one line from each health center's latest report: patients aged 18 or older whose main insurance was Medicaid (Table 4, line 8, column b). ClinX adds the lines up by state and works out each share of all patients. A line a health center left empty is shown as no entry, and is in no total. A test counts every total a second time from other lines of the same reports.
       </p>
       <p>
-        Where each state stands is kept in one small file with the day it was checked. The choice on the federal pause comes from the state's own page where that page says it, and otherwise from KFF's tracker; each state's page says which. Any words quoted from a state are copied from its page. Every page gives the day of that check, and every sentence about a state is written to stay true after it.
+        Where each state stands is kept in one small file with the day that state was last checked. Where a state's page could not be opened again, its earlier day stays. The choice on the federal pause comes from the state's own page where that page says it, and otherwise from KFF's tracker; each state's page says which. Any words quoted from a state are copied from its page. Every page gives the day of that check, and every sentence about a state is written to stay true after it.
       </p>
     </div>
   </KSection>
@@ -571,6 +574,26 @@ const ohioEstimates = estimates(ohioFilers());
       </p>
       <p>
         ClinX will recheck every maker's documents each month, and note the date if one has changed or is no longer posted. It corrects errors, and posts a maker's response of up to 150 words, within five business days. Changes and responses are shown in the label's own record. A correction that a maker or a reader asked for is also listed in the <a href="/corrections/">corrections log</a>. Anyone can report a mistake through the <a href="/contact/">contact form</a>.
+      </p>
+    </div>
+  </KSection>
+
+  <KSection id="jobs-and-patients" title="How the pages for clinic jobs and for patients are made" meta="State rules">
+    <div class="k-prose">
+      <p>
+        <a href="/your-role/">What is your role?</a> and <a href="/patients/what-happened/">What happened?</a> rest on state statutes, rules and agency documents, and on federal rules. A state’s answer is a short sentence in ClinX’s words, tied to the law it comes from. On a job’s page the passage opens under the answer, with its citation and a link. On a patient’s page the citations stand together under the state’s rules.
+      </p>
+      <p>
+        The state rules are given as of {formatDate(rulesOn)}. A change already passed is listed with the day it starts. Where a rule has more to it than a sentence can hold, the page names the office that decides. Medicaid’s rules for paying health centers come from the <a href="/health-centers/medicaid/">Medicaid pages</a>, and 340B laws and bills from the tables on this site.
+      </p>
+      <p>
+        One question put to every state counts each state and the District of Columbia once, under the answer its law gives. The shade on the map is that answer, and a click opens the rule it was drawn from.
+      </p>
+      <p>
+        A patient’s deadline, steps and calls follow the kind of insurance, by the rules on the <a href="/patients/">pages for patients</a>. State insurance rules are added for a plan a person bought, or a job plan that buys insurance. A job plan that pays claims itself follows federal rules.
+      </p>
+      <p>
+        Figures about clinics come from health centers’ reports to HRSA, and the sliding fee from the federal poverty guidelines and HRSA’s Compliance Manual. What a person picks or types on these pages stays in the browser.
       </p>
     </div>
   </KSection>

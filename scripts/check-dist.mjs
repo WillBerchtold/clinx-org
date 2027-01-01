@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isDraftData, isStateRulesData } from './data-scripts.mjs';
 import { csvRows } from './hc/medicaid.mjs';
 import { printedHcWords, withoutPrintedHcWords } from './hc/printed-words.mjs';
 import { SECURITY_TXT_PATH, securityTxtProblems, securityTxtSiteLinks } from './security-txt.mjs';
@@ -103,6 +104,7 @@ const PRINTED_LABELS = [
   // The VA's own test for community care, 38 CFR 17.4010(a)(5), which a patient has to name to use it.
   { page: '/patients/care-interrupted/index.html', phrase: 'in your best medical interest' },
   { page: '/patients/no-doctor-in-time/index.html', phrase: 'in your best medical interest' },
+  { page: '/patients/what-happened/out-of-network/index.html', phrase: 'in your best medical interest' },
   { page: '/ai/labels/abridge/index.html', phrase: 'pay the award, its last offer or $1,000, whichever is highest' },
 ];
 // A bill's own words (its title, the passage quoted from its text, its latest step, its sponsor) are shown as the
@@ -166,11 +168,21 @@ const PRINTED_MEDICAID_WORDS = existsSync(medicaidFile)
       .flatMap((words) => [words, escapeHtml(words)])
       .sort((a, b) => b.length - a.length)
   : [];
+// The role pages and the patient pages under "What happened?" print the words of state laws and what each says, from
+// src/data/your-role/, and a few answers from the Medicaid and 340B files. Where one holds a word this check bans,
+// exactly that text, whole or one sentence of it, is let through on those pages alone.
+const ROLE_PAGES = /^\/(?:your-role|patients\/what-happened)\//;
+const roleFolder = join(root, 'src', 'data', 'your-role');
+const roleTexts = [];
+const gather = (value) => { if (typeof value === 'string') roleTexts.push(value); else if (value && typeof value === 'object') Object.values(value).forEach(gather); };
+if (existsSync(roleFolder)) for (const file of [...readdirSync(roleFolder).filter((f) => f.endsWith('.json')).map((f) => join(roleFolder, f)), join(root, 'src', 'data', 'health-centers', 'medicaid', 'by-hand.json'), join(root, 'src', 'data', 'dataset', '340b-state-laws.json')]) gather(JSON.parse(readFileSync(file, 'utf8')));
+if (existsSync(medicaidFile)) gather(csvRows(readFileSync(medicaidFile, 'utf8')));
+const PRINTED_ROLE_WORDS = [...new Set([...roleTexts.flatMap((words) => [words, ...words.split(/(?<=[.;])\s+/)]).filter((words) => BANNED_WORDS.test(words)).flatMap((words) => [words, escapeHtml(words)])])].sort((a, b) => b.length - a.length);
 // The site's own way back to the start of a page. It is a navigation label on every page, never a word about a filer.
 const NAV_LABELS = ['Back to top'];
 // Three federal offices that take a patient's complaint or request by email, shown only on the help pages for patients and staff.
 const AGENCY_ADDRESSES = ['FEHB@opm.gov', 'NonFed@cms.hhs.gov', 'VHAHAC.preauthorizationFM@va.gov'];
-const HELP_PAGES = /^\/(patients|for-clinics)\//;
+const HELP_PAGES = /^\/(patients|for-clinics|your-role\/prior-auth)\//;
 // The mailboxes HRSA's page on the 340B rebate pilot gives for each approved plan and for a denial, shown only on the
 // page about the pilot. tests/rebate-pilot.test.ts holds this list to the plans in src/lib/pilot.ts.
 const PILOT_ADDRESSES = [
@@ -178,6 +190,8 @@ const PILOT_ADDRESSES = [
   'BMSRebateModel@bms.com', 'US.340B@gsk.com', '340Brebate@merck.com', 'Pfizer340BRebates@pfizer.com', 'Teva340B@tevapharm.com',
 ];
 const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g;
+// The state offices' own addresses inside an answer, read from the same files and let through on the same pages.
+const OFFICE_ADDRESSES = new Set(roleTexts.flatMap((words) => words.match(EMAIL) ?? []));
 // The one address the site prints: ClinX's own contact address. Any other address on a page is a failure.
 const CONTACT_ADDRESS = 'will@clinx.org';
 
@@ -381,7 +395,7 @@ for (const file of htmlFiles) {
   if (!sawDescription) fail(page, 'no meta description');
   if (!sawLang) fail(page, 'html lang is not "en"');
   if (tables !== captions) fail(page, `${tables} tables but ${captions} captions`);
-  const strayAddresses = (source.match(EMAIL) ?? []).filter((address) => address !== CONTACT_ADDRESS && !(HELP_PAGES.test(page) && AGENCY_ADDRESSES.includes(address)) && !(page === '/rebate-pilot/index.html' && PILOT_ADDRESSES.includes(address)));
+  const strayAddresses = (source.match(EMAIL) ?? []).filter((address) => address !== CONTACT_ADDRESS && !(HELP_PAGES.test(page) && AGENCY_ADDRESSES.includes(address)) && !(ROLE_PAGES.test(page) && OFFICE_ADDRESSES.has(address)) && !(page === '/rebate-pilot/index.html' && PILOT_ADDRESSES.includes(address)));
   if (strayAddresses.length > 0) fail(page, `contains an email address other than ${CONTACT_ADDRESS}`);
 
   const text = noComments
@@ -414,6 +428,9 @@ for (const file of htmlFiles) {
   }
   if (page.startsWith('/health-centers/medicaid/')) {
     for (const words of PRINTED_MEDICAID_WORDS) checked = checked.replaceAll(words, ' ');
+  }
+  if (ROLE_PAGES.test(page)) {
+    for (const words of PRINTED_ROLE_WORDS) checked = checked.replaceAll(words, ' ');
   }
   checked = withoutPrintedHcWords(page, checked, PRINTED_HC_WORDS);
   for (const label of NAV_LABELS) checked = checked.replaceAll(label, ' ');
@@ -455,13 +472,6 @@ for (const file of files.filter((f) => /\.(js|html|css)$/.test(f))) {
 
 /** The names a Word file must carry in its properties and settings. */
 const WORD_FORMAT_NAMES = new Set(['http://purl.org/dc/elements/1.1/', 'http://purl.org/dc/terms/', 'http://schemas.microsoft.com/office/word']);
-/** The data of a health center's Word draft: "export default" and one JSON value. Such a file holds no code, so it can call nothing. */
-function isDraftData(name, js) {
-  const body = /^\/health-centers\/picture\/[0-9a-z]+\.draft\.js$/.test(name) ? /^export default (\{[^]*\});\n$/.exec(js) : null;
-  if (!body) return false;
-  try { JSON.parse(body[1]); return true; } catch { return false; }
-}
-
 // Scripts: nothing on this site may connect anywhere. The one exception is the demo's
 // "Try to send something" button: a single request to a reserved address that the policy refuses.
 for (const file of files.filter((f) => f.endsWith('.js'))) {
@@ -483,7 +493,7 @@ for (const file of files.filter((f) => f.endsWith('.js'))) {
   const isDemo = /\/_astro\/demo\.[^/]*\.js$/.test(name);
   if (calls > (isDemo ? 1 : 0)) fail(name, `script has ${calls} network call(s)`);
   if (isDemo && calls === 1 && !/fetch\(\s*[`'"]https:\/\/example\.invalid\//.test(js)) fail(name, 'the demo\'s one network call does not go to the reserved address');
-  if (js.includes('://') && isDraftData(name, js)) continue; // The draft prints the addresses of its sources.
+  if (js.includes('://') && (isDraftData(name, js) || isStateRulesData(name, js))) continue; // Data, not code: it prints the addresses of its sources.
   for (const m of js.matchAll(/https?:\/\/[^\s`'"\\)]+/g)) {
     // Two kinds of address are names and are never fetched: the web's own format names (w3.org) and
     // the names the Excel file format requires inside every workbook (schemas.openxmlformats.org).

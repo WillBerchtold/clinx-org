@@ -217,7 +217,8 @@ function looseHits(items: readonly Prepared[], text: string): Hit[] {
 /** The searches we expect most, and the pages that answer each, the main one first. Any words of the same meaning ask the same. */
 export const LEADS: readonly { asks: readonly string[]; opens: readonly string[] }[] = [
   { asks: ['contract pharmacy', 'contract pharmacy law'], opens: ['/laws/contract-pharmacy/', '/laws/delivery-and-payment/', '/laws/when-broken/'] },
-  { asks: ['denial', 'claim denial', 'ai denial', 'ai claim denial', 'insurance denial', 'insurance claim denial', 'ai insurance denial', 'prior authorization'], opens: ['/ai/'] },
+  { asks: ['denial', 'claim denial', 'insurance denial', 'insurance claim denial'], opens: ['/patients/what-happened/claim-denied/', '/ai/', '/patients/what-happened/care-refused/'] },
+  { asks: ['ai denial', 'ai claim denial', 'ai insurance denial', 'ai insurance claim denial', 'prior authorization'], opens: ['/ai/', '/patients/what-happened/claim-denied/', '/patients/what-happened/care-refused/'] },
   { asks: ['profit', 'hospital profit', 'clinic profit'], opens: ['/scorecard/'] },
   { asks: ['rebate', 'rebate pilot', 'rebate model'], opens: ['/rebate-pilot/', '/tools/rebate-cash/'] },
   { asks: ['deadline', 'report deadline'], opens: ['/scorecard/reporting-laws/', '/calendar/'] },

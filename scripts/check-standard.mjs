@@ -15,6 +15,7 @@
 //        a date the data sets (dataDates); that part must be the date in the copied tables the pages
 //        were built from (src/data/bills/), digit for digit. A row marked live holds words made from the
 //        daily tables: when they move it is printed and does not fail.
+//        A page off the kit may have a table too; its rows are then held to it in the same way.
 //        An outside document on a page (KDoc, marked data-k-doc with its file's path) keeps its own
 //        figures and phrases; a guard compares its text with the file (docProblems: what it sees and what it does not).
 //        A quotation (KQuote, marked data-k-quote with its document's address) keeps its own figures,
@@ -137,7 +138,13 @@ for (const file of walk(dist, (p) => p.endsWith('.html')).sort()) {
   if (url === STANDALONE) continue;
   // Every page of the site, on the kit or not: what a screen reader and a voice command go by.
   for (const message of accessProblems(html)) fail(url, message);
-  if (type === undefined) continue;
+  if (type === undefined) {
+    // A page off the kit needs no table. Where one covers it, its rows are held to the page as a kit page's are.
+    const own = coveredBy(url);
+    if (own.length > 1) fail(url, `covered by more than one claims table (${own.map((t) => t.name).join(', ')})`);
+    for (const t of own) if ((t.pages ?? []).includes(url)) t.kept.push({ url, html });
+    continue;
+  }
   pages.push({ url, type, side: hasSidePanel(html), wide: isWidePage(html) });
   // The bar of parts: read from the sections, read from the side panel, and kept off the page with its own bar.
   const bar = { '/search/': true, '/methods/': false, '/ai/policy/': false }[url];
@@ -165,7 +172,7 @@ const dates = dataDatesOf({ bills: retrievedOf('src/data/bills/340b-bills.json')
 for (const t of tables) {
   const where = `reviews/claims-tables/${t.name}`;
   if (!Array.isArray(t.pages) || t.pages.length === 0) fail(where, 'names no page ("pages": the built pages its rows are checked against)');
-  for (const url of t.pages ?? []) if (!t.kept.some((p) => p.url === url)) fail(where, `names ${url}, which is not a built kit page it covers`);
+  for (const url of t.pages ?? []) if (!t.kept.some((p) => p.url === url)) fail(where, `names ${url}, which is not a built page it covers`);
   const moved = [];
   for (const message of claimsTableProblems(t, t.kept, dates, moved)) fail(where, message);
   for (const message of moved) console.log(`check-standard: moved with the data, ${where}: ${message}`);

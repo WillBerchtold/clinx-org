@@ -1,0 +1,10 @@
+---
+/** One set of a state's rules in full, as src/scripts/state-rules.ts draws it on the patient pages. */
+import type { StateRules } from '../../lib/patient-rule-sets';
+import { telHref } from '../../lib/patient-types';
+interface Props { rules: StateRules }
+const { rules: r } = Astro.props;
+---
+<div class="wh-told">{r.told.map((t) => <div><h3>{t.federal && <b>Federal</b>} {t.ask}</h3><p>{t.say}</p>{t.more && <p>{t.more}</p>}{t.tel?.map((c) => <p class="wh-ring">{c.who && <span>{c.who}</span>}<a href={telHref(c.n)}>{c.n}</a></p>)}{t.form && <p><a href={t.form}>Complain online</a></p>}</div>)}</div>
+{r.later.length > 0 && <div class="wh-next"><h3>Dates to know</h3>{r.later.map((x) => <p>{x}</p>)}</div>}
+<details class="wh-more"><summary>The laws behind this</summary><ul class="wh-cites">{r.laws.map((l) => <li>{l.href ? <a href={l.href}>{l.cite}</a> : l.cite}</li>)}</ul></details>

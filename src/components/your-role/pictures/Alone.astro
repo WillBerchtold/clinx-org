@@ -1,0 +1,19 @@
+---
+/** A clinician's working life in one bar: the stretch under an agreement, then the stretch alone. Not to scale. */
+interface Props { /** Where the law qualifies an agreement that never ends. */ title?: string | undefined; bar?: string | undefined; first: string; how: string; about: 'practice' | 'prescribe'; drugs: boolean; ask: string; short: string; job: string; pa?: boolean }
+const { title: named, bar, first, how, about, drugs, ask, short, job, pa = false } = Astro.props;
+const never = first === '' && !drugs, now = first === 'none';
+const title = named ? named : drugs ? 'Controlled drugs need a doctor’s sign-off'
+  : never ? (pa ? 'You always work with a doctor' : about === 'prescribe' ? 'You always prescribe under an agreement' : 'You always work under an agreement')
+  : now ? (pa ? 'No written agreement in most settings' : `You ${about} on your own`)
+  : pa ? 'When you can work with no agreement' : `When you can ${about} on your own`;
+---
+<div class="pic al">
+  <h1 class="pic-h"><small>{job}</small> {title}</h1>
+  <div class="al-bar" aria-hidden="true">
+    {!now && <span class:list={['with', { never }]}>{drugs ? <><strong>Schedules 2 to 5</strong> with a doctor’s written authorization</> : never ? bar ? bar : (pa ? 'With an agreement, or supervised' : 'With an agreement') : <><strong>{first}</strong> {how}</>}</span>}
+    {!never && <span class="own">{drugs ? 'Everything else on your own' : pa ? 'With no agreement' : 'On your own'}</span>}
+  </div>
+  {!drugs && <p class="al-ends" aria-hidden="true"><span>Your first day</span><span>Your whole career</span></p>}
+  <p class="pic-say">{ask} <a href="#agreement">{short}</a></p>
+</div>

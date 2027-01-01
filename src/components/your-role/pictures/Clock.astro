@@ -1,0 +1,38 @@
+---
+/** How long an insurer has, drawn to scale: a day is the same width on every line. */
+import { lateOf, type Pay } from '../../../lib/your-role-pictures';
+import { atX, wide } from '../../../lib/your-role-scale';
+interface Props { pay: Pay; job: string; /** The answer's own first line. */ say: string }
+const { pay, job, say } = Astro.props;
+const END = pay.gap ? 400 : 120;
+const w = (d: number): number => (d / END) * 100;
+const ticks = pay.gap ? [0, 90, 180, 270, 365] : [0, 30, 60, 90];
+const from = pay.then ?? pay.days;
+---
+<div class="pic ck">
+  <header class="pic-head"><h1><small>{job}</small> Who is late, and since when</h1>
+    <div class="ck-ask" data-ck-ask hidden data-law={JSON.stringify(lateOf(pay))}>{pay.late && !pay.rises && <label>Claim amount <input type="text" inputmode="decimal" placeholder="$" data-ck-amount /></label>}<label>{pay.gap ? 'Date of the visit or the claim' : 'Date it got the claim'} <input type="date" data-ck-start /></label></div></header>
+  <p class="ck-owes" data-ck-owes aria-live="polite" hidden></p>
+  <div class="ck-chart">
+    <ol class="ck-axis" aria-hidden="true">{ticks.map((d) => <li class={atX(w(d))}><b data-day={d}>Day {d}</b></li>)}</ol>
+    <section class="ck-row">
+      <h2>Private insurer <small>{pay.from}{pay.then && `. Day ${pay.then} ${pay.longer}`}</small></h2>
+      <div class="ck-track">
+        <a class={`b pay ${atX(0)} ${wide(w(pay.days))}`} href="#pay-days"><span class="v">{pay.days}<span class="vh"> days to pay or deny</span></span></a>
+        {pay.then && <span class={`b more ${atX(w(pay.days))} ${wide(w(pay.then - pay.days))}`}></span>}
+        <a class:list={['b', pay.late ? 'late' : 'nolate', atX(w(from)), wide(w(END - from))]} href="#pay-late"><span>{pay.late ? <>Late. It owes you <strong>{pay.late}</strong> {pay.per}{pay.rises && ', and rising'}</> : `Late. ${pay.note ?? 'The law sets no interest'}`}</span></a>
+      </div>
+      <p>{say}</p>
+    </section>
+    {pay.gap && (
+      <section class="ck-row">
+        <h2>Medicaid plan paid less <small>from the day of the visit</small></h2>
+        <div class="ck-track">
+          <a class={`b you ${atX(0)} ${wide(w(pay.gap.visit))}`} href="#managed-care"><span>You have <strong>{pay.gap.visit} days</strong> to claim the gap from the state</span></a>
+          <i class={atX(w(pay.gap.visit))}><em data-day={pay.gap.visit} data-pre="File before ">File before day {pay.gap.visit}</em></i>
+        </div>
+        <p>{pay.gap.say}</p>
+      </section>
+    )}
+  </div>
+</div>

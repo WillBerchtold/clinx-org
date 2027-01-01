@@ -1,0 +1,7 @@
+---
+/** A line of a sheet, with each phone number in it one tap to call and never broken across two lines. */
+import { telHref } from '../../lib/patient-types';
+interface Props { text: string }
+const bits = Astro.props.text.split(/(1-\d{3}-\d{3}-\d{4})/);
+---
+{bits.map((bit, i) => (i % 2 ? <a class="wh-num" href={telHref(bit)}>{bit}</a> : bit))}

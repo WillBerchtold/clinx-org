@@ -1,0 +1,120 @@
+---
+/** One happening: two questions on the left, and the steps for that insurance on the right. The stylesheet does the picking, so the page needs no script, and no answer leaves it. */
+import Base from '../../../../layouts/Base.astro';
+import Near from '../../../../components/patients/Near.astro';
+import Say from '../../../../components/patients/Say.astro';
+import StateRules from '../../../../components/patients/StateRules.astro';
+import StateName from '../../../../components/patients/StateName.astro';
+import '../../../../styles/what-happened.css';
+import { HAPPENED_PATH, HAPPENINGS, PLACES, NONE, dueOf, groupsOf, sourcesOf, stateCall } from '../../../../lib/patient-happened';
+import { FEWER, OWN, fewerOn } from '../../../../lib/patient-state-rules';
+import { telHref } from '../../../../lib/patient-types';
+export const getStaticPaths = () => HAPPENINGS.map((h) => ({ params: { what: h.slug } }));
+const h = HAPPENINGS.find((x) => x.slug === Astro.params.what)!;
+const groups = groupsOf(h);
+/** The insurance in the order of HRSA's table, where a group is one of its kinds. */
+const KIND: Record<string, number> = { [NONE]: 0, 'Medicaid or CHIP': 1, Medicare: 2, 'A job, or I bought it': 3 };
+const sheets = groups.flatMap((g) => g.kinds.map((k) => ({ ...k, due: dueOf(k.sheet), show: g.kinds.length > 1 ? `is-${k.at}` : `is-${g.at}` })));
+---
+
+<Base title={h.say} description={h.lead} bleed>
+  <div class="wh">
+   <div class="wh-band"><div class="wrap">
+    <a class="wh-back" href={HAPPENED_PATH}><span aria-hidden="true">←</span> What happened?</a>
+    <header class="wh-head">
+      <h1>{h.say}</h1>
+      <p>{h.lead}</p>
+      <p class="wh-911"><b>{h.from.urgent.strong}</b> {h.from.urgent.rest}</p>
+    </header>
+    <div class="wh-desk">
+      <div class="wh-ask">
+        <div class="wh-q">
+          <label for="wh-state">Where do you live?</label>
+          <select id="wh-state">
+            <option value="">Pick your state</option>
+            {PLACES.map((p) => <option value={p.code}>{p.name}</option>)}
+          </select>
+        </div>
+        <fieldset class="wh-q">
+          <legend>What insurance do you have?</legend>
+          {groups.map((g) => (
+            <div class="wh-group">
+              <label class="wh-pick"><input type="radio" name="group" id={g.at} data-kind={KIND[g.name]} /><span>{g.name}<small>{g.hint}</small></span></label>
+              {g.kinds.length > 1 && (
+                <div class={`wh-kinds in-${g.at}`} role="group" aria-label={`${g.name}: which kind?`}>
+                  {g.kinds.map((k) => (
+                    <label class="wh-pick"><input type="radio" name={g.at} id={k.at} data-own={g.at === 'g1' && OWN.includes(k.choice.id) ? '' : undefined} /><span>{k.choice.name}<small>{k.choice.hint}</small></span></label>
+                  ))}
+                </div>
+              )}
+            </div>
+          ))}
+        </fieldset>
+        <a class="wh-go" href="#steps">See your steps</a>
+      </div>
+
+      <div class="wh-when" id="steps" tabindex="-1">
+        <div class="wh-wait">
+          <p class="wh-wait-none">Pick your insurance. Your deadline, your steps and who to call show here.</p>
+          <p class="wh-wait-kind">Now pick which kind. The rules are different for each.</p>
+        </div>
+        {fewerOn(h).length > 0 && <div class="wh-own">{PLACES.filter((p) => fewerOn(h).includes(p.code.toUpperCase())).map((p) => <p class={`wh-here wh-fewer st-${p.code}`}><strong>Read your letter today</strong><span>Some plans in {p.the} may give only {FEWER[p.code.toUpperCase()]} days. Most must give 180. Ask even if the days have passed.</span></p>)}</div>}
+        {sheets.map(({ sheet, at, due, show }) => (
+          <div class={`wh-sheet ${show}`} data-due={due && due.count} data-unit={due?.unit}>
+            <h2 id={`${at}-h`}><span class="wh-by" data-due-by hidden>Your last day</span> <span class="wh-clock" data-due-figure>{sheet.clock.figure}</span> <span class="wh-clock-say">{due ? <>{due.say[0]}<span data-due-from>{due.say[1]}</span>{due.say[2]}</> : sheet.clock.say}</span></h2>
+            {due && <><label class="wh-date" data-due-ask hidden>{due.ask} <input type="date" /></label><div class="wh-left" data-due-left aria-live="polite" hidden><i></i><b></b></div><p class="wh-early" data-due-early hidden>Does your letter give an earlier date? Use that one.</p></>}
+          </div>
+        ))}
+      </div>
+    </div>
+   </div></div>
+
+    <div class="wrap wh-answer">
+        {sheets.map(({ sheet, at, show }) => (
+          <article class={`wh-sheet ${show}`} aria-labelledby={`${at}-h`}>
+            {sheet.facts && <div class="wh-facts"><h3>{sheet.facts.title}</h3><ul>{sheet.facts.lines.map((f) => <li><Say text={f.say} /></li>)}</ul></div>}
+            <h3>What to do</h3>
+            <ol class="wh-steps">
+              {sheet.steps.map((s) => <li><h4>{s.do}</h4><p><Say text={s.say} /> {s.link && <a href={s.link.href}>{s.link.label}</a>}</p></li>)}
+            </ol>
+            <div class="wh-help">
+            <div>
+            <h3>Who can help</h3>
+            <ul class="wh-calls">
+              {sheet.calls.map((c) => (
+                <li>
+                  <span class="wh-who">{stateCall(c.who) ? <><StateName /> {stateCall(c.who)}</> : c.who}{c.tel && c.say && <small>{c.say}</small>}</span>
+                  {c.tel ? <a class="wh-tel" href={telHref(c.tel)}>{c.tel}</a> : c.href ? <a href={c.href}>{c.say && stateCall(c.say) ? <><StateName /> {stateCall(c.say)}</> : c.say}</a> : c.say && <span class="wh-say">{c.say}</span>}
+                </li>
+              ))}
+            </ul>
+            </div>
+            <div>
+            {sheet.letter && (
+              <details class="wh-more">
+                <summary>Words you can send</summary>
+                <div><pre>{sheet.letter}</pre><button class="btn ghost" type="button" data-pt-copy hidden>Copy</button></div>
+              </details>
+            )}
+            <details class="wh-more">
+              <summary>The rules behind this</summary>
+              <ul class="wh-rules">{sourcesOf(sheet).map((x) => <li><span>{x.what}</span> <span>{x.rules.map((r, i) => <>{i > 0 && ', '}<a href={r.href}>{r.label}</a></>)}</span></li>)}</ul>
+            </details>
+            <button class="btn ghost wh-print" type="button" data-pt-print hidden>Print these steps</button>
+            </div>
+            </div>
+          </article>
+        ))}
+    <StateRules h={h} />
+    <Near />
+        {PLACES.filter((p) => p.centers > 0).map((p) => (
+          <p class={`wh-here st-${p.code}`}><span>Every health center in {p.the}</span> <a href={p.href}>See the list</a></p>
+        ))}
+    <footer class="wh-foot">
+      <p>If your letter gives a different deadline, follow the letter. This is general information, not legal or medical advice.</p>
+      <p>Your answers stay on this page. Nothing is saved or sent. Your state opens one list on this site, and a ZIP code opens another, picked by its first two numbers.{h.next && <> <a href={h.next.href}>{h.next.label}</a></>}</p>
+    </footer>
+    </div>
+  </div>
+  <script>import '../../../../scripts/patients'; import '../../../../scripts/what-happened'; import '../../../../scripts/state-rules'; import '../../../../scripts/near';</script>
+</Base>

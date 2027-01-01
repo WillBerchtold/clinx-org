@@ -1,0 +1,30 @@
+---
+/** A state's own page: its shape, its clinics, and one figure for each job. */
+import Base from '../../../../layouts/Base.astro';
+import Band from '../../../../components/your-role/Band.astro';
+import '../../../../styles/your-role-pictures.css';
+import '../../../../styles/your-role-jobs.css';
+import { GROUPS, roleOf } from '../../../../lib/your-role';
+import { PLACES } from '../../../../lib/patient-happened';
+import { figuresOf, nameOf, theOf } from '../../../../lib/your-role-pictures';
+import { shapeOf } from '../../../../lib/your-role-shape';
+import { longest as letters, tallOf } from '../../../../lib/your-role-scale';
+export const getStaticPaths = () => PLACES.map((p) => ({ params: { st: p.code } }));
+const place = PLACES.find((p) => p.code === Astro.params.st)!;
+const code = place.code.toUpperCase(), name = nameOf(code);
+const shape = shapeOf(code), figures = figuresOf(code);
+const longest = Math.max(...name.split(' ').map((w) => w.length));
+import { reported } from '../../../../lib/your-role-numbers';
+---
+<Base title={`Clinic rules in ${theOf(code)}`} description={`The ${name} rules that touch each job at a clinic.`} bleed>
+  <Band code={code}>
+    <div class={`po ${letters(longest)}`}>
+      <h1>{name}</h1>
+      <svg viewBox={shape.box} class={tallOf(shape.tall)} aria-hidden="true"><path d={shape.land} class="land" /><path d={shape.lines} class="county" /><path d={shape.dots} class="dots" stroke-width={shape.dot} /></svg>
+      <p>{reported(code)} Each dot is a place where a federally funded health center gives care. <a href={place.href}>See who they are</a></p>
+    </div>
+  </Band>
+  <div class="wrap po-groups">
+    {GROUPS.map(([id, group]) => <section><h2>{group}</h2><ul>{figures.filter((f) => roleOf(f.slug).group === id).map((f) => <li><a href={f.href}><small>{f.job}</small><strong>{f.big}</strong><span>{f.say}</span></a></li>)}</ul></section>)}
+  </div>
+</Base>

@@ -47,6 +47,7 @@ and the reviewer checks the list and the page against each other.
 
 - `covers` is the built pages the table speaks for: a path, or a path ending in `*` for everything
   under it. Every kit page must be covered by exactly one table.
+  A page off the kit may have a table too, and its rows are then checked against it in the same way.
 - `pages` is the pages its rows are checked against: every page of a small template, or the sample
   pages of a template that builds many.
 - A row is one factual statement: a figure, a count, a date, a name, what something does, what a
@@ -288,6 +289,15 @@ heading level is skipped.
 | `patients/index` | hub |
 | `patients/no-doctor-in-time/index` | tool |
 | `patients/plan-rules/index` | tool |
+| `patients/what-happened/index` | hub |
+| `patients/what-happened/[what]/index` | tool |
+| `patients/what-happened/cant-get-there/index` | tool |
+| `patients/what-happened/state-rules/[st]/index` | record |
+| `your-role/index` | hub |
+| `your-role/[role]/index` | hub |
+| `your-role/[role]/[st]/index` | record |
+| `your-role/questions/[q]/index` | report |
+| `your-role/states/[st]/index` | record |
 | `404` | story |
 | `about/index` | story |
 | `ai/index` | hub |

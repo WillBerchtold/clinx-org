@@ -1,0 +1,40 @@
+---
+/** One question of the job. The short answer is read with the row closed; the rule and its own words are one step in. */
+import Law from './Law.astro';
+import Points from './Points.astro';
+import { formatDay } from '../../lib/us-days';
+import type { Item } from '../../lib/your-role';
+interface Props { item: Item; every?: string | undefined }
+const { item, every } = Astro.props;
+---
+
+<details class:list={['yr-row', { 'is-expired': item.expired }]} id={item.id}>
+  <summary>
+    <h3><span class="yr-ask">{item.federal && <b class="yr-fed">Federal</b>} {item.ask}</span> {item.expired && <span class="yr-gone"><b>Expired</b> <time datetime={item.expired.ends}>{formatDay(item.expired.ends)}</time></span>} {item.expired && <span class="yr-said">It said:</span>} <span class:list={["yr-short", { long: item.short.length > 150 }]}>{item.short}</span></h3>
+  </summary>
+  <div class="yr-body">
+    {item.expired && <p class="yr-ran">{item.expired.rule} was last adopted on {formatDay(item.expired.since)}.</p>}
+    {item.plain ? (
+      <div class="yr-part">
+        <div class="yr-plain">
+          {item.work && <p class="yr-work"><strong>For you:</strong> {item.work}</p>}
+          {item.plain.map((line) => <p>{line}</p>)}
+          <details class="yr-full"><summary>The rule in full</summary>{item.parts.map((part) => part.say.map((line) => <p>{line}</p>))}</details>
+        </div>
+        <Law passages={item.parts.flatMap((part) => part.passages)} />
+      </div>
+    ) : item.parts.map((part, i) => (
+      <div class:list={['yr-part', { 'is-alone': part.passages.length === 0 }]}>
+        <div class="yr-plain">
+          {i === 0 && item.work && <p class="yr-work"><strong>For you:</strong> {item.work}</p>}
+          {part.name && <h4>{part.href ? <a href={part.href}>{part.name}</a> : part.name}</h4>}
+          <Points say={part.say} />
+          {part.read && <p><a class="yr-read" href={part.read.href}>{part.read.label}</a></p>}
+        </div>
+        <Law passages={part.passages} />
+      </div>
+    ))}
+    {item.more && <p class="yr-more"><a href={item.more.href}>{item.more.label} <span aria-hidden="true">→</span></a></p>}
+    {every && <p class="yr-more"><a href={every}>See every state’s answer <span aria-hidden="true">→</span></a></p>}
+  </div>
+</details>

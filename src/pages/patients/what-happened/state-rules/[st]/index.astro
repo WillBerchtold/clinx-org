@@ -1,0 +1,35 @@
+---
+/** One state's own rules for a plan they can reach, in full, for a patient or whoever helps them. */
+import Base from '../../../../../layouts/Base.astro';
+import RuleList from '../../../../../components/patients/RuleList.astro';
+import '../../../../../styles/what-happened.css';
+import { HAPPENED_PATH, HAPPENINGS, PLACES } from '../../../../../lib/patient-happened';
+import { RULE_PARTS, ruleSets, rulesPath } from '../../../../../lib/patient-state-rules';
+export const getStaticPaths = () => PLACES.map((p) => ({ params: { st: p.code } }));
+const place = PLACES.find((p) => p.code === Astro.params.st)!;
+const sets = ruleSets(place.code.toUpperCase());
+---
+
+<Base title={`${place.head}’s rules for your health plan`} description={`What ${place.the} adds by law when a plan says no, when no doctor in the plan can see you, and who takes a complaint.`} bleed>
+  <div class="wh">
+    <div class="wh-band"><div class="wrap">
+      <a class="wh-back" href={HAPPENED_PATH}><span aria-hidden="true">←</span> What happened?</a>
+      <header class="wh-head">
+        <h1>{place.head}’s rules for your health plan</h1>
+        <p>For a plan you bought, or a job plan that buys insurance. If your employer pays claims itself, federal rules apply. Ask your benefits office which kind you have.</p>
+      </header>
+      <ul class="wh-parts">{RULE_PARTS.map((p) => <li><a href={`#${p.id}`}>{p.name}</a></li>)}</ul>
+    </div></div>
+    <div class="wrap">
+      {RULE_PARTS.map((p) => (
+        <section class="wh-law" id={p.id} aria-labelledby={`${p.id}-h`}>
+          <h2 id={`${p.id}-h`}>{p.name}</h2>
+          <RuleList rules={sets[p.set]} />
+          <p class="wh-steps-to">Your steps: {p.steps.map((s, i) => <>{i > 0 && ', '}<a href={`${HAPPENED_PATH}${s}/`}>{HAPPENINGS.find((h) => h.slug === s)!.say}</a></>)}</p>
+        </section>
+      ))}
+      <details class="wh-more wh-others"><summary>Another state</summary><ul>{PLACES.map((p) => <li><a href={rulesPath(p.code)} aria-current={p === place ? 'page' : undefined}>{p.name}</a></li>)}</ul></details>
+      <footer class="wh-foot"><p>If your letter gives a different deadline, follow the letter. This is general information, not legal or medical advice.</p></footer>
+    </div>
+  </div>
+</Base>

@@ -1,0 +1,14 @@
+---
+/** The care team side by side, each with the line the state's law draws. */
+import { rolePath, theOf, statesOf } from '../../../lib/your-role';
+import { teamOf } from '../../../lib/your-role-clinical';
+interface Props { code: string; job: string; only?: readonly string[]; title?: string }
+const { code, job, only, title } = Astro.props;
+const team = teamOf(code).filter((m) => !only || only.includes(m.who));
+---
+<div class="pic tm">
+  <h1 class="pic-h"><small>{job}</small> {title ?? `What your team can do in ${theOf(code)}`}</h1>
+  <ol class:list={['tm-rows', { few: team.length < 4 }]}>
+    {team.map((m, n) => <li class={`step${only ? n + 2 : n + 1}`}><h2>{!only && statesOf(m.job).includes(code) ? <a href={rolePath(m.job, code)}>{m.who}</a> : m.who}</h2><p>{m.say}</p></li>)}
+  </ol>
+</div>

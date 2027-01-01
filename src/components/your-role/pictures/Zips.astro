@@ -1,0 +1,16 @@
+---
+/** The ZIP codes where the most people have no insurance, with who already sees patients there. A health center's own list takes its place when one is picked. */
+import { wide } from '../../../lib/your-role-scale';
+import { zipsOf } from '../../../lib/your-role-zips';
+import { theOf } from '../../../lib/your-role';
+interface Props { code: string; job: string }
+const { code, job } = Astro.props;
+const rows = zipsOf(code), most = rows[0]?.uninsured ?? 1;
+---
+<div class="pic zi">
+  <h1 class="pic-h"><small>{job}</small> <span data-zi-head>Where people have no insurance</span></h1>
+  <ol class="zi-rows" data-zi>
+    {rows.map((r) => <li><span><b>{r.zip}</b>{r.town}</span><i class={wide((r.uninsured / most) * 100)}></i><strong>{r.uninsured.toLocaleString('en-US')}</strong><small>{r.centers.length === 0 ? 'No health center reported patients here' : r.centers.length === 1 ? `${r.centers[0]} sees patients here` : `${r.centers[0]} and ${r.centers.length - 1} more see patients here`}</small></li>)}
+  </ol>
+  <p class="pic-say">People: Census Bureau estimates for 2020 to 2024, in the ZIP codes of {theOf(code)} with the most people uninsured. Patients: health centers’ reports to HRSA.</p>
+</div>

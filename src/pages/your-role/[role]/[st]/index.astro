@@ -2,6 +2,7 @@
 /** One role in one state: the answers in the order the work happens. */
 import Base from '../../../../layouts/Base.astro';
 import Answer from '../../../../components/your-role/Answer.astro';
+import MaineNotice from '../../../../components/MaineNotice.astro';
 import Band from '../../../../components/your-role/Band.astro';
 import Numbers from '../../../../components/your-role/Numbers.astro';
 import Picture from '../../../../components/your-role/Picture.astro';
@@ -47,6 +48,7 @@ const about = role.slug === 'leadership' && !has('bills') && !has('laws') ? `The
       <h2 id="also-h">More for this job</h2>
       <ul>{role.also.map((a) => <li><a href={a.href}><strong>{a.label}</strong><span>{a.say}</span></a></li>)}</ul>
     </section>
+    <MaineNotice printed={moments.flatMap((m) => m.items.flatMap((i) => i.parts.flatMap((part) => part.passages)))} />
   </div>
   <script>import '../../../../scripts/your-role'; import '../../../../scripts/your-role-numbers';</script>
 </Base>

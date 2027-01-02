@@ -1,0 +1,7 @@
+---
+/** Maine's notice on its statutes, for a page that prints a passage of them. It draws nothing on any other page. */
+import { MAINE_NOTICE, MAINE_NOTICE_LABEL, printsMaineStatutes, type Printed } from '../lib/maine-notice';
+interface Props { printed: readonly Printed[] }
+const { printed } = Astro.props;
+---
+{printsMaineStatutes(printed) && <p class="maine-notice k-note" data-maine-notice><strong>{MAINE_NOTICE_LABEL}</strong><br />{MAINE_NOTICE}</p>}

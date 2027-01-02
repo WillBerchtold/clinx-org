@@ -287,6 +287,11 @@ for (const file of htmlFiles) {
   const page = urlOf(file);
   if (page === STANDALONE) continue;
   const source = readFileSync(file, 'utf8');
+  // Maine asks for its notice wherever its statutes are printed: once on a page that quotes a section, and on no other state's page.
+  const notices = source.split('data-maine-notice').length - 1;
+  const maineQuote = [...source.matchAll(/<\/blockquote>\s*<figcaption[^>]*>\s*<(?:a|cite)([^>]*)>([^<]*)/g)].some(([, attrs, cite]) => /(?:legislature\.maine\.gov|mainelegislature\.org)\/(?:legis\/)?[Ss]tatutes\//.test(attrs) || /^Maine law,|\bM\.?\s?R\.?\s?S(?![a-z])/.test(cite));
+  if (notices > 1 || (maineQuote && notices === 0)) fail(page, `quotes Maine's statutes and has the State's notice ${notices} times, not once`);
+  if (notices > 0 && /^\/(?:your-role\/[a-z-]+|laws|scorecard)\/(?!me\/)[a-z]{2}\/$/.test(page)) fail(page, "has Maine's notice and is another state's page");
   // A linked figure must not touch the word before or after it ("of$47.8 million").
   if (/[A-Za-z,]<a class="cited"/.test(source) || /<\/span><\/a>[A-Za-z]/.test(source)) fail(page, 'a linked figure touches the word beside it (missing space)');
   const noComments = source.replace(/<!--[\s\S]*?-->/g, '');

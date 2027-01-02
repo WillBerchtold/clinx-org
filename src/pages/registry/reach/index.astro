@@ -19,6 +19,7 @@ import KNoted from '../../../components/kit/KNoted.astro';
 import KFacts from '../../../components/kit/KFacts.astro';
 import KDownloads from '../../../components/kit/KDownloads.astro';
 import KSideNav from '../../../components/kit/KSideNav.astro';
+import MaineNotice from '../../../components/MaineNotice.astro';
 import { formatDate } from '../../../lib/data';
 import { sizeOf } from '../../../lib/hc-hub';
 import { count, percent, type Cell, type Source } from '../../../lib/kit';
@@ -363,6 +364,8 @@ const parts = [
   <KSection id="columns" title="What each column of the file holds">
     <KFacts rows={CSV_COLUMNS.map((c) => ({ label: c.key, value: c.holds }))} />
   </KSection>
+
+  <MaineNotice slot="after" printed={laws.map((l) => ({ words: l.words, cite: l.at }))} />
 
   <KSideNav
     slot="aside"

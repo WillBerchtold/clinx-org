@@ -16,6 +16,7 @@ import KEvidence from '../../../components/kit/KEvidence.astro';
 import KSteps from '../../../components/kit/KSteps.astro';
 import KAtlasMap from '../../../components/kit/KAtlasMap.astro';
 import KDownloads from '../../../components/kit/KDownloads.astro';
+import MaineNotice from '../../../components/MaineNotice.astro';
 import type { Cell } from '../../../lib/kit';
 import { atlasMapSvg, type MapTile } from '../../../lib/atlas-map';
 import type { StateTile } from '../../../lib/state-map';
@@ -265,6 +266,8 @@ const live = Object.entries(STATE_REGISTRY)
   <KSection id="columns" title="What each column of the file holds">
     <KFacts rows={CSV_COLUMNS.map((c) => ({ label: c.key, value: c.holds }))} />
   </KSection>
+
+  <MaineNotice slot="after" printed={laws.flatMap((l) => [l.due, l.late, l.next.rule]).flatMap((r) => (r ? [{ words: r.words, cite: r.at }] : []))} />
 
   <KSideNav
     slot="aside"

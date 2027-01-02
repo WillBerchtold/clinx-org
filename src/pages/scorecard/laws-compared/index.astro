@@ -14,6 +14,7 @@ import KSection from '../../../components/kit/KSection.astro';
 import KSideNav from '../../../components/kit/KSideNav.astro';
 import KTable from '../../../components/kit/KTable.astro';
 import KNoted from '../../../components/kit/KNoted.astro';
+import MaineNotice from '../../../components/MaineNotice.astro';
 import { atlasMapSvg, type MapTile } from '../../../lib/atlas-map';
 import type { StateTile } from '../../../lib/state-map';
 import { LAWS_HOME, kindPath, lawsPath, type Law } from '../../../lib/laws';
@@ -148,6 +149,8 @@ const inScorecard = Object.entries(STATE_REGISTRY)
       <Fragment slot="note">Reporting is one kind of 340B law among several. <a href={LAWS_HOME}>State laws</a> lists every law in the table. The dates, and what each law says if a report is late, are on <a href={REPORTING_LAWS_PATH}>Report due dates and penalties</a>.</Fragment>
     </KNoted>
   </KSection>
+
+  <MaineNotice slot="after" printed={rows.flatMap((r) => r.laws.map((l) => ({ words: /"[^"]+"/.exec(`${r.public} ${r.what} ${r.files} ${r.often}`)?.[0] ?? '', cite: l.citation })))} />
 
   <KSideNav
     slot="aside"

@@ -55,7 +55,7 @@ const DONT_WIN = 'Don’t say the plan will pay. Say what happens next and when.
 
 /* ---------- Private ---------- */
 const privateFile: Step = { do: 'Ask for your file', say: 'Ask for everything the plan used to decide, including its criteria. Copies are free.', rules: [job('(h)(2)(iii)'), outside('(b)')] };
-const privateOutside: Step = { do: 'Still no? Ask for an outside review', say: 'If the reason was medical, or it’s a surprise out-of-network bill, someone independent can look again. You have 4 months from the final no. Some older plans only offer this for surprise bills. Some job plans make you appeal twice first.', rules: [outside('(d)(1)(i), (d)(2)(i), (a)(1)(ii)'), job('(c)(2)')] };
+const privateOutside: Step = { do: 'Still no? Ask for an outside review', say: 'If the reason was medical, or it’s a surprise out-of-network bill, someone independent can look again. You usually have 4 months from the final no. In Kentucky, New Jersey and South Carolina, ask within 60 days, or within 15 for an urgent review in South Carolina. Some plans there allow no more time. Some older plans only offer this for surprise bills. Some job plans make you appeal twice first.', rules: [outside('(d)(1)(i), (d)(2)(i), (a)(1)(ii)'), job('(c)(2)')] };
 const privateRead = read([job('(g)(1)')]);
 const privateClock: Clock = { figure: '180 days', say: 'to appeal, from the day you get the letter.', staff: 'to appeal, from the day the patient gets the letter.', rules: [job('(h)(3)(i)'), outside('(b)')] };
 const privateStaffAny = { ask: 'Appeal that can wait', can: 'The patient, or someone they authorize. The plan may have its own form for that.', rules: [job('(b)(4)')] };

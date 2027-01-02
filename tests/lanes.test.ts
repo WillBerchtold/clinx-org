@@ -55,12 +55,16 @@ describe('the record pages of the last publish', () => {
   it('fill a build of the main pages, and never replace a file it made', () => {
     const dir = mkdtempSync(join(tmpdir(), 'lanes-'));
     const put = (path: string, text: string): void => { mkdirSync(dirname(join(dir, path)), { recursive: true }); writeFileSync(join(dir, path), text); };
-    for (const folder of [...RECORD_FOLDERS, '_astro/']) put(`kept/${folder}one/index.html`, 'record');
+    for (const folder of RECORD_FOLDERS) put(`kept/${folder}one/index.html`, '<script src="/_astro/a.js"></script>');
+    put('kept/_astro/a.js', 'import"./b.js";');
+    put('kept/_astro/b.js', '');
+    put('kept/_astro/of-another-page.js', '');
     put('kept/health-centers/peers/index.html', 'old list');
     put('kept/ai/index.html', 'old');
     put('dist/health-centers/peers/index.html', 'new list');
-    expect(joinRecords(join(dir, 'kept'), join(dir, 'dist'))).toBe(RECORD_FOLDERS.length + 1);
-    expect(readFileSync(join(dir, 'dist/health-centers/records/one/index.html'), 'utf8')).toBe('record');
+    expect(joinRecords(join(dir, 'kept'), join(dir, 'dist'))).toBe(RECORD_FOLDERS.length + 2);
+    expect(readFileSync(join(dir, 'dist/health-centers/records/one/index.html'), 'utf8')).toContain('a.js');
+    expect(() => readFileSync(join(dir, 'dist/_astro/of-another-page.js'))).toThrow();
     expect(readFileSync(join(dir, 'dist/health-centers/peers/index.html'), 'utf8')).toBe('new list');
     expect(() => readFileSync(join(dir, 'dist/ai/index.html'))).toThrow();
     rmSync(dir, { recursive: true });

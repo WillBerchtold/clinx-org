@@ -70,23 +70,38 @@ export function reached(root) {
   return { files, folders };
 }
 
+/** The styles, scripts and fonts under _astro/ that the files name, and the ones those name in turn. */
+function astroFilesOf(site, files) {
+  const found = new Set();
+  const read = (file, pattern) => {
+    for (const [, name] of readFileSync(join(site, file), 'latin1').matchAll(pattern)) {
+      if (found.has(name)) continue;
+      if (!existsSync(join(site, '_astro', name))) throw new Error(`${file} names _astro/${name}, which the last publish does not have`);
+      found.add(name);
+      if (/\.(js|css)$/.test(name)) read(`_astro/${name}`, /(?:\/_astro\/|["'`(]\.\/)([\w.-]+\.[a-z0-9]+)/g);
+    }
+  };
+  for (const file of files) if (/\.(html|js|css)$/.test(file)) read(file, /\/_astro\/([\w.-]+\.[a-z0-9]+)/g);
+  return [...found].map((name) => `_astro/${name}`);
+}
+
 /**
  * Puts into a build of the main pages what the record templates would have made: the files of the last publish in
- * their folders, and the styles and scripts those pages name. A file the build made itself always stays.
+ * their folders, and the styles and scripts those files use (an unused one would be checked as part of the site).
+ * A file the build made itself always stays.
  */
 export function joinRecords(kept, dist) {
-  let count = 0;
-  for (const folder of [...RECORD_FOLDERS, '_astro/']) {
+  const records = RECORD_FOLDERS.flatMap((folder) => {
     if (!existsSync(join(kept, folder))) throw new Error(`the last publish has no ${folder}`);
-    for (const file of filesUnder(kept, folder)) {
-      const to = join(dist, file);
-      if (existsSync(to)) continue;
-      mkdirSync(dirname(to), { recursive: true });
-      try { linkSync(join(kept, file), to); } catch { copyFileSync(join(kept, file), to); }
-      count += 1;
-    }
+    return filesUnder(kept, folder).filter((file) => !existsSync(join(dist, file)));
+  });
+  const files = [...records, ...astroFilesOf(kept, records).filter((file) => !existsSync(join(dist, file)))];
+  for (const file of files) {
+    const to = join(dist, file);
+    mkdirSync(dirname(to), { recursive: true });
+    try { linkSync(join(kept, file), to); } catch { copyFileSync(join(kept, file), to); }
   }
-  return count;
+  return files.length;
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

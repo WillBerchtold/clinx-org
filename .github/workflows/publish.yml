@@ -25,11 +25,36 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  publish:
+  tests:
+    # On a machine of its own: beside the builds, the longest tests run out of time.
+    if: ${{ github.event_name == 'push' || inputs.confirm == 'publish clinx.org' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+      - name: Install the locked dependencies
+        run: npm ci
+      - name: Copied dataset files match SOURCE.json
+        run: npm run check:data
+      - name: Nothing in the repository tells how the site is run behind the scenes
+        run: npm run check:public-text
+      - name: Types
+        run: npm run check
+      - name: Tests
+        run: npm test
+
+  site:
     if: ${{ github.event_name == 'push' || inputs.confirm == 'publish clinx.org' }}
     runs-on: ubuntu-24.04
     # The whole site is built twice, and one hosted machine can take twice as long as the next.
     timeout-minutes: 90
+    outputs:
+      published: ${{ steps.published.outputs.commit }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -41,45 +66,80 @@ jobs:
           node-version-file: .nvmrc
       - name: Install the locked dependencies
         run: npm ci
-      - name: Copied dataset files match SOURCE.json
-        run: npm run check:data
-      - name: Types
-        run: npm run check
-      - name: Tests
-        run: npm test
-      - name: Build
-        env:
-          ASTRO_TELEMETRY_DISABLED: "1"
-        run: npm run build
-      - name: Built site passes the safety scan
-        run: npm run check:dist
-      - name: Build the site as last published
+      - name: "Which lane: can this change reach a record page? (docs/publishing.md)"
+        id: lane
+        run: |
+          git fetch --quiet --force origin "+refs/tags/published:refs/tags/published"
+          echo "published=$(git rev-parse 'published^{commit}')" >> "$GITHUB_OUTPUT"
+          echo "lane=$(node scripts/deploy/lane.mjs "$(git rev-parse 'published^{commit}')")" >> "$GITHUB_OUTPUT"
+      - name: "Small change: fetch the site as last published (without it, every page is built)"
+        id: kept
+        if: ${{ steps.lane.outputs.lane == 'small' }}
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: kept-site
+          key: site-${{ steps.lane.outputs.published }}
+      - name: Build and check the site; changed words and numbers have a review record; no claims row is owed (reviews/README.md)
         id: published
         run: |
-          commit="$(scripts/deploy/build-published.sh "$RUNNER_TEMP/published")"
-          echo "commit=$commit" >> "$GITHUB_OUTPUT"
-      - name: Changed words and numbers have a review record; no claims row is owed (reviews/README.md)
-        run: npm run check:changes -- --old "$RUNNER_TEMP/published/dist" --published "${{ steps.published.outputs.commit }}" --list "$RUNNER_TEMP/text-changes.txt"
+          scripts/deploy/prepare.sh "$RUNNER_TEMP/work" ${{ steps.kept.outputs.cache-hit == 'true' && 'kept-site' || '' }}
+          echo "commit=$(cat "$RUNNER_TEMP/work/commit")" >> "$GITHUB_OUTPUT"
       - name: Date the pages in the site map whose words changed (never stops a publish; without it the maps have no dates)
         continue-on-error: true
         timeout-minutes: 10
         run: |
-          node scripts/sitemap.mjs "$RUNNER_TEMP/published/dist"
-          node scripts/sitemap-dates.mjs --old "$RUNNER_TEMP/published/dist"
+          node scripts/sitemap.mjs "$RUNNER_TEMP/work/published/dist"
+          node scripts/sitemap-dates.mjs --old "$RUNNER_TEMP/work/published/dist"
       - name: Keep the full list of changed sentences
         if: ${{ always() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: text-changes
-          path: ${{ runner.temp }}/text-changes.txt
+          path: ${{ runner.temp }}/work/text-changes.txt
           if-no-files-found: warn
+      - name: Pack the checked site
+        run: tar -cf - dist | zstd -T0 -3 -o site.tar.zst
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site
+          path: site.tar.zst
+          compression-level: 0
+          retention-days: 3
+          if-no-files-found: error
+
+  publish:
+    needs: [tests, site]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site
+      - name: Put the checked site in place
+        run: zstd -dc site.tar.zst | tar -xf -
       - name: Stop if main or the tag "published" has moved since this run built
-        run: scripts/deploy/still-current.sh "$GITHUB_SHA" "${{ steps.published.outputs.commit }}" ahead
+        run: scripts/deploy/still-current.sh "$GITHUB_SHA" "${{ needs.site.outputs.published }}" ahead
       - name: Publish to ClinX.org
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: scripts/deploy/publish.sh
+      - name: Keep this site, so the next small change need not build every page
+        continue-on-error: true
+        run: rm -rf kept-site && mv dist kept-site
+      - name: Save it under its commit
+        continue-on-error: true
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: kept-site
+          key: site-${{ github.sha }}
 
   mark:
     # After a publish, move the tag "published" to the commit just published: the next review compares with it.
@@ -89,7 +149,10 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Mark this commit as the one published
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/published" -f sha="$GITHUB_SHA" -F force=true
+        run: scripts/deploy/mark-published.sh "$GITHUB_SHA"

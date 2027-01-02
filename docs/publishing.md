@@ -38,6 +38,25 @@ DRY_RUN=true scripts/deploy/publish.sh
 
 Two secrets are needed, and they live in the repository's secret store and nowhere else: `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. No secret is ever committed.
 
+## The two lanes
+
+Nine pages in ten show one health center's record. They are made from a few templates and the data tables, and most small fixes cannot touch them. So a publish takes one of two lanes, and `scripts/deploy/lane.mjs` picks it and says why in the log.
+
+| Lane | When | What is built |
+|---|---|---|
+| Small | Nothing changed since the last publish can reach a record page | The main pages. The record pages are the ones of the last publish |
+| Full | Anything else: the data they are made from, a template, a shared style, a package, the publishing scripts, a file taken away, or any doubt | Every page |
+
+- **The checks are the same in both lanes, and read the whole site:** the data, the public text, the types, the tests, the safety scan, and the comparison of changed words with their review record. The tests, the types and the data run on one machine while another builds and checks the site (`scripts/deploy/prepare.sh`), and nothing is published until both have passed.
+- **How it knows what a change can reach:** `scripts/deploy/record-pages.mjs` names the record templates and follows every import from them. A new template of that kind goes in its list. A file that starts to read from disk, or an import it cannot find, sends every change to the full lane until it is named there.
+- **Where the record pages come from:** each publish keeps the site it published as a cache named after its commit. Without that cache, every page is built.
+
+## Undo
+
+`.github/workflows/undo.yml` puts the site back as it was before the last publish, in about a minute. A person starts it by hand and types `undo clinx.org`. It builds nothing, because the host still has the earlier version. It goes back one publish, once.
+
+What was wrong is still on main, and the next publish would bring it back, so take it out of main straight after. The tag `published` goes back too, so that change is compared with the site now live and needs no new review record.
+
 ## The go-live switch
 
 One setting decides whether the site is a private preview or public: `PREVIEW` in `src/lib/site.ts`.

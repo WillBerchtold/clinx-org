@@ -229,7 +229,7 @@ jobs:
     needs: [refresh, publish]
     if: ${{ needs.publish.result == 'success' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 15
     permissions:
       contents: write
     steps:
@@ -239,6 +239,7 @@ jobs:
           name: site
           path: _site
       - name: Commit the copied tables
+        id: record
         env:
           LINE: ${{ needs.refresh.outputs.line }}
           GH_TOKEN: ${{ github.token }}
@@ -253,7 +254,15 @@ jobs:
           git diff --cached --quiet || git commit -m "Bills, notices and calendar tables: $LINE"
           git push
           # The commit just pushed holds what was published: the next review compares with it.
-          gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/published" -f sha="$(git rev-parse HEAD)" -F force=true
+          scripts/deploy/mark-published.sh "$(git rev-parse HEAD)"
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          mv _site/dist kept-site || true
+      - name: Keep the published site under its commit, for the next small change (scripts/deploy/lane.mjs)
+        continue-on-error: true
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: kept-site
+          key: site-${{ steps.record.outputs.commit }}
 
   propose:
     # The refresh stopped only on claims rows the new data reworded: put the rewritten rows up for review.

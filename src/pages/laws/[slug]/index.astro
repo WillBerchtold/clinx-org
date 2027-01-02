@@ -11,6 +11,7 @@ import KEvidence from '../../../components/kit/KEvidence.astro';
 import KAtlasMap from '../../../components/kit/KAtlasMap.astro';
 import KSideNav from '../../../components/kit/KSideNav.astro';
 import LawsKind from '../../../components/LawsKind.astro';
+import MaineNotice from '../../../components/MaineNotice.astro';
 import LawsState from '../../../components/LawsState.astro';
 import { KIND_PAGES, LAWS_HOME, getLaws, kindCounts, kindOpening, kindPath, lawsMapCards, lawsMapSvg, lawsOf, lawsPath, statesByLaws, type KindInfo } from '../../../lib/laws';
 import { billsAndLawsLinks, lawsInWords, lawsSource } from '../../../lib/kit-laws';
@@ -115,6 +116,7 @@ const view = state ? stateView(state) : kindView(kind);
   </KEvidence>
 
   {state ? <LawsState state={state} /> : <LawsKind kind={kind} />}
+  <MaineNotice slot="after" printed={state ? lawsOf(laws, state.code).map((law) => ({ words: law.quote, cite: law.citation })) : []} />
 
   <KSideNav slot="aside" back={{ href: LAWS_HOME, label: 'State laws' }} groups={[{ label: 'On this page', links: view.parts }, ...(state ? [{ label: 'Bills and laws', links: billsAndLawsLinks(here) }, ...view.more] : [...view.more, { label: 'Bills and laws', links: billsAndLawsLinks(here) }])]} />
 </KPage>

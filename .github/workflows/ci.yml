@@ -28,29 +28,25 @@ jobs:
           node-version-file: .nvmrc
       - name: Install the locked dependencies
         run: npm ci
-      - name: Copied dataset files match SOURCE.json
-        run: npm run check:data
-      - name: Public text holds no private process notes, in prose and data files alike
-        run: npm run check:public-text
-      - name: Types
-        run: npm run check
-      - name: Tests
-        run: npm test
-      - name: Build
-        run: npm run build
-      - name: Built site passes the safety scan
-        run: npm run check:dist
-      - name: Build the site as last published
-        id: published
+      - name: "Which lane: can this change reach a record page? (docs/publishing.md)"
+        id: lane
         run: |
-          commit="$(scripts/deploy/build-published.sh "$RUNNER_TEMP/published")"
-          echo "commit=$commit" >> "$GITHUB_OUTPUT"
-      - name: Words and numbers readers see that changed since the last publish, and the record they need (warning only)
-        run: npm run check:changes -- --old "$RUNNER_TEMP/published/dist" --published "${{ steps.published.outputs.commit }}" --list "$RUNNER_TEMP/text-changes.txt" --warn
+          git fetch --quiet --force origin "+refs/tags/published:refs/tags/published"
+          echo "published=$(git rev-parse 'published^{commit}')" >> "$GITHUB_OUTPUT"
+          echo "lane=$(node scripts/deploy/lane.mjs "$(git rev-parse 'published^{commit}')")" >> "$GITHUB_OUTPUT"
+      - name: "Small change: fetch the site as last published (without it, every page is built)"
+        id: kept
+        if: ${{ steps.lane.outputs.lane == 'small' }}
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: kept-site
+          key: site-${{ steps.lane.outputs.published }}
+      - name: Every check, and the words and numbers readers see that changed (warning only)
+        run: scripts/deploy/prepare.sh "$RUNNER_TEMP/work" ${{ steps.kept.outputs.cache-hit == 'true' && 'kept-site' || '' }} --warn
       - name: Keep the full list of changed sentences
         if: ${{ always() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: text-changes
-          path: ${{ runner.temp }}/text-changes.txt
+          path: ${{ runner.temp }}/work/text-changes.txt
           if-no-files-found: warn

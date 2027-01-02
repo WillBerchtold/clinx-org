@@ -1,0 +1,43 @@
+# Puts the site back as it was before the last publish, in about a minute. It builds nothing: the host keeps the
+# earlier version and serves it again. Started by hand only, with the confirmation words.
+#
+# It goes one publish back, once. What was wrong is still on main, and the next publish (a merge, or the daily
+# refresh) would bring it back: take it out of main straight after. That change goes back to words already
+# reviewed, so it needs no new review record.
+name: undo
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Type "undo clinx.org" to put the last version back'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  undo:
+    if: ${{ inputs.confirm == 'undo clinx.org' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+      - name: Put the last version back
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/deploy/undo.sh

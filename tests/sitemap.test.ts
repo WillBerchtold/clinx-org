@@ -192,7 +192,9 @@ describe('the jobs that publish', () => {
   it('date the pages after every check, and go on if that fails', () => {
     for (const [name, job] of Object.entries({ publish, refresh, bills })) {
       const step = job.indexOf('Date the pages in the site map');
-      expect(step, name).toBeGreaterThan(job.indexOf('npm run check:changes -- --old'));
+      const checks = Math.max(job.indexOf('npm run check:changes -- --old'), job.indexOf('run: |\n          scripts/deploy/prepare.sh'));
+      expect(checks, name).toBeGreaterThan(0);
+      expect(step, name).toBeGreaterThan(checks);
       expect(step, name).toBeLessThan(job.indexOf('run: scripts/deploy/publish.sh'));
       expect(job.slice(step, step + 260), name).toContain('continue-on-error: true');
     }

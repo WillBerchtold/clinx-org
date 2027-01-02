@@ -12,8 +12,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 OUT="${1:?}" SHA="${2:?}" KEPT="${3:-}"
 
 rm -rf "$OUT"
-git -C "$ROOT" worktree prune
-git -C "$ROOT" worktree add --quiet --detach "$OUT" "$SHA"
+git -C "$ROOT" worktree add --quiet --force --detach "$OUT" "$SHA"
 if cmp -s "$ROOT/package-lock.json" "$OUT/package-lock.json" && [[ -d "$ROOT/node_modules" ]]; then
   ln -s "$ROOT/node_modules" "$OUT/node_modules"
 else

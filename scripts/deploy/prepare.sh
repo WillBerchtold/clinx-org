@@ -45,10 +45,11 @@ start data npm run check:data
 start public-text npm run check:public-text
 start types npm run check
 start tests npm test
-if [[ -n "$KEPT" ]]; then start new-site scripts/deploy/build-at.sh "$WORK/new" "$(git rev-parse HEAD)" "$KEPT"; else start new-site npm run build; fi
+start new-site scripts/deploy/build-at.sh "$WORK/new" "$(git rev-parse HEAD)" ${KEPT:+"$KEPT"}
 start published-site published
 finish
-if [[ -n "$KEPT" ]]; then rm -rf dist; mv "$WORK/new/dist" dist; fi
+rm -rf dist
+mv "$WORK/new/dist" dist
 
 # The parts of check:dist, as package.json lists them.
 while IFS= read -r part; do

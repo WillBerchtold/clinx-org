@@ -47,7 +47,7 @@ Nine pages in ten show one health center's record. They are made from a few temp
 | Small | Nothing changed since the last publish can reach a record page | The main pages. The record pages are the ones of the last publish |
 | Full | Anything else: the data they are made from, a template, a shared style, a package, the publishing scripts, a file taken away, or any doubt | Every page |
 
-- **The checks are the same in both lanes, and read the whole site:** the data, the public text, the types, the tests, the safety scan, and the comparison of changed words with their review record. `scripts/deploy/prepare.sh` runs side by side the ones that do not wait for each other.
+- **The checks are the same in both lanes, and read the whole site:** the data, the public text, the types, the tests, the safety scan, and the comparison of changed words with their review record. The tests, the types and the data run on one machine while another builds and checks the site (`scripts/deploy/prepare.sh`), and nothing is published until both have passed.
 - **How it knows what a change can reach:** `scripts/deploy/record-pages.mjs` names the record templates and follows every import from them. A new template of that kind goes in its list. A file that starts to read from disk, or an import it cannot find, sends every change to the full lane until it is named there.
 - **Where the record pages come from:** each publish keeps the site it published as a cache named after its commit. Without that cache, every page is built.
 

@@ -13,6 +13,28 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  tests:
+    # On a machine of its own: beside the builds, the longest tests run out of time.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+      - name: Install the locked dependencies
+        run: npm ci
+      - name: Copied dataset files match SOURCE.json
+        run: npm run check:data
+      - name: Nothing in the repository tells how the site is run behind the scenes
+        run: npm run check:public-text
+      - name: Types
+        run: npm run check
+      - name: Tests
+        run: npm test
+
   checks:
     runs-on: ubuntu-24.04
     # The whole site is built twice, and one hosted machine can take twice as long as the next.
@@ -41,7 +63,7 @@ jobs:
         with:
           path: kept-site
           key: site-${{ steps.lane.outputs.published }}
-      - name: Every check, and the words and numbers readers see that changed (warning only)
+      - name: Build and check the site, and show the words and numbers readers see that changed (warning only)
         run: scripts/deploy/prepare.sh "$RUNNER_TEMP/work" ${{ steps.kept.outputs.cache-hit == 'true' && 'kept-site' || '' }} --warn
       - name: Keep the full list of changed sentences
         if: ${{ always() }}

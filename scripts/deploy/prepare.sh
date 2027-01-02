@@ -1,14 +1,13 @@
 #!/usr/bin/env bash
-# Every check a publish needs, side by side where they do not wait for each other. It leaves the site in dist/
-# and the site as last published in <folder>/published/dist.
+# Builds the site and the site as last published side by side, then checks the built site. It leaves the site in dist/
+# and the site as last published in <folder>/published/dist. The tests, the types and the data have a job of their own.
 #
 #   scripts/deploy/prepare.sh <folder> [<the site as last published>] [--warn]
 #
-#   1. The data, the public text and the types are checked. The tests run while the two sites are built.
-#   2. The built site is scanned (every part of `npm run check:dist`) while its words are compared with the site as
-#      last published. --warn prints what the comparison finds and never stops on it (pull requests).
+# The built site is scanned (every part of `npm run check:dist`) while its words are compared with the site as last
+# published. --warn prints what the comparison finds and never stops on it (pull requests).
 #
-# With a second argument it takes the fast lane: only the main pages are built (docs/publishing.md, "The two lanes").
+# With a second argument it takes the small lane: only the main pages are built (docs/publishing.md, "The two lanes").
 # Everything after the two builds is the same in both lanes, and reads the whole site.
 set -euo pipefail
 
@@ -41,12 +40,6 @@ finish() { # waits for everything started, prints each log, and stops if any fai
 }
 published() { scripts/deploy/build-published.sh "$WORK/published" ${KEPT:+"$KEPT"} > "$WORK/commit"; }
 
-# The tests that read a built site are skipped without one. An old build here would be the wrong one to read.
-rm -rf dist
-start data npm run check:data
-start public-text npm run check:public-text
-start types npm run check
-start tests npm test
 start new-site scripts/deploy/build-at.sh "$WORK/new" "$(git rev-parse HEAD)" ${KEPT:+"$KEPT"}
 start published-site published
 finish

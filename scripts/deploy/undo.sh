@@ -11,7 +11,7 @@ if ! BEFORE="$(gh api "$refs/ref/tags/published-before" --jq .object.sha 2> /dev
   exit 1
 fi
 if [[ "$NOW" == "$BEFORE" ]]; then
-  echo "undo: the last publish was already undone, and this goes back one publish only." >&2
+  echo "undo: the last publish was already undone, or the same commit was published twice. This goes back one publish only." >&2
   exit 1
 fi
 echo "undo: live is $NOW; going back to $BEFORE"

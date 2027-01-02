@@ -41,6 +41,8 @@ finish() { # waits for everything started, prints each log, and stops if any fai
 }
 published() { scripts/deploy/build-published.sh "$WORK/published" ${KEPT:+"$KEPT"} > "$WORK/commit"; }
 
+# The tests that read a built site are skipped without one. An old build here would be the wrong one to read.
+rm -rf dist
 start data npm run check:data
 start public-text npm run check:public-text
 start types npm run check

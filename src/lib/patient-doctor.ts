@@ -70,8 +70,8 @@ const sheets: readonly Sheet[] = [
     id: 'medicare-advantage', picks: ['medicare-advantage'], which: 'Medicare Advantage.', staffWhich: 'Medicare Advantage.',
     clock: {
       figure: '7 days',
-      say: 'for your plan to answer, if the care needs approval first. Otherwise 14. Urgent: 72 hours. It can add 14 days to any of these.',
-      staff: 'for the plan to answer, if the care needs approval first. Otherwise 14. Urgent: 72 hours. It can add 14 days to any of these.',
+      say: 'for your plan to answer, if the care needs approval first. For other requests, 14 days. Urgent: 72 hours. It can add 14 days to any of these.',
+      staff: 'for the plan to answer, if the care needs approval first. For other requests, 14 days. Urgent: 72 hours. It can add 14 days to any of these.',
       rules: [ma('568', '(b)(1), (b)(2)'), ma('572', '(a)(1), (b)(1)')],
     },
     facts: {

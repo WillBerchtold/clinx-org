@@ -382,7 +382,7 @@ Signature and date: ____`,
 const lifeFirst: readonly Rule[] = [life('pp. 32, 38'), tri('10', '(a)(1)(ii)(B)')];
 const lifeWho: readonly Who[] = [
   { ask: 'Appeal to WPS', can: 'The patient, or a provider outside the network that accepted TRICARE’s payment on the claim. Anyone else needs a signed appointment of representative form, with exceptions for a parent of a child and for attorneys.', rules: [life('p. 39')] },
-  { ask: 'Appeal to Medicare', can: 'Medicare’s own rules on who may ask. Open that staff sheet.', rules: [life('p. 38')] },
+  { ask: 'Appeal to Medicare', can: 'Medicare’s own rules on who may ask apply. See Original Medicare.', rules: [life('p. 38')] },
 ];
 const lifeLetter = (asks: string, why: string, fast?: string): string => letterTo('WPS/TRICARE For Life, Attn: Appeals, P.O. Box 7490, Madison, WI 53707-7490', TRICARE_ID, asks, why, fast);
 const LIFE_CALLS: readonly Call[] = [WPS, MEDICARE, SHIP];
@@ -1022,7 +1022,7 @@ const champChange = moved(CHANGE, 'champva', {
 
 const champEquipment = one('champva', {
   clock: {
-    figure: 'Doctor’s order',
+    figure: 'A doctor’s order',
     say: 'is what CHAMPVA needs to pay for equipment. Equipment isn’t on its list of care that needs approval first.',
     staff: 'is what CHAMPVA needs to pay for equipment. Equipment isn’t on its list of care that needs approval first.',
     rules: [guide('pp. 11, 19')],

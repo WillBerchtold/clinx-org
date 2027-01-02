@@ -1,0 +1,14 @@
+---
+/** The rule's own words, each with its citation, its address and its date. A long list opens on its first three. */
+import Words from './Words.astro';
+import type { Passage } from '../../lib/your-role';
+interface Props { passages: readonly Passage[] }
+const { passages } = Astro.props;
+const first = passages.length > 4 ? passages.slice(0, 3) : passages, rest = passages.slice(first.length);
+---
+{passages.length > 0 && (
+  <div class="yr-law">
+    {first.map((q) => <Words q={q} />)}
+    {rest.length > 0 && <details class="yr-rest"><summary>{rest.length} more {rest.length === 1 ? 'passage' : 'passages'}</summary>{rest.map((q) => <Words q={q} />)}</details>}
+  </div>
+)}

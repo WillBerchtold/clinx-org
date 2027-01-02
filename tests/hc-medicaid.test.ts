@@ -136,7 +136,7 @@ describe('the Medicaid pages', () => {
 
   it('call only an effective day effective', () => {
     expect(dateWords('effective', '2017-07-01')).toBe('effective 1 July 2017');
-    expect(dateWords('published', '2026-01-21')).toBe('handbook published 21 January 2026');
+    expect(dateWords('published', '2026-01-21')).toBe('published 21 January 2026');
     expect(dateWords('history', '2016-06-29')).toBe('rule last amended 29 June 2016');
     expect(dateWords('contract', '2026-07-01/2027-06-30')).toBe('contract period 1 July 2026 to 30 June 2027');
     expect(() => dateWords('guess', '2026-01-01')).toThrow();

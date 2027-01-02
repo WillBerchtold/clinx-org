@@ -71,6 +71,6 @@ const paused = status !== undefined && status.pause_end !== undefined && status.
     <p>The person can apply again; the state may not make them wait. Someone turned down or dropped for this reason also cannot get the tax credit that lowers the price of a Marketplace plan.</p>
     {!status && <p>While a state’s pause lasts, nobody in it is turned down or dropped for this reason.</p>}
     {paused && <p>None of this turns anyone down or ends anyone’s Medicaid while the state’s pause lasts.</p>}
-    {status?.group === 'delay' && <p>None of this applies through {formatDay(status.pause_end!)} under the state’s federal approval.</p>}
+    {status?.group === 'delay' && <p>{status.no_sooner ? 'None of this applies until the rule starts in the state.' : `None of this applies through ${formatDay(status.pause_end!)} under the state’s federal approval.`}</p>}
   </div>
 </KSection>

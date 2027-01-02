@@ -288,13 +288,16 @@ export interface Share {
   value?: number;
 }
 /** A kind's share of all of a state's patients in a year, in whole percents (rule 3). */
-export function stateShare(centers: readonly InsuranceCenter[], year: number, kind: KindId): Share {
+export const stateShare = (centers: readonly InsuranceCenter[], year: number, kind: KindId): Share => stateCount(centers, year, kind).share;
+/** The same share, with the counts it is made of. */
+export function stateCount(centers: readonly InsuranceCenter[], year: number, kind: KindId): { n: number; all: number; share: Share } {
   const all = patientsIn(centers, year);
+  const is = (share: Share, n = 0) => ({ n, all, share });
   const { n, printed, withheld } = sumOf(centers, year, kind, AGES);
-  if (printed + withheld === 0) return { text: shown('blank') };
-  if (all * 0.005 <= LARGEST_SMALL * Math.max(1, withheld)) return { text: NOT_SHOWN };
+  if (printed + withheld === 0) return is({ text: shown('blank') });
+  if (all * 0.005 <= LARGEST_SMALL * Math.max(1, withheld)) return is({ text: NOT_SHOWN });
   const value = Math.round((n / all) * 100);
-  return { text: value === 0 && n + withheld > 0 ? 'Under 1%' : `${value}%`, value };
+  return is({ text: value === 0 && n + withheld > 0 ? 'Under 1%' : `${value}%`, value }, n);
 }
 /** A state's change on a line from 2022 to the latest year, at the same health centers, or `null` (rules 2 and 5). */
 export function stateChange(centers: readonly InsuranceCenter[], age: Age, kind: KindId): Pair | null {

@@ -1,0 +1,14 @@
+---
+/** Every 340B bill the state has, each a block standing at the step it reached. */
+import { stagesOf } from '../../../lib/your-role-pictures';
+interface Props { stages: NonNullable<ReturnType<typeof stagesOf>>; job: string }
+const { stages: { columns, open, laws, failed }, job } = Astro.props;
+const bills = (n: number): string => `${n} bill${n === 1 ? '' : 's'}`;
+---
+<div class="pic sg">
+  <h1 class="pic-h"><small>{job}</small> {open > 0 ? 'Where each 340B bill stands' : 'The 340B bills that became law'}</h1>
+  <ol class="sg-cols">
+    {columns.map((c) => <li class:list={{ law: c.step === 'Law', none: c.bills.length === 0 }}><div>{c.bills.map((b) => <a href={b.href} title={b.title}>{b.name}</a>)}</div><p>{c.step} <b>{c.bills.length}</b></p></li>)}
+  </ol>
+  <p class="pic-say">{open > 0 ? `${bills(open)} still in play` : 'Nothing in play now'}{laws > 0 && `, ${laws} became law`}{failed > 0 && `, ${failed} did not pass`}.</p>
+</div>

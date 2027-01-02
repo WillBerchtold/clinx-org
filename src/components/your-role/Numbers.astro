@@ -1,0 +1,68 @@
+---
+/** A health center's own figures beside the state's rule. Before one is picked, and with no script, it shows the state's health centers together. */
+import { wide } from '../../lib/your-role-scale';
+import { centersOf, rulesOf, stateOf } from '../../lib/your-role-numbers';
+import { gapOf, itemOf, stretchOf } from '../../lib/your-role-pictures';
+import { barsOf, briefOf, caseOf, resultsOf } from '../../scripts/your-role-results';
+import { RECORDS_PATH } from '../../lib/hc-records';
+interface Props { code: string; role: string }
+const { code, role } = Astro.props;
+const centers = centersOf(code), state = stateOf(code), rules = rulesOf(code);
+const results = resultsOf(role, null, state, rules);
+const gap = role === 'billing' ? gapOf(code) : null;
+const change = role === 'finance' && rules.percent ? itemOf('finance', code, 'scope-change') : null;
+const stretch = stretchOf(role, code);
+const title = `${rules.the.charAt(0).toUpperCase()}${rules.the.slice(1)}’s ${centers.length === 1 ? 'health center' : `${centers.length} health centers`} that reported for ${rules.year}`;
+---
+{centers.length > 0 && (
+<section class="nu" id="numbers" aria-labelledby="nu-h" tabindex="-1">
+  <header class="nu-head"><h2 id="nu-h" data-nu-name>{title}</h2><p><span data-nu-where>In {rules.year}</span> <a href={RECORDS_PATH} data-nu-record>Find a center’s record</a></p></header>
+  <ul class="nu-results" data-nu-results aria-live="polite">{results.map((r) => <li><strong>{r.big}</strong><span>{r.say}</span></li>)}</ul>
+  <div class="nu-two">
+    <div class="nu-mix">
+      <h3>How patients are covered</h3>
+      <ul data-nu-bars>{barsOf(null, state).map((b) => b.here !== null && <li><span>{b.name}</span><i class={wide(b.here / 10)}></i><b>{Math.round(b.here / 10)}%</b></li>)}</ul>
+    </div>
+    {gap && (
+      <div class="nu-tool" data-nu-gap hidden>
+        <h3>What is the gap worth?</h3>
+        <div><label>Your rate for a visit <input type="text" inputmode="decimal" placeholder="$" name="rate" /></label><label>What the plan paid <input type="text" inputmode="decimal" placeholder="$" name="paid" /></label><label>Visits <input type="text" inputmode="numeric" name="visits" value="1" /></label></div>
+        <output>Type your rate and what the plan paid.</output>
+        <p>{gap.item.short}. <a href="#managed-care">Read the rule</a></p>
+      </div>
+    )}
+    {change && rules.of === 'cost' && <div class="nu-tool"><h3>How big must the change be?</h3><p>{change.short}. <a href="#scope-change">Read the rule</a></p></div>}
+    {change && rules.of === 'rate' && (
+      <div class="nu-tool" data-nu-change data-percent={rules.percent} hidden>
+        <h3>What is {rules.percent}% of your rate?</h3>
+        <div><label>Your rate for a visit <input type="text" inputmode="decimal" placeholder="$" name="rate" /></label></div>
+        <output>Type your rate.</output>
+        <p>{change.short}. <a href="#scope-change">Read the rule</a></p>
+      </div>
+    )}
+    {role === 'pharmacy' && (
+      <div class="nu-tool" data-nu-worth hidden>
+        <h3>What is a contract pharmacy worth to you?</h3>
+        <div><label>Paid for a fill <input type="text" inputmode="decimal" placeholder="$" name="paid" /></label><label>Drug cost and fees <input type="text" inputmode="decimal" placeholder="$" name="cost" /></label><label>Fills a month <input type="text" inputmode="numeric" name="fills" /></label></div>
+        <output>Type what a usual fill brings in and costs.</output>
+        <p>This is what stops if the drugs stop shipping there.</p>
+      </div>
+    )}
+    {stretch && (
+      <div class="nu-tool" data-nu-alone data-count={stretch.count} data-unit={stretch.unit} hidden>
+        <h3>When could you be on your own?</h3>
+        <div><label>{stretch.unit === 'hours' ? 'Day the agreement starts' : 'Day the supervision starts'} <input type="date" name="day" /></label>{stretch.unit === 'hours' && <label>Hours a week <input type="text" inputmode="numeric" name="hours" value="40" /></label>}</div>
+        <output>Pick the day.</output>
+        <p>{stretch.count.toLocaleString('en-US')} {stretch.unit}, at the earliest{role === 'nurse-practitioner' && code === 'FL' ? ', and then only in primary care' : role === 'nurse-practitioner' && code === 'NJ' ? ', and then only in primary or behavioral health care' : ''}. <a href="#agreement">Read the rule</a></p>
+      </div>
+    )}
+    {role === 'grants' && (
+      <div class="nu-tool nu-brief"><h3>Your need, ready to paste</h3><p data-nu-brief>{caseOf(null, state, rules)}</p><button type="button" data-nu-copy hidden>Copy</button></div>
+    )}
+    {role === 'leadership' && (
+      <div class="nu-tool nu-brief"><h3>For your board, or a lawmaker</h3><p data-nu-brief>{briefOf(null, state, rules)}</p><button type="button" data-nu-copy hidden>Copy</button></div>
+    )}
+  </div>
+  <p class="nu-src">The health centers with a HRSA grant that reported for {rules.year}. Figures are from those reports.{['referrals', 'grants'].includes(role) && ' Shortage scores are from HRSA’s shortage area data.'}</p>
+</section>
+)}

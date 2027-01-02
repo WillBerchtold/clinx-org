@@ -1,0 +1,92 @@
+---
+/** The country, colored by the job: choose a job and the map answers that job's question. Each job is a page of its own, so a job is a link; with the script the same map changes its shades in place. */
+import { SHAPE_FRAME, STATE_SHAPES } from '../../lib/state-shapes';
+import { STATES } from '../../lib/state-map';
+import { GROUPS, ROLES, ROLE_HOME, nameOf, roleOf, rolePath, statesOf } from '../../lib/your-role';
+import { MAPS } from '../../lib/your-role-map';
+interface Props { pick?: string }
+const { pick = 'front-desk' } = Astro.props;
+const job = roleOf(pick), map = MAPS[pick]!, open = new Set(statesOf(pick));
+---
+  <div class="jb">
+    <div class="wrap jb-in">
+      <header><h1>What is your role?</h1></header>
+      <nav class="jb-jobs" aria-label="Your role">
+        {GROUPS.map(([id, name]) => <div role="group" aria-label={name}><h2>{name}</h2>{ROLES.filter((r) => r.group === id).map((r) => <a href={`${ROLE_HOME}${r.slug}/#map`} data-job={r.slug} aria-current={r.slug === pick ? 'true' : undefined}>{r.job}</a>)}</div>)}
+      </nav>
+      <div class="jb-maps" id="map">
+        <div aria-live="polite"><p class="jb-i">I <span data-jb-phrase>{job.phrase}</span></p>
+        <h2 data-jb-q>{map.q}</h2></div>
+        <svg viewBox={`0 0 ${SHAPE_FRAME.width} ${SHAPE_FRAME.height}`} role="group" aria-label={map.q}>
+          {STATES.map(({ code }) => { const { tone, say } = map.at(code), on = open.has(code); return <a data-c={code} href={on ? rolePath(pick, code) : undefined} aria-label={on ? `${nameOf(code)}: ${say}` : undefined}><path d={STATE_SHAPES[code]!.d} class={`t${tone}`} /></a>; })}
+        </svg>
+        <ul class="jb-key">{map.key.map(([t, say]) => <li><i class={`t${t}`} /><span>{say}</span></li>)}</ul>
+        <details class="jb-list"><summary>States, A to Z</summary><ul>{statesOf(pick).map((c) => <li><a href={rolePath(pick, c)}>{nameOf(c)}</a></li>)}</ul></details>
+        <p class="jb-read" aria-hidden="true"><strong data-n>Pick your state</strong><span data-s>to see every rule that touches this job</span></p>
+      </div>
+    </div>
+  </div>
+<style>
+  .jb { background: var(--band); color: var(--band-ink); min-height: 46rem; }
+  .jb-in { display: grid; grid-template-columns: 24.5rem minmax(0, 1fr); column-gap: 3rem; padding-block: 2.5rem 3rem; align-items: start; }
+  h1 { font: 700 clamp(2.5rem, 4.4vw, 3.75rem)/1 var(--display); letter-spacing: -0.035em; margin: 0 0 1.75rem; color: inherit; }
+  header { grid-column: 1 / -1; } .jb-jobs { grid-column: 1; }
+  .jb-maps { grid-column: 2; grid-row: 2; position: relative; }
+  .jb-jobs { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: 0 1.25rem; align-content: start; } .jb-jobs > div { grid-column: 1; } .jb-jobs > div:nth-child(3) { grid-column: 2; grid-row: 1 / span 3; }
+  .jb-jobs h2 { margin: 0.8rem 0 0.1rem; min-height: 0; color: var(--band-muted); font: 400 1rem/1.3 var(--body); letter-spacing: 0; } .jb-jobs div:is(:first-child, :nth-child(3)) h2 { margin-block-start: 0; }
+  .jb-jobs a { display: block; padding: 0.17rem 0; font: 600 1.15rem/1.25 var(--display); letter-spacing: -0.02em; color: var(--band-ink); text-decoration: none; transition: color .2s, padding .25s; }
+  .jb-jobs a:hover { color: var(--band-accent); }
+  .jb-i { margin: 0; color: var(--band-muted); font-size: 1.1rem; }
+  .jb-jobs a[aria-current] { color: var(--band-accent); padding-inline-start: 1.1rem; box-shadow: inset 4px 0 0 var(--band-accent); }
+  .jb-jobs a:focus-visible { outline: 2px solid var(--band-accent); outline-offset: -2px; }
+  .jb-maps { scroll-margin-top: 20rem; }
+  h2 { font: 600 1.4rem/1.25 var(--display); margin: 0.3rem 0 1rem; max-width: 38rem; min-height: 3.5rem; letter-spacing: -0.015em; color: inherit; }
+  svg { display: block; width: 100%; height: auto; overflow: visible; }
+  path { stroke: var(--band); stroke-width: 1.4; transition: fill .35s; }
+  .t0 { fill: #333965; background: #333965; } .t1 { fill: #5f66b4; background: #5f66b4; } .t2 { fill: #858be6; background: #858be6; } .t3 { fill: #b9bcff; background: #b9bcff; }
+  a[href]:hover path, a:focus-visible path { fill: #4fd19b; } svg a:focus-visible { outline: none; }
+  .jb-key { list-style: none; display: flex; flex-wrap: wrap; gap: 0.4rem 1.4rem; padding: 0; margin: 0.75rem 0 0; font-size: 1rem; color: var(--band-muted); }
+  .jb-key li { display: flex; align-items: center; gap: 0.5rem; } i { width: 0.9rem; height: 0.9rem; border-radius: 3px; }
+  .jb-read { margin: 1.25rem 0 0; padding-block-start: 1rem; border-block-start: 1px solid var(--band-line); display: grid; grid-template-columns: 12rem 1fr; gap: 1.5rem; align-items: baseline; min-height: 4.5rem; }
+  .jb-read strong { font: 700 1.6rem/1.1 var(--display); color: #4fd19b; } .jb-read span { font-size: 1.2rem; line-height: 1.35; }
+  .jb-list { margin-block-start: 1rem; } .jb-list summary { cursor: pointer; font-weight: 600; padding-block: 0.5rem; color: var(--band-accent); } .jb-list ul { list-style: none; margin: 0.5rem 0 0; padding: 0; columns: 4 9rem; } .jb-list a { display: block; padding-block: 0.4rem; color: var(--band-ink); text-decoration: none; } .jb-list a:hover, .jb-list a:focus-visible { text-decoration: underline; }
+  @media (max-width: 800px) { .jb-in { display: block; padding-block: 1.75rem; } h1 { margin-block-end: 1.25rem; } .jb-jobs { grid-template-columns: 1fr 1fr; gap: 1.25rem 1rem; align-items: start; } .jb-jobs > div, .jb-jobs > div:nth-child(3) { grid-column: auto; grid-row: auto; } .jb-jobs h2 { margin-block-start: 0; } .jb-jobs a { font-size: 1.15rem; padding-block: 0.6rem; } .jb-maps { margin-block-start: 1.5rem; scroll-margin-top: 1rem; } h2 { min-height: 0; } .jb-read { display: none; } .jb-list { border-block-start: 1px solid var(--band-line); padding-block-start: 0.5rem; } .jb-list summary { font: 700 1.5rem/1.2 var(--display); color: #4fd19b; padding-block: 0.75rem; } }
+</style>
+<script>
+  import { MAPS_ADDRESS, load, type JobFile, type MapsFile } from '../../lib/your-role-shared';
+  const box = document.querySelector<HTMLElement>('.jb')!, at = (q: string): HTMLElement => box.querySelector<HTMLElement>(q)!;
+  const n = at('[data-n]'), s = at('[data-s]'), first = [n.textContent, s.textContent], svg = box.querySelector('svg')!;
+  const states = [...svg.querySelectorAll<SVGAElement>('[data-c]')], jobs = [...box.querySelectorAll<HTMLAnchorElement>('[data-job]')];
+  let file: Promise<MapsFile> | null = null;
+  const maps = (): Promise<MapsFile> => { file ??= load<MapsFile>(MAPS_ADDRESS); return file; };
+  /** The same lines with other words: each is a copy of the first, so it keeps its look. */
+  const lines = <T,>(list: HTMLElement, rows: T[], fill: (li: HTMLElement, row: T) => void): void => { const model = list.firstElementChild!; list.replaceChildren(...rows.map((row) => { const li = model.cloneNode(true) as HTMLElement; fill(li, row); return li; })); };
+  const draw = (slug: string, job: JobFile, names: Record<string, string>): void => {
+    const path = `/your-role/${slug}/`, to = (code: string): string => `${path}${code.toLowerCase()}/`;
+    at('[data-jb-phrase]').textContent = job.phrase;
+    at('[data-jb-q]').textContent = job.q;
+    svg.setAttribute('aria-label', job.q);
+    for (const a of states) {
+      const code = a.dataset.c!, [tone, say, open] = job.at[code]!;
+      a.firstElementChild!.setAttribute('class', `t${tone}`);
+      if (open) { a.setAttribute('href', to(code)); a.setAttribute('aria-label', `${names[code]}: ${say}`); } else { a.removeAttribute('href'); a.removeAttribute('aria-label'); }
+    }
+    lines(at('.jb-key'), job.key, (li, [tone, say]) => { const mark = li.querySelector('i')!; mark.classList.remove('t0', 't1', 't2', 't3'); mark.classList.add(`t${tone}`); li.querySelector('span')!.textContent = say; });
+    lines(at('.jb-list ul'), Object.keys(names).filter((c) => job.at[c]![2]).sort((a, b) => names[a]!.localeCompare(names[b]!, 'en')), (li, code) => { const a = li.querySelector('a')!; a.href = to(code); a.textContent = names[code]!; });
+    for (const a of jobs) if (a.dataset.job === slug) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+    [n.textContent, s.textContent] = first as [string, string];
+    document.title = document.title.replace(/^[^|]*/, `${job.title} `);
+    history.replaceState(null, '', path);
+  };
+  for (const a of jobs) {
+    for (const e of ['pointerenter', 'focus']) a.addEventListener(e, () => { maps().catch(() => { file = null; }); });
+    a.addEventListener('click', async (e) => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      try { const { jobs: all, names } = await maps(); draw(a.dataset.job!, all[a.dataset.job!]!, names); } catch { location.href = a.href; return; }
+      // On a phone the map stands under the job list, so a tap on a job brings its map up.
+      if (e.detail > 0 && innerWidth <= 800) at('.jb-maps').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    });
+  }
+  for (const a of states) for (const e of ['pointerenter', 'focus']) a.addEventListener(e, () => { const said = /^(.+?): (.+)$/.exec(a.getAttribute('aria-label') ?? ''); if (said) [n.textContent, s.textContent] = [said[1]!, said[2]!]; });
+</script>

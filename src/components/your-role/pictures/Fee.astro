@@ -1,0 +1,24 @@
+---
+/** The sliding fee as one bar of income: a full discount, a part of it, then full price. The sum below it runs in the page. */
+import { NEWEST } from '../../../lib/poverty-guidelines';
+import { FEE_YEAR, lineFor, placeOf } from '../../../lib/your-role-work';
+interface Props { code: string; job: string }
+const { code, job } = Astro.props;
+const { year, citation, published, places } = NEWEST;
+const table = JSON.stringify({ year, citation, published, places });
+const usd = (n: number): string => `$${n.toLocaleString('en-US')}`;
+const one = lineFor(code, 1), four = lineFor(code, 4);
+---
+<div class="pic fe">
+  <h1 class="pic-h"><small>{job}</small> What a patient pays</h1>
+  <p class="pic-say">The sliding fee goes by income. A patient with insurance can use it too, for the part the plan leaves them.</p>
+  <div class="fe-bar"><a class="free" href="#sliding-fee"><strong>Free</strong> or a small set fee</a><a class="part" href="#sliding-fee"><strong>Part</strong> of the price, by class</a><a class="full" href="#sliding-fee"><strong>Full</strong> price</a></div>
+  <table class="fe-ends"><caption class="vh">Yearly income where the discount changes, {FEE_YEAR}</caption>
+    <tbody><tr><th scope="row">One person</th><td>{usd(one)}</td><td>{usd(one * 2)}</td></tr><tr><th scope="row">Family of four</th><td>{usd(four)}</td><td>{usd(four * 2)}</td></tr></tbody></table>
+  <div class="fe-ask" data-fe data-table={table} data-place={placeOf(code)} hidden>
+    <label>People in the family <input type="text" inputmode="numeric" maxlength="2" name="people" /></label>
+    <label>Income before taxes <input type="text" inputmode="decimal" placeholder="$" name="income" /></label>
+    <label>For each <select name="often"><option value="month">month</option><option value="year">year</option><option value="two-weeks">two weeks</option><option value="week">week</option></select></label>
+    <output>Type both to see where this patient falls.</output>
+  </div>
+</div>

@@ -1,0 +1,13 @@
+---
+/** The answers a job turns on, side by side, each in its own first line and leading to its row. */
+import { linesOf } from '../../../lib/your-role-pictures';
+interface Props { role: string; code: string; job: string; title: string }
+const { role, code, job, title } = Astro.props;
+const lines = linesOf(role, code);
+---
+<div class="pic tm">
+  <h1 class="pic-h"><small>{job}</small> {title}</h1>
+  <ol class:list={['tm-rows', { few: lines.length < 4 }]}>
+    {lines.map((l, n) => <li class={`step${n + 1}`}><h2><a href={l.href}>{l.who}</a></h2><p>{l.say}</p></li>)}
+  </ol>
+</div>

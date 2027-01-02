@@ -1,0 +1,62 @@
+---
+/** Picks the picture for a job in a state. Where no picture is true of the state, its first answer stands alone in large type. */
+import Alone from './pictures/Alone.astro';
+import Bench from './pictures/Bench.astro';
+import Chain from './pictures/Chain.astro';
+import Copies from './pictures/Copies.astro';
+import Compacts from './pictures/Compacts.astro';
+import Clock from './pictures/Clock.astro';
+import Day from './pictures/Day.astro';
+import Fee from './pictures/Fee.astro';
+import Funding from './pictures/Funding.astro';
+import Gap from './pictures/Gap.astro';
+import Lines from './pictures/Lines.astro';
+import Plans from './pictures/Plans.astro';
+import Report from './pictures/Report.astro';
+import Scores from './pictures/Scores.astro';
+import Signs from './pictures/Signs.astro';
+import Stages from './pictures/Stages.astro';
+import Tasks from './pictures/Tasks.astro';
+import Team from './pictures/Team.astro';
+import Year from './pictures/Year.astro';
+import Zips from './pictures/Zips.astro';
+import type { RolePage } from '../../lib/your-role';
+import { aloneOf, dayOf, gapOf, itemOf, jobName, payOf, stagesOf, theOf } from '../../lib/your-role-pictures';
+interface Props { page: RolePage }
+const { page } = Astro.props;
+const { code } = page, slug = page.role.slug;
+const job = `${jobName(slug)} in ${theOf(code)}`;
+const pay = slug === 'billing' ? payOf(code) : undefined;
+const day = slug === 'billing' ? dayOf(code) : null;
+const gap = slug === 'billing' && !pay?.gap ? gapOf(code) : null;
+const stages = slug === 'leadership' ? stagesOf(code) : null;
+const alone = aloneOf(slug, code), agreement = alone && itemOf(slug, code, 'agreement');
+const drawn = pay || day || gap || stages || alone !== null || !['billing', 'leadership', 'nurse-practitioner', 'physician-assistant'].includes(slug);
+const first = page.moments[0]!.items[0]!;
+---
+{pay && <Clock pay={pay} job={job} say={itemOf('billing', code, 'pay-days')!.short} />}
+{day && <Day paid={day} job={pay ? undefined : job} short={itemOf('billing', code, 'billable-visit')!.short} />}
+{gap && <Gap full={gap.full} short={gap.item.short} job={pay || day ? undefined : job} />}
+{slug === 'front-desk' && <Fee code={code} job={job} />}
+{(slug === 'enrollment' || slug === 'finance') && <Year code={code} job={job} money={slug === 'finance'} change={slug === 'finance' ? itemOf('finance', code, 'scope-change') : undefined} />}
+{slug === 'referrals' && <Plans role={slug} job={job} title="When the plan holds you up" />}
+{slug === 'prior-auth' && <Plans role={slug} job={job} title="How long each plan gets" />}
+{slug === 'outreach' && <Zips code={code} job={job} />}
+{slug === 'grants' && <Funding job={job} />}
+{slug === 'pharmacy' && <Chain code={code} job={job} />}
+{slug === 'nurse' && <Team code={code} job={job} only={['RN', 'LPN']} title="What each license lets you do" />}
+{slug === 'medical-assistant' && <Tasks code={code} job={job} />}
+{slug === 'doctor' && <Signs code={code} job={job} />}
+{slug === 'behavioral-health' && <Bench code={code} job={job} />}
+{slug === 'telehealth' && <Compacts code={code} job={job} />}
+{slug === 'manager' && <Team code={code} job={job} />}
+{slug === 'hiring' && <Scores code={code} job={job} />}
+{slug === 'medical-records' && <Copies code={code} job={job} />}
+{slug === 'pharmacist' && <Lines role={slug} code={code} job={job} title="What you may do yourself" />}
+{slug === 'dental' && <Lines role={slug} code={code} job={job} title="When no dentist is in the room" />}
+{slug === 'community-health-worker' && <Lines role={slug} code={code} job={job} title="Who gets paid, and for what" />}
+{slug === 'yearly-report' && <Report job={job} />}
+{stages && <Stages stages={stages} job={job} />}
+{alone !== null && agreement && <Alone {...alone} job={job} pa={slug === 'physician-assistant'} ask={agreement.ask} short={agreement.plain?.[0] ?? agreement.short} />}
+{!drawn && alone === null && ['nurse-practitioner', 'physician-assistant'].includes(slug) ? <div class="pic"><h1 class="pic-h"><small>{job}</small> {first.ask}</h1><p class="pic-lead"><a href={`#${first.id}`}>{first.short}</a></p></div> : !drawn && <div class="pic st1"><h1 class="pic-h"><small>{job}</small> <a href={`#${first.id}`}>{first.short}</a></h1><p class="pic-say">{first.ask}</p></div>}
+{slug === 'billing' && <Plans role={slug} title="When a plan refuses to pay" />}

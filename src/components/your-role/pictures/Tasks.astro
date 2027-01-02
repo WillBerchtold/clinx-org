@@ -1,0 +1,16 @@
+---
+/** The two things a clinic asks most of a medical assistant, answered large. */
+import { tasksOf } from '../../../lib/your-role-clinical';
+interface Props { code: string; job: string }
+const { code, job } = Astro.props;
+const t = tasksOf(code)!;
+const cells = ([['Injections', t.injections], ['Vaccines', t.vaccines]] as const).filter(([, a]) => a);
+---
+<div class="pic ta">
+  <h1 class="pic-h"><small>{job}</small> {cells.length > 0 ? 'What you may give' : 'Who is in charge of your work'}</h1>
+  <div class="ta-row">
+    {cells.map(([name, a]) => <a href={`#${name.toLowerCase()}`} class={a}><span>{name}</span><strong>{a === 'yes' ? 'Yes' : a === 'no' ? 'No' : 'Not named'}</strong>{a !== 'no' ? <em>{a === 'yes' ? 'with conditions' : 'in the state’s rules'}</em> : name === 'Injections' && t.vaccines === 'yes' && <em>other than vaccines</em>}</a>)}
+    {t.who && cells.length > 0 && <div><h2>Who is in charge of it</h2><p>{t.who}</p></div>}
+  </div>
+  {cells.length > 0 ? <p class="pic-say">{t.say}</p> : <p class="pic-lead"><a href="#presence">{t.who}</a></p>}
+</div>

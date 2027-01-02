@@ -1,0 +1,27 @@
+---
+/** Two questions any patient can use: which clinics are close, and could a visit cost less. Both need the script; without it the state's list of health centers is the way in. */
+import { NEWEST } from '../../lib/poverty-guidelines';
+const { year, citation, published, places } = NEWEST;
+const table = JSON.stringify({ year, citation, published, places });
+---
+<section class="wn" aria-labelledby="wn-h" data-wn hidden>
+  <h2 id="wn-h">Need a clinic?</h2>
+  <p class="wn-lead">Health centers see people with any insurance, or none.</p>
+  <div class="wn-two">
+    <div data-wn-zip>
+      <h3>What’s close to you?</h3>
+      <div class="wn-ask"><label>Your ZIP code <input type="text" inputmode="numeric" maxlength="5" autocomplete="off" name="zip" /></label><button type="button" data-wn-go>Find clinics</button></div>
+      <div data-wn-list aria-live="polite"></div>
+    </div>
+    <div data-wn-pay data-table={table}>
+      <h3>Could you pay less?</h3>
+      <p class="wn-for">This is about what you pay yourself. <strong>No insurance?</strong> It can lower the price of the visit. <strong>Have insurance?</strong> It may lower your copay.</p>
+      <div class="wn-ask wn-three">
+        <label>People in your family <input type="text" inputmode="numeric" maxlength="2" name="people" /></label>
+        <label>Income before taxes <input type="text" inputmode="decimal" placeholder="$" name="income" /></label>
+        <label>For each <select name="often"><option value="month">month</option><option value="year">year</option><option value="two-weeks">two weeks</option><option value="week">week</option></select></label>
+      </div>
+      <p class="wn-result" data-wn-result aria-live="polite">Type both to see if you could get a discount at a health center.</p>
+    </div>
+  </div>
+</section>

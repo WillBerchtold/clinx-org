@@ -33,6 +33,8 @@ import {
   adultsByInsurance,
   bites,
   checkSentence,
+  checkedDays,
+  checkedMonths,
   fileDay,
   fromTracker,
   insuranceYears,
@@ -62,6 +64,7 @@ const rule = ruleStatus();
 const year = latestYear();
 const checked = formatDay(rule.checked);
 const end = formatDay(rule.pause_end);
+const sooner = placeRows().filter((p) => p.status.no_sooner);
 const income = usd(rule.income_usd * 100);
 const records = { href: RECORDS_PATH, label: 'HRSA’s Uniform Data System, by health center', date: `${year} reports` };
 
@@ -86,7 +89,7 @@ const lead = {
       source: kitSource('cfr'),
     },
     { figure: count(noPause.medicaid), say: `of those patients were in the ${placesCount(noPause.places)} not using the federal pause on ${checked}. ${noPauseSentence()}`, source: records, calculated: true },
-    { figure: count(putOff.medicaid), say: `were in the ${placesCount(putOff.places)} where the federal pause, or an approved later start, was due to keep anyone from losing Medicaid over the rule through ${end}.`, source: records, calculated: true },
+    { figure: count(putOff.medicaid), say: `were in the ${placesCount(putOff.places)} where the federal pause, or an approved later start, was due to keep anyone from losing Medicaid over the rule through ${end}${sooner.map((p) => `, or in ${p.name} until at least ${formatDay(p.status.no_sooner!)}`).join('')}.`, source: records, calculated: true },
   ],
 };
 
@@ -103,7 +106,7 @@ const byCode = new Map(places.map((p) => [p.code, p]));
 const mapSvg = atlasMapSvg({
   id: 'work-rule-map',
   title: 'Where Medicaid’s work rule stands, by state',
-  desc: `A map of the states, the District of Columbia and the territories, as checked on ${checked}. No pause: ${namesOf(noPause.places)}. The other ways a state is drawn are in the key, and every state is in the table under the map.`,
+  desc: `A map of the states, the District of Columbia and the territories, as checked on ${checkedDays()}. No pause: ${namesOf(noPause.places)}. The other ways a state is drawn are in the key, and every state is in the table under the map.`,
   territories: true,
   tile: (s) => {
     const p = byCode.get(s.code);
@@ -121,7 +124,9 @@ const choice: Record<RuleGroup, string> = {
   outside: 'Outside the federal rule',
 };
 const byTracker = pauseByTracker();
-const delayed = places.filter((p) => p.status.group === 'delay');
+// A state whose delay came after the tracker's day is still among the places the tracker counts.
+const apart = places.filter((p) => p.status.group === 'delay' && !p.status.no_sooner);
+const ownNoPause = noPause.places.filter((p) => p.status.said_by === 'state');
 const waiverPaused = waiver.places.filter((p) => p.status.pause_end);
 
 const insurance = adultsByInsurance();
@@ -146,7 +151,7 @@ const files = WORK_RULE_DOWNLOADS.map((d) => ({ href: `${WORK_RULE_DATA}${d.name
     title="Medicaid’s work rule at health centers"
     trail={[{ label: 'ClinX', href: '/' }, { label: HC_NAME, href: HC_HOME }, { label: 'Work rule' }]}
     answer="Under a 2025 law, many adults must show work, school or service to get or keep Medicaid. The first day someone can lose coverage over it depends on the state."
-    updated={`${checked} for the states, ${year} for the patients`}
+    updated={`${checkedMonths()}; ${year} for the patients`}
     source={records}
   />
 
@@ -285,11 +290,11 @@ const files = WORK_RULE_DOWNLOADS.map((d) => ({ href: `${WORK_RULE_DATA}${d.name
         { key: 'day', label: 'Date', kind: 'words' },
       ]}
       rows={sources}
-      source={{ href: `${WORK_RULE_DATA}by-state.csv`, label: 'The states’ own pages are in by-state.csv', date: `checked ${checked}` }}
+      source={{ href: `${WORK_RULE_DATA}by-state.csv`, label: 'The states’ own pages are in by-state.csv', date: `checked in ${checkedMonths()}` }}
     />
     <div class="k-prose">
-      <p>Checked on {checked} against <a href={sourceOf('tracker').url}>KFF’s tracker</a> and the states’ own pages. For {namesOf(byTracker)}, the pause is from KFF: the state’s own page did not mention it, said it was not settled, or could not be read. That a state is not using the pause, or that the rule does not apply there, is from KFF. The table marks each of them (KFF).</p>
-      <p>KFF listed {sourceOf('tracker').places} places with the pause on {formatDay(sourceOf('tracker').day)}, the District of Columbia among them.{delayed.length === 1 && ` It lists ${namesOf(delayed)} apart, as this page does, because it has federal approval to start later.`} The {sourceOf('tracker').places} take in {namesOf(waiverPaused)}, listed here under waiver programs.</p>
+      <p>Checked on {checkedDays()}, against <a href={sourceOf('tracker').url}>KFF’s tracker</a> and the states’ own pages. For {namesOf(byTracker)}, the pause is from KFF: the state’s own page did not mention it, said it was not settled, or could not be read. That a state is not using the pause is from KFF, except for {namesOf(ownNoPause)}, where the state says so. That the rule does not apply in a state is from KFF. The table marks each of them (KFF).</p>
+      <p>KFF listed {sourceOf('tracker').places} places with the pause on {formatDay(sourceOf('tracker').day)}, the District of Columbia among them.{apart.length === 1 && ` It lists ${namesOf(apart)} apart, as this page does, because it has federal approval to start later.`} The {sourceOf('tracker').places} take in {namesOf(waiverPaused)}, listed here under waiver programs{sooner.length > 0 && `, and ${namesOf(sooner)}, whose own page says its start is put off`}.</p>
     </div>
   </KSection>
 

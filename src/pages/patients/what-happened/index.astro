@@ -1,0 +1,26 @@
+---
+/** Where a patient says what happened, in their own words. */
+import Base from '../../../layouts/Base.astro';
+import Near from '../../../components/patients/Near.astro';
+import '../../../styles/what-happened.css';
+import { FROM_HOME, HAPPENED_PATH, HAPPENINGS } from '../../../lib/patient-happened';
+---
+
+<Base title="What happened?" description="Trouble with health insurance or getting care: say what happened and see what to do next and who to call." bleed>
+  <div class="wh">
+    <div class="wh-band"><div class="wrap">
+      <header class="wh-head">
+        <h1>What happened?</h1>
+        <p>Pick the one that sounds like you. You’ll see what to do next, who to call and your deadline, if there is one.</p>
+        <p class="wh-911"><b>In an emergency, call 911.</b> Don’t wait for your plan.</p>
+      </header>
+      <ul class="wh-tiles">
+        {HAPPENINGS.map((h) => <li><a href={`${HAPPENED_PATH}${h.slug}/`}><strong>{h.say}</strong><span>{h.hint}</span></a></li>)}
+        <li class="wh-wide"><a href={`${HAPPENED_PATH}${FROM_HOME.slug}/`}><strong>{FROM_HOME.say}</strong><span>{FROM_HOME.hint}</span></a></li>
+      </ul>
+    </div></div>
+    <div class="wrap"><Near /></div>
+    <p class="wrap wh-aside">Something else? <a href="/patients/plan-rules/">Get your plan’s rules in writing</a>. Work at a clinic? <a href="/your-role/">Find your role</a>.</p>
+  </div>
+  <script src="../../../scripts/near.ts"></script>
+</Base>

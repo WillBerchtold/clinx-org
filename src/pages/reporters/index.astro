@@ -18,7 +18,7 @@ import KCode from '../../components/kit/KCode.astro';
 import KActions from '../../components/kit/KActions.astro';
 import { BEATS, REPORTERS_NAME, REPORTERS_PATH, limits, lookups, reporterFacts, stateRows } from '../../lib/reporters';
 import { formatDate } from '../../lib/data';
-import { checkedDay, latestYear } from '../../lib/hc-work-rule';
+import { checkedDays, latestYear } from '../../lib/hc-work-rule';
 import { getBills } from '../../lib/bills';
 import { getLaws, lawsDay } from '../../lib/laws';
 import { patientsDay } from '../../lib/hc-patients';
@@ -136,7 +136,7 @@ const rows = stateRows();
         { key: 'laws', label: '340B laws', sort: true, full: `State laws on 340B that ClinX has read and lists, as of ${formatDate(lawsDay(getLaws()))}. Some were found and left out; the State laws page gives the reasons` },
         { key: 'bills', label: '340B bills', sort: true, full: `Bills in sessions from 2025 on that name 340B, retrieved ${formatDate(getBills().retrieved)}, whether or not they became law. Some only mention it` },
         { key: 'centers', label: `Health centers, ${latestYear()}`, sort: true, full: `Health centers in HRSA’s file of ${latestYear()} reports, retrieved ${patientsDay()}. The page a number opens also lists any found only in the files of earlier years` },
-        { key: 'rule', label: 'Work rule from', full: `From when a person can be refused or lose Medicaid over the work rule, checked ${checkedDay()}. “Met by income on file”: the rule reaches only members of a waiver program, and the state says the income it has on file shows they meet it`, kind: 'words', room: 'short' },
+        { key: 'rule', label: 'Work rule from', full: `From when a person can be refused or lose Medicaid over the work rule, checked ${checkedDays()}. “Met by income on file”: the rule reaches only members of a waiver program, and the state says the income it has on file shows they meet it`, kind: 'words', room: 'short' },
       ]}
       rows={rows}
       sorted={{ key: 'name', dir: 'ascending' }}

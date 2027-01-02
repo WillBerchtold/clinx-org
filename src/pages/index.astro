@@ -4,11 +4,12 @@ import KPage from '../components/kit/KPage.astro';
 import { founderNode, organizationNode, siteNode } from '../lib/structured-data';
 import { formatDate } from '../lib/data';
 import { numberWord, numberWordCap } from '../lib/site';
+import { ROLES, ROLE_HOME, roleOf, rolePath } from '../lib/your-role';
 import { DOORS } from '../lib/patient-front';
 import { listByState, statePath } from '../lib/hc-records';
 import { millions, nationalPatients } from '../lib/hc-national';
 import { contracts } from '../lib/home-pictures';
-import { ruleStatus, WORK_RULE_PATH } from '../lib/hc-work-rule';
+import { checkedDay, checkedDays, ruleStatus, WORK_RULE_PATH } from '../lib/hc-work-rule';
 import { SHAPE_FRAME, STATE_SHAPES } from '../lib/state-shapes';
 import { REGISTRY_HOME, stateName } from '../lib/registry';
 import { CLAIMS } from '../lib/ai-who-pays';
@@ -75,6 +76,17 @@ const shade = (code: string): string => {
     </ul>
   </section>
 
+  <section class="home-care" aria-labelledby="role-h">
+    <div>
+      <h2 id="role-h">Work at a clinic?</h2>
+      <p>What your state’s rules mean for your job.</p>
+    </div>
+    <ul>
+      {['front-desk', 'referrals', 'prior-auth', 'billing', 'grants'].map((slug) => <li><a href={rolePath(slug)}>I {roleOf(slug).phrase}<span aria-hidden="true">→</span></a></li>)}
+      <li><a href={ROLE_HOME}>All {ROLES.length} jobs<span aria-hidden="true">→</span></a></li>
+    </ul>
+  </section>
+
   <section class="home-finds" aria-labelledby="finds-h">
     <header>
       <h2 id="finds-h">What the records show</h2>
@@ -117,8 +129,8 @@ const shade = (code: string): string => {
 
     <article>
       <h3>Where Medicaid’s work rule starts first</h3>
-      <p>Many adults must show work, school or service to get or keep Medicaid. The map is as of {formatDate(rule.checked)}.</p>
-      <svg class="home-rule" viewBox={`0 0 ${SHAPE_FRAME.width} ${SHAPE_FRAME.height}`} role="img" aria-label={`States with no pause on ${formatDate(rule.checked)}: ${rule.states.filter((s) => s.group === 'no_pause').map((s) => stateName(s.state)).join(', ')}.`}>
+      <p>Many adults must show work, school or service to get or keep Medicaid. The map is as of {checkedDays()}.</p>
+      <svg class="home-rule" viewBox={`0 0 ${SHAPE_FRAME.width} ${SHAPE_FRAME.height}`} role="img" aria-label={`States with no pause on ${checkedDay()}: ${rule.states.filter((s) => s.group === 'no_pause').map((s) => stateName(s.state)).join(', ')}.`}>
         {states.map((s) => <g class={`rule-${shade(s.code)}`}><use href={`#st-${s.code}`} /></g>)}
       </svg>
       <ul class="home-key">

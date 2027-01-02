@@ -179,7 +179,7 @@ export const EQUIPMENT: Section = {
   staffDescription: 'For clinic staff: how to unstick a medical equipment order, what the order and visit note need, and a sheet to print for the patient.',
   lead: 'Often someone can fix it. Pick your coverage to see who to ask and what to say.',
   staffLead: 'Who has to act, what the order needs, and a sheet to hand over. Start with the patient’s coverage and the supplier’s name.',
-  urgent: { strong: 'Trouble breathing? Call 911.', rest: 'Or any emergency.' },
+  urgent: { strong: 'Trouble breathing, or any other emergency?', rest: 'Call 911.' },
   questions: [{ legend: 'What’s your coverage?', staffLegend: 'What’s their coverage?', choices: everyKind([PRIVATE, ADVANTAGE, ORIGINAL, MEDICAID_PLAN, MEDICAID_STATE, OTHER]) }],
   sheets: [...sheets, ...moreSheets('equipment-stuck')],
   leave: ['Name the one thing that is missing, and who will send it.', 'Agree when you’ll check again.', 'Make sure they have something safe to use meanwhile.', 'Give them a name and number to call here.'],

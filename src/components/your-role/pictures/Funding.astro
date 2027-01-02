@@ -1,0 +1,17 @@
+---
+/** Federal money a clinic could apply for, each a block standing in the month it is due. */
+import { fundsAhead, fundingDay } from '../../../lib/your-role-work';
+interface Props { job: string }
+const { job } = Astro.props;
+const NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const funds = fundsAhead();
+const months = [...new Set(funds.map((f) => f.day.slice(0, 7)))].sort();
+const span = months.length === 0 ? [] : Array.from({ length: (Number(months.at(-1)!.slice(0, 4)) - Number(months[0]!.slice(0, 4))) * 12 + Number(months.at(-1)!.slice(5)) - Number(months[0]!.slice(5)) + 1 }, (_, i) => { const at = Number(months[0]!.slice(5)) - 1 + i; return { name: NAMES[at % 12]!, key: `${Number(months[0]!.slice(0, 4)) + Math.floor(at / 12)}-${String((at % 12) + 1).padStart(2, '0')}` }; });
+---
+<div class="pic fu">
+  <h1 class="pic-h"><small>{job}</small> {funds.length} federal grants to apply for</h1>
+  <ol class="fu-cols">
+    {span.map((m) => <li><h2>{m.name}</h2><div>{funds.filter((f) => f.day.startsWith(m.key)).map((f) => <a href={`#fund-${f.id}`} class:list={{ maybe: f.expected }}><b>{Number(f.day.slice(8))}</b><span>{f.what}</span>{f.rural && <small>Rural</small>}</a>)}</div></li>)}
+  </ol>
+  <p class="pic-say fu-key"><span><i></i> Date is set</span><span><i class="maybe"></i> Date HRSA expects</span><span>HRSA’s listings on {fundingDay()}</span></p>
+</div>

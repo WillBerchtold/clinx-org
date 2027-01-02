@@ -1,0 +1,10 @@
+---
+/** What a doctor signs for, answered large: an agreement with a nurse practitioner, one with a physician assistant, and how many. */
+import { signsOf } from '../../../lib/your-role-clinical';
+interface Props { code: string; job: string }
+const { code, job } = Astro.props;
+---
+<div class="pic ta sg">
+  <h1 class="pic-h"><small>{job}</small> Who needs an agreement with you</h1>
+  <div class="ta-row">{signsOf(code).map((s) => <a href={`#${s.at}`} class:list={[s.tone, { number: /^\d/.test(s.big) }]}><span>{s.who}</span><strong>{s.big}</strong><em>{s.say}</em></a>)}</div>
+</div>

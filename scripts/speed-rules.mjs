@@ -107,6 +107,12 @@ export const BUDGETS = {
   '/about/': { kb: 57, requests: 11 }, // 55 KB, a third of it the menu and the footer, which gain a link with each new page: the last is the Medicaid pages (31 December 2026)
   '/for-clinics/*/': { kb: 200, requests: 11 }, // each sheet's words for staff, with its sources, for 23 kinds of coverage: 163 KB, 24 KB as sent (31 December 2026)
   '/patients/*/': { kb: 350, requests: 11 }, // every answer for every kind of coverage is in the page, so it works with no script and prints: 23 kinds and up to 69 sheets, 288 KB, 38 KB as sent (31 December 2026)
+  '/patients/what-happened/*/': { kb: 195, requests: 11 }, // the same words as the sheets above for one thing that happened: the steps, the calls and a letter for each of 22 kinds of insurance, so they read with no script: 179 KB, 27 KB as sent; a state's own rules are a page each, up to 35 KB (1 January 2027)
+  '/your-role/*/*/': { kb: 92, requests: 10 }, // one job in one state, with the law's words under each answer, read with no script: half are under 50 KB, 9 in 10 under 70; the largest is the doctor's, 82 KB (1 January 2027)
+  '/your-role/behavioral-health/*/': { kb: 125, requests: 10 }, // the job with the most rules, from holds to duties to warn, for five licenses: 113 KB (1 January 2027)
+  '/your-role/billing/*/': { kb: 140, requests: 10 }, // the steps and a letter for each of the plans, for the claims that come back, read with no script: 125 KB (1 January 2027)
+  '/your-role/referrals/*/': { kb: 160, requests: 10 }, // the same for a patient the plan can't place: 145 KB (1 January 2027)
+  '/your-role/prior-auth/*/': { kb: 235, requests: 10 }, // the same for four things a plan can do: 214 KB, 42 KB as sent (1 January 2027)
   '/ai/': { kb: 170, requests: 17 }, // the section's front page holds its answers, the grid of states and every source with no script
   '/ai/*/': { kb: 165, requests: 12 }, // the policy guide is one page so that it prints as one handout, sources and all, with no script: 151 KB; the investigation is 58 KB
   '/ai/*/*/': { kb: 93, requests: 11 }, // Greenway's is 90 KB since its two further attachments were read (31 December 2026); a tool's label holds the sentences of its contracts and its record, so none waits on a script (Greenway's 84 KB with nine contracts side by side and the corrections of 22 December 2026); the Texas answer 22 KB
@@ -133,7 +139,7 @@ export const BUDGETS = {
   '/methods/': { kb: 390, requests: 10 }, // 371 KB: how every part is made, on one page that reads with no script; each new part adds a section (22 December 2026)
   '/notices/': { kb: 140, requests: 11 }, // main 111 KB, 7 files; this build 111 KB, 9 files
   '/preview/*/': { kb: 170, requests: 17 }, // main 125 KB, 12 files; this build 134 KB, 15 files
-  '/preview/*/*/': { kb: 80, requests: 12 }, // 76 KB, 11 files: the sample tool page shows every part of the kit (30 December 2026); the menu and the footer gain a link with each new page (22 December 2026)
+  '/preview/*/*/': { kb: 82, requests: 12 }, // 81 KB, 11 files: the sample tool page shows every part of the kit and a row for each template, about 440 bytes a row, and nine templates came with the role pages and the patients' "What happened?" (1 January 2027); the menu and the footer gain a link with each new page (22 December 2026)
   '/preview/*/*/*/': { kb: 33, requests: 11 }, // main 22 KB, 6 files; this build 30 KB, 9 files; the menu and the footer gain a link with each new page (22 December 2026)
   '/privacy/': { kb: 35, requests: 9 }, // main 21 KB, 5 files; this build 22 KB, 7 files; the menu and the footer gain a link with each new page (22 December 2026)
   '/products/': { kb: 25, requests: 10 }, // main 15 KB, 6 files; this build 16 KB, 8 files; the menu and the footer gain a link with each new page (22 December 2026)
@@ -148,7 +154,7 @@ export const BUDGETS = {
   '/scorecard/*/*/': { kb: 120, requests: 11 }, // main 93 KB, 7 files; this build 93 KB, 9 files
   '/scorecard/*/*/drugs/': { kb: 1150, requests: 13 }, // before the kit 926 KB, 8 files; on the kit 1048 KB, 11 files: the rows' filter, the sorting and the sum of the rows shown are three small scripts, not one
   '/scorecard/*/drugs/': { kb: 3050, requests: 12 }, // before the kit 2543 KB, 8 files; on the kit 2104 KB, 10 files, for the same reason
-  '/search/': { kb: 100, requests: 10 }, // 86 KB: its list of pages, read with no script, grows with every section and every new page (22 December 2026)
+  '/search/': { kb: 120, requests: 10 }, // 97 KB: its list of pages, read with no script, grows with every section and every new page, and with the week's bills and notices, so a busy week has room (January 1, 2027)
   '/sponsors/': { kb: 25, requests: 9 }, // main 16 KB, 5 files; this build 17 KB, 7 files; 20 KB now, because the menu and the footer gain a link with each page
   '/terms/': { kb: 35, requests: 9 }, // main 24 KB, 5 files; this build 25 KB, 7 files; the menu and the footer gain a link with each new page (22 December 2026)
   '/tools/': { kb: 43, requests: 9 }, // main 16 KB, 5 files; this build 23 KB, 7 files; 32 KB with a fourth tool, whose card draws the pages of its sample; 39 KB with the rows for the front desk and the records office (23 December 2026)

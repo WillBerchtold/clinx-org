@@ -29,9 +29,9 @@ describe('The footer', () => {
     expect(foot(grown)).toEqual(foot());
   });
 
-  it('holds 16 links, and three more that the layout writes: home, the other product and the way back to the top', () => {
+  it('holds 17 links, and three more that the layout writes: home, the other product and the way back to the top', () => {
     const f = foot();
-    expect([f.sections.length, f.work.length, f.maker.length, f.terms.length]).toEqual([3, 5, 5, 2]);
+    expect([f.sections.length, f.work.length, f.maker.length, f.terms.length]).toEqual([3, 6, 5, 2]);
     expect(OTHER_PRODUCTS).toHaveLength(1);
     expect(footer.match(/<a /g)).toHaveLength(4 + 3);
     for (const list of ['sections', 'work', 'maker', 'terms']) expect(footer.match(new RegExp(`footer\\.${list}\\.map\\(`, 'g')), list).toHaveLength(1);

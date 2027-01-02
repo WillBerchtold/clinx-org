@@ -18,6 +18,7 @@ import {
   laterStartSentence,
   laterStartSummary,
   lookBackSentence,
+  checkedDays,
   monthsFinding,
   noPauseSentence,
   ownPage,
@@ -124,18 +125,20 @@ describe('where the rule stands', () => {
 
   it('names its sources, with a day no later than the check', () => {
     for (const s of ruleStatus().sources) expect(s.day <= ruleStatus().checked, s.id).toBe(true);
-    for (const s of ruleStatus().states) if (s.quote?.day) expect(s.quote.day <= ruleStatus().checked, s.state).toBe(true);
+    for (const s of ruleStatus().states) if (s.quote?.day) expect(s.quote.day <= s.checked, s.state).toBe(true);
   });
 
   it('says where each kind of place stood on the day it was checked', () => {
-    expect(stateSentence(statusOf('IA'))).toMatch(/^As of 21 December 2026, adults in Iowa .* from 1 December 2026 /);
+    expect(stateSentence(statusOf('IA'))).toMatch(/^As of 1 January 2027, adults in Iowa .* from 1 December 2026 /);
     expect(stateSentence(statusOf('RI'))).toMatch(/^On 21 December 2026 Rhode Island was using the federal pause .* asked to start the rule on 1 April 2027 instead of 1 January\. On 21 December 2026 ClinX had found no approval\.$/);
     expect(stateSentence(statusOf('NJ'))).toMatch(/asked to start the rule on 1 July 2027 instead of 1 January/);
-    expect(stateSentence(statusOf('AZ'))).toMatch(/its own page said the request had not yet been approved/i);
-    for (const code of ['NH']) expect(stateSentence(statusOf(code)), code).toMatch(/planned to use the federal pause .*, subject to federal approval/);
+    expect(stateSentence(statusOf('AZ'))).toMatch(/^On 1 January 2027 Arizona had federal approval for more time .* no sooner than 1 April 2027\./);
+    expect([standing(statusOf('AZ')), bites(statusOf('AZ'))]).toEqual(['Start no sooner than 1 April 2027', '1 April 2027 at the earliest']);
+    expect(stateSentence(statusOf('VA'))).toMatch(/was due to start Medicaid’s work rule on 1 March 2027 and to use the federal pause until it ends on 30 June 2027\./);
+    for (const code of ['CA', 'NH']) expect(stateSentence(statusOf(code)), code).toMatch(/planned to use the federal pause .*, subject to federal approval/);
     expect(stateSentence(statusOf('AK'))).toMatch(/had federal approval to put off .* asked about the month before\.$/);
-    expect(stateSentence(statusOf('DC'))).toMatch(/^On 21 December 2026 the District of Columbia was using/);
-    expect(noPauseSentence()).toBe('Iowa, Montana and Nebraska started in 2026; the first day in the other 8 is 1 January 2027.');
+    expect(stateSentence(statusOf('DC'))).toMatch(/^On 1 January 2027 the District of Columbia was using/);
+    expect(noPauseSentence()).toBe('Iowa, Montana and Nebraska started in 2026; the other 8 started on 1 January 2027.');
     expect(lookBackSentence()).toContain('someone who applies in July 2027 has to show at least June 2027');
   });
 
@@ -154,12 +157,12 @@ describe('where the rule stands', () => {
     expect(monthsFinding(statusOf('RI'))).toBeNull();
   });
 
-  it('names the 18 places on MACPAC’s map whose request the pages did not already tell', () => {
+  it('names the 17 places on MACPAC’s map whose request the pages did not already tell', () => {
     const told = ruleStatus().states.filter((s) => laterStartSentence(s) !== '').map((s) => s.state).sort();
-    expect(told).toEqual(['CA', 'CO', 'DC', 'DE', 'HI', 'IL', 'MA', 'MD', 'ME', 'MI', 'NC', 'NM', 'NV', 'NY', 'OR', 'PA', 'VA', 'WA']);
+    expect(told).toEqual(['CO', 'DC', 'DE', 'HI', 'IL', 'MA', 'MD', 'ME', 'MI', 'NC', 'NM', 'NV', 'NY', 'OR', 'PA', 'VA', 'WA']);
     expect(laterStartSentence(statusOf('VA'))).toBe('KFF’s tracker says CMS approved a later start for Virginia, through 28 February 2027. The state is to use the pause after that.');
-    expect(ruleStatus().later_start.states.filter((c) => !told.includes(c))).toEqual(['AK', 'NJ', 'RI']);
-    expect(laterStartSummary()).toMatch(/21 places.*Arizona is not on that list.*Approval is public for Alaska, through 30 June 2027, and for Virginia, through 28 February 2027\.$/);
+    expect(ruleStatus().later_start.states.filter((c) => !told.includes(c))).toEqual(['AK', 'CA', 'NJ', 'RI']);
+    expect(laterStartSummary()).toMatch(/21 places.*Approval is public for Alaska, through 30 June 2027; for Arizona, to no sooner than 1 April 2027; and for Virginia, through 28 February 2027\.$/);
   });
 
   it('names the seven states MACPAC says take no signed statement for medical frailty', () => {
@@ -167,8 +170,16 @@ describe('where the rule stands', () => {
   });
 
   it('marks every standing that rests on KFF alone', () => {
-    expect(pauseByTracker().map((p) => p.code).sort()).toEqual(['AZ', 'CA', 'CO', 'DC', 'HI', 'KY', 'NH', 'NV', 'OH', 'VA', 'VT', 'WV']);
-    for (const s of ruleStatus().states) if (s.group === 'no_pause' || s.group === 'not_required') expect(fromTracker(s), s.state).toBe(true);
+    expect(pauseByTracker().map((p) => p.code).sort()).toEqual(['HI', 'NH', 'OH', 'VT', 'WV']);
+    for (const s of ruleStatus().states) if (s.group === 'no_pause' || s.group === 'not_required') expect(fromTracker(s), s.state).toBe(s.state !== 'MO');
+  });
+
+  it('gives each state the day it was checked, and keeps the earlier day where its page could not be opened', () => {
+    const early = ['HI', 'MA', 'ME', 'MI', 'NH', 'NY', 'RI', 'VT'];
+    expect(ruleStatus().states.filter((s) => s.checked === '2026-12-21').map((s) => s.state).sort()).toEqual(early);
+    expect(checkedDays()).toBe('1 January 2027, or 21 December 2026 for 8 states');
+    for (const s of ruleStatus().states) expect(checkSentence(s), s.state).toContain(early.includes(s.state) ? '21 December 2026' : '1 January 2027');
+    expect([places('pause'), places('delay'), places('no_pause')]).toEqual([28, 2, 11]);
   });
 
   it('gives each place one standing and one day it bites', () => {

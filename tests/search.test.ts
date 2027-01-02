@@ -143,8 +143,12 @@ describe('plain questions', () => {
   /** The addresses of the first group, in order: what a reader sees first. */
   const first = (q: string) => find(q)[0]?.hits.map((h) => h.item.row[2]) ?? [];
 
-  it('leads with the page on AI for a denied claim, however it is said', () => {
-    for (const q of ['AI denied my claim', 'denial', 'denied', 'denials', 'my insurance claim was denied']) expect([q, first(q)[0]]).toEqual([q, '/ai/']);
+  it('leads with the patient page for a denied claim, and the page on AI next', () => {
+    for (const q of ['denied', 'denial', 'denials', 'my insurance claim was denied']) expect([q, first(q).slice(0, 2)]).toEqual([q, ['/patients/what-happened/claim-denied/', '/ai/']]);
+  });
+
+  it('leads with the page on AI for a denied claim when the search names AI', () => {
+    for (const q of ['AI denied my claim', 'AI denial', 'AI denied my insurance claim', 'denied by AI']) expect([q, first(q)[0]]).toEqual([q, '/ai/']);
     expect(first('how do I appeal a denial')).toContain('/ai/');
   });
 

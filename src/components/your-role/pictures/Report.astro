@@ -1,0 +1,12 @@
+---
+/** What leaves the yearly report to HRSA, table by table: a block for every line that is gone. */
+import { leaving } from '../../../lib/your-role-work';
+interface Props { job: string }
+const { job } = Astro.props;
+const rows = leaving(), lines = rows.reduce((n, r) => n + r.lines, 0);
+---
+<div class="pic re">
+  <h1 class="pic-h"><small>{job}</small> {lines} lines gone from the 2026 form</h1>
+  <ul class="re-rows">{rows.map((r) => <li><h2>{r.table === 'ODE' ? 'Other data' : r.table}</h2><a href="#leaving" aria-label={`${r.lines} ${r.lines === 1 ? 'line' : 'lines'} gone`}>{Array.from({ length: r.lines }, () => <i></i>)}</a><p>{r.what}</p></li>)}</ul>
+  <p class="pic-say">In HRSA’s 2025 report, and not in its form for 2026.</p>
+</div>

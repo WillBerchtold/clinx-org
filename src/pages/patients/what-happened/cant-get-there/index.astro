@@ -1,0 +1,61 @@
+---
+/** A patient who can't come in: one question, and what the state's law lets a visit from home do. The stylesheet does the picking, so the page needs no script. */
+import Base from '../../../../layouts/Base.astro';
+import Near from '../../../../components/patients/Near.astro';
+import '../../../../styles/what-happened.css';
+import '../../../../styles/from-home.css';
+import { FROM_HOME, HAPPENED_PATH, PLACES } from '../../../../lib/patient-happened';
+import { PLANS_PAY, WAYS, stateClass } from '../../../../lib/patient-from-home';
+import { MEDICAID, MEDICARE, state } from '../../../../lib/patient-sources';
+import { telHref } from '../../../../lib/patient-types';
+const rides = state('53', '(a)');
+---
+
+<Base title={FROM_HOME.say} description={FROM_HOME.lead} bleed>
+  <div class="wh fh">
+   <div class="wh-band"><div class="wrap">
+    <a class="wh-back" href={HAPPENED_PATH}><span aria-hidden="true">←</span> What happened?</a>
+    <header class="wh-head">
+      <h1>{FROM_HOME.say}</h1>
+      <p>{FROM_HOME.lead}</p>
+      <p class="wh-911"><b>In an emergency, call 911.</b></p>
+    </header>
+    <div class="fh-ask">
+      <div class="wh-q">
+        <label for="wh-state">Where will you be that day?</label>
+        <select id="wh-state"><option value="">Pick your state</option>{PLACES.map((p) => <option value={p.code}>{p.name}</option>)}</select>
+      </div>
+    </div>
+    <div class="fh-ways" aria-live="polite">
+      {WAYS.map((w) => <>
+        <section class="fh-way fh-wait"><h2>{w.name}</h2><strong aria-hidden="true">?</strong></section>
+        {w.verdicts.map((v) => <section class={`fh-way fh-on is-${v.big.toLowerCase().replace(' ', '-')} ${stateClass(v.states)}`}><h2>{w.name}</h2><strong>{v.big}</strong><p>{v.say}</p></section>)}
+      </>)}
+    </div>
+   </div></div>
+   <div class="wrap wh-answer">
+    <h2 class="fh-h">What to do</h2>
+    <ol class="wh-steps">
+      <li><h3>Call the clinic</h3><p>Say: “I can’t get to the clinic. Can I have a visit by video or by phone?” Feeling sick? Tell them how you feel first, and ask to talk to a nurse today.</p></li>
+      <li><h3>Say where you’ll be</h3><p>Tell the clinic what state you’ll be in that day. If you’re away from home, it may not be allowed to see you by video.</p></li>
+      <li><h3>Say if it’s OK with you</h3><p>The clinic may ask if you agree to a visit by video or phone.</p></li>
+      <li><h3>Need to go in? Ask about a ride</h3><p>If you have Medicaid, call your <a href={MEDICAID.href}>Medicaid agency</a> as soon as you book. It must <a href={rides.href}>make sure you can get to your care</a>.</p></li>
+    </ol>
+    <h2 class="fh-h">Will my insurance pay?</h2>
+    <p class="fh-home">Away from home? Your insurance may follow your home state’s rules.</p>
+    <dl class="fh-pay">
+      <div><dt>Medicaid</dt><dd>Every state’s Medicaid pays for some video visits. Some pay only if the clinic has seen you before. Ask if yours is covered, and if a phone call is too.</dd></div>
+      <div><dt>A job, or I bought it</dt><dd><span class={`fh-line ${stateClass(PLANS_PAY)}`}>State law makes many plans pay for a video visit they would pay for in person. Some job plans follow other rules. </span>Before the visit, ask your plan: Is this clinic in my network? Do you pay for video? For a phone call?</dd></div>
+      <div><dt>Medicare</dt><dd>Call <a class="wh-num" href={telHref(MEDICARE.tel!)}>{MEDICARE.tel}</a> and ask if your visit is covered.</dd></div>
+      <div><dt>No insurance</dt><dd>Health centers see people with no insurance, and the visit could cost you less.</dd></div>
+    </dl>
+    {WAYS[0]!.verdicts[0]!.states.map((s) => <p class={`wh-here st-${s.toLowerCase()}`}><span>{PLACES.find((p) => p.code === s.toLowerCase())!.head}’s rules, in the law’s own words</span> <a href={`/your-role/telehealth/${s.toLowerCase()}/`}>Read them</a></p>)}
+    <Near />
+    <footer class="wh-foot">
+      <p>This is general information, not legal or medical advice. Your clinician decides if a visit from home is right for you.</p>
+      <p>Your answers stay on this page. Nothing is saved or sent. A ZIP code opens one list on this site, picked by its first two numbers.</p>
+    </footer>
+   </div>
+  </div>
+  <script>import '../../../../scripts/near';</script>
+</Base>

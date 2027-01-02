@@ -1,0 +1,12 @@
+---
+/** The center's full Medicaid rate as one bar: what the plan pays, and who brings the rest. Not to scale: the shares differ by center. */
+interface Props { full: boolean; short: string; job?: string | undefined }
+const { full, short, job } = Astro.props;
+const H = job ? 'h1' : 'h2';
+---
+<div class="pic gp">
+  <H class="pic-h">{job && <small>{job}</small>} {full ? 'Who pays your full rate' : 'When a Medicaid plan pays less'}</H>
+  <div class:list={['gp-bar', { full }]} aria-hidden="true"><span class="plan">{full ? 'The plan pays all of it' : 'What the plan paid'}</span>{!full && <span class="rest">The gap</span>}</div>
+  <p class="gp-rate" aria-hidden="true"><span>Your full rate</span></p>
+  <p class="pic-say"><a href="#managed-care">{short}</a></p>
+</div>

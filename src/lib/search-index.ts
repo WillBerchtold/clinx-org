@@ -16,6 +16,10 @@ import { statePages } from './state-pages';
 import { calendarPath, getCalendar, placesWithEvents } from './calendar';
 import { SEARCH_GROUPS, SEARCH_SCHEMA, type SearchIndex, type SearchRow } from './search-match';
 import { WRITING_PIECES } from './writing';
+import { FROM_HOME, HAPPENED_PATH, HAPPENINGS, PLACES } from './patient-happened';
+import { rulesPath } from './patient-state-rules';
+import { ROLES, ROLE_HOME } from './your-role';
+import { ASKS, QUESTIONS_PATH } from './your-role-questions';
 
 const G = Object.fromEntries(SEARCH_GROUPS.map((name, i) => [name, i])) as Record<(typeof SEARCH_GROUPS)[number], number>;
 
@@ -96,6 +100,58 @@ const TOOL_KEYS: Readonly<Record<string, string>> = {
   '/tools/pharmacy-payments/': 'contract pharmacy|payments|reimbursement|nadac|claims|tpa|ndc',
 };
 
+/** Other words people use for a job at a clinic, by the job's address. */
+const JOB_KEYS: Readonly<Record<string, string>> = {
+  'front-desk': 'receptionist|registration|check-in|patient access|sliding fee|scheduler',
+  enrollment: 'navigator|certified application counselor|medicaid application|eligibility|uninsured',
+  referrals: 'referral coordinator|specialist|out of network',
+  'prior-auth': 'prior auth|preauthorization|pre-certification|approval|step therapy|appeal',
+  outreach: 'community outreach|uninsured',
+  billing: 'biller|coder|coding|claims|unpaid claim|late payment|prompt pay|collections',
+  finance: 'cfo|accounting|pps rate|encounter rate',
+  pharmacy: '340b coordinator|contract pharmacy',
+  grants: 'development|fundraising|grant writer|nofo',
+  doctor: 'physician|md|do|prescriber|opioid limit|pdmp',
+  'nurse-practitioner': 'np|aprn|collaborative agreement|full practice authority',
+  'physician-assistant': 'pa|physician associate|supervision',
+  nurse: 'rn|lpn|lvn|registered nurse|licensed practical nurse|scope of practice|delegation',
+  'medical-assistant': 'ma|cma|injections|vaccines|scope of practice',
+  'behavioral-health': 'therapist|counselor|social worker|lcsw|psychologist|duty to warn|emergency hold|mental health',
+  pharmacist: 'vaccines|test and treat|pbm audit',
+  dental: 'dentist|hygienist|dental assistant|dental therapist',
+  'community-health-worker': 'chw|promotora|peer support|doula|midwife',
+  telehealth: 'telemedicine|video visit|phone visit|licensure compact',
+  manager: 'site manager|practice manager|clinic manager|operations',
+  'medical-records': 'him|hipaa|privacy officer|release of information|breach',
+  hiring: 'recruiter|human resources|credentialing|compact license',
+  'yearly-report': 'quality|data analyst|uds|reporting',
+  leadership: 'ceo|executive director|policy|advocacy|board',
+};
+
+/** What a patient may type for a thing that happened, by its address. */
+const HAPPENED_KEYS: Readonly<Record<string, string>> = {
+  'claim-denied': 'denied claim|insurance denied|appeal|will not pay|won’t pay|eob|explanation of benefits|insurance said no',
+  'surprise-bill': 'medical bill|hospital bill|balance billing|no surprises act|good faith estimate|too expensive|can’t pay',
+  'care-refused': 'prior authorization|denied care|insurance said no|medication denied|surgery denied|test denied|appeal',
+  equipment: 'wheelchair|oxygen|cpap|medical equipment|dme|supplies|walker|hospital bed',
+  'out-of-network': 'can’t find a doctor|no appointments|long wait|specialist|network gap',
+  'doctor-leaving': 'doctor left my insurance|continuity of care|keep my doctor|changing plans',
+  'care-ending': 'home care cut|discharge|hospital stay ending|therapy stopped|nursing home|benefits reduced',
+  [FROM_HOME.slug]: 'no ride|transportation|video visit|phone visit|telehealth|homebound',
+};
+
+/** The pages by job, by question and by what happened to a patient: each is found by its own name and by everyday words. */
+function roleRows(): SearchRow[] {
+  const at = G['Pages and tools'];
+  return [
+    row(at, 'What happened?', HAPPENED_PATH, 'For patients: trouble with insurance or getting care, and what to do next', keys('patient help', 'insurance problem', 'who to call', 'deadline')),
+    ...[...HAPPENINGS, FROM_HOME].map((h) => row(at, h.say, `${HAPPENED_PATH}${h.slug}/`, 'For patients: what to do next and who to call', keys(h.hint, (HAPPENED_KEYS[h.slug] ?? '').split('|')))),
+    row(at, 'What is your role?', ROLE_HOME, 'Pick your job at a clinic and your state, and read the rules that touch it', keys('clinic staff', 'job', 'scope of practice', 'state rules')),
+    ...ROLES.map((r) => row(at, r.name, `${ROLE_HOME}${r.slug}/`, r.hint, keys((JOB_KEYS[r.slug] ?? '').split('|'), 'clinic job', 'state rules'))),
+    ...ASKS.map((a) => row(at, a.ask, `${QUESTIONS_PATH}${a.slug}/`, 'Answers state by state, with the source for each')),
+  ];
+}
+
 /** A number in a citation or an ID ("5-19.3-1"), so a reader can type it with or without its marks. */
 function numbersIn(text: string): string[] {
   return [...text.matchAll(/\d+(?:[.\-–§]+\d+)+/g)].map((m) => m[0]);
@@ -113,15 +169,20 @@ function row(group: number, title: string, href: string, meta = '', k = '', plac
   return out as SearchRow;
 }
 
+/** The places with a page of clinic rules and a page of health plan rules. */
+const COUNTED = new Set(PLACES.map((p) => p.code.toUpperCase()));
+
 function stateRows(): SearchRow[] {
   const out: SearchRow[] = [];
   const CORE = ['340B report', '340B laws', '340B bills'];
   for (const place of MAP_PLACES) {
     const pages = statePages(place.code).map((p) => ({ ...p, label: p.label === '340B hospital report' ? '340B report' : p.label }));
     if (pages.length === 0) continue;
+    const st = place.code.toLowerCase(), links: [string, string][] = pages.map((p) => [p.label, p.href]);
+    if (COUNTED.has(place.code)) links.push(['Clinic rules by job', `${ROLE_HOME}states/${st}/`], ['Your health plan’s rules', rulesPath(st)]);
     const missing = CORE.filter((c) => !pages.some((p) => p.label === c)).map((c) => c.replace('340B ', ''));
     const meta = missing.length === 0 ? '' : `No 340B ${missing.length === 1 ? missing[0] : `${missing.slice(0, -1).join(', ')} or ${missing.at(-1)}`} on ClinX`;
-    out.push(row(G['States'], place.name, '', meta, '', place.code, 0, '', pages.map((p) => [p.label, p.href])));
+    out.push(row(G['States'], place.name, '', meta, '', place.code, 0, '', links));
   }
   const congress: [string, string][] = [['340B bills', billsPath(CONGRESS)]];
   if (placesWithEvents(getCalendar()).includes(CONGRESS)) congress.push(['340B calendar', calendarPath(CONGRESS)]);
@@ -200,7 +261,7 @@ function pageRows(): SearchRow[] {
   const out: SearchRow[] = SECTION_ROWS.map((s) => row(G['Pages and tools'], s.title, s.href, s.meta, s.keys ?? ''));
   for (const t of TOOL_LINKS) out.push(row(G['Pages and tools'], t.label, t.href, t.note ?? 'Tool', keys(TOOL_KEYS[t.href], 'tool')));
   for (const w of WRITING_PIECES) out.push(row(G['Pages and tools'], w.label, w.href, 'Writing'));
-  return out;
+  return [...out, ...roleRows()];
 }
 
 /** Throws unless an address is a path on this site: no scheme, no other host. */

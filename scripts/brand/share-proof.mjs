@@ -282,6 +282,13 @@ export function panels() {
         'A list of what will trip up a script or a pivot table, with the cells.',
       ],
     },
+    // The map its page opens on: make-share-cards.mjs reads the shades and the key from the page's own code.
+    'your-role': { kind: 'shades' },
+    // The choices its page opens on, in the page's words and order.
+    'what-happened': {
+      kind: 'choices',
+      items: [...part('src/lib/patient-happened.ts', 'export const HAPPENINGS', '\n];').matchAll(/^ {2}\{ slug: '[^']+', say: '([^']+)'/gm)].map((m) => m[1]),
+    },
     data: {
       kind: 'stats',
       items: [

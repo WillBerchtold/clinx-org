@@ -1,0 +1,16 @@
+---
+/** The two links a contract pharmacy hangs on, whole where state law protects them and broken where it does not. */
+import { linkOf, theOf } from '../../../lib/your-role-pictures';
+interface Props { code: string; job: string }
+const { code, job } = Astro.props;
+const a = linkOf(code, 'delivery'), b = linkOf(code, 'payment');
+---
+<div class="pic ch">
+  <h1 class="pic-h"><small>{job}</small> What {theOf(code)} protects</h1>
+  <div class="ch-row" aria-hidden="true">
+    <strong>Drug maker</strong><i class={a.on}><span>ships the drugs</span></i><strong>Your contract pharmacy</strong><i class={b.on}><span>pays for them</span></i><strong>Insurer or its drug manager</strong>
+  </div>
+  <div class="ch-say">
+    {[a, b].map((l, n) => <div><h2>{n === 0 ? 'Does state law protect the shipments?' : 'Does it protect what you are paid?'}</h2><p class={`big ${l.on}`}>{l.short}</p>{l.say && <p>{l.say}</p>}{l.law && <a href={n === 0 ? '#delivery' : '#payment'}>{l.law}</a>}</div>)}
+  </div>
+</div>

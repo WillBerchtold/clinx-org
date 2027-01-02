@@ -346,7 +346,7 @@ const doctor: readonly Sheet[] = [
       lines: [
         checkOne,
         { say: 'If its network can’t give you covered care you need, the plan must cover it outside, at your in-network cost. An outside office can still say no.', rules: [outside, mco('206', '(b)(4), (b)(5)')] },
-        { say: 'If the care needs approval, the plan has 7 days to answer. Otherwise 14. Urgent: 72 hours. It can add 14 days to any of these.', rules: [ma('631', '(d)(2)')] },
+        { say: 'If the plan must approve the care first, it has 7 days to answer. For other requests, 14 days. Urgent: 72 hours. It can add 14 days to any of these.', rules: [ma('631', '(d)(2)')] },
       ],
     },
     steps: [
@@ -609,8 +609,8 @@ const equipment: readonly Sheet[] = [
   one(ONE, {
     clock: {
       figure: '7 days',
-      say: 'for your plan to decide, if the item needs approval, once it has the request. Otherwise 14. Urgent: 72 hours. It can add 14 days to any of these.',
-      staff: 'for the plan to decide, if the item needs approval, once it has the request. Otherwise 14. Urgent: 72 hours. It can add 14 days to any of these.',
+      say: 'for your plan to decide, if the item needs approval, once it has the request. For other requests, 14 days. Urgent: 72 hours. It can add 14 days to any of these.',
+      staff: 'for the plan to decide, if the item needs approval, once it has the request. For other requests, 14 days. Urgent: 72 hours. It can add 14 days to any of these.',
       rules: [ma('631', '(d)(2)')],
     },
     facts: {

@@ -56,20 +56,25 @@ function browserProgram() {
   return join(cache, shell, inner, 'headless_shell');
 }
 
-/** The home page's map: its state outlines and its dots, from the same code the page is built with. */
-async function homeMap() {
+/** The maps the cards draw, from the same code the pages are built with: the home page's outlines and dots, and the shades and key of the map that opens /your-role/. */
+async function siteMaps() {
   const site = resolve(here, '../..');
   process.chdir(site);
   const vite = await createServer({ root: site, configFile: false, appType: 'custom', logLevel: 'error', server: { middlewareMode: true, hmr: false, watch: null, ws: false } });
   try {
     const { sitesSvg } = await vite.ssrLoadModule('/src/lib/home-pictures.ts');
     const { SHAPE_FRAME, STATE_SHAPES } = await vite.ssrLoadModule('/src/lib/state-shapes.ts');
-    return { frame: SHAPE_FRAME, states: Object.values(STATE_SHAPES).map((s) => s.d), dots: sitesSvg() };
+    const { MAPS } = await vite.ssrLoadModule('/src/lib/your-role-map.ts');
+    const { ROLES } = await vite.ssrLoadModule('/src/lib/your-role.ts');
+    const first = MAPS[ROLES[0].slug];
+    const shades = { q: first.q, key: first.key, at: Object.fromEntries(Object.keys(STATE_SHAPES).sort().map((code) => [code, first.at(code).tone])) };
+    return { frame: SHAPE_FRAME, states: Object.entries(STATE_SHAPES).map(([code, s]) => [code, s.d]), dots: sitesSvg(), shades };
   } finally {
     await vite.close();
   }
 }
-const map = only.length === 0 || only.includes('home') ? await homeMap() : undefined;
+const MAPPED = ['map', 'shades'];
+const map = only.length === 0 || only.some((id) => MAPPED.includes(drawn[id]?.kind)) ? await siteMaps() : undefined;
 
 mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({ executablePath: browserProgram(), args: ['--no-sandbox', '--disable-dev-shm-usage', '--allow-file-access-from-files'] });
@@ -78,7 +83,7 @@ try {
     if (only.length > 0 && !only.includes(card.id)) continue;
     // A fresh page for each card, so the card handed in is the one the page draws.
     const page = await browser.newPage({ viewport: { width: list.width, height: list.height }, deviceScaleFactor: 1 });
-    await page.addInitScript((c) => { window.CARD = c; }, { ...card, panel: drawn[card.id], map: drawn[card.id].kind === 'map' ? map : undefined, where: card.id === 'home' ? 'clinx.org' : `clinx.org${card.paths[0]}` });
+    await page.addInitScript((c) => { window.CARD = c; }, { ...card, panel: drawn[card.id], map: MAPPED.includes(drawn[card.id].kind) ? map : undefined, where: card.id === 'home' ? 'clinx.org' : `clinx.org${card.paths[0]}` });
     await page.goto(pathToFileURL(join(here, 'share-cards.html')).href, { waitUntil: 'load' });
     await page.evaluate(() => document.fonts.ready);
     const file = join(out, `${card.id}.png`);
@@ -91,7 +96,7 @@ try {
     }
     console.log(`${card.id}.png ${(statSync(file).size / 1024).toFixed(0)} KB`);
   }
-  if (only.length === 0) writeFileSync(join(here, 'share-drawn.json'), `${JSON.stringify({ cards: drawn }, null, 2)}\n`);
+  if (only.length === 0) writeFileSync(join(here, 'share-drawn.json'), `${JSON.stringify({ cards: drawn, shades: map.shades }, null, 2)}\n`);
 } finally {
   await browser.close();
 }

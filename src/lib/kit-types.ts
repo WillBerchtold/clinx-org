@@ -85,6 +85,10 @@ export const TEMPLATE_TYPES: Readonly<Record<string, PageType>> = {
   'patients/equipment-stuck/index': 'tool',
   'patients/no-doctor-in-time/index': 'tool',
   'patients/plan-rules/index': 'tool',
+  'patients/what-happened/index': 'hub',
+  'patients/what-happened/[what]/index': 'tool',
+  'patients/what-happened/cant-get-there/index': 'tool',
+  'patients/what-happened/state-rules/[st]/index': 'record',
   'preview/standard/[...type]': 'hub',
   'privacy/index': 'story',
   'products/index': 'hub',
@@ -128,6 +132,11 @@ export const TEMPLATE_TYPES: Readonly<Record<string, PageType>> = {
   'writing/saved-as-a-workbook/index': 'story',
   'writing/what-are-we-renting/index': 'story',
   'writing/whose-pharmacies/index': 'story',
+  'your-role/index': 'hub',
+  'your-role/[role]/index': 'hub',
+  'your-role/[role]/[st]/index': 'record',
+  'your-role/questions/[q]/index': 'report',
+  'your-role/states/[st]/index': 'record',
 };
 
 /** What each type is for, in a line. The reference page and STANDARD.md both print these. */

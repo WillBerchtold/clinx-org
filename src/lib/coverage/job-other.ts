@@ -749,8 +749,8 @@ const shortNo: readonly Sheet[] = [
   no(S, 'before', {
     clock: {
       figure: 'In your policy',
-      say: 'is where your deadline is. Find it today. Federal law gives you no appeal and no outside review with this plan. Your policy and your state may.',
-      staff: 'is where the deadline is. Federal law gives no appeal and no outside review with this plan. The policy and the state may.',
+      say: 'Your deadline is there. Find it today. Federal law gives you no appeal and no outside review with this plan. Your policy and your state may.',
+      staff: 'The deadline is there. Federal law gives no appeal and no outside review with this plan. The policy and the state may.',
       rules: [notInsurance],
     },
     facts: { title: 'Why it may say no', lines: [shortBar] },
@@ -766,8 +766,8 @@ const shortNo: readonly Sheet[] = [
   no(S, 'after', {
     clock: {
       figure: 'In your policy',
-      say: 'is where your appeal deadline is. Find it today. Federal law gives you no appeal with this plan, but it can help with a bill that’s far above your estimate.',
-      staff: 'is where the appeal deadline is. Federal law gives no appeal with this plan, but it does let the patient dispute a bill far above their estimate.',
+      say: 'Your deadline to appeal is there. Find it today. Federal law gives you no appeal with this plan, but it can help with a bill that’s far above your estimate.',
+      staff: 'The deadline to appeal is there. Federal law gives no appeal with this plan, but it does let the patient dispute a bill far above their estimate.',
       rules: [notInsurance, surprise],
     },
     facts: { title: 'Good to know', lines: [shortBar, { say: 'The law on surprise bills doesn’t protect you with this plan. For price estimates, though, you count as uninsured, and that gives you a way to dispute a bill.', rules: [surprise] }] },
@@ -808,8 +808,8 @@ const sharingNo: readonly Sheet[] = [
   no(M, 'before', {
     clock: {
       figure: 'In the guidelines',
-      say: 'is where any deadline is. Find it today. Federal law gives you no appeal and no outside review here.',
-      staff: 'is where any deadline is. Federal law gives no appeal and no outside review here.',
+      say: 'Any deadline is there. Find it today. Federal law gives you no appeal and no outside review here.',
+      staff: 'Any deadline is there. Federal law gives no appeal and no outside review here.',
       rules: [ministry, surprise],
     },
     facts: { title: 'What this is', lines: [ministryBar] },
@@ -1128,7 +1128,7 @@ const medigapNo: readonly Sheet[] = [
     facts: { title: 'When the Medigap company can say no', lines: [waiting, select] },
     steps: [
       { do: 'See who sent the letter', say: 'Medicare, the supplier or hospital, or your Medigap company? That decides what you do next.' },
-      { do: 'Medicare said no?', say: 'Use the Original Medicare sheet. The supplier or hospital may be able to fix the request and send it again.', link: appeal('medicare-before', 'Open the Medicare sheet') },
+      { do: 'Medicare said no?', say: 'Follow the Original Medicare steps. The supplier or hospital may be able to fix the request and send it again.', link: appeal('medicare-before', 'Open the Original Medicare steps') },
       { do: 'Medicare drug plan said no?', say: 'Go back and pick “Medicare drug coverage.” Your drug plan has its own appeal.' },
       { ...askMedigap, do: 'The Medigap company said no?' }, medigapComplain,
     ],
@@ -1175,13 +1175,13 @@ Signature and date: ________`,
   no(MG, 'ending', {
     clock: {
       figure: 'Call today',
-      say: 'Your deadline may be today or noon tomorrow. Stopping care is Medicare’s side, not your Medigap company’s. Use the Medicare sheet now.',
-      staff: 'The deadline may be today or noon tomorrow. Stopping care is Medicare’s side, not the Medigap company’s. Use the Original Medicare sheet now.',
+      say: 'Your deadline may be today or noon tomorrow. Stopping care is Medicare’s side, not your Medigap company’s. Follow the Original Medicare steps now.',
+      staff: 'The deadline may be today or noon tomorrow. Stopping care is Medicare’s side, not the Medigap company’s. Now follow the steps for Original Medicare.',
       rules: [medicareAppeal('1206', '(b)(1)'), medicareAppeal('1202', '(b)(1)')],
     },
     steps: [
       { do: 'Find the notice', say: 'The hospital, nursing facility, home health agency or hospice should give you one. It names the reviewer to call. No notice? Call Medicare at 1-800-633-4227.' },
-      { do: 'Call the reviewer, not the Medigap company', say: 'Say: “I want a fast appeal.” The Medicare sheet has the steps and deadline for each kind of care.', link: appeal('medicare-ending', 'Open the Medicare sheet') },
+      { do: 'Call the reviewer, not the Medigap company', say: 'Say: “I want a fast appeal.” The Original Medicare steps give the deadline for each kind of care.', link: appeal('medicare-ending', 'Open the Original Medicare steps') },
       { do: 'Afterward, tell your Medigap company', say: 'If Medicare keeps paying, Medigap should keep paying its share. If it doesn’t, ask for the reason in writing.', rules: [follows.rules![0]!, guide] },
     ],
     calls: [MEDICARE, SHIP, medigapPhone],
@@ -1276,7 +1276,7 @@ const medigapEquipment = one(MG, {
     rules: [medigap('(c)(3)'), guide],
   },
   steps: [
-    { do: 'Use the Original Medicare sheet', say: 'It says what Medicare needs, how long approval takes and what to ask the supplier.', link: { href: '/patients/equipment-stuck/#medicare', label: 'Open the Medicare sheet' } },
+    { do: 'Follow the Original Medicare steps', say: 'They say what Medicare needs, how long approval takes and what to ask the supplier.', link: { href: '/patients/equipment-stuck/#medicare', label: 'Open the Original Medicare steps' } },
     { do: 'Ask the supplier two things', say: '“Are you enrolled in Medicare, and do you accept its price (‘assignment’)? Will the claim go on to my Medigap company?”' },
     askDoctorOrder,
     { do: 'Medicare paid, but Medigap didn’t?', say: 'Call the company, then ask for its reason in writing.', link: appeal('medigap-after', 'What to do') },

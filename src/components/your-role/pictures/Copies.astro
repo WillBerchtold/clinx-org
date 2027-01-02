@@ -1,0 +1,27 @@
+---
+/** How long a patient may wait for copies, drawn to scale: the federal days now, the shorter ones to come, and the state's own. */
+import { copiesOf, itemOf, nameOf } from '../../../lib/your-role-pictures';
+import { atX, wide } from '../../../lib/your-role-scale';
+interface Props { code: string; job: string }
+const { code, job } = Astro.props;
+const END = 60, w = (d: number): number => (d / END) * 100;
+const state = copiesOf(code), say = itemOf('medical-records', code, 'copies')!.short;
+const rows = [
+  ...(state ? [{ name: nameOf(code), when: 'for a doctor or clinic', days: state.days, big: state.say, href: '#copies', tone: 'pay' }] : []),
+  { name: 'Federal law', when: 'now', days: 30, big: '30 days', href: '#federal-copies', tone: 'pay' },
+  { name: 'Federal law', when: 'from July 19, 2027', days: 15, big: '15 days', href: '#federal-copies', tone: 'you' },
+];
+---
+<div class="pic ck cp">
+  <h1 class="pic-h"><small>{job}</small> How long a patient waits for copies</h1>
+  <div class="ck-chart">
+    <ol class="ck-axis" aria-hidden="true">{[0, 15, 30, 45].map((d) => <li class={atX(w(d))}><b>Day {d}</b></li>)}</ol>
+    {rows.map((r) => (
+      <section class="ck-row">
+        <h2>{r.name} <small>{r.when}</small></h2>
+        <div class="ck-track"><a class={`b ${r.tone} ${atX(0)} ${wide(w(r.days))}`} href={r.href}><span class:list={['v', { tight: r.big.length > r.days }]}>{r.big}</span></a></div>
+      </section>
+    ))}
+  </div>
+  <p class="pic-say"><a href="#copies">{nameOf(code)}</a>: {say}</p>
+</div>

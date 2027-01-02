@@ -1,0 +1,12 @@
+---
+/** A rule in plain words. A long one is a list, with its first points shown and the rest one step in. */
+import { inPoints } from '../../lib/your-role';
+interface Props { say: readonly string[] }
+const points = Astro.props.say.flatMap(inPoints);
+const SHOWN = 3;
+// One point is never hidden alone.
+const first = points.length > SHOWN + 1 ? points.slice(0, SHOWN) : points;
+const rest = points.slice(first.length);
+---
+{points.length < 3 ? points.map((x) => <p>{x}</p>) : <ul>{first.map((x) => <li>{x}</li>)}</ul>}
+{rest.length > 0 && <details><summary>{rest.length} more points</summary><ul>{rest.map((x) => <li>{x}</li>)}</ul></details>}

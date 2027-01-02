@@ -1,0 +1,14 @@
+---
+/** How short the state is of each kind of clinician: a count of shortage designations, one bar each. */
+import { shortageOf } from '../../../lib/your-role-work';
+import { wide } from '../../../lib/your-role-scale';
+import { theOf } from '../../../lib/your-role';
+interface Props { code: string; job: string }
+const { code, job } = Astro.props;
+const rows = shortageOf(code), most = Math.max(1, ...rows.map((r) => r.n));
+---
+<div class="pic sc">
+  <h1 class="pic-h"><small>{job}</small> Who is hard to find here</h1>
+  <ul class="sc-rows">{rows.map((r) => <li><h2>{r.name}</h2><a href="#shortage" class={wide(Math.max(9, (r.n / most) * 100))}><strong>{r.n.toLocaleString('en-US')}</strong></a></li>)}</ul>
+  <p class="pic-say">Places, groups and clinics the federal government counts as short of care in {theOf(code)}.</p>
+</div>

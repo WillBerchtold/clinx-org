@@ -1,0 +1,13 @@
+---
+/** One passage: the words, then where they stand. */
+import type { Passage } from '../../lib/your-role';
+interface Props { q: Passage }
+const { q } = Astro.props;
+---
+<figure>
+  {q.words && <blockquote>{q.words}</blockquote>}
+  <figcaption>
+    {q.href ? <a href={q.href}>{q.cite}</a> : <cite>{q.cite}</cite>}{q.dated && <span>, {q.dated}</span>}
+    {q.words && <button type="button" class="yr-copy" hidden data-yr-copy>Copy</button>}
+  </figcaption>
+</figure>

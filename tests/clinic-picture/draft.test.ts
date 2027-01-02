@@ -469,7 +469,7 @@ describe('Medicaid’s work rule', () => {
     expect(under(r, 'Medicaid’s work rule')).toContain('The state asked for more time.');
   });
   it('is said only for a state it reaches', () => {
-    for (const state of ['OH', 'RI', 'MT', 'NY', 'GA']) expect(rule(state).text, state).toMatch(/^Under a 2025 law, many adults will have to show work, school or service to have Medicaid\. /);
+    for (const state of ['OH', 'RI', 'MT', 'NY', 'GA']) expect(rule(state).text, state).toMatch(/^Under a 2025 law, many adults must show work, school or service to have Medicaid\. /);
     for (const state of ['FL', 'TX', 'WY', 'PR', 'PW']) {
       expect(rule(state).text, state).toBe('');
       expect(rule(state).more, state).toMatch(/did not apply|does not apply/);
@@ -478,7 +478,7 @@ describe('Medicaid’s work rule', () => {
   it('never says that no one loses Medicaid, but for the time and the reason the site gives', () => {
     for (const state of ['AK', 'AZ', 'CA', 'CO', 'GA', 'HI', 'MA', 'MT', 'NE', 'NY', 'OH', 'RI', 'WA', 'WI']) {
       const { text, by, urls } = rule(state);
-      for (const [sentence] of text.matchAll(/[^.]*\bno one\b[^.]*\./g)) expect(sentence, state).toMatch(/^ (?:While the pause lasts, no one there is turned down or loses Medicaid over the rule|Under it, no one there is turned down or loses Medicaid over the rule through that day)\.$/);
+      for (const [sentence] of text.matchAll(/[^.]*\bno one\b[^.]*\./g)) expect(sentence, state).toMatch(/^ (?:While the pause lasts, no one there is turned down or loses Medicaid over the rule|Under it, no one there is turned down or loses Medicaid over the rule through that day|Before it starts, no one there is turned down or loses Medicaid over the rule)\.$/);
       expect(text, state).not.toMatch(/\bClinX\b|\basked (?:CMS|for)\b/);
       if (text) expect(by, state).toMatch(/^Public Law 119-21, .+; .+/);
       expect(urls[0], state).toMatch(/^https:\/\/clinx\.org\/health-centers\/work-rule\/[a-z]{2}\/$/);
